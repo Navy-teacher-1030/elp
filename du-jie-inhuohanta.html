@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>読解インフォハンター</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+    </style>
+    <style>
+      :root{
+        --bg:#fdf6e9;
+        --bg2:#fdeeda;
+        --panel:#ffffff;
+        --panel2:#fff8ec;
+        --ink:#2b2118;
+        --muted:#7a6a58;
+        --line:#ecd9bd;
+        --teal:#0e7c86;
+        --teal-dark:#0a5f66;
+        --amber:#f59e0b;
+        --amber-soft:#fdeec9;
+        --coral:#ef6461;
+        --good:#1f9d63;
+        --good-bg:#e2f6ec;
+        --bad:#d64545;
+        --bad-bg:#fdeaea;
+        --ev:#ffe58a;
+        --shadow:0 4px 0 rgba(120,72,20,.16), 0 14px 28px rgba(120,72,20,.10);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#1c1712;
+          --bg2:#241c14;
+          --panel:#2b231b;
+          --panel2:#332a20;
+          --ink:#f5ead9;
+          --muted:#b8a88f;
+          --line:#4a3b2a;
+          --teal:#2bb3bf;
+          --teal-dark:#7fd6dd;
+          --amber:#f5b93f;
+          --amber-soft:#4a3a17;
+          --coral:#ff8a86;
+          --good:#4ecf8d;
+          --good-bg:#173d29;
+          --bad:#ff8484;
+          --bad-bg:#472222;
+          --ev:#6b5510;
+          --shadow:0 4px 0 rgba(0,0,0,.35), 0 14px 28px rgba(0,0,0,.35);
+        }
+      }
+      *{ box-sizing:border-box; }
+      html{ -webkit-text-size-adjust:100%; }
+      body{
+        margin:0;
+        background:
+          radial-gradient(circle at 12% -4%, var(--bg2) 0 180px, transparent 181px),
+          radial-gradient(circle at 105% 8%, var(--bg2) 0 150px, transparent 151px),
+          var(--bg);
+        color:var(--ink);
+        font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;
+        line-height:1.6;
+      }
+      .wrap{ max-width:860px; margin:0 auto; padding:20px 16px 56px; }
+      .en{ font-family:"Baloo 2","Zen Maru Gothic",sans-serif; }
+
+      /* ---------- start screen ---------- */
+      .hero{ text-align:center; padding:14px 0 4px; }
+      .hero .badge{
+        display:inline-flex; align-items:center; gap:8px;
+        background:var(--teal); color:#fff; font-weight:700; font-size:.85rem;
+        padding:6px 16px; border-radius:999px; letter-spacing:.06em;
+      }
+      .hero h1{
+        margin:14px 0 4px; font-size:clamp(2rem,7vw,3.1rem); font-weight:900; line-height:1.15;
+      }
+      .hero h1 .hl{ color:var(--teal); }
+      .hero p{ margin:6px auto 0; max-width:34em; color:var(--muted); font-weight:500; }
+      .hero .mascot{ width:74px; height:74px; margin:4px auto 0; display:block; }
+
+      .sec-label{
+        display:flex; align-items:center; gap:10px;
+        margin:30px 0 12px; font-weight:900; font-size:1.05rem;
+      }
+      .sec-label::after{ content:""; flex:1; border-top:3px dotted var(--line); }
+      .sec-label .num{
+        background:var(--amber); color:#3a2703; width:28px; height:28px; border-radius:9px;
+        display:inline-flex; align-items:center; justify-content:center; font-size:.95rem; flex:none;
+      }
+
+      .grade-row{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+      .grade-btn{
+        border:3px solid var(--line); background:var(--panel); color:var(--ink);
+        border-radius:16px; padding:12px 4px; font:inherit; font-weight:900; font-size:1.05rem;
+        cursor:pointer; min-height:56px; transition:transform .08s, border-color .15s, background .15s;
+      }
+      .grade-btn small{ display:block; font-size:.72rem; font-weight:700; color:var(--muted); }
+      .grade-btn.on{ border-color:var(--teal); background:var(--teal); color:#fff; }
+      .grade-btn.on small{ color:#d9f4f6; }
+      .grade-btn:active{ transform:scale(.97); }
+
+      .mode-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+      @media (max-width:560px){ .mode-grid{ grid-template-columns:1fr; } .grade-row{ grid-template-columns:repeat(2,1fr); } }
+      .mode-card{
+        text-align:left; border:3px solid var(--line); background:var(--panel);
+        border-radius:20px; padding:16px; cursor:pointer; font:inherit; color:var(--ink);
+        display:flex; gap:14px; align-items:flex-start; min-height:44px;
+        box-shadow:var(--shadow); transition:transform .1s, border-color .15s;
+      }
+      .mode-card:hover{ transform:translateY(-2px); }
+      .mode-card:active{ transform:scale(.98); }
+      .mode-card .ic{
+        flex:none; width:52px; height:52px; border-radius:14px;
+        display:flex; align-items:center; justify-content:center;
+      }
+      .mode-card .ic svg{ width:30px; height:30px; }
+      .ic-hunt{ background:#e0f4f5; color:var(--teal); }
+      .ic-judge{ background:#fdeaea; color:var(--coral); }
+      .ic-catch{ background:var(--amber-soft); color:#b97a06; }
+      .ic-mix{ background:#e7e4fb; color:#5b54b8; }
+      @media (prefers-color-scheme: dark){
+        .ic-hunt{ background:#123c40; } .ic-judge{ background:#472222; }
+        .ic-catch{ color:var(--amber); } .ic-mix{ background:#2e2a55; color:#b3adff; }
+      }
+      .mode-card h3{ margin:0 0 2px; font-size:1.12rem; font-weight:900; }
+      .mode-card p{ margin:0; font-size:.86rem; color:var(--muted); font-weight:500; }
+      .mode-card .qcount{
+        margin-left:auto; flex:none; background:var(--panel2); border:2px solid var(--line);
+        border-radius:999px; padding:2px 10px; font-size:.78rem; font-weight:900; color:var(--muted);
+      }
+
+      .howto{
+        margin-top:28px; background:var(--panel2); border:2px dashed var(--line);
+        border-radius:18px; padding:14px 18px; font-size:.9rem; color:var(--muted); font-weight:500;
+      }
+      .howto b{ color:var(--ink); }
+
+      /* ---------- game screen ---------- */
+      .hud{
+        display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px;
+      }
+      .hud .pill{
+        background:var(--panel); border:2px solid var(--line); border-radius:999px;
+        padding:5px 14px; font-weight:900; font-size:.9rem;
+      }
+      .hud .pill.score{ background:var(--amber); border-color:var(--amber); color:#3a2703; }
+      .hud .pill.combo{ background:var(--teal); border-color:var(--teal); color:#fff; }
+      .hud .spacer{ flex:1; }
+      .quit-btn{
+        border:2px solid var(--line); background:var(--panel); color:var(--muted);
+        border-radius:999px; padding:5px 14px; font:inherit; font-weight:700; font-size:.85rem; cursor:pointer; min-height:38px;
+      }
+      .progress{ height:12px; background:var(--panel); border:2px solid var(--line); border-radius:999px; overflow:hidden; margin-bottom:16px; }
+      .progress > div{ height:100%; background:linear-gradient(90deg, var(--teal), #35b6a2); width:0%; transition:width .35s; }
+
+      .review-tag{
+        display:none; background:var(--coral); color:#fff; font-weight:900; font-size:.8rem;
+        border-radius:999px; padding:3px 12px; margin-bottom:8px; width:fit-content;
+      }
+      .review-tag.show{ display:block; }
+
+      .passage{
+        background:var(--panel); border:3px solid var(--line); border-radius:20px;
+        padding:18px 20px; box-shadow:var(--shadow); margin-bottom:14px;
+      }
+      .passage-head{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+      .passage-head .genre{
+        background:var(--amber-soft); color:#8a5c02; font-weight:900; font-size:.75rem;
+        border-radius:999px; padding:2px 10px;
+      }
+      @media (prefers-color-scheme: dark){ .passage-head .genre{ color:var(--amber); } }
+      .passage-head h2{ margin:0; font-size:1.15rem; font-weight:900; }
+      .passage-head .glabel{ color:var(--muted); font-weight:700; font-size:.82rem; }
+      .speak-btn{
+        margin-left:auto; display:inline-flex; align-items:center; gap:6px;
+        border:2px solid var(--teal); color:var(--teal); background:transparent;
+        border-radius:999px; padding:4px 14px; font:inherit; font-weight:900; font-size:.85rem; cursor:pointer; min-height:38px;
+      }
+      .speak-btn svg{ width:18px; height:18px; }
+      .passage-text{ font-size:1.06rem; line-height:1.95; font-weight:500; }
+      .passage-text .s{ border-radius:6px; padding:1px 2px; transition:background .3s; }
+      .passage-text .s.hit{ background:var(--ev); font-weight:700; box-shadow:0 0 0 2px var(--ev); }
+
+      .qtype{
+        display:inline-block; font-weight:900; font-size:.8rem; color:#fff; background:var(--teal);
+        border-radius:999px; padding:3px 12px; margin-bottom:8px;
+      }
+      .qtype.tf{ background:var(--coral); }
+      .qtype.main{ background:#b97a06; }
+      .qtype.infer{ background:#5b54b8; }
+      .question{ font-size:1.14rem; font-weight:900; margin:0 0 14px; }
+      .choices{ display:grid; gap:10px; }
+      .choice{
+        text-align:left; border:3px solid var(--line); background:var(--panel); color:var(--ink);
+        border-radius:16px; padding:13px 16px; font:inherit; font-weight:700; font-size:1rem;
+        cursor:pointer; min-height:52px; display:flex; gap:10px; align-items:center;
+        transition:transform .08s, border-color .15s;
+      }
+      .choice .mark{
+        flex:none; width:28px; height:28px; border-radius:50%; border:2px solid var(--line);
+        display:flex; align-items:center; justify-content:center; font-size:.85rem; font-weight:900; color:var(--muted);
+      }
+      .choice:not(:disabled):hover{ border-color:var(--teal); }
+      .choice:not(:disabled):active{ transform:scale(.98); }
+      .choice:disabled{ cursor:default; opacity:.85; }
+      .choice.correct{ border-color:var(--good); background:var(--good-bg); opacity:1; }
+      .choice.correct .mark{ background:var(--good); border-color:var(--good); color:#fff; }
+      .choice.wrong{ border-color:var(--bad); background:var(--bad-bg); opacity:1; }
+      .choice.wrong .mark{ background:var(--bad); border-color:var(--bad); color:#fff; }
+
+      .feedback{
+        display:none; margin-top:16px; border-radius:16px; padding:14px 18px; font-weight:500;
+      }
+      .feedback.show{ display:block; }
+      .feedback.ok{ background:var(--good-bg); border:2px solid var(--good); }
+      .feedback.ng{ background:var(--bad-bg); border:2px solid var(--bad); }
+      .feedback .verdict{ font-weight:900; font-size:1.1rem; margin-bottom:4px; }
+      .feedback.ok .verdict{ color:var(--good); }
+      .feedback.ng .verdict{ color:var(--bad); }
+      .feedback .ev-note{ font-size:.86rem; color:var(--muted); margin-top:6px; }
+      .next-btn{
+        margin-top:14px; width:100%; border:none; border-radius:16px; min-height:54px;
+        background:var(--teal); color:#fff; font:inherit; font-weight:900; font-size:1.05rem; cursor:pointer;
+        box-shadow:0 4px 0 var(--teal-dark);
+      }
+      .next-btn:active{ transform:translateY(2px); box-shadow:0 2px 0 var(--teal-dark); }
+
+      /* ---------- result screen ---------- */
+      .result{
+        background:var(--panel); border:3px solid var(--line); border-radius:22px;
+        padding:26px 22px; box-shadow:var(--shadow); text-align:center;
+      }
+      .result .stars{ font-size:2.6rem; letter-spacing:.15em; line-height:1.2; }
+      .result .stars .off{ opacity:.22; filter:grayscale(1); }
+      .result h2{ margin:6px 0 2px; font-size:1.6rem; font-weight:900; }
+      .result .big-score{ font-size:2.4rem; font-weight:900; color:var(--teal); }
+      .result .stats{ display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin:14px 0 4px; }
+      .result .stats .st{
+        background:var(--panel2); border:2px solid var(--line); border-radius:14px; padding:8px 16px;
+        font-weight:900; font-size:.92rem;
+      }
+      .result .stats .st small{ display:block; color:var(--muted); font-size:.72rem; font-weight:700; }
+      .miss-list{ text-align:left; margin:18px auto 0; max-width:560px; }
+      .miss-list h3{ font-size:1rem; font-weight:900; margin:0 0 8px; }
+      .miss-item{
+        border:2px solid var(--line); border-radius:14px; padding:10px 14px; margin-bottom:8px;
+        background:var(--panel2); font-size:.9rem; font-weight:500;
+      }
+      .miss-item .mq{ font-weight:900; }
+      .miss-item .ma{ color:var(--good); font-weight:900; }
+      .result-btns{ display:grid; gap:10px; margin-top:20px; }
+      @media (min-width:560px){ .result-btns{ grid-template-columns:1fr 1fr; } }
+      .btn-main{
+        border:none; border-radius:16px; min-height:54px; background:var(--amber); color:#3a2703;
+        font:inherit; font-weight:900; font-size:1.02rem; cursor:pointer; box-shadow:0 4px 0 #c47f04;
+      }
+      .btn-sub{
+        border:3px solid var(--line); border-radius:16px; min-height:54px; background:var(--panel); color:var(--ink);
+        font:inherit; font-weight:900; font-size:1.02rem; cursor:pointer;
+      }
+      .btn-main:active,.btn-sub:active{ transform:translateY(2px); }
+      .perfect{ color:var(--good); font-weight:900; }
+      .hidden{ display:none !important; }
+      footer{ text-align:center; color:var(--muted); font-size:.8rem; font-weight:500; margin-top:34px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- ======== START ======== -->
+      <section id="screen-start">
+        <div class="hero">
+          <span class="badge">READING QUEST</span>
+          <svg class="mascot" viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="42" cy="42" r="26" fill="none" stroke="var(--teal)" stroke-width="8"/>
+            <line x1="61" y1="61" x2="86" y2="86" stroke="var(--amber)" stroke-width="11" stroke-linecap="round"/>
+            <circle cx="35" cy="36" r="4.5" fill="var(--ink)"/>
+            <circle cx="50" cy="36" r="4.5" fill="var(--ink)"/>
+            <path d="M34 50 Q42 57 50 50" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          <h1>読解<span class="hl">インフォ</span>ハンター</h1>
+          <p>英文の中に隠れた「情報」を探し出す探偵ゲーム。メール・日記・ニュース・意見文など、いろいろな英文を読んでミッションをクリアしよう！</p>
+        </div>
+
+        <div class="sec-label"><span class="num">1</span>学年を選ぼう</div>
+        <div class="grade-row" id="grade-row">
+          <button class="grade-btn" data-grade="1">中1<small>Grade 1</small></button>
+          <button class="grade-btn" data-grade="2">中2<small>Grade 2</small></button>
+          <button class="grade-btn" data-grade="3">中3<small>Grade 3</small></button>
+          <button class="grade-btn on" data-grade="0">全学年<small>All Grades</small></button>
+        </div>
+
+        <div class="sec-label"><span class="num">2</span>ミッションを選ぼう</div>
+        <div class="mode-grid">
+          <button class="mode-card" data-mode="hunt">
+            <span class="ic ic-hunt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg></span>
+            <span><h3>情報ハンター</h3><p>「いつ・どこ・だれ・いくつ」――答えの手がかりを本文から探し出そう。</p></span>
+            <span class="qcount" data-qcount="hunt"></span>
+          </button>
+          <button class="mode-card" data-mode="judge">
+            <span class="ic ic-judge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5l6 6M10 5L4 11" transform="translate(1,5)"/><path d="M14 6a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z" transform="translate(1,3)"/></svg></span>
+            <span><h3>真偽ジャッジ</h3><p>文の内容が本文と合っているか、「正しい／正しくない」を判定しよう。</p></span>
+            <span class="qcount" data-qcount="judge"></span>
+          </button>
+          <button class="mode-card" data-mode="catch">
+            <span class="ic ic-catch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg></span>
+            <span><h3>主旨キャッチ</h3><p>文章全体のテーマや、書かれていないことの推測に挑戦しよう。</p></span>
+            <span class="qcount" data-qcount="catch"></span>
+          </button>
+          <button class="mode-card" data-mode="mix">
+            <span class="ic ic-mix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h4l10 12h3M21 6h-3l-2.5 3M4 18h4l2.5-3M17.5 3.5L21 6l-3.5 2.5M17.5 15.5L21 18l-3.5 2.5"/></svg></span>
+            <span><h3>ミックスチャレンジ</h3><p>全タイプからランダム出題。腕試しにぴったりの総仕上げモード。</p></span>
+            <span class="qcount" data-qcount="mix"></span>
+          </button>
+        </div>
+
+        <div class="howto">
+          <b>遊び方：</b>間違えた問題は、3問後に <b>↻ 復習問題</b> としてもう一度出てきます。答えたあとは、答えの根拠になった文が本文の中で黄色く光るので、必ず確認しましょう。正解が続くとコンボボーナスでスコアアップ！
+        </div>
+      </section>
+
+      <!-- ======== GAME ======== -->
+      <section id="screen-game" class="hidden">
+        <div class="hud">
+          <span class="pill score">スコア <span id="hud-score">0</span></span>
+          <span class="pill combo" id="hud-combo-pill">コンボ ×<span id="hud-combo">0</span></span>
+          <span class="pill">あと <span id="hud-left">0</span> 問</span>
+          <span class="spacer"></span>
+          <button class="quit-btn" id="quit-btn">やめる</button>
+        </div>
+        <div class="progress"><div id="progress-bar"></div></div>
+
+        <div class="review-tag" id="review-tag">↻ 復習問題 ― さっき間違えた問題です</div>
+
+        <div class="passage">
+          <div class="passage-head">
+            <span class="genre" id="p-genre"></span>
+            <h2 class="en" id="p-title"></h2>
+            <span class="glabel" id="p-grade"></span>
+            <button class="speak-btn" id="speak-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.2 6a9 9 0 0 1 0 12"/></svg>
+              読み上げ
+            </button>
+          </div>
+          <div class="passage-text en" id="p-text"></div>
+        </div>
+
+        <span class="qtype" id="q-type"></span>
+        <p class="question" id="q-text"></p>
+        <div class="choices" id="choices"></div>
+
+        <div class="feedback" id="feedback">
+          <div class="verdict" id="fb-verdict"></div>
+          <div id="fb-explain"></div>
+          <div class="ev-note" id="fb-ev"></div>
+          <button class="next-btn" id="next-btn">次の問題へ →</button>
+        </div>
+      </section>
+
+      <!-- ======== RESULT ======== -->
+      <section id="screen-result" class="hidden">
+        <div class="result">
+          <div class="stars" id="r-stars"></div>
+          <h2 id="r-title">ミッション完了！</h2>
+          <div class="big-score"><span id="r-score">0</span> 点</div>
+          <div class="stats">
+            <div class="st"><small>正解</small><span id="r-correct">0</span> / <span id="r-total">0</span> 問</div>
+            <div class="st"><small>正答率</small><span id="r-rate">0</span>%</div>
+            <div class="st"><small>最大コンボ</small>×<span id="r-combo">0</span></div>
+            <div class="st"><small>タイム</small><span id="r-time">0:00</span></div>
+          </div>
+          <div class="miss-list" id="miss-wrap">
+            <h3>まちがえた問題（復習しよう）</h3>
+            <div id="miss-list"></div>
+          </div>
+          <div class="result-btns">
+            <button class="btn-main" id="retry-btn">同じミッションでもう一度</button>
+            <button class="btn-sub" id="home-btn">ミッション選択へもどる</button>
+          </div>
+        </div>
+      </section>
+
+      <footer>読解インフォハンター ― 英文の「情報」を見つける力を育てる読解ゲーム</footer>
+    </div>
+
+    <script>
+    "use strict";
+    /* ================= DATA ================= */
+    var PASSAGES = [
+    /* ---------- 中1 ---------- */
+    {
+      grade:1, genre:"メール", title:"An Email from Emma",
+      sentences:[
+        "Hi, Yuki! I am Emma, your new pen pal from Australia.",
+        "I am thirteen years old, and I live in Sydney.",
+        "I go to school by bus every day.",
+        "My favorite subject is science because I love animals.",
+        "I have a dog. His name is Coco, and he is very friendly.",
+        "On Sundays, I play soccer with my friends in the park.",
+        "Our school festival is on October 18, and I will sing a song with my class.",
+        "Please write to me soon!"
+      ],
+      questions:[
+        {type:"detail", q:"エマは何歳ですか。", choices:["12歳","13歳","14歳","15歳"], ans:1, ev:1, ex:"本文に \"I am thirteen years old\" とあります。thirteen は13です。"},
+        {type:"detail", q:"エマは日曜日に何をしますか。", choices:["犬と散歩する","友達と公園でサッカーをする","図書館で勉強する","クラスで歌を歌う"], ans:1, ev:5, ex:"\"On Sundays, I play soccer with my friends in the park.\" が答えです。"},
+        {type:"tf", q:"エマは電車で学校に行きます。", choices:["正しい","正しくない"], ans:1, ev:2, ex:"本文は \"I go to school by bus\" です。電車ではなくバスです。"},
+        {type:"tf", q:"エマの一番好きな科目は理科（science）です。", choices:["正しい","正しくない"], ans:0, ev:3, ex:"\"My favorite subject is science\" と書かれています。"},
+        {type:"main", q:"このメールでエマが一番伝えたいことは何ですか。", choices:["自分の自己紹介","サッカーのルール","オーストラリアの天気","学校祭で歌う歌の歌詞"], ans:0, ev:-1, ex:"年齢・住んでいる町・好きな科目・ペットなど、エマ自身の紹介が中心です。"},
+        {type:"infer", q:"Coco はどんな犬だとわかりますか。", choices:["こわい犬","人なつっこい犬","とても大きな犬","よく寝る犬"], ans:1, ev:4, ex:"\"he is very friendly\" ― friendly は「人なつっこい・親しみやすい」という意味です。"}
+      ]
+    },
+    {
+      grade:1, genre:"日記", title:"Ken's Saturday",
+      sentences:[
+        "Last Saturday, Ken got up at seven.",
+        "He ate toast and eggs for breakfast.",
+        "In the morning, he studied English at home for one hour.",
+        "Then he went to the library with his sister Mika.",
+        "They read books there for two hours.",
+        "In the afternoon, Ken played basketball with his friends.",
+        "He scored ten points, and his team won the game.",
+        "At night, he was very tired, but he was happy."
+      ],
+      questions:[
+        {type:"detail", q:"ケンは朝食に何を食べましたか。", choices:["パンケーキと牛乳","トーストと卵","ごはんとみそ汁","シリアルと果物"], ans:1, ev:1, ex:"\"He ate toast and eggs for breakfast.\" が答えです。"},
+        {type:"detail", q:"ケンは図書館にだれと行きましたか。", choices:["友達","お母さん","妹のミカ","一人で"], ans:2, ev:3, ex:"\"with his sister Mika\" ― sister は「妹（姉）」です。"},
+        {type:"tf", q:"ケンのチームはバスケットボールの試合に負けました。", choices:["正しい","正しくない"], ans:1, ev:6, ex:"\"his team won the game\" ― won は win（勝つ）の過去形です。"},
+        {type:"tf", q:"ケンは朝、英語を2時間勉強しました。", choices:["正しい","正しくない"], ans:1, ev:2, ex:"勉強したのは \"for one hour\" ＝1時間です。2時間読書したのは図書館でのことです。"},
+        {type:"main", q:"この日記全体で書かれていることは何ですか。", choices:["ケンの土曜日の過ごし方","図書館の本の紹介","バスケットボールのルール","ケンの家族の紹介"], ans:0, ev:-1, ex:"朝起きてから夜まで、土曜日1日の出来事が順番に書かれています。"},
+        {type:"infer", q:"夜、ケンはどんな気持ちでしたか。", choices:["つかれたけれど、うれしかった","とても悲しかった","少しもつかれなかった","怒っていた"], ans:0, ev:7, ex:"\"he was very tired, but he was happy\" がそのまま答えになります。"}
+      ]
+    },
+    {
+      grade:1, genre:"お知らせ", title:"School Library News",
+      sentences:[
+        "The school library is open from 8:00 a.m. to 4:30 p.m. on school days.",
+        "You can borrow up to three books at one time.",
+        "Please return your books in two weeks.",
+        "This month, we have twenty new English picture books.",
+        "On Friday afternoons, Ms. Tanaka reads English stories to students in the library.",
+        "Please be quiet and enjoy reading!"
+      ],
+      questions:[
+        {type:"detail", q:"本は一度に何冊まで借りられますか。", choices:["2冊","3冊","5冊","10冊"], ans:1, ev:1, ex:"\"borrow up to three books\" ― up to は「〜まで」という意味です。"},
+        {type:"detail", q:"金曜日の午後、図書館では何がありますか。", choices:["英語の映画会","田中先生の英語の読み聞かせ","本のセール","読書クイズ大会"], ans:1, ev:4, ex:"\"Ms. Tanaka reads English stories to students\" が答えです。"},
+        {type:"tf", q:"借りた本は1週間以内に返さなければなりません。", choices:["正しい","正しくない"], ans:1, ev:2, ex:"返す期限は \"in two weeks\" ＝2週間以内です。"},
+        {type:"tf", q:"今月、新しい英語の絵本が20冊入りました。", choices:["正しい","正しくない"], ans:0, ev:3, ex:"\"we have twenty new English picture books\" ― twenty は20です。"},
+        {type:"main", q:"このお知らせの目的は何ですか。", choices:["図書館の利用のしかたを伝えること","新しい本を売ること","田中先生を紹介すること","読書感想文を集めること"], ans:0, ev:-1, ex:"開館時間・借りられる冊数・返す期限など、利用ルールの案内が中心です。"},
+        {type:"infer", q:"このお知らせから、図書館でしてはいけないとわかることは何ですか。", choices:["本を借りること","大きな声で話すこと","金曜日に行くこと","英語の本を読むこと"], ans:1, ev:5, ex:"\"Please be quiet\" ＝「静かにしてください」から読み取れます。"}
+      ]
+    },
+    /* ---------- 中2 ---------- */
+    {
+      grade:2, genre:"旅行記", title:"A School Trip to Kyoto",
+      sentences:[
+        "Last month, our class went to Kyoto on a school trip.",
+        "On the first day, we visited Kinkaku-ji, the famous golden temple.",
+        "It was more beautiful than in the photos.",
+        "In the evening, we cooked dinner at the hotel by ourselves.",
+        "On the second day, it rained in the morning, so we changed our plan.",
+        "We went to a museum and learned about the history of Kyoto.",
+        "In the afternoon, the rain stopped, and we walked around Gion.",
+        "I bought some yatsuhashi for my family as a souvenir.",
+        "It was a short trip, but we made many good memories."
+      ],
+      questions:[
+        {type:"detail", q:"1日目に訪れた場所はどこですか。", choices:["祇園","博物館","金閣寺","ホテル"], ans:2, ev:1, ex:"\"we visited Kinkaku-ji, the famous golden temple\" が答えです。"},
+        {type:"detail", q:"筆者は家族へのお土産に何を買いましたか。", choices:["写真","八つ橋","お茶","キーホルダー"], ans:1, ev:7, ex:"\"I bought some yatsuhashi for my family as a souvenir.\" souvenir は「お土産」です。"},
+        {type:"tf", q:"2日目は朝からよく晴れていました。", choices:["正しい","正しくない"], ans:1, ev:4, ex:"\"it rained in the morning\" ― 朝は雨でした。"},
+        {type:"tf", q:"夕食はホテルの人が作ってくれました。", choices:["正しい","正しくない"], ans:1, ev:3, ex:"\"we cooked dinner ... by ourselves\" ＝自分たちで作りました。"},
+        {type:"main", q:"筆者がこの旅行記で一番言いたいことは何ですか。", choices:["京都は雨が多い","短い旅行だったが、よい思い出ができた","金閣寺は写真より小さい","博物館は面白くなかった"], ans:1, ev:8, ex:"最後の文 \"we made many good memories\" が筆者の気持ちをまとめています。"},
+        {type:"infer", q:"筆者は金閣寺を実際に見てどう思いましたか。", choices:["写真で見るより美しかった","写真と同じくらいだった","思ったより小さかった","人が多すぎて見えなかった"], ans:0, ev:2, ex:"\"It was more beautiful than in the photos.\" ― 比較級 more beautiful than 〜 が手がかりです。"}
+      ]
+    },
+    {
+      grade:2, genre:"ニュース", title:"A New Park in Our Town",
+      sentences:[
+        "A new park opened in our town last Sunday.",
+        "The park is bigger than the old one near the station.",
+        "It has a large field, a small pond, and about fifty cherry trees.",
+        "Many families came to the opening event.",
+        "Children played soccer, and some people enjoyed a picnic under the trees.",
+        "The town will plant more flowers in the park next spring.",
+        "Volunteers clean the park every Saturday morning.",
+        "The mayor said, \"I hope this park will be a place for everyone to relax.\""
+      ],
+      questions:[
+        {type:"detail", q:"新しい公園には桜の木がおよそ何本ありますか。", choices:["約15本","約30本","約50本","約100本"], ans:2, ev:2, ex:"\"about fifty cherry trees\" ― about は「約」、fifty は50です。"},
+        {type:"detail", q:"ボランティアはいつ公園を掃除しますか。", choices:["日曜日の朝","土曜日の朝","金曜日の夕方","毎朝"], ans:1, ev:6, ex:"\"Volunteers clean the park every Saturday morning.\" が答えです。"},
+        {type:"tf", q:"新しい公園は、駅の近くの古い公園より小さいです。", choices:["正しい","正しくない"], ans:1, ev:1, ex:"\"The park is bigger than the old one\" ― bigger（より大きい）が手がかりです。"},
+        {type:"tf", q:"開園イベントには多くの家族が来ました。", choices:["正しい","正しくない"], ans:0, ev:3, ex:"\"Many families came to the opening event.\" と書かれています。"},
+        {type:"main", q:"この記事の主な内容は何ですか。", choices:["サッカー大会の結果","町にできた新しい公園の紹介","駅前の古い公園の歴史","ボランティアの募集"], ans:1, ev:-1, ex:"公園の広さ・設備・イベント・今後の計画など、公園そのものの紹介が中心です。"},
+        {type:"infer", q:"市長（mayor）の言葉からわかる願いは何ですか。", choices:["公園をもっと大きくしたい","みんながくつろげる場所になってほしい","桜を全部切りたい","入園料を取りたい"], ans:1, ev:7, ex:"\"a place for everyone to relax\" ― relax は「くつろぐ」という意味です。"}
+      ]
+    },
+    {
+      grade:2, genre:"手紙", title:"Seasons in Canada",
+      sentences:[
+        "Dear Saki, thank you for your email.",
+        "You asked about the seasons in Canada, so let me tell you about them.",
+        "Winter here is very long and cold.",
+        "It often snows from November to April, and the temperature goes down to minus twenty degrees.",
+        "But children enjoy skiing and ice skating.",
+        "Summer is short but warm, and many people go camping near lakes.",
+        "My favorite season is fall because the maple leaves are beautiful.",
+        "I want to visit Japan in spring to see the cherry blossoms someday."
+      ],
+      questions:[
+        {type:"detail", q:"カナダでは、雪がよく降るのはいつからいつまでですか。", choices:["10月から3月","11月から4月","12月から2月","1年中"], ans:1, ev:3, ex:"\"It often snows from November to April\" が答えです。"},
+        {type:"detail", q:"筆者の一番好きな季節はいつですか。", choices:["春","夏","秋","冬"], ans:2, ev:6, ex:"\"My favorite season is fall\" ― fall はアメリカ英語で「秋」です。"},
+        {type:"tf", q:"カナダの夏は長くてとても暑いです。", choices:["正しい","正しくない"], ans:1, ev:5, ex:"\"Summer is short but warm\" ― 短くて暖かいのです。"},
+        {type:"tf", q:"カナダの冬は、気温がマイナス20度まで下がることがあります。", choices:["正しい","正しくない"], ans:0, ev:3, ex:"\"the temperature goes down to minus twenty degrees\" と書かれています。"},
+        {type:"main", q:"この手紙の主な目的は何ですか。", choices:["カナダの季節を紹介すること","日本旅行の相談をすること","スキーの道具を借りること","サキをカナダに招待すること"], ans:0, ev:1, ex:"\"You asked about the seasons in Canada, so let me tell you about them.\" が目的を示しています。"},
+        {type:"infer", q:"筆者が春に日本を訪れたいのはなぜですか。", choices:["スキーをしたいから","桜を見たいから","サキとキャンプをしたいから","紅葉を見たいから"], ans:1, ev:7, ex:"\"to see the cherry blossoms\" ― cherry blossoms は「桜の花」です。"}
+      ]
+    },
+    /* ---------- 中3 ---------- */
+    {
+      grade:3, genre:"人物伝", title:"The Young Inventor",
+      sentences:[
+        "When Yui was fifteen, she noticed that many plastic bottles were thrown away near her school.",
+        "She thought something had to be done about the problem.",
+        "For two years, she worked on a small machine that turns plastic bottles into thread.",
+        "The thread can be used to make bags and clothes.",
+        "At first, many people did not believe a student could succeed.",
+        "However, she never gave up, and her machine won a national science prize last year.",
+        "Now her idea is used by three companies in Japan.",
+        "Yui says, \"A small idea can change the world if you keep working on it.\""
+      ],
+      questions:[
+        {type:"detail", q:"ユイの機械はペットボトルを何に変えますか。", choices:["かばん","糸","燃料","新しいボトル"], ans:1, ev:2, ex:"\"a small machine that turns plastic bottles into thread\" ― thread は「糸」です。"},
+        {type:"detail", q:"ユイのアイデアは今、日本の何社で使われていますか。", choices:["2社","3社","5社","10社"], ans:1, ev:6, ex:"\"her idea is used by three companies in Japan\" が答えです。"},
+        {type:"tf", q:"ユイは人々に信じてもらえず、すぐにあきらめてしまいました。", choices:["正しい","正しくない"], ans:1, ev:5, ex:"\"she never gave up\" ― あきらめなかったことが書かれています。"},
+        {type:"tf", q:"ユイの機械は全国の科学賞を受賞しました。", choices:["正しい","正しくない"], ans:0, ev:5, ex:"\"her machine won a national science prize last year\" と書かれています。"},
+        {type:"main", q:"この文章が最も伝えたいことは何ですか。", choices:["ペットボトルは便利である","あきらめず努力すれば、小さなアイデアでも世界を変えられる","科学賞を取るのは難しい","高校生は忙しい"], ans:1, ev:7, ex:"最後のユイの言葉 \"A small idea can change the world if you keep working on it.\" が全体の主題です。"},
+        {type:"infer", q:"ユイが発明を始めたきっかけは何ですか。", choices:["科学賞がほしかったから","学校の近くに捨てられたペットボトルに気づいたから","先生に命令されたから","会社を作りたかったから"], ans:1, ev:0, ex:"第1文 \"she noticed that many plastic bottles were thrown away near her school\" がきっかけです。"}
+      ]
+    },
+    {
+      grade:3, genre:"説明文", title:"Plastic in the Ocean",
+      sentences:[
+        "Every year, millions of tons of plastic flow into the ocean.",
+        "Plastic does not disappear easily, so it stays in the water for hundreds of years.",
+        "Sea animals often mistake plastic bags for food and eat them.",
+        "As a result, many turtles and fish are in danger.",
+        "Some countries have already stopped giving free plastic bags in shops.",
+        "In Japan, shoppers have had to pay for plastic bags since 2020.",
+        "Scientists say that the problem will become more serious if we do nothing.",
+        "Using our own bags and bottles is a small step, but it is a step everyone can take today."
+      ],
+      questions:[
+        {type:"detail", q:"プラスチックは海の水の中でどれくらい残り続けますか。", choices:["数日","数週間","数年","何百年も"], ans:3, ev:1, ex:"\"it stays in the water for hundreds of years\" ― hundreds of years は「何百年も」です。"},
+        {type:"detail", q:"日本ではいつからレジ袋にお金を払わなければならなくなりましたか。", choices:["2015年","2018年","2020年","2023年"], ans:2, ev:5, ex:"\"shoppers have had to pay for plastic bags since 2020\" が答えです。"},
+        {type:"tf", q:"ウミガメや魚はプラスチックの影響をまったく受けていません。", choices:["正しい","正しくない"], ans:1, ev:3, ex:"\"many turtles and fish are in danger\" ― 危険な状態にあると書かれています。"},
+        {type:"tf", q:"プラスチックは海の中ですぐに消えてなくなります。", choices:["正しい","正しくない"], ans:1, ev:1, ex:"\"Plastic does not disappear easily\" ― 簡単には消えません。"},
+        {type:"main", q:"筆者が最も伝えたいことは何ですか。", choices:["海で泳ぐのは危険だ","一人ひとりが今日からできる行動をしよう","レジ袋は高すぎる","科学者は何もしていない"], ans:1, ev:7, ex:"最後の文 \"a step everyone can take today\" が筆者の主張のまとめです。"},
+        {type:"infer", q:"海の動物がプラスチック袋を食べてしまうのはなぜですか。", choices:["おいしいから","食べ物とまちがえるから","巣を作るため","遊ぶため"], ans:1, ev:2, ex:"\"mistake plastic bags for food\" ― mistake A for B は「AをBとまちがえる」です。"}
+      ]
+    },
+    {
+      grade:3, genre:"意見文", title:"Smartphones at School?",
+      sentences:[
+        "Our school is discussing whether students should be allowed to use smartphones at school.",
+        "Some students say smartphones are useful because they can look up words and check information quickly.",
+        "Others worry that students will play games during breaks and cannot concentrate on their studies.",
+        "A survey at our school showed that 60 percent of students use their phones for more than three hours a day.",
+        "In my opinion, smartphones should be allowed only for learning.",
+        "For example, they are helpful in English classes when students listen to native speakers' voices.",
+        "Rules are important, but learning how to use technology wisely is also important.",
+        "We should discuss this more and find rules that everyone can accept."
+      ],
+      questions:[
+        {type:"detail", q:"アンケートでは、何％の生徒が1日に3時間以上スマホを使っていますか。", choices:["30％","45％","60％","80％"], ans:2, ev:3, ex:"\"60 percent of students use their phones for more than three hours a day\" が答えです。"},
+        {type:"detail", q:"スマホが役立つ例として挙げられているのは何ですか。", choices:["休み時間のゲーム","英語の授業でネイティブの音声を聞くこと","友達との連絡","写真を撮ること"], ans:1, ev:5, ex:"\"helpful in English classes when students listen to native speakers' voices\" が例です。"},
+        {type:"tf", q:"筆者は、スマホを学校で自由に使ってよいと考えています。", choices:["正しい","正しくない"], ans:1, ev:4, ex:"\"smartphones should be allowed only for learning\" ― 学習のためだけに限るべきだという意見です。"},
+        {type:"tf", q:"アンケートでは、半分以上の生徒がスマホを1日3時間以上使っています。", choices:["正しい","正しくない"], ans:0, ev:3, ex:"60％は半分（50％）より多いので、正しい文です。"},
+        {type:"main", q:"筆者の意見として正しいものはどれですか。", choices:["スマホは学校に持ち込むべきでない","スマホは学習のためだけに許可すべきだ","スマホのルールは不要だ","スマホは休み時間に使うべきだ"], ans:1, ev:4, ex:"\"In my opinion, smartphones should be allowed only for learning.\" が筆者の意見です。"},
+        {type:"infer", q:"スマホ使用に反対する人たちが心配していることは何ですか。", choices:["電気代が高くなること","休み時間にゲームをして勉強に集中できなくなること","スマホが壊れること","充電場所が足りないこと"], ans:1, ev:2, ex:"\"students will play games during breaks and cannot concentrate on their studies\" が心配の内容です。"}
+      ]
+    }
+    ];
+
+    var TYPE_INFO = {
+      detail:{label:"情報ハンター", cls:""},
+      tf:{label:"真偽ジャッジ", cls:"tf"},
+      main:{label:"主旨キャッチ", cls:"main"},
+      infer:{label:"推測チャレンジ", cls:"infer"}
+    };
+    var MODE_TYPES = {
+      hunt:["detail"],
+      judge:["tf"],
+      catch:["main","infer"],
+      mix:["detail","tf","main","infer"]
+    };
+    var MIX_MAX = 10;
+
+    /* ================= STATE ================= */
+    var selGrade = 0;
+    var curMode = "mix";
+    var queue = [];        // [{p, q, review}]
+    var totalPlanned = 0;  // for progress bar
+    var answered = 0;      // questions resolved (first-time correct or finally answered)
+    var score = 0;
+    var combo = 0, maxCombo = 0;
+    var firstTry = 0, firstTotal = 0;  // first-attempt stats
+    var missed = [];       // questions missed at least once {q, ansText, title}
+    var missedKeys = {};
+    var startTime = 0;
+    var current = null;
+    var locked = false;
+
+    function $(id){ return document.getElementById(id); }
+    function shuffle(a){
+      for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+      return a;
+    }
+    function show(screen){
+      ["start","game","result"].forEach(function(s){
+        $("screen-"+s).classList.toggle("hidden", s!==screen);
+      });
+      window.scrollTo(0,0);
+    }
+
+    /* ================= START SCREEN ================= */
+    function countFor(mode, grade){
+      var types = MODE_TYPES[mode], n = 0;
+      PASSAGES.forEach(function(p){
+        if(grade!==0 && p.grade!==grade) return;
+        p.questions.forEach(function(q){ if(types.indexOf(q.type)>=0) n++; });
+      });
+      if(mode==="mix") n = Math.min(n, MIX_MAX);
+      return n;
+    }
+    function refreshCounts(){
+      ["hunt","judge","catch","mix"].forEach(function(m){
+        var el = document.querySelector('[data-qcount="'+m+'"]');
+        if(el) el.textContent = countFor(m, selGrade) + "問";
+      });
+    }
+    $("grade-row").addEventListener("click", function(e){
+      var btn = e.target.closest(".grade-btn");
+      if(!btn) return;
+      selGrade = parseInt(btn.getAttribute("data-grade"), 10);
+      document.querySelectorAll(".grade-btn").forEach(function(b){ b.classList.toggle("on", b===btn); });
+      refreshCounts();
+    });
+    document.querySelectorAll(".mode-card").forEach(function(card){
+      card.addEventListener("click", function(){ startGame(card.getAttribute("data-mode")); });
+    });
+    refreshCounts();
+
+    /* ================= GAME ================= */
+    function buildQueue(mode, grade){
+      var types = MODE_TYPES[mode];
+      var ps = PASSAGES.filter(function(p){ return grade===0 || p.grade===grade; });
+      shuffle(ps);
+      var items = [];
+      ps.forEach(function(p){
+        var qs = p.questions.filter(function(q){ return types.indexOf(q.type)>=0; });
+        shuffle(qs);
+        qs.forEach(function(q){ items.push({p:p, q:q, review:false}); });
+      });
+      if(mode==="mix" && items.length > MIX_MAX) items = items.slice(0, MIX_MAX);
+      return items;
+    }
+
+    function startGame(mode){
+      curMode = mode;
+      queue = buildQueue(mode, selGrade);
+      totalPlanned = queue.length;
+      answered = 0; score = 0; combo = 0; maxCombo = 0;
+      firstTry = 0; firstTotal = 0;
+      missed = []; missedKeys = {};
+      startTime = Date.now();
+      if(window.speechSynthesis) speechSynthesis.cancel();
+      show("game");
+      nextQuestion();
+    }
+
+    function updateHud(){
+      $("hud-score").textContent = score;
+      $("hud-combo").textContent = combo;
+      $("hud-combo-pill").style.visibility = combo >= 2 ? "visible" : "hidden";
+      $("hud-left").textContent = queue.length + (current ? 1 : 0);
+      var pct = totalPlanned ? Math.round(answered/totalPlanned*100) : 0;
+      $("progress-bar").style.width = Math.min(pct,100) + "%";
+    }
+
+    function nextQuestion(){
+      locked = false;
+      current = queue.shift() || null;
+      if(!current){ finishGame(); return; }
+      var p = current.p, q = current.q;
+      $("review-tag").classList.toggle("show", !!current.review);
+      $("p-genre").textContent = p.genre;
+      $("p-title").textContent = p.title;
+      $("p-grade").textContent = "中" + p.grade;
+      $("p-text").innerHTML = p.sentences.map(function(s,i){
+        return '<span class="s" data-i="'+i+'">' + s + "</span>";
+      }).join(" ");
+      var ti = TYPE_INFO[q.type];
+      var qt = $("q-type");
+      qt.textContent = ti.label;
+      qt.className = "qtype " + ti.cls;
+      $("q-text").textContent = q.q;
+      var box = $("choices");
+      box.innerHTML = "";
+      var order = shuffle(q.choices.map(function(_,i){ return i; }));
+      var letters = ["A","B","C","D"];
+      order.forEach(function(ci, pos){
+        var b = document.createElement("button");
+        b.className = "choice";
+        b.innerHTML = '<span class="mark">' + letters[pos] + "</span><span></span>";
+        b.querySelector("span:last-child").textContent = q.choices[ci];
+        b.addEventListener("click", function(){ answer(ci, b); });
+        box.appendChild(b);
+      });
+      $("feedback").className = "feedback";
+      updateHud();
+    }
+
+    function answer(ci, btn){
+      if(locked) return;
+      locked = true;
+      var q = current.q, p = current.p;
+      var correct = (ci === q.ans);
+      var btns = $("choices").querySelectorAll(".choice");
+      btns.forEach(function(b){ b.disabled = true; });
+      // mark correct button
+      btns.forEach(function(b){
+        var txt = b.querySelector("span:last-child").textContent;
+        if(txt === q.choices[q.ans]) b.classList.add("correct");
+      });
+      if(!correct) btn.classList.add("wrong");
+
+      if(!current.review){
+        firstTotal++;
+        if(correct) firstTry++;
+      }
+      if(correct){
+        combo++;
+        if(combo > maxCombo) maxCombo = combo;
+        var gain = 100 + Math.max(0, combo-1)*10;
+        score += gain;
+        $("fb-verdict").textContent = current.review ? "復習クリア！ +" + gain + "点" : "正解！ +" + gain + "点";
+        $("feedback").className = "feedback show ok";
+      } else {
+        combo = 0;
+        $("fb-verdict").textContent = "ざんねん… 正解は「" + q.choices[q.ans] + "」";
+        $("feedback").className = "feedback show ng";
+        var key = p.title + "|" + q.q;
+        if(!missedKeys[key]){
+          missedKeys[key] = true;
+          missed.push({title:p.title, q:q.q, ans:q.choices[q.ans]});
+        }
+        // re-insert 3 questions later
+        var insertAt = Math.min(3, queue.length);
+        queue.splice(insertAt, 0, {p:p, q:q, review:true});
+        totalPlanned++;
+      }
+      $("fb-explain").textContent = q.ex;
+      if(q.ev >= 0){
+        var sEl = $("p-text").querySelector('.s[data-i="'+q.ev+'"]');
+        if(sEl){
+          sEl.classList.add("hit");
+          $("fb-ev").textContent = "根拠は、本文で黄色く光っている文です。もう一度読んでみよう。";
+        }
+      } else {
+        $("fb-ev").textContent = "主旨の問題は、本文全体の流れから考えよう。";
+      }
+      answered += correct ? 1 : 0;
+      if(correct) updateProgressOnly();
+      updateHud();
+    }
+    function updateProgressOnly(){
+      var pct = totalPlanned ? Math.round(answered/totalPlanned*100) : 0;
+      $("progress-bar").style.width = Math.min(pct,100) + "%";
+    }
+
+    $("next-btn").addEventListener("click", function(){
+      if(window.speechSynthesis) speechSynthesis.cancel();
+      nextQuestion();
+    });
+    $("quit-btn").addEventListener("click", function(){
+      if(window.speechSynthesis) speechSynthesis.cancel();
+      show("start");
+    });
+    $("speak-btn").addEventListener("click", function(){
+      if(!current || !window.speechSynthesis) return;
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(current.p.sentences.join(" "));
+      u.lang = "en-US";
+      u.rate = 0.92;
+      speechSynthesis.speak(u);
+    });
+
+    /* ================= RESULT ================= */
+    function finishGame(){
+      current = null;
+      var rate = firstTotal ? Math.round(firstTry/firstTotal*100) : 0;
+      var stars = rate >= 90 ? 3 : (rate >= 70 ? 2 : (rate >= 40 ? 1 : 0));
+      var starHtml = "";
+      for(var i=0;i<3;i++) starHtml += '<span class="'+(i<stars?"":"off")+'">★</span>';
+      $("r-stars").innerHTML = starHtml;
+      $("r-title").textContent =
+        stars===3 ? "パーフェクトハンター！" :
+        stars===2 ? "ミッション完了！" :
+        stars===1 ? "よくがんばった！" : "ミッション完了！";
+      $("r-score").textContent = score;
+      $("r-correct").textContent = firstTry;
+      $("r-total").textContent = firstTotal;
+      $("r-rate").textContent = rate;
+      $("r-combo").textContent = maxCombo;
+      var sec = Math.floor((Date.now()-startTime)/1000);
+      $("r-time").textContent = Math.floor(sec/60) + ":" + ("0"+(sec%60)).slice(-2);
+      if(missed.length === 0){
+        $("miss-wrap").innerHTML = '<p class="perfect">全問正解！ まちがえた問題はありませんでした。</p>';
+      } else {
+        var html = "<h3>まちがえた問題（復習しよう）</h3>";
+        missed.forEach(function(m){
+          html += '<div class="miss-item"><span class="mq">[' + m.title + "] " + m.q + '</span><br>正解：<span class="ma"></span></div>';
+        });
+        $("miss-wrap").innerHTML = html;
+        var items = $("miss-list") ? null : null;
+        var nodes = $("miss-wrap").querySelectorAll(".miss-item .ma");
+        missed.forEach(function(m,i){ if(nodes[i]) nodes[i].textContent = m.ans; });
+      }
+      show("result");
+    }
+    $("retry-btn").addEventListener("click", function(){ startGame(curMode); });
+    $("home-btn").addEventListener("click", function(){ show("start"); });
+    </script>
+  </body>
+</html>

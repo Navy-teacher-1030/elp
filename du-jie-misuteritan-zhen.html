@@ -1,0 +1,1360 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>読解ミステリー探偵</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      * { box-sizing: border-box; }
+      :root{
+        --bg:#e9e6dd;
+        --bg-dot:#d8d3c4;
+        --ink:#20242e;
+        --ink-soft:#4c5261;
+        --card:#fffdf6;
+        --card-2:#f6f1e3;
+        --line:#cfc8b4;
+        --red:#b03327;
+        --red-soft:#f7e3df;
+        --amber:#c98f1b;
+        --amber-soft:#f7ecd2;
+        --green:#2e7d4f;
+        --green-soft:#e0efe4;
+        --navy:#232c3f;
+        --navy-ink:#f2ead2;
+        --shadow:0 2px 0 rgba(32,36,46,.16), 0 10px 24px rgba(32,36,46,.10);
+        --serif:'Source Serif 4', Georgia, 'Times New Roman', serif;
+        --mincho:'Shippori Mincho B1', 'Hiragino Mincho ProN', serif;
+        --gothic:'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', sans-serif;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#12151d;
+          --bg-dot:#1d2230;
+          --ink:#ece5d3;
+          --ink-soft:#a9adba;
+          --card:#1c212e;
+          --card-2:#232938;
+          --line:#39415a;
+          --red:#e0685c;
+          --red-soft:#3d2624;
+          --amber:#e0aa3e;
+          --amber-soft:#38301d;
+          --green:#6fc793;
+          --green-soft:#22392c;
+          --navy:#0d1017;
+          --navy-ink:#f2ead2;
+          --shadow:0 2px 0 rgba(0,0,0,.4), 0 10px 24px rgba(0,0,0,.35);
+        }
+      }
+      html{ -webkit-text-size-adjust:100%; }
+      body{
+        margin:0; color:var(--ink); font-family:var(--gothic);
+        background:var(--bg);
+        background-image:radial-gradient(var(--bg-dot) 1px, transparent 1.1px);
+        background-size:22px 22px;
+        line-height:1.65;
+      }
+      .wrap{ max-width:920px; margin:0 auto; padding:20px 16px 56px; }
+      /* ---------- lead ---------- */
+      .lead{
+        background:var(--navy); color:var(--navy-ink);
+        border-radius:6px; padding:22px 22px 18px; position:relative; overflow:hidden;
+        box-shadow:var(--shadow);
+      }
+      .lead::after{
+        content:""; position:absolute; right:-30px; top:-30px; width:150px; height:150px;
+        border:2px solid rgba(242,234,210,.16); border-radius:50%;
+      }
+      .lead::before{
+        content:""; position:absolute; right:8px; top:8px; width:86px; height:86px;
+        border:2px solid rgba(242,234,210,.12); border-radius:50%;
+      }
+      .lead h1{
+        font-family:var(--mincho); font-weight:800; font-size:clamp(24px,5.4vw,36px);
+        margin:0 0 6px; letter-spacing:.02em; position:relative; z-index:1;
+      }
+      .lead h1 .accent{ color:var(--amber); }
+      .lead p{ margin:0; font-size:14.5px; opacity:.92; position:relative; z-index:1; max-width:34em; }
+      .lead .en{ font-family:var(--serif); font-style:italic; opacity:.75; font-size:13.5px; margin-top:8px; }
+      /* ---------- notebook strip ---------- */
+      .notebook{
+        display:flex; flex-wrap:wrap; gap:8px 18px; align-items:center;
+        margin:14px 2px 0; font-size:13.5px; color:var(--ink-soft); font-weight:700;
+      }
+      .notebook b{ color:var(--ink); font-size:16px; }
+      .notebook .nb-item{ display:flex; align-items:center; gap:6px; }
+      .nb-dot{ width:9px; height:9px; border-radius:50%; background:var(--red); display:inline-block; }
+      .nb-dot.amber{ background:var(--amber); }
+      .nb-dot.green{ background:var(--green); }
+      /* ---------- grade selector ---------- */
+      .section-label{
+        font-family:var(--mincho); font-weight:800; font-size:17px; margin:26px 0 10px;
+        display:flex; align-items:center; gap:10px;
+      }
+      .section-label::after{ content:""; flex:1; border-top:2px dashed var(--line); }
+      .grades{ display:flex; gap:8px; flex-wrap:wrap; }
+      .grade-btn{
+        font-family:var(--gothic); font-weight:900; font-size:16px; cursor:pointer;
+        padding:8px 22px; border-radius:999px; border:2px solid var(--ink);
+        background:var(--card); color:var(--ink); min-height:44px;
+        transition:transform .08s ease, background .15s ease, color .15s ease;
+      }
+      .grade-btn small{ font-weight:700; font-size:11.5px; display:block; line-height:1.1; opacity:.75; }
+      .grade-btn[aria-pressed="true"]{ background:var(--ink); color:var(--card); }
+      .grade-btn:active{ transform:scale(.97); }
+      /* ---------- mode cards ---------- */
+      .modes{ display:grid; grid-template-columns:1fr; gap:12px; }
+      @media (min-width:640px){ .modes{ grid-template-columns:repeat(3,1fr); } }
+      .mode-card{
+        text-align:left; cursor:pointer; font-family:var(--gothic);
+        background:var(--card); border:2px solid var(--line); border-radius:8px;
+        padding:16px 16px 14px; box-shadow:var(--shadow); color:var(--ink);
+        display:flex; flex-direction:column; gap:6px; min-height:44px;
+        transition:border-color .15s ease, transform .08s ease;
+      }
+      .mode-card:active{ transform:scale(.985); }
+      .mode-card[aria-pressed="true"]{ border-color:var(--red); }
+      .mode-card .mc-top{ display:flex; align-items:center; gap:10px; }
+      .mode-card .mc-icon{
+        width:42px; height:42px; flex:none; border-radius:50%;
+        background:var(--red-soft); color:var(--red);
+        display:flex; align-items:center; justify-content:center;
+      }
+      .mode-card .mc-icon svg{ width:24px; height:24px; }
+      .mode-card h3{ font-family:var(--mincho); font-size:18px; font-weight:800; margin:0; }
+      .mode-card .mc-en{ font-family:var(--serif); font-style:italic; font-size:12.5px; color:var(--ink-soft); }
+      .mode-card p{ margin:2px 0 0; font-size:13.5px; color:var(--ink-soft); }
+      .mode-card .mc-count{ margin-top:auto; font-size:12.5px; font-weight:900; color:var(--red); }
+      /* ---------- generic panel / buttons ---------- */
+      .panel{
+        background:var(--card); border:2px solid var(--line); border-radius:8px;
+        box-shadow:var(--shadow); padding:18px; margin-top:14px;
+      }
+      .btn{
+        font-family:var(--gothic); font-weight:900; font-size:15.5px; cursor:pointer;
+        border-radius:6px; border:2px solid var(--ink); padding:9px 20px; min-height:46px;
+        background:var(--ink); color:var(--card);
+        transition:transform .08s ease, opacity .15s ease;
+      }
+      .btn:active{ transform:scale(.97); }
+      .btn.red{ background:var(--red); border-color:var(--red); color:#fff; }
+      .btn.ghost{ background:transparent; color:var(--ink); }
+      .btn.small{ font-size:13.5px; padding:6px 14px; min-height:40px; }
+      .btn:disabled{ opacity:.45; cursor:default; }
+      .btn-row{ display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+      .howto{ font-size:14px; color:var(--ink-soft); margin:0 0 6px; }
+      .howto b{ color:var(--ink); }
+      /* ---------- case list ---------- */
+      .case-list{ display:grid; grid-template-columns:1fr; gap:12px; margin-top:12px; }
+      @media (min-width:640px){ .case-list{ grid-template-columns:repeat(3,1fr); } }
+      .case-card{
+        text-align:left; cursor:pointer; font-family:var(--gothic); color:var(--ink);
+        background:var(--card-2); border:2px solid var(--line); border-radius:6px;
+        padding:14px; position:relative; min-height:44px;
+        transition:transform .08s ease, border-color .15s ease;
+      }
+      .case-card:active{ transform:scale(.98); }
+      .case-card:hover{ border-color:var(--amber); }
+      .case-card .cc-no{ font-size:11.5px; font-weight:900; letter-spacing:.14em; color:var(--red); }
+      .case-card h4{ font-family:var(--mincho); font-size:17.5px; margin:3px 0 2px; font-weight:800; }
+      .case-card .cc-en{ font-family:var(--serif); font-style:italic; font-size:13px; color:var(--ink-soft); }
+      .case-card .cc-meta{ margin-top:10px; display:flex; justify-content:space-between; align-items:center; font-size:12.5px; font-weight:700; color:var(--ink-soft); }
+      .stamp{
+        font-weight:900; font-size:12px; padding:2px 9px; border-radius:4px;
+        border:2px solid var(--green); color:var(--green); transform:rotate(-4deg);
+        letter-spacing:.08em;
+      }
+      .stamp.unsolved{ border-color:var(--line); color:var(--ink-soft); transform:none; }
+      /* ---------- case file (story) ---------- */
+      .file{
+        background:var(--card); border:2px solid var(--line); border-radius:4px;
+        box-shadow:var(--shadow); padding:24px 20px 18px; position:relative; margin-top:14px;
+      }
+      .file::before{
+        content:""; position:absolute; top:-13px; left:50%; transform:translateX(-50%) rotate(-2deg);
+        width:120px; height:24px; background:var(--amber-soft); opacity:.85;
+        border-left:1px dashed var(--line); border-right:1px dashed var(--line);
+      }
+      .file .f-head{ display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 12px; border-bottom:2px solid var(--ink); padding-bottom:8px; }
+      .file .f-no{ font-size:12px; font-weight:900; letter-spacing:.16em; color:var(--red); }
+      .file h2{ font-family:var(--mincho); font-size:clamp(21px,4.6vw,27px); font-weight:800; margin:0; }
+      .file .f-en{ font-family:var(--serif); font-style:italic; color:var(--ink-soft); font-size:14.5px; }
+      .story-text{ font-family:var(--serif); font-size:17.5px; line-height:1.85; margin-top:14px; }
+      .story-text p{ margin:0 0 12px; }
+      .story-text p:last-child{ margin-bottom:0; }
+      .speak-row{ display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+      .speak-btn{
+        display:inline-flex; align-items:center; gap:7px; cursor:pointer;
+        font-family:var(--gothic); font-weight:700; font-size:13px;
+        background:var(--card-2); color:var(--ink); border:2px solid var(--line);
+        border-radius:999px; padding:5px 14px; min-height:38px;
+      }
+      .speak-btn svg{ width:16px; height:16px; flex:none; }
+      .speak-btn:active{ transform:scale(.96); }
+      /* ---------- suspects ---------- */
+      .suspects{ display:grid; grid-template-columns:1fr; gap:10px; margin-top:12px; }
+      @media (min-width:640px){ .suspects{ grid-template-columns:repeat(3,1fr); } }
+      .suspect{
+        background:var(--card); border:2px solid var(--line); border-radius:8px; padding:14px;
+        font-family:var(--gothic); color:var(--ink); text-align:left; width:100%;
+      }
+      .suspect .s-name{ font-weight:900; font-size:16.5px; display:flex; align-items:center; gap:8px; }
+      .suspect .s-role{ font-size:12px; font-weight:700; color:var(--amber); letter-spacing:.04em; }
+      .suspect .s-said{ font-family:var(--serif); font-size:15px; line-height:1.6; margin-top:6px; color:var(--ink); }
+      .suspect .s-said::before{ content:"“"; color:var(--red); font-weight:700; }
+      .suspect .s-said::after{ content:"”"; color:var(--red); font-weight:700; }
+      button.suspect{ cursor:pointer; min-height:44px; transition:border-color .15s ease, transform .08s ease; }
+      button.suspect:hover{ border-color:var(--red); }
+      button.suspect:active{ transform:scale(.98); }
+      button.suspect.picked-wrong{ border-color:var(--red); background:var(--red-soft); animation:shake .35s ease; }
+      button.suspect.picked-right{ border-color:var(--green); background:var(--green-soft); }
+      .avatar{
+        width:34px; height:34px; flex:none; border-radius:50%; background:var(--navy); color:var(--navy-ink);
+        display:inline-flex; align-items:center; justify-content:center; font-family:var(--serif); font-weight:700; font-size:16px;
+      }
+      @keyframes shake{ 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+      /* ---------- question box ---------- */
+      .qbox{
+        background:var(--card); border:2px solid var(--ink); border-radius:8px;
+        box-shadow:var(--shadow); padding:18px; margin-top:16px;
+      }
+      .qbox .q-head{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; }
+      .q-progress{ font-size:12.5px; font-weight:900; letter-spacing:.1em; color:var(--ink-soft); }
+      .review-badge{
+        font-size:12px; font-weight:900; color:#fff; background:var(--amber);
+        border-radius:4px; padding:2px 9px; letter-spacing:.05em;
+      }
+      .q-text{ font-family:var(--serif); font-size:19px; font-weight:600; line-height:1.55; margin:10px 0 14px; }
+      .q-text .q-jp{ display:block; font-family:var(--gothic); font-size:13.5px; font-weight:700; color:var(--ink-soft); margin-top:4px; }
+      .choices{ display:grid; gap:9px; }
+      .choice{
+        font-family:var(--serif); font-size:16.5px; text-align:left; cursor:pointer;
+        background:var(--card-2); color:var(--ink); border:2px solid var(--line);
+        border-radius:6px; padding:11px 14px; min-height:48px; width:100%;
+        display:flex; gap:10px; align-items:flex-start;
+        transition:border-color .12s ease, background .12s ease;
+      }
+      .choice .c-key{
+        font-family:var(--gothic); font-weight:900; font-size:12.5px; flex:none;
+        width:24px; height:24px; border-radius:50%; border:2px solid var(--ink-soft); color:var(--ink-soft);
+        display:inline-flex; align-items:center; justify-content:center; margin-top:1px;
+      }
+      .choice:hover:not(:disabled){ border-color:var(--amber); }
+      .choice:disabled{ cursor:default; opacity:.85; }
+      .choice.correct{ border-color:var(--green); background:var(--green-soft); opacity:1; }
+      .choice.correct .c-key{ border-color:var(--green); color:var(--green); }
+      .choice.wrong{ border-color:var(--red); background:var(--red-soft); opacity:1; animation:shake .35s ease; }
+      .choice.wrong .c-key{ border-color:var(--red); color:var(--red); }
+      .feedback{ margin-top:14px; border-radius:6px; padding:12px 14px; font-size:14.5px; display:none; }
+      .feedback.show{ display:block; }
+      .feedback.ok{ background:var(--green-soft); border:2px solid var(--green); }
+      .feedback.ng{ background:var(--red-soft); border:2px solid var(--red); }
+      .feedback .fb-title{ font-weight:900; font-size:15.5px; margin-bottom:3px; }
+      .feedback .fb-en{ font-family:var(--serif); font-size:15px; }
+      .pbar{ height:10px; background:var(--card-2); border:2px solid var(--line); border-radius:99px; overflow:hidden; margin-top:14px; }
+      .pbar > div{ height:100%; background:var(--amber); width:0%; transition:width .4s ease; }
+      .score-chip{ font-weight:900; font-size:14px; }
+      .score-chip b{ color:var(--red); font-size:17px; }
+      /* ---------- statements (mode 2) ---------- */
+      .stmt{
+        font-family:var(--gothic); text-align:left; cursor:pointer; width:100%;
+        background:var(--card-2); border:2px solid var(--line); border-radius:8px;
+        padding:13px 15px; min-height:48px; color:var(--ink);
+        display:flex; gap:11px; align-items:flex-start;
+        transition:border-color .12s ease, background .12s ease;
+      }
+      .stmt:hover:not(:disabled){ border-color:var(--amber); }
+      .stmt:disabled{ cursor:default; }
+      .stmt .st-who{ font-weight:900; font-size:13px; color:var(--red); flex:none; padding-top:2px; min-width:52px; }
+      .stmt .st-text{ font-family:var(--serif); font-size:16.5px; line-height:1.55; }
+      .stmt.correct{ border-color:var(--green); background:var(--green-soft); }
+      .stmt.wrong{ border-color:var(--red); background:var(--red-soft); animation:shake .35s ease; }
+      /* ---------- ordering (mode 3) ---------- */
+      .placed-list{ display:grid; gap:8px; margin-top:6px; }
+      .placed-item{
+        display:flex; gap:11px; align-items:flex-start; background:var(--green-soft);
+        border:2px solid var(--green); border-radius:6px; padding:10px 13px;
+        font-family:var(--serif); font-size:16.5px; line-height:1.55;
+      }
+      .placed-item .p-num{
+        font-family:var(--gothic); font-weight:900; font-size:12.5px; flex:none;
+        width:24px; height:24px; border-radius:50%; background:var(--green); color:#fff;
+        display:inline-flex; align-items:center; justify-content:center; margin-top:1px;
+      }
+      .slot-empty{
+        border:2px dashed var(--line); border-radius:6px; padding:10px 13px;
+        color:var(--ink-soft); font-size:13.5px; font-weight:700;
+      }
+      .pool{ display:grid; gap:9px; margin-top:14px; }
+      .pool-item{
+        font-family:var(--serif); font-size:16.5px; line-height:1.55; text-align:left; cursor:pointer;
+        background:var(--card); color:var(--ink); border:2px solid var(--line); border-radius:6px;
+        padding:11px 14px; min-height:48px; width:100%;
+        transition:border-color .12s ease, transform .08s ease;
+      }
+      .pool-item:hover{ border-color:var(--amber); }
+      .pool-item:active{ transform:scale(.99); }
+      .pool-item.bad{ border-color:var(--red); background:var(--red-soft); animation:shake .35s ease; }
+      .mistake-note{ font-size:13.5px; font-weight:700; color:var(--ink-soft); }
+      .mistake-note b{ color:var(--red); }
+      .translation{
+        margin-top:14px; background:var(--card-2); border:2px dashed var(--line); border-radius:6px;
+        padding:12px 15px; font-size:14.5px; display:none;
+      }
+      .translation.show{ display:block; }
+      .translation .tr-title{ font-weight:900; font-size:13px; letter-spacing:.08em; color:var(--amber); margin-bottom:4px; }
+      /* ---------- result ---------- */
+      .result{
+        text-align:center; background:var(--navy); color:var(--navy-ink);
+        border-radius:8px; padding:30px 20px 26px; box-shadow:var(--shadow); margin-top:14px;
+      }
+      .result .r-case{ font-size:12.5px; font-weight:900; letter-spacing:.18em; color:var(--amber); }
+      .result .r-rank{ font-family:var(--mincho); font-weight:800; font-size:clamp(28px,6.4vw,40px); margin:8px 0 2px; }
+      .result .r-stars{ font-size:30px; letter-spacing:.18em; color:var(--amber); line-height:1.2; }
+      .result .r-stars .off{ color:rgba(242,234,210,.25); }
+      .result .r-score{ font-size:16px; font-weight:700; margin-top:6px; }
+      .result .r-score b{ font-size:24px; }
+      .result .r-lines{ text-align:left; max-width:430px; margin:16px auto 0; font-size:14.5px; display:grid; gap:6px; }
+      .result .r-lines div{ display:flex; justify-content:space-between; gap:14px; border-bottom:1px dashed rgba(242,234,210,.3); padding-bottom:5px; }
+      .result .btn{ background:var(--amber); border-color:var(--amber); color:#241a02; }
+      .result .btn.ghost{ background:transparent; color:var(--navy-ink); border-color:var(--navy-ink); }
+      .solution{
+        margin-top:14px; background:var(--amber-soft); border:2px solid var(--amber);
+        border-radius:8px; padding:15px 17px; font-size:15px; display:none;
+      }
+      .solution.show{ display:block; }
+      .solution .sol-title{ font-family:var(--mincho); font-weight:800; font-size:17px; margin-bottom:4px; }
+      .back-link{
+        display:inline-flex; align-items:center; gap:6px; cursor:pointer; background:none; border:none;
+        font-family:var(--gothic); font-weight:900; font-size:14px; color:var(--ink-soft);
+        padding:8px 4px; min-height:40px;
+      }
+      .back-link:hover{ color:var(--red); }
+      .deduce-note{ font-size:14.5px; font-weight:700; margin-top:14px; }
+      .hidden{ display:none !important; }
+      @media (prefers-reduced-motion: reduce){
+        *{ animation:none !important; transition:none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap" id="app"></div>
+    <script>
+    'use strict';
+    /* ==================== DATA ==================== */
+    var CASES = {
+      1: [
+        {
+          id:'g1-1', no:'CASE No.1', title:'消えたケーキ', titleEn:'The Missing Cake',
+          story:[
+            'It is Saturday afternoon. Yui makes a big chocolate cake in the kitchen. She puts the cake on the table and goes to her room to study.',
+            'Ten minutes later, Yui comes back to the kitchen. The cake is not on the table! Who took the cake?',
+            'Yui looks around the house. Ken\u2019s shoes are by the door. They are clean and dry. But in the garden, the grass is wet. It rained at two o\u2019clock.'
+          ],
+          suspects:[
+            { name:'Ken', role:'YUI\u2019S BROTHER', said:'I was in the garden. I played soccer with my friends.' },
+            { name:'Father', role:'YUI\u2019S FATHER', said:'I was in the living room. I read a book.' },
+            { name:'Grandmother', role:'YUI\u2019S GRANDMOTHER', said:'I was in my room. I slept.' }
+          ],
+          questions:[
+            { q:'Where did Yui put the cake?', choices:['On the table','In her room','In the garden'], answer:0,
+              explain:'ケーキはキッチンのテーブルの上に置かれていました。' },
+            { q:'What did Ken say?', choices:['He read a book in the living room.','He played soccer in the garden.','He slept in his room.'], answer:1,
+              explain:'ケンは「庭で友だちとサッカーをした」と言っています。' },
+            { q:'Why is Ken\u2019s story strange?', choices:['His shoes are clean, but the grass in the garden is wet.','He does not like soccer.','His friends were not in the garden.'], answer:0,
+              explain:'2時に雨が降って庭の芝生はぬれているのに、ケンの靴はきれいで乾いています。サッカーをした人の靴ではありません。' }
+          ],
+          culprit:0,
+          solution:'雨で庭の芝生がぬれていたのに、ケンの靴はきれいで乾いていました。「庭でサッカーをした」という証言はウソ。ケーキを持って行ったのはケンです。'
+        },
+        {
+          id:'g1-2', no:'CASE No.2', title:'消えた赤い傘', titleEn:'The Missing Red Umbrella',
+          story:[
+            'It is Monday morning. It is raining. Mr. Tanaka, an English teacher, puts his red umbrella near the classroom door.',
+            'At lunch time, it rains again. After lunch, Mr. Tanaka looks for his umbrella. It is not there!',
+            'Mr. Tanaka looks at Leo\u2019s desk. There is a new comic book on it. The school shop is closed today. The comic book shop is across the street \u2014 outside the school.'
+          ],
+          suspects:[
+            { name:'Aya', role:'STUDENT', said:'I was in the library. I read a storybook.' },
+            { name:'Leo', role:'STUDENT', said:'I was in the music room. I played the piano.' },
+            { name:'Mia', role:'STUDENT', said:'I was in the classroom. I studied math.' }
+          ],
+          questions:[
+            { q:'When did it rain?', choices:['In the morning and at lunch time','Only in the morning','Only at lunch time'], answer:0,
+              explain:'雨は朝と昼休みの2回降りました。' },
+            { q:'What is on Leo\u2019s desk?', choices:['A new comic book','A storybook','A math book'], answer:0,
+              explain:'レオの机の上には新しいマンガ本がありました。' },
+            { q:'Why is Leo\u2019s story strange?', choices:['The school shop is closed today, and the comic book shop is across the street.','Leo cannot play the piano.','The library was closed at lunch time.'], answer:0,
+              explain:'学校の売店は今日はお休み。新しいマンガは、通りの向かいにあるマンガ屋で買ったはずです。つまりレオは雨の中を外に出ています。' }
+          ],
+          culprit:1,
+          solution:'学校の売店は閉まっていたのに、レオの机には新しいマンガがありました。買えるのは通りの向かいの店だけ。雨の中を外に出るには傘が必要です。傘を使ったのはレオです。'
+        },
+        {
+          id:'g1-3', no:'CASE No.3', title:'消えた宿題', titleEn:'The Missing Homework',
+          story:[
+            'On Tuesday morning, Kenji puts his English homework notebook in the homework box. He says, \u201CI did my homework last night.\u201D',
+            'At lunch, Ms. Lee, the teacher, opens the box. Kenji\u2019s notebook is not in the box!',
+            'After school, Ms. Lee finds a notebook under her desk. It has small teeth marks on it. Near the desk, Moko, the school dog, is sleeping. There is a piece of paper on Moko\u2019s nose.'
+          ],
+          suspects:[
+            { name:'Nana', role:'STUDENT', said:'I put my notebook in the box at eight o\u2019clock.' },
+            { name:'Shun', role:'STUDENT', said:'I was in the gym this morning.' },
+            { name:'Moko', role:'SCHOOL DOG', said:'Woof!' }
+          ],
+          questions:[
+            { q:'Where did Kenji put his notebook?', choices:['In the homework box','Under the teacher\u2019s desk','In his school bag'], answer:0,
+              explain:'ケンジは宿題ボックスにノートを入れました。' },
+            { q:'What is on the notebook under the desk?', choices:['Small teeth marks','A red pen mark','Chocolate'], answer:0,
+              explain:'机の下で見つかったノートには、小さな歯の跡がついていました。' },
+            { q:'Who is sleeping near the desk?', choices:['Moko, the school dog','Nana','Shun'], answer:0,
+              explain:'机のそばで寝ていたのは、学校の犬のモコです。鼻には紙きれがついていました。' }
+          ],
+          culprit:2,
+          solution:'ノートについた小さな歯の跡と、モコの鼻の紙きれが証拠です。犯人は人ではなく、学校の犬モコでした。ケンジの宿題はモコがくわえて行ってしまったのです。'
+        }
+      ],
+      2: [
+        {
+          id:'g2-1', no:'CASE No.1', title:'赤い箱の秘密', titleEn:'The Secret of the Red Box',
+          story:[
+            'Last Friday, a very old picture book came to our school library. It was a present from a famous writer. Ms. Kato, the librarian, put the book in a box and locked the box in a glass case.',
+            'Ms. Kato and Mr. Ono, the janitor, packed the box together. They told no one the color of the box. It was their secret.',
+            'On Monday morning, the glass case was open and the book was gone. Three people were asked questions.'
+          ],
+          suspects:[
+            { name:'Mr. Ono', role:'JANITOR', said:'I cleaned the library on Saturday. The case was locked.' },
+            { name:'Riku', role:'LIBRARY HELPER', said:'I was busy with soccer practice all weekend. Anyway, I never opened that red box!' },
+            { name:'Ms. Kato', role:'LIBRARIAN', said:'I was at home on Sunday. I didn\u2019t come to school.' }
+          ],
+          questions:[
+            { q:'Who packed the box together?', choices:['Ms. Kato and Mr. Ono','Riku and Ms. Kato','The famous writer and Riku'], answer:0,
+              explain:'箱に本を入れたのは、司書の加藤先生と用務員の小野さんです。' },
+            { q:'What was the secret?', choices:['The color of the box','The name of the writer','The price of the book'], answer:0,
+              explain:'箱の色は、2人だけの秘密でした。誰にも教えていません。' },
+            { q:'Why is Riku\u2019s story strange?', choices:['He knew the box was red, but the color was a secret.','He played soccer on the weekend.','He does not like picture books.'], answer:0,
+              explain:'リクは「あの赤い箱」と言いました。でも箱の色を知っているのは、本を入れた2人だけのはずです。' }
+          ],
+          culprit:1,
+          solution:'箱の色は加藤先生と小野さんだけの秘密でした。それなのにリクは「赤い箱」と言ってしまいました。色を知っているのは、箱を開けた人だけ。犯人はリクです。'
+        },
+        {
+          id:'g2-2', no:'CASE No.2', title:'割れた窓ガラス', titleEn:'The Broken Window',
+          story:[
+            'On Monday morning, the science room window was broken. There was a lot of broken glass on the ground outside the room.',
+            'The science teacher, Mr. Ito, said, \u201CIf a ball hits the window from outside, the glass falls inside the room. This glass is outside. So the window was broken from inside the room.\u201D',
+            'Only three students were in the school building on Sunday. The guard wrote in his notebook: \u201C5:10 p.m. \u2014 a girl ran out of the science building.\u201D'
+          ],
+          suspects:[
+            { name:'Haru', role:'BASEBALL CLUB', said:'I played baseball on the ground all afternoon.' },
+            { name:'Yuna', role:'SCIENCE CLUB', said:'I did an experiment, but I left school at three o\u2019clock.' },
+            { name:'Mei', role:'ART CLUB', said:'I was in the art room. I painted a picture.' }
+          ],
+          questions:[
+            { q:'Where was the broken glass?', choices:['On the ground outside the room','Inside the science room','In the art room'], answer:0,
+              explain:'割れたガラスは理科室の外の地面に落ちていました。だから窓は内側から割れたことになります。' },
+            { q:'What did the guard write in his notebook?', choices:['A girl ran out of the science building at 5:10.','A boy broke the window at three o\u2019clock.','Three students left school at five o\u2019clock.'], answer:0,
+              explain:'警備員のメモには「5時10分、女の子が理科棟から走り出た」と書かれていました。' },
+            { q:'Why is Yuna\u2019s story strange?', choices:['She said she left at three, but a girl ran out of the science building at 5:10.','She does not like science experiments.','Her picture was not finished.'], answer:0,
+              explain:'ゆうなは「3時に帰った」と言いましたが、5時10分に理科棟から走り出た女の子が目撃されています。理科棟にいた女の子は、理科部のゆうなだけです。' }
+          ],
+          culprit:1,
+          solution:'ガラスが外に落ちていたので、窓は理科室の内側から割れました。そしてゆうなは「3時に帰った」と言いましたが、5時10分に理科棟から走り出る女の子が目撃されています。実験中に窓を割ってしまったのはゆうなです。'
+        },
+        {
+          id:'g2-3', no:'CASE No.3', title:'いじわるなメモ', titleEn:'The Mean Note',
+          story:[
+            'One morning, Aoi found a note on her desk. It said, \u201CYou are not my friend.\u201D Aoi was very sad and cried.',
+            'Ms. Sato, the teacher, found the note at 8:15 when she came into the classroom. The note was written in blue ink.',
+            'Ms. Sato looked at the students\u2019 hands. There was blue ink on Haru\u2019s right hand.'
+          ],
+          suspects:[
+            { name:'Haru', role:'STUDENT', said:'I didn\u2019t write it. I lost my pen yesterday, so I have no pen.' },
+            { name:'Mei', role:'STUDENT', said:'I was in the library before school.' },
+            { name:'Kaito', role:'STUDENT', said:'I came to school at 8:20. I don\u2019t know anything.' }
+          ],
+          questions:[
+            { q:'When did Ms. Sato find the note?', choices:['At 8:15','At 8:20','Yesterday'], answer:0,
+              explain:'佐藤先生がメモを見つけたのは8時15分です。' },
+            { q:'What color was the ink of the note?', choices:['Blue','Red','Black'], answer:0,
+              explain:'メモは青いインクで書かれていました。' },
+            { q:'Why is Haru\u2019s story strange?', choices:['He said he lost his pen, but blue ink was on his hand.','He came to school at 8:20.','He was in the library before school.'], answer:0,
+              explain:'ハルは「ペンをなくした」と言いましたが、右手には青いインクがついていました。ペンを持っていない人の手にインクはつきません。' }
+          ],
+          culprit:0,
+          solution:'ハルは「昨日ペンをなくした」と言いました。でも彼の右手には、メモと同じ青いインクがついていました。メモを書いたのはハルです。'
+        }
+      ],
+      3: [
+        {
+          id:'g3-1', no:'CASE No.1', title:'止まった電車', titleEn:'The Last Train That Never Came',
+          story:[
+            'During the school festival, our class collected money for children in other countries. The money box was kept in the staff room. On Friday, between 5:00 and 6:00 p.m., someone took the box.',
+            'That day, there was an accident on the train line. All trains were stopped from 4:30 to 6:00 p.m., and no trains ran during that time.',
+            'Three students were near the staff room that evening. The teacher asked them where they had been.'
+          ],
+          suspects:[
+            { name:'Ren', role:'STUDENT', said:'I left school at five and took the 5:10 train home.' },
+            { name:'Mio', role:'STUDENT', said:'I was at the convenience store near the station. I have a receipt for 5:45.' },
+            { name:'Saki', role:'STUDENT', said:'I was reading in the library until six. The librarian saw me there.' }
+          ],
+          questions:[
+            { q:'When was the money box taken?', choices:['Between 5:00 and 6:00 p.m.','In the morning','After 6:30 p.m.'], answer:0,
+              explain:'募金箱がなくなったのは、金曜日の午後5時から6時の間です。' },
+            { q:'What happened to the trains that day?', choices:['They were stopped from 4:30 to 6:00.','They ran as usual.','They were stopped only in the morning.'], answer:0,
+              explain:'事故のため、その日の電車は4時30分から6時まで全て止まっていました。' },
+            { q:'Why is Ren\u2019s story impossible?', choices:['No trains ran at 5:10 because of the accident.','The convenience store was closed that day.','The library closed at five o\u2019clock.'], answer:0,
+              explain:'レンは「5時10分の電車に乗った」と言いましたが、その時間は電車が1本も走っていませんでした。' }
+          ],
+          culprit:0,
+          solution:'その日は事故で4時30分から6時まで電車が全面運休でした。「5時10分の電車で帰った」というレンの証言はありえません。職員室のそばに残っていたレンが、募金箱を持って行ったのです。'
+        },
+        {
+          id:'g3-2', no:'CASE No.2', title:'にせメールの犯人', titleEn:'The Fake Email',
+          story:[
+            'On Wednesday afternoon, all the students in Class 2-1 got an email from Mr. Ito\u2019s computer. It said, \u201CTomorrow\u2019s English test is canceled. Enjoy your day!\u201D',
+            'But the test was not canceled. Mr. Ito said, \u201CI didn\u2019t send that email. It was sent at 3:42 p.m., while I was in a meeting.\u201D',
+            'It rained heavily that afternoon, so soccer practice and baseball practice were both canceled. Three students were in the classroom building at that time.'
+          ],
+          suspects:[
+            { name:'Kaito', role:'SOCCER CLUB', said:'I was at soccer practice until five.' },
+            { name:'Yuna', role:'STUDENT', said:'I was in the library. The librarian gave me a new book at 3:50.' },
+            { name:'Mei', role:'STUDENT', said:'I went home at 3:30. My mother was waiting for me.' }
+          ],
+          questions:[
+            { q:'When was the fake email sent?', choices:['At 3:42 p.m.','In the morning','At five o\u2019clock'], answer:0,
+              explain:'にせメールが送られたのは午後3時42分、伊藤先生が会議中でした。' },
+            { q:'Why were the practices canceled?', choices:['Because of the heavy rain','Because of the English test','Because the field was used by another school'], answer:0,
+              explain:'その日の午後は大雨で、サッカー部も野球部も練習は中止でした。' },
+            { q:'Why is Kaito\u2019s story strange?', choices:['Soccer practice was canceled, so he could not be at practice.','He does not like English tests.','The library was closed that afternoon.'], answer:0,
+              explain:'カイトは「5時までサッカーの練習だった」と言いましたが、その日の練習は雨で中止でした。' }
+          ],
+          culprit:0,
+          solution:'大雨のため、その日のサッカー部の練習は中止でした。「練習にいた」というカイトの証言はウソ。練習がなくなって教室棟に残っていたカイトが、先生のパソコンからにせメールを送ったのです。'
+        },
+        {
+          id:'g3-3', no:'CASE No.3', title:'ピアノの幽霊', titleEn:'The Piano Ghost',
+          story:[
+            'Every evening at 6:30, someone plays the piano in the music room. No one knows who it is. Students call the player \u201Cthe piano ghost.\u201D The song is always \u201CF\u00FCr Elise.\u201D',
+            'Last week, Daichi hurt his right hand in basketball practice. For three days after that, nobody heard the piano.',
+            'Ms. Aoki, the music teacher, leaves school at five every day. Mr. Sudo, the janitor, works until seven, but he says he cannot play the piano.'
+          ],
+          suspects:[
+            { name:'Ms. Aoki', role:'MUSIC TEACHER', said:'I go home at five. I practice the piano at home.' },
+            { name:'Daichi', role:'STUDENT', said:'I like music, but I can\u2019t play the piano well.' },
+            { name:'Mr. Sudo', role:'JANITOR', said:'I clean the music room at six. I never touch the piano.' }
+          ],
+          questions:[
+            { q:'What song does the \u201Cpiano ghost\u201D always play?', choices:['F\u00FCr Elise','A Japanese school song','A different song every day'], answer:0,
+              explain:'幽霊が弾くのはいつも「エリーゼのために」です。' },
+            { q:'What happened last week?', choices:['Daichi hurt his right hand, and the piano was silent for three days.','The music room was locked for three days.','Ms. Aoki stayed at school until seven.'], answer:0,
+              explain:'先週ダイチが右手をけがをして、その後の3日間、ピアノの音が聞こえませんでした。' },
+            { q:'Which is the most important clue?', choices:['The piano was not heard while Daichi\u2019s hand was hurt.','Mr. Sudo works until seven.','Ms. Aoki has a piano at home.'], answer:0,
+              explain:'ダイチがけがをしていた間だけピアノが止んだ、という事実が一番の手がかりです。' }
+          ],
+          culprit:1,
+          solution:'ダイチが右手をけがした3日間だけ、ピアノの音が聞こえませんでした。青木先生は5時に帰りますし、須藤さんはピアノが弾けません。幽霊の正体は、放課後にこっそり練習していたダイチです。'
+        }
+      ]
+    };
+
+    var LIES = {
+      1: [
+        { scene:'Tom has a red bicycle. He rides it to school every day. Today is Sunday. Tom is at home. He is reading a book.',
+          statements:[
+            { who:'WITNESS A', text:'Tom rides his bicycle to school on Sundays.', lie:true },
+            { who:'WITNESS B', text:'Tom\u2019s bicycle is red.', lie:false },
+            { who:'WITNESS C', text:'Tom is reading a book today.', lie:false }
+          ],
+          explain:'今日は日曜日。トムは家で本を読んでいます。「日曜日も自転車で学校に行く」は本文と合いません。' },
+        { scene:'Emma has two cats. Their names are Mimi and Coco. Mimi is black. Coco is white. They like fish.',
+          statements:[
+            { who:'WITNESS A', text:'Emma has three cats.', lie:true },
+            { who:'WITNESS B', text:'Coco is white.', lie:false },
+            { who:'WITNESS C', text:'The cats like fish.', lie:false }
+          ],
+          explain:'エマの猫はミミとココの2匹だけ。「3匹」はウソです。' },
+        { scene:'It is winter. Ken wears a blue coat. He plays in the snow with his sister. They make a big snowman.',
+          statements:[
+            { who:'WITNESS A', text:'Ken\u2019s coat is blue.', lie:false },
+            { who:'WITNESS B', text:'Ken plays in the snow with his brother.', lie:true },
+            { who:'WITNESS C', text:'They make a big snowman.', lie:false }
+          ],
+          explain:'ケンが雪で遊んでいるのは「妹（sister）」です。「兄・弟（brother）」と言った証言がウソです。' },
+        { scene:'Sara gets up at six. She eats bread and milk for breakfast. She goes to school by bus.',
+          statements:[
+            { who:'WITNESS A', text:'Sara goes to school by bus.', lie:false },
+            { who:'WITNESS B', text:'Sara eats rice for breakfast.', lie:true },
+            { who:'WITNESS C', text:'Sara gets up at six.', lie:false }
+          ],
+          explain:'サラの朝ごはんはパンとミルク。「ごはん（rice）」は本文に書かれていません。' }
+      ],
+      2: [
+        { scene:'Last summer, Yuki went to the mountains with her family. They stayed in a small hotel for two nights. On the second day, it rained, so they visited a museum.',
+          statements:[
+            { who:'WITNESS A', text:'Yuki\u2019s family stayed in the hotel for three nights.', lie:true },
+            { who:'WITNESS B', text:'It rained on the second day.', lie:false },
+            { who:'WITNESS C', text:'They visited a museum.', lie:false }
+          ],
+          explain:'ホテルに泊まったのは「2泊（two nights）」。「3泊」はウソです。数字の読み取りがポイントです。' },
+        { scene:'Mr. Brown teaches science. Yesterday, his class made a volcano in the science room. The students were excited because the volcano \u201Cerupted\u201D with red water.',
+          statements:[
+            { who:'WITNESS A', text:'The class made a volcano in the gym.', lie:true },
+            { who:'WITNESS B', text:'Mr. Brown teaches science.', lie:false },
+            { who:'WITNESS C', text:'The students were excited.', lie:false }
+          ],
+          explain:'火山を作ったのは「理科室（science room）」。「体育館（gym）」と言った証言がウソです。' },
+        { scene:'Hiro saves money every week. He wants to buy a guitar. The guitar costs 30,000 yen. He has 18,000 yen now.',
+          statements:[
+            { who:'WITNESS A', text:'Hiro has enough money to buy the guitar now.', lie:true },
+            { who:'WITNESS B', text:'Hiro saves money every week.', lie:false },
+            { who:'WITNESS C', text:'The guitar costs 30,000 yen.', lie:false }
+          ],
+          explain:'ギターは30,000円、ヒロのお金は18,000円。まだ買えません。「買える」はウソです。' },
+        { scene:'The library opens at nine and closes at six. On Mondays, it is closed. Today is Monday, so Aya studies at home.',
+          statements:[
+            { who:'WITNESS A', text:'The library is open today.', lie:true },
+            { who:'WITNESS B', text:'The library closes at six.', lie:false },
+            { who:'WITNESS C', text:'Aya studies at home today.', lie:false }
+          ],
+          explain:'今日は月曜日で、図書館はお休みです。「今日は開いている」はウソです。' }
+      ],
+      3: [
+        { scene:'The concert had been planned for months. However, because the hall was being repaired, it was moved to the gym. About two hundred people came, and the choir sang five songs.',
+          statements:[
+            { who:'WITNESS A', text:'The concert was held in the hall as planned.', lie:true },
+            { who:'WITNESS B', text:'About two hundred people came to the concert.', lie:false },
+            { who:'WITNESS C', text:'The choir sang five songs.', lie:false }
+          ],
+          explain:'ホールは修理中だったので、コンサートは体育館に変更されました。「ホールで行われた」は本文と矛盾します。' },
+        { scene:'Although Kenji had practiced the piano every day, he was nervous before the contest. His teacher told him that making mistakes was not a problem. In the end, he won second prize.',
+          statements:[
+            { who:'WITNESS A', text:'Kenji won first prize in the contest.', lie:true },
+            { who:'WITNESS B', text:'Kenji practiced the piano every day.', lie:false },
+            { who:'WITNESS C', text:'Kenji\u2019s teacher encouraged him before the contest.', lie:false }
+          ],
+          explain:'ケンジが取ったのは「2位（second prize）」。「1位」はウソです。' },
+        { scene:'The new bridge, which was built last year, is used by many students. Before it was built, they had to take a bus to school. Now most of them walk or ride bicycles.',
+          statements:[
+            { who:'WITNESS A', text:'Students had to take a bus before the bridge was built.', lie:false },
+            { who:'WITNESS B', text:'Most students still take the bus to school.', lie:true },
+            { who:'WITNESS C', text:'The bridge was built last year.', lie:false }
+          ],
+          explain:'今はほとんどの生徒が歩くか自転車です。「今もバス通学がほとんど」は本文と合いません。' },
+        { scene:'If it rains tomorrow, the baseball game will be played on Sunday instead. The players have trained hard for this game, which is the final of the tournament.',
+          statements:[
+            { who:'WITNESS A', text:'The game will be canceled if it rains tomorrow.', lie:true },
+            { who:'WITNESS B', text:'The players have trained hard for the game.', lie:false },
+            { who:'WITNESS C', text:'The game is the final of the tournament.', lie:false }
+          ],
+          explain:'雨なら中止ではなく、日曜日に延期されます。「中止になる（canceled）」はウソです。言い換えに注意しましょう。' }
+      ]
+    };
+
+    var STORIES = {
+      1: [
+        { id:'s1-1', title:'雨の日の傘', titleEn:'One Umbrella',
+          sentences:[
+            'One morning, Ana looked out the window.',
+            'It was raining hard.',
+            'She took her umbrella and went to school.',
+            'At school, her friend Ben had no umbrella.',
+            'After school, Ana and Ben walked home together under one umbrella.'
+          ],
+          jp:'ある朝、アナが窓の外を見ると、雨が強く降っていました。アナは傘を持って学校へ行きました。学校では、友だちのベンが傘を持っていませんでした。放課後、2人は1本の傘に入って一緒に帰りました。' },
+        { id:'s1-2', title:'小さな種', titleEn:'The Little Seed',
+          sentences:[
+            'Sam put a small seed in the garden.',
+            'He gave it water every day.',
+            'One week later, a green leaf came out.',
+            'In summer, the plant was tall.',
+            'Big red tomatoes grew on it.'
+          ],
+          jp:'サムは庭に小さな種をまきました。毎日水をあげると、1週間後に緑の葉が出てきました。夏になると植物は大きくなり、大きな赤いトマトがなりました。' },
+        { id:'s1-3', title:'まいごの犬', titleEn:'The Lost Dog',
+          sentences:[
+            'One day, Mia\u2019s dog ran away.',
+            'She looked for him in the park.',
+            'She asked a police officer for help.',
+            'The officer found the dog near the river.',
+            'Mia was happy and said thank you.'
+          ],
+          jp:'ある日、ミアの犬が逃げてしまいました。ミアは公園で犬を探し、おまわりさんに助けを求めました。おまわりさんは川の近くで犬を見つけ、ミアは喜んでお礼を言いました。' }
+      ],
+      2: [
+        { id:'s2-1', title:'動物園への旅', titleEn:'A Trip to the Zoo',
+          sentences:[
+            'Our class went to the zoo by bus last Friday.',
+            'First, we saw the pandas and took many photos.',
+            'Then we had lunch near the elephants.',
+            'In the afternoon, it began to rain, so we went into the aquarium.',
+            'We came back to school at four, tired but happy.'
+          ],
+          jp:'先週の金曜日、私たちのクラスはバスで動物園に行きました。まずパンダを見て写真をたくさん撮り、ゾウの近くで昼ごはんを食べました。午後は雨が降り出したので水族館に入り、4時に疲れたけれど楽しく学校へ戻りました。' },
+        { id:'s2-2', title:'おばあちゃんの手紙', titleEn:'A Letter from Grandma',
+          sentences:[
+            'Yuto got a letter from his grandmother in Hokkaido.',
+            'She wrote about the snow festival.',
+            'Yuto decided to write back that night.',
+            'He drew a picture of his school and put it in the envelope.',
+            'The next morning, he posted the letter at the post office.'
+          ],
+          jp:'ユウトは北海道のおばあちゃんから手紙をもらいました。手紙には雪まつりのことが書かれていました。ユウトはその夜に返事を書くことにし、学校の絵を描いて封筒に入れ、次の朝、郵便局で手紙を出しました。' },
+        { id:'s2-3', title:'はじめてのゴール', titleEn:'His First Goal',
+          sentences:[
+            'Ren joined the soccer team in April.',
+            'At first, he couldn\u2019t kick the ball well.',
+            'He practiced with his older brother every evening.',
+            'In October, he scored his first goal in a game.',
+            'His teammates ran to him and cheered.'
+          ],
+          jp:'レンは4月にサッカーチームに入りました。最初はうまくボールを蹴れませんでしたが、毎晩お兄さんと練習しました。10月、試合ではじめてゴールを決めると、チームメイトが駆け寄って喜びました。' }
+      ],
+      3: [
+        { id:'s3-1', title:'留学生ルーカス', titleEn:'The Exchange Student',
+          sentences:[
+            'A new student named Lucas came to our school from Australia in September.',
+            'At first, he couldn\u2019t speak Japanese well, so he felt lonely.',
+            'One day, I invited him to join our basketball practice.',
+            'We became friends, and his Japanese improved quickly.',
+            'When he left in March, he gave a speech in Japanese at the farewell party.'
+          ],
+          jp:'9月、オーストラリアからルーカスという新しい生徒が来ました。最初は日本語がうまく話せず寂しそうでしたが、ある日私がバスケットボールの練習に誘い、2人は友だちになりました。彼の日本語はぐんぐん上達し、3月に帰国する時はお別れ会で日本語のスピーチをしました。' },
+        { id:'s3-2', title:'校庭の桜の木', titleEn:'The Old Cherry Tree',
+          sentences:[
+            'There was an old cherry tree in our schoolyard.',
+            'Last winter, a strong typhoon damaged it badly.',
+            'Many students asked the teachers to save the tree.',
+            'The town sent experts, and they treated the tree carefully.',
+            'This spring, beautiful flowers bloomed on it again.'
+          ],
+          jp:'校庭には古い桜の木がありました。去年の冬、強い台風で大きな被害を受けましたが、多くの生徒が先生たちに木を助けてほしいと頼みました。町が専門家を派遣して丁寧に治療し、この春、木は再び美しい花を咲かせました。' },
+        { id:'s3-3', title:'マラソンへの挑戦', titleEn:'Her First Marathon',
+          sentences:[
+            'Mika had never run a long distance before she entered the marathon.',
+            'She trained for six months with her coach.',
+            'On the race day, it was cold and windy.',
+            'Although she wanted to stop at 30 kilometers, she kept running.',
+            'She finished the race, and her family was waiting at the goal with flowers.'
+          ],
+          jp:'ミカはマラソンに申し込むまで、長距離を走ったことがありませんでした。コーチと6か月間トレーニングし、レース当日は寒くて風が強い日でした。30キロ地点でやめたくなりましたが走り続け、ゴールでは花束を持った家族が待っていました。' }
+      ]
+    };
+
+    /* ==================== STATE ==================== */
+    var app = document.getElementById('app');
+    var state = {
+      grade: 1,
+      mode: 'case',
+      totalPoints: 0,
+      solvedCases: {},   /* caseId -> true */
+      doneStories: {},   /* storyId -> true */
+      lieCleared: {}     /* grade -> true */
+    };
+
+    /* ==================== HELPERS ==================== */
+    function esc(s){
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function shuffle(a){
+      var r = a.slice();
+      for (var i = r.length - 1; i > 0; i--){
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = r[i]; r[i] = r[j]; r[j] = t;
+      }
+      return r;
+    }
+    function speak(text){
+      try {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-US';
+        u.rate = 0.92;
+        window.speechSynthesis.speak(u);
+      } catch (e) { /* audio is optional */ }
+    }
+    var ICON_SPEAK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>';
+    var ICON_MAG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>';
+    var ICON_BUBBLE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M12 7v5"/><circle cx="12" cy="15.5" r="0.5" fill="currentColor"/></svg>';
+    var ICON_ORDER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10"/><path d="M4 12h13"/><path d="M4 18h7"/><path d="M18 15l3 3-3 3"/><path d="M21 18h-6"/></svg>';
+
+    function rankFor(pct){
+      if (pct >= 90) return '伝説の名探偵';
+      if (pct >= 70) return '名探偵';
+      if (pct >= 45) return '探偵';
+      return '見習い探偵';
+    }
+    function starsFor(pct){
+      if (pct >= 95) return 3;
+      if (pct >= 75) return 2;
+      if (pct >= 50) return 1;
+      return 0;
+    }
+    function starHtml(n){
+      var s = '';
+      for (var i = 0; i < 3; i++) s += '<span class="' + (i < n ? '' : 'off') + '">★</span>';
+      return s;
+    }
+
+    /* ==================== HOME ==================== */
+    function notebookHtml(){
+      var solved = Object.keys(state.solvedCases).length;
+      var stories = Object.keys(state.doneStories).length;
+      var lies = Object.keys(state.lieCleared).length;
+      return '<div class="notebook" aria-label="探偵手帳">'
+        + '<span class="nb-item"><span class="nb-dot"></span>解決した事件 <b>' + solved + ' / 9</b></span>'
+        + '<span class="nb-item"><span class="nb-dot amber"></span>並べ替えた物語 <b>' + stories + ' / 9</b></span>'
+        + '<span class="nb-item"><span class="nb-dot green"></span>ウソ発見クリア <b>' + lies + ' / 3</b> 学年</span>'
+        + '<span class="nb-item">探偵ポイント <b>' + state.totalPoints + ' pt</b></span>'
+        + '</div>';
+    }
+
+    function renderHome(){
+      var g = state.grade;
+      var html = '';
+      html += '<div class="lead">'
+        + '<h1>読解<span class="accent">ミステリー</span>探偵</h1>'
+        + '<p>英語の文章の中に、犯人を見つける手がかりが隠れている。事件を読み解き、証言のウソを見破り、物語を正しい順番に戻そう。名探偵への道は「よく読むこと」から始まる。</p>'
+        + '<p class="en">Read carefully. The clues are in the text.</p>'
+        + '</div>';
+      html += notebookHtml();
+
+      html += '<div class="section-label">学年を選ぶ</div>';
+      html += '<div class="grades" role="group" aria-label="学年">';
+      [1,2,3].forEach(function(n){
+        html += '<button type="button" class="grade-btn" data-grade="' + n + '" aria-pressed="' + (g === n) + '">中' + n + '<small>Grade ' + n + '</small></button>';
+      });
+      html += '</div>';
+
+      html += '<div class="section-label">捜査の種類を選ぶ</div>';
+      html += '<div class="modes">';
+      html += modeCard('case', ICON_MAG, '事件ファイル', 'Mystery Cases', '短い事件ストーリーを読んで質問に答え、最後に犯人を推理する本格ミステリー。', '中' + g + '：' + CASES[g].length + '件の事件');
+      html += modeCard('lie', ICON_BUBBLE, '証言のウソ発見', 'Spot the Lie', '場面文と3人の証言を読み比べ、本文と合わない「ウソの証言」を1つ見つける。', '中' + g + '：' + LIES[g].length + '問に挑戦');
+      html += modeCard('order', ICON_ORDER, '物語並べ替え', 'Story Order', 'バラバラになった5つの文を、物語の流れに合う順番に並べ替える。', '中' + g + '：' + STORIES[g].length + 'つの物語');
+      html += '</div>';
+
+      html += '<div id="setup"></div>';
+      app.innerHTML = html;
+
+      Array.prototype.forEach.call(app.querySelectorAll('.grade-btn'), function(b){
+        b.addEventListener('click', function(){
+          state.grade = parseInt(b.getAttribute('data-grade'), 10);
+          renderHome();
+        });
+      });
+      Array.prototype.forEach.call(app.querySelectorAll('.mode-card'), function(b){
+        b.addEventListener('click', function(){
+          state.mode = b.getAttribute('data-mode');
+          renderSetup();
+          var s = document.getElementById('setup');
+          if (s) s.scrollIntoView({ behavior:'smooth', block:'start' });
+        });
+      });
+      renderSetup();
+    }
+
+    function modeCard(mode, icon, title, en, desc, count){
+      return '<button type="button" class="mode-card" data-mode="' + mode + '" aria-pressed="' + (state.mode === mode) + '">'
+        + '<span class="mc-top"><span class="mc-icon">' + icon + '</span><span><h3>' + title + '</h3><span class="mc-en">' + en + '</span></span></span>'
+        + '<p>' + desc + '</p>'
+        + '<span class="mc-count">' + count + '</span>'
+        + '</button>';
+    }
+
+    function renderSetup(){
+      Array.prototype.forEach.call(app.querySelectorAll('.mode-card'), function(b){
+        b.setAttribute('aria-pressed', b.getAttribute('data-mode') === state.mode ? 'true' : 'false');
+      });
+      var box = document.getElementById('setup');
+      if (!box) return;
+      var g = state.grade;
+      var html = '';
+      if (state.mode === 'case'){
+        html += '<div class="panel"><p class="howto"><b>遊び方：</b>事件ファイルを開き、ストーリーと容疑者の証言をよく読もう。手がかりは必ず文章の中にある。質問に全て答えたら、犯人を指名できる。間違えた問題は <b>↻ 復習問題</b> として3問後に再登場するよ。</p></div>';
+        html += '<div class="case-list">';
+        CASES[g].forEach(function(c, i){
+          var solved = !!state.solvedCases[c.id];
+          html += '<button type="button" class="case-card" data-case="' + i + '">'
+            + '<span class="cc-no">' + c.no + ' ・ 中' + g + '</span>'
+            + '<h4>' + esc(c.title) + '</h4>'
+            + '<span class="cc-en">' + esc(c.titleEn) + '</span>'
+            + '<span class="cc-meta"><span>質問' + c.questions.length + '問＋犯人当て</span>'
+            + '<span class="stamp' + (solved ? '' : ' unsolved') + '">' + (solved ? '解決済' : '未解決') + '</span></span>'
+            + '</button>';
+        });
+        html += '</div>';
+        box.innerHTML = html;
+        Array.prototype.forEach.call(box.querySelectorAll('.case-card'), function(b){
+          b.addEventListener('click', function(){ startCase(parseInt(b.getAttribute('data-case'), 10)); });
+        });
+      } else if (state.mode === 'lie'){
+        var cleared = !!state.lieCleared[g];
+        html += '<div class="panel">'
+          + '<p class="howto"><b>遊び方：</b>まず場面文（Scene）をよく読む。次に3人の証言の中から、本文の内容と合わない「ウソ」を1つ選ぼう。全' + LIES[g].length + '問に挑戦。間違えた問題は <b>↻ 復習問題</b> として3問後に再登場するよ。</p>'
+          + (cleared ? '<p class="howto"><b>中' + g + 'はクリア済み。</b>もう一度挑戦して探偵ポイントを増やそう。</p>' : '')
+          + '<div class="btn-row"><button type="button" class="btn red" id="lie-start">捜査開始（全' + LIES[g].length + '問）</button></div>'
+          + '</div>';
+        box.innerHTML = html;
+        document.getElementById('lie-start').addEventListener('click', startLie);
+      } else {
+        html += '<div class="panel"><p class="howto"><b>遊び方：</b>物語の5つの文がバラバラになっている。正しいと思う順番にタップして並べ替えよう。つなぎ言葉（First, Then, One day…）と内容の流れがヒント。完成したら日本語訳で意味を確認できるよ。</p></div>';
+        html += '<div class="case-list">';
+        STORIES[g].forEach(function(s, i){
+          var done = !!state.doneStories[s.id];
+          html += '<button type="button" class="case-card" data-story="' + i + '">'
+            + '<span class="cc-no">STORY ' + (i + 1) + ' ・ 中' + g + '</span>'
+            + '<h4>' + esc(s.title) + '</h4>'
+            + '<span class="cc-en">' + esc(s.titleEn) + '</span>'
+            + '<span class="cc-meta"><span>' + s.sentences.length + '文の並べ替え</span>'
+            + '<span class="stamp' + (done ? '' : ' unsolved') + '">' + (done ? '完成済' : '未完成') + '</span></span>'
+            + '</button>';
+        });
+        html += '</div>';
+        box.innerHTML = html;
+        Array.prototype.forEach.call(box.querySelectorAll('.case-card'), function(b){
+          b.addEventListener('click', function(){ startOrder(parseInt(b.getAttribute('data-story'), 10)); });
+        });
+      }
+    }
+
+    function backButtonHtml(){
+      return '<button type="button" class="back-link" id="back-home">← 探偵事務所に戻る</button>';
+    }
+    function bindBack(){
+      var b = document.getElementById('back-home');
+      if (b) b.addEventListener('click', renderHome);
+    }
+    function speakRowHtml(texts, label){
+      return '<div class="speak-row"><button type="button" class="speak-btn" data-speak="' + esc(texts.join(' ')) + '">' + ICON_SPEAK + (label || '読み上げ') + '</button></div>';
+    }
+    function bindSpeak(scope){
+      Array.prototype.forEach.call(scope.querySelectorAll('[data-speak]'), function(b){
+        b.addEventListener('click', function(){ speak(b.getAttribute('data-speak')); });
+      });
+    }
+
+    /* ==================== RESULT ==================== */
+    function showResult(opt){
+      var pct = opt.max > 0 ? Math.round(opt.score / opt.max * 100) : 0;
+      state.totalPoints += opt.score;
+      var html = backButtonHtml();
+      html += '<div class="result">'
+        + '<div class="r-case">' + esc(opt.caseLabel) + '</div>'
+        + '<div class="r-rank">' + rankFor(pct) + '</div>'
+        + '<div class="r-stars">' + starHtml(starsFor(pct)) + '</div>'
+        + '<div class="r-score">スコア <b>' + opt.score + '</b> / ' + opt.max + ' pt（' + pct + '%）</div>';
+      if (opt.lines && opt.lines.length){
+        html += '<div class="r-lines">';
+        opt.lines.forEach(function(l){ html += '<div><span>' + esc(l[0]) + '</span><b>' + esc(l[1]) + '</b></div>'; });
+        html += '</div>';
+      }
+      html += '<div class="btn-row" style="justify-content:center;">'
+        + (opt.retryLabel ? '<button type="button" class="btn" id="res-retry">' + esc(opt.retryLabel) + '</button>' : '')
+        + '<button type="button" class="btn ghost" id="res-home">探偵事務所に戻る</button>'
+        + '</div></div>';
+      if (opt.afterHtml) html += opt.afterHtml;
+      app.innerHTML = html;
+      bindBack();
+      document.getElementById('res-home').addEventListener('click', renderHome);
+      if (opt.retryLabel && opt.onRetry){
+        document.getElementById('res-retry').addEventListener('click', opt.onRetry);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ==================== MODE 1: CASES ==================== */
+    var caseRun = null;
+
+    function suspectsHtml(c, asButtons){
+      var html = '<div class="section-label">容疑者の証言</div><div class="suspects">';
+      c.suspects.forEach(function(s, i){
+        var inner = '<span class="s-name"><span class="avatar">' + esc(s.name.charAt(0)) + '</span>' + esc(s.name) + '</span>'
+          + '<span class="s-role">' + esc(s.role) + '</span>'
+          + '<p class="s-said">' + esc(s.said) + '</p>';
+        if (asButtons){
+          html += '<button type="button" class="suspect" data-suspect="' + i + '">' + inner + '</button>';
+        } else {
+          html += '<div class="suspect">' + inner + '</div>';
+        }
+      });
+      html += '</div>';
+      return html;
+    }
+
+    function startCase(idx){
+      var c = CASES[state.grade][idx];
+      caseRun = {
+        data: c, idx: idx, phase: 'quiz',
+        queue: c.questions.map(function(_, i){ return { qi: i, review: false }; }),
+        pos: 0, score: 0, max: c.questions.length * 10 + 30,
+        firstTryOk: 0, reviewOk: 0, culpritTries: 0, answered: false
+      };
+      renderCase();
+    }
+
+    function renderCase(){
+      var r = caseRun, c = r.data;
+      var html = backButtonHtml();
+      html += '<div class="file">'
+        + '<div class="f-head"><span class="f-no">' + c.no + ' ・ 中' + state.grade + '</span><h2>' + esc(c.title) + '</h2><span class="f-en">' + esc(c.titleEn) + '</span></div>'
+        + '<div class="story-text">' + c.story.map(function(p){ return '<p>' + esc(p) + '</p>'; }).join('') + '</div>'
+        + speakRowHtml(c.story, 'ストーリーを読み上げ')
+        + '</div>';
+      html += suspectsHtml(c, r.phase === 'deduce');
+      html += '<div id="play-area"></div>';
+      app.innerHTML = html;
+      bindBack();
+      bindSpeak(app);
+      window.scrollTo({ top: 0 });
+      if (r.phase === 'quiz') renderCaseQuestion();
+      else if (r.phase === 'deduce') renderDeduce();
+    }
+
+    function renderCaseQuestion(){
+      var r = caseRun, c = r.data;
+      var area = document.getElementById('play-area');
+      if (r.pos >= r.queue.length){ r.phase = 'deduce'; renderCase(); return; }
+      var item = r.queue[r.pos];
+      var q = c.questions[item.qi];
+      var order = shuffle(q.choices.map(function(_, i){ return i; }));
+      r.currentOrder = order;
+      r.answered = false;
+      var total = c.questions.length;
+      var doneCount = r.firstTryOk + r.reviewOk;
+      var html = '<div class="qbox">'
+        + '<div class="q-head"><span class="q-progress">QUESTION ' + (doneCount + 1) + ' / ' + total + '</span>'
+        + (item.review ? '<span class="review-badge">↻ 復習問題</span>' : '')
+        + '<span class="score-chip">スコア <b>' + r.score + '</b> pt</span></div>'
+        + '<div class="pbar"><div style="width:' + Math.round(doneCount / total * 100) + '%"></div></div>'
+        + '<p class="q-text">' + esc(q.q) + '</p>'
+        + '<div class="choices">';
+      order.forEach(function(ci, pos){
+        html += '<button type="button" class="choice" data-choice="' + ci + '"><span class="c-key">' + 'ABC'.charAt(pos) + '</span><span>' + esc(q.choices[ci]) + '</span></button>';
+      });
+      html += '</div><div class="feedback" id="q-fb"></div>'
+        + '<div class="btn-row"><button type="button" class="btn red hidden" id="q-next">次へ進む</button></div>'
+        + '</div>';
+      area.innerHTML = html;
+      Array.prototype.forEach.call(area.querySelectorAll('.choice'), function(b){
+        b.addEventListener('click', function(){ answerCaseQuestion(parseInt(b.getAttribute('data-choice'), 10), b); });
+      });
+    }
+
+    function answerCaseQuestion(ci, btn){
+      var r = caseRun;
+      if (r.answered) return;
+      r.answered = true;
+      var c = r.data;
+      var item = r.queue[r.pos];
+      var q = c.questions[item.qi];
+      var area = document.getElementById('play-area');
+      var fb = document.getElementById('q-fb');
+      var correct = (ci === q.answer);
+      Array.prototype.forEach.call(area.querySelectorAll('.choice'), function(b){
+        b.disabled = true;
+        if (parseInt(b.getAttribute('data-choice'), 10) === q.answer) b.classList.add('correct');
+      });
+      if (correct){
+        var pts = item.review ? 5 : 10;
+        r.score += pts;
+        if (item.review) r.reviewOk++; else r.firstTryOk++;
+        fb.className = 'feedback show ok';
+        fb.innerHTML = '<div class="fb-title">正解！ +' + pts + 'pt</div><div>' + esc(q.explain) + '</div>';
+      } else {
+        btn.classList.add('wrong');
+        if (!item.review){
+          /* reappear 3 questions later */
+          var insertAt = Math.min(r.pos + 3, r.queue.length);
+          r.queue.splice(insertAt, 0, { qi: item.qi, review: true });
+          fb.className = 'feedback show ng';
+          fb.innerHTML = '<div class="fb-title">おしい！ 手がかりを読み直そう</div><div>' + esc(q.explain) + '</div>'
+            + '<div style="margin-top:4px;font-weight:700;">この問題は <b>↻ 復習問題</b> として3問後に再登場します。</div>';
+        } else {
+          r.reviewOk++; /* move on after revealing */
+          fb.className = 'feedback show ng';
+          fb.innerHTML = '<div class="fb-title">正解はこれでした</div><p class="fb-en">' + esc(q.choices[q.answer]) + '</p><div>' + esc(q.explain) + '</div>';
+        }
+      }
+      var next = document.getElementById('q-next');
+      next.classList.remove('hidden');
+      next.textContent = (r.pos + 1 >= r.queue.length) ? '犯人指名へ進む' : '次へ進む';
+      next.addEventListener('click', function(){
+        r.pos++;
+        if (r.pos >= r.queue.length){ r.phase = 'deduce'; renderCase(); }
+        else renderCaseQuestion();
+      });
+      fb.scrollIntoView({ behavior:'smooth', block:'nearest' });
+    }
+
+    function renderDeduce(){
+      var r = caseRun, c = r.data;
+      var area = document.getElementById('play-area');
+      var html = '<div class="qbox">'
+        + '<div class="q-head"><span class="q-progress">FINAL DEDUCTION</span><span class="score-chip">スコア <b>' + r.score + '</b> pt</span></div>'
+        + '<p class="q-text">Who took it? / Who did it?<span class="q-jp">証拠と証言を比べて、犯人だと思う人を上の容疑者カードから指名しよう。一発で当てると30pt、2回目は15pt、3回目は5pt。</span></p>'
+        + '<div class="feedback" id="d-fb"></div>'
+        + '</div>';
+      area.innerHTML = html;
+      Array.prototype.forEach.call(app.querySelectorAll('button.suspect'), function(b){
+        b.addEventListener('click', function(){ pickCulprit(parseInt(b.getAttribute('data-suspect'), 10), b); });
+      });
+      area.scrollIntoView({ behavior:'smooth', block:'start' });
+    }
+
+    function pickCulprit(i, btn){
+      var r = caseRun, c = r.data;
+      if (r.phase !== 'deduce') return;
+      r.culpritTries++;
+      var fb = document.getElementById('d-fb');
+      if (i === c.culprit){
+        btn.classList.add('picked-right');
+        var pts = r.culpritTries === 1 ? 30 : (r.culpritTries === 2 ? 15 : 5);
+        r.score += pts;
+        state.solvedCases[c.id] = true;
+        var solHtml = '<div class="solution show"><div class="sol-title">事件解決！ 解説</div><div>' + esc(c.solution) + '</div></div>';
+        var lines = [
+          ['質問（全' + c.questions.length + '問）', '一発正解 ' + r.firstTryOk + '問'],
+          ['犯人指名', r.culpritTries + '回目で的中（+' + pts + 'pt）']
+        ];
+        r.phase = 'done';
+        showResult({
+          caseLabel: c.no + ' ・ ' + c.titleEn.toUpperCase(),
+          score: r.score, max: r.max, lines: lines,
+          retryLabel: 'もう一度捜査する',
+          onRetry: function(){ startCase(r.idx); },
+          afterHtml: solHtml
+        });
+      } else {
+        btn.classList.add('picked-wrong');
+        btn.disabled = true;
+        fb.className = 'feedback show ng';
+        fb.innerHTML = '<div class="fb-title">その人は犯人ではないようだ…</div><div>ストーリーの手がかりと証言をもう一度比べてみよう。数字・時間・場所の矛盾がカギだ。</div>';
+      }
+    }
+
+    /* ==================== MODE 2: SPOT THE LIE ==================== */
+    var lieRun = null;
+
+    function startLie(){
+      var sets = LIES[state.grade];
+      lieRun = {
+        queue: shuffle(sets.map(function(_, i){ return { si: i, review: false }; })),
+        pos: 0, score: 0, max: sets.length * 10,
+        firstTryOk: 0, reviewOk: 0, answered: false, total: sets.length
+      };
+      renderLieShell();
+    }
+
+    function renderLieShell(){
+      var html = backButtonHtml();
+      html += '<div id="play-area"></div>';
+      app.innerHTML = html;
+      bindBack();
+      window.scrollTo({ top: 0 });
+      renderLie();
+    }
+
+    function renderLie(){
+      var r = lieRun;
+      var area = document.getElementById('play-area');
+      if (r.pos >= r.queue.length){ finishLie(); return; }
+      var item = r.queue[r.pos];
+      var set = LIES[state.grade][item.si];
+      r.answered = false;
+      var doneCount = r.firstTryOk + r.reviewOk;
+      var order = shuffle(set.statements.map(function(_, i){ return i; }));
+      var html = '<div class="file">'
+        + '<div class="f-head"><span class="f-no">SCENE ・ 中' + state.grade + '</span><h2 style="font-size:20px;">場面文</h2></div>'
+        + '<div class="story-text"><p>' + esc(set.scene) + '</p></div>'
+        + speakRowHtml([set.scene], '場面文を読み上げ')
+        + '</div>';
+      html += '<div class="qbox">'
+        + '<div class="q-head"><span class="q-progress">WITNESS ' + (doneCount + 1) + ' / ' + r.total + '</span>'
+        + (item.review ? '<span class="review-badge">↻ 復習問題</span>' : '')
+        + '<span class="score-chip">スコア <b>' + r.score + '</b> pt</span></div>'
+        + '<div class="pbar"><div style="width:' + Math.round(doneCount / r.total * 100) + '%"></div></div>'
+        + '<p class="q-text">Which witness is lying?<span class="q-jp">本文の内容と合わない「ウソの証言」を1つ選ぼう。</span></p>'
+        + '<div class="choices">';
+      order.forEach(function(si){
+        var st = set.statements[si];
+        html += '<button type="button" class="stmt" data-stmt="' + si + '"><span class="st-who">' + esc(st.who) + '</span><span class="st-text">' + esc(st.text) + '</span></button>';
+      });
+      html += '</div><div class="feedback" id="l-fb"></div>'
+        + '<div class="btn-row"><button type="button" class="btn red hidden" id="l-next">次へ進む</button></div>'
+        + '</div>';
+      area.innerHTML = html;
+      bindSpeak(area.parentElement || area);
+      Array.prototype.forEach.call(area.querySelectorAll('.stmt'), function(b){
+        b.addEventListener('click', function(){ answerLie(parseInt(b.getAttribute('data-stmt'), 10), b); });
+      });
+    }
+
+    function answerLie(si, btn){
+      var r = lieRun;
+      if (r.answered) return;
+      r.answered = true;
+      var item = r.queue[r.pos];
+      var set = LIES[state.grade][item.si];
+      var st = set.statements[si];
+      var area = document.getElementById('play-area');
+      var fb = document.getElementById('l-fb');
+      Array.prototype.forEach.call(area.querySelectorAll('.stmt'), function(b){
+        b.disabled = true;
+        if (set.statements[parseInt(b.getAttribute('data-stmt'), 10)].lie) b.classList.add('correct');
+      });
+      if (st.lie){
+        var pts = item.review ? 5 : 10;
+        r.score += pts;
+        if (item.review) r.reviewOk++; else r.firstTryOk++;
+        fb.className = 'feedback show ok';
+        fb.innerHTML = '<div class="fb-title">ウソを見破った！ +' + pts + 'pt</div><div>' + esc(set.explain) + '</div>';
+      } else {
+        btn.classList.remove('correct');
+        btn.classList.add('wrong');
+        if (!item.review){
+          var insertAt = Math.min(r.pos + 3, r.queue.length);
+          r.queue.splice(insertAt, 0, { si: item.si, review: true });
+          fb.className = 'feedback show ng';
+          fb.innerHTML = '<div class="fb-title">その証言は本当だ</div><div>' + esc(set.explain) + '</div>'
+            + '<div style="margin-top:4px;font-weight:700;">この問題は <b>↻ 復習問題</b> として3問後に再登場します。</div>';
+        } else {
+          r.reviewOk++;
+          fb.className = 'feedback show ng';
+          fb.innerHTML = '<div class="fb-title">ウソはそちらでした</div><div>' + esc(set.explain) + '</div>';
+        }
+      }
+      var next = document.getElementById('l-next');
+      next.classList.remove('hidden');
+      next.textContent = (r.pos + 1 >= r.queue.length) ? '結果を見る' : '次へ進む';
+      next.addEventListener('click', function(){ r.pos++; renderLie(); });
+      fb.scrollIntoView({ behavior:'smooth', block:'nearest' });
+    }
+
+    function finishLie(){
+      var r = lieRun;
+      if (r.firstTryOk === r.total) state.lieCleared[state.grade] = true;
+      var lines = [
+        ['全' + r.total + '問', '一発で見破った ' + r.firstTryOk + '問'],
+        ['復習で正解', r.reviewOk + '問']
+      ];
+      showResult({
+        caseLabel: 'SPOT THE LIE ・ GRADE ' + state.grade,
+        score: r.score, max: r.max, lines: lines,
+        retryLabel: 'もう一度挑戦する',
+        onRetry: startLie
+      });
+    }
+
+    /* ==================== MODE 3: STORY ORDER ==================== */
+    var orderRun = null;
+
+    function startOrder(idx){
+      var s = STORIES[state.grade][idx];
+      orderRun = {
+        data: s, idx: idx,
+        pool: shuffle(s.sentences.map(function(_, i){ return i; })),
+        placed: [], mistakes: 0, done: false
+      };
+      renderOrder();
+    }
+
+    function renderOrder(){
+      var r = orderRun, s = r.data;
+      var html = backButtonHtml();
+      html += '<div class="file">'
+        + '<div class="f-head"><span class="f-no">STORY ' + (r.idx + 1) + ' ・ 中' + state.grade + '</span><h2>' + esc(s.title) + '</h2><span class="f-en">' + esc(s.titleEn) + '</span></div>'
+        + '<p class="howto" style="margin-top:12px;">下の文を正しい順番にタップして、物語を完成させよう。</p>'
+        + '<div class="placed-list" id="placed">';
+      for (var i = 0; i < s.sentences.length; i++){
+        if (i < r.placed.length){
+          html += '<div class="placed-item"><span class="p-num">' + (i + 1) + '</span><span>' + esc(s.sentences[r.placed[i]]) + '</span></div>';
+        } else {
+          html += '<div class="slot-empty">' + (i + 1) + ' 文目</div>';
+        }
+      }
+      html += '</div>'
+        + '<div class="btn-row" style="margin-top:10px;">'
+        + '<button type="button" class="btn ghost small" id="ord-undo"' + (r.placed.length === 0 ? ' disabled' : '') + '>1つ戻す</button>'
+        + '<span class="mistake-note" style="align-self:center;">まちがい <b>' + r.mistakes + '</b> 回</span>'
+        + '</div>'
+        + '<div class="pool" id="pool">';
+      r.pool.forEach(function(si){
+        html += '<button type="button" class="pool-item" data-sent="' + si + '">' + esc(s.sentences[si]) + '</button>';
+      });
+      html += '</div>'
+        + '<div class="translation" id="ord-jp"><div class="tr-title">日本語訳</div><div>' + esc(s.jp) + '</div></div>'
+        + '<div id="ord-after"></div>'
+        + '</div>';
+      app.innerHTML = html;
+      bindBack();
+      window.scrollTo({ top: 0 });
+      document.getElementById('ord-undo').addEventListener('click', function(){
+        if (orderRun.done || orderRun.placed.length === 0) return;
+        var last = orderRun.placed.pop();
+        orderRun.pool.push(last);
+        renderOrder();
+      });
+      Array.prototype.forEach.call(app.querySelectorAll('.pool-item'), function(b){
+        b.addEventListener('click', function(){ tapSentence(parseInt(b.getAttribute('data-sent'), 10), b); });
+      });
+    }
+
+    function tapSentence(si, btn){
+      var r = orderRun, s = r.data;
+      if (r.done) return;
+      var expected = r.placed.length; /* next correct sentence index */
+      if (si === expected){
+        r.placed.push(si);
+        r.pool = r.pool.filter(function(x){ return x !== si; });
+        if (r.placed.length === s.sentences.length){
+          r.done = true;
+          state.doneStories[s.id] = true;
+          var score = Math.max(30 - r.mistakes * 5, 0);
+          renderOrder();
+          var jp = document.getElementById('ord-jp');
+          if (jp) jp.classList.add('show');
+          var after = document.getElementById('ord-after');
+          after.innerHTML = '<div class="feedback show ok" style="margin-top:14px;"><div class="fb-title">物語が完成した！ +' + score + 'pt</div><div>まちがい ' + r.mistakes + ' 回。完成した物語を音読して、意味を確かめよう。</div></div>'
+            + '<div class="speak-row"><button type="button" class="speak-btn" id="ord-speak">' + ICON_SPEAK + '完成した物語を読み上げ</button></div>'
+            + '<div class="btn-row"><button type="button" class="btn red" id="ord-result">結果を見る</button><button type="button" class="btn ghost" id="ord-again">もう一度並べ替える</button></div>';
+          document.getElementById('ord-speak').addEventListener('click', function(){ speak(s.sentences.join(' ')); });
+          document.getElementById('ord-again').addEventListener('click', function(){ startOrder(r.idx); });
+          document.getElementById('ord-result').addEventListener('click', function(){
+            var lines = [
+              ['物語', s.titleEn],
+              ['まちがい', r.mistakes + ' 回'],
+              ['完成ボーナス', '30pt − まちがい×5pt']
+            ];
+            showResult({
+              caseLabel: 'STORY ORDER ・ GRADE ' + state.grade,
+              score: score, max: 30, lines: lines,
+              retryLabel: 'もう一度並べ替える',
+              onRetry: function(){ startOrder(r.idx); }
+            });
+          });
+          after.scrollIntoView({ behavior:'smooth', block:'nearest' });
+        } else {
+          renderOrder();
+        }
+      } else {
+        r.mistakes++;
+        btn.classList.add('bad');
+        var note = app.querySelector('.mistake-note');
+        if (note) note.innerHTML = 'まちがい <b>' + r.mistakes + '</b> 回';
+        setTimeout(function(){ btn.classList.remove('bad'); }, 400);
+      }
+    }
+
+    /* ==================== INIT ==================== */
+    renderHome();
+    </script>
+  </body>
+</html>

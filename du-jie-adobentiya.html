@@ -1,0 +1,1032 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>読解アドベンチャー</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #e9f5ef;
+        --bg-dot: #d3e9dd;
+        --card: #ffffff;
+        --ink: #17382f;
+        --ink-soft: #4a6a60;
+        --teal: #0e7c6b;
+        --teal-dark: #0a5c4f;
+        --orange: #ff7a1a;
+        --orange-dark: #d95f06;
+        --yellow: #ffb703;
+        --sky: #e3f2fb;
+        --ok: #159947;
+        --ok-bg: #e2f6e8;
+        --ng: #e5484d;
+        --ng-bg: #fdeaea;
+        --line: #17382f;
+        --shadow: 0 4px 0 rgba(23, 56, 47, .18);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d201b;
+          --bg-dot: #123129;
+          --card: #17332b;
+          --ink: #e8f5ef;
+          --ink-soft: #a7c6ba;
+          --teal: #2bb39a;
+          --teal-dark: #7fd8c3;
+          --orange: #ff8c3b;
+          --orange-dark: #ffb27a;
+          --yellow: #ffc93c;
+          --sky: #17394d;
+          --ok: #4ade80;
+          --ok-bg: #14382a;
+          --ng: #ff8589;
+          --ng-bg: #42222a;
+          --line: #e8f5ef;
+          --shadow: 0 4px 0 rgba(0, 0, 0, .45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif;
+        background: var(--bg);
+        background-image: radial-gradient(var(--bg-dot) 2.2px, transparent 2.2px);
+        background-size: 26px 26px;
+        color: var(--ink);
+        line-height: 1.6;
+      }
+      button { font-family: inherit; cursor: pointer; }
+      .wrap { max-width: 760px; margin: 0 auto; padding: 16px 14px 48px; }
+
+      /* ---------- header ---------- */
+      .hero { text-align: center; padding: 18px 6px 6px; }
+      .hero .compass { width: 54px; height: 54px; margin: 0 auto 4px; display: block; }
+      .hero h1 { margin: 0; font-size: 2rem; font-weight: 800; letter-spacing: .04em; }
+      .hero h1 .accent { color: var(--orange); }
+      .hero p { margin: 6px 0 0; color: var(--ink-soft); font-weight: 700; font-size: .95rem; }
+      .star-bank {
+        display: inline-flex; align-items: center; gap: 6px; margin-top: 12px;
+        background: var(--card); border: 2px solid var(--line); border-radius: 999px;
+        padding: 5px 16px; font-weight: 800; box-shadow: var(--shadow);
+      }
+      .star-bank .star { color: var(--yellow); font-size: 1.15rem; }
+
+      /* ---------- grade selector ---------- */
+      .grade-row { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 18px 0 6px; flex-wrap: wrap; }
+      .grade-row .label { font-weight: 800; color: var(--ink-soft); }
+      .grade-btn {
+        min-height: 44px; min-width: 76px; padding: 8px 18px; border-radius: 999px;
+        border: 2.5px solid var(--line); background: var(--card); color: var(--ink);
+        font-size: 1.05rem; font-weight: 800; box-shadow: var(--shadow);
+      }
+      .grade-btn.on { background: var(--teal); color: #fff; border-color: var(--teal-dark); }
+      @media (prefers-color-scheme: dark) { .grade-btn.on { color: #0d201b; } }
+
+      /* ---------- game cards ---------- */
+      .cards { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 16px; }
+      @media (min-width: 620px) { .cards { grid-template-columns: 1fr 1fr; } }
+      .game-card {
+        text-align: left; background: var(--card); border: 2.5px solid var(--line);
+        border-radius: 20px; padding: 18px; box-shadow: var(--shadow);
+        display: flex; flex-direction: column; gap: 8px; width: 100%;
+        color: var(--ink); transition: transform .08s ease;
+      }
+      .game-card:active { transform: translateY(3px); box-shadow: none; }
+      .game-card .stage {
+        align-self: flex-start; background: var(--orange); color: #fff; font-weight: 800;
+        font-size: .78rem; letter-spacing: .12em; border-radius: 999px; padding: 2px 12px;
+      }
+      .game-card .icon { width: 46px; height: 46px; }
+      .game-card h2 { margin: 0; font-size: 1.3rem; font-weight: 800; }
+      .game-card h2 small { display: block; font-size: .8rem; color: var(--teal); letter-spacing: .08em; }
+      .game-card p { margin: 0; color: var(--ink-soft); font-weight: 500; font-size: .95rem; flex: 1; }
+      .game-card .foot { display: flex; justify-content: space-between; align-items: center; }
+      .game-card .best { font-weight: 800; color: var(--ink-soft); font-size: .9rem; }
+      .game-card .best .star { color: var(--yellow); }
+      .game-card .play {
+        background: var(--teal); color: #fff; font-weight: 800; border-radius: 999px;
+        padding: 8px 20px; font-size: 1rem;
+      }
+      @media (prefers-color-scheme: dark) { .game-card .play { color: #0d201b; } }
+
+      /* ---------- game screen ---------- */
+      .topbar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+      .back-btn {
+        min-height: 44px; padding: 8px 16px; border-radius: 999px; font-weight: 800;
+        border: 2.5px solid var(--line); background: var(--card); color: var(--ink); box-shadow: var(--shadow);
+      }
+      .topbar .gtitle { font-weight: 800; font-size: 1.15rem; flex: 1; }
+      .topbar .gtitle small { display: block; font-size: .75rem; color: var(--teal); letter-spacing: .08em; }
+      .chip-grade {
+        background: var(--sky); border: 2px solid var(--line); border-radius: 999px;
+        font-weight: 800; padding: 3px 12px; font-size: .85rem; white-space: nowrap;
+      }
+      .progress { height: 14px; border: 2px solid var(--line); border-radius: 999px; background: var(--card); overflow: hidden; margin-bottom: 16px; }
+      .progress > div { height: 100%; background: repeating-linear-gradient(45deg, var(--orange) 0 12px, #ff9440 12px 24px); width: 0%; transition: width .35s ease; }
+
+      .panel {
+        background: var(--card); border: 2.5px solid var(--line); border-radius: 20px;
+        padding: 20px; box-shadow: var(--shadow);
+      }
+      .panel h3 { margin: 0 0 10px; font-size: 1.25rem; font-weight: 800; }
+      .passage { font-size: 1.13rem; line-height: 1.85; font-weight: 500; }
+      .passage .blank {
+        display: inline-block; min-width: 74px; text-align: center; padding: 0 8px;
+        border-bottom: 3px solid var(--orange); font-weight: 800; color: var(--orange-dark);
+      }
+      .passage .blank.active { background: var(--sky); border-radius: 8px; animation: pulse 1s infinite; }
+      .passage .blank.filled { color: var(--ok); border-bottom-color: var(--ok); }
+      @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .55; } }
+      @media (prefers-reduced-motion: reduce) { .passage .blank.active { animation: none; } }
+
+      .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+      .btn {
+        min-height: 48px; padding: 10px 22px; border-radius: 999px; font-weight: 800; font-size: 1.02rem;
+        border: 2.5px solid var(--line); background: var(--card); color: var(--ink); box-shadow: var(--shadow);
+      }
+      .btn:active { transform: translateY(3px); box-shadow: none; }
+      .btn.primary { background: var(--orange); border-color: var(--orange-dark); color: #fff; }
+      .btn.teal { background: var(--teal); border-color: var(--teal-dark); color: #fff; }
+      @media (prefers-color-scheme: dark) { .btn.teal { color: #0d201b; } }
+      .btn.listen { background: var(--sky); }
+
+      .q-label { font-weight: 800; color: var(--ink-soft); margin-bottom: 6px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+      .review-badge { background: var(--ng); color: #fff; font-size: .78rem; font-weight: 800; border-radius: 999px; padding: 1px 10px; }
+      .question { font-size: 1.2rem; font-weight: 800; line-height: 1.6; margin: 0 0 14px; }
+      .choices { display: grid; gap: 10px; }
+      .choice {
+        min-height: 52px; text-align: left; padding: 12px 16px; border-radius: 14px;
+        border: 2.5px solid var(--line); background: var(--card); color: var(--ink);
+        font-size: 1.08rem; font-weight: 700; box-shadow: var(--shadow);
+      }
+      .choice:active { transform: translateY(2px); }
+      .choice.right { background: var(--ok-bg); border-color: var(--ok); }
+      .choice.wrong { background: var(--ng-bg); border-color: var(--ng); }
+      .choice:disabled { opacity: .85; cursor: default; }
+
+      .feedback { margin-top: 14px; border-radius: 14px; padding: 12px 16px; font-weight: 700; display: none; }
+      .feedback.show { display: block; }
+      .feedback.ok { background: var(--ok-bg); border: 2px solid var(--ok); }
+      .feedback.ng { background: var(--ng-bg); border: 2px solid var(--ng); }
+      .feedback .big { font-size: 1.15rem; font-weight: 800; }
+
+      /* puzzle */
+      .story-box { min-height: 120px; border: 2.5px dashed var(--teal); border-radius: 16px; padding: 14px; background: var(--sky); margin-bottom: 16px; }
+      .story-box .placed-line { font-size: 1.1rem; font-weight: 700; padding: 4px 0; }
+      .story-box .placed-line .num { display: inline-block; background: var(--teal); color: #fff; border-radius: 999px; width: 26px; height: 26px; text-align: center; line-height: 26px; font-size: .85rem; margin-right: 8px; }
+      @media (prefers-color-scheme: dark) { .story-box .placed-line .num { color: #0d201b; } }
+      .story-box .empty-note { color: var(--ink-soft); font-weight: 700; }
+      .pool { display: grid; gap: 10px; }
+      .pool-chip {
+        min-height: 52px; text-align: left; padding: 12px 16px; border-radius: 14px;
+        border: 2.5px solid var(--line); background: var(--card); color: var(--ink);
+        font-size: 1.08rem; font-weight: 700; box-shadow: var(--shadow);
+      }
+      .pool-chip.shake { animation: shake .35s; border-color: var(--ng); background: var(--ng-bg); }
+      @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+      @media (prefers-reduced-motion: reduce) { .pool-chip.shake { animation: none; } }
+      .mistake-note { font-weight: 800; color: var(--ink-soft); margin-top: 10px; }
+
+      /* true / false */
+      .timer { font-weight: 800; font-size: 1.05rem; background: var(--sky); border: 2px solid var(--line); border-radius: 999px; padding: 3px 14px; white-space: nowrap; }
+      .tf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .tf-btn { min-height: 84px; border-radius: 18px; border: 2.5px solid var(--line); font-size: 1.5rem; font-weight: 800; box-shadow: var(--shadow); background: var(--card); color: var(--ink); }
+      .tf-btn small { display: block; font-size: .85rem; letter-spacing: .1em; }
+      .tf-btn.t { color: var(--ok); }
+      .tf-btn.f { color: var(--ng); }
+      .tf-btn.right { background: var(--ok-bg); }
+      .tf-btn.wrong { background: var(--ng-bg); }
+      .statement { font-size: 1.25rem; font-weight: 800; line-height: 1.6; margin: 0 0 16px; }
+
+      /* result */
+      .result { text-align: center; }
+      .result .stars { font-size: 3rem; letter-spacing: .15em; color: var(--yellow); text-shadow: 0 2px 0 rgba(23,56,47,.25); }
+      .result .stars .off { color: var(--bg-dot); }
+      .result h3 { font-size: 1.5rem; margin: 6px 0; }
+      .result .detail { color: var(--ink-soft); font-weight: 700; }
+      .result .btn-row { justify-content: center; }
+      .wrong-list { text-align: left; margin: 14px auto 0; max-width: 520px; }
+      .wrong-list li { font-weight: 500; margin-bottom: 4px; }
+      .wrong-list .ans { color: var(--ok); font-weight: 800; }
+
+      .mini-passage { background: var(--sky); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; font-size: 1.02rem; line-height: 1.8; font-weight: 500; }
+      .foot-note { text-align: center; color: var(--ink-soft); font-weight: 500; font-size: .85rem; margin-top: 26px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <svg class="compass" viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="29" fill="#fff" stroke="#17382f" stroke-width="3"/>
+          <polygon points="32,8 38,32 32,56 26,32" fill="#ff7a1a"/>
+          <polygon points="8,32 32,26 56,32 32,38" fill="#0e7c6b"/>
+          <circle cx="32" cy="32" r="5" fill="#17382f"/>
+        </svg>
+        <h1>読解<span class="accent">アドベンチャー</span></h1>
+        <p>えいごの物語を読んで、4つの冒険にちょうせんしよう！</p>
+        <div class="star-bank">あつめた星 <span class="star">★</span> <span id="star-total">0</span></div>
+      </header>
+      <main id="view"></main>
+      <p class="foot-note">まちがえた問題は、あとで「↻ 復習問題」として もう一度出てきます。</p>
+    </div>
+
+    <script>
+    "use strict";
+    /* ================= helpers ================= */
+    function shuffle(a) {
+      a = a.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const t = a[i]; a[i] = a[j]; a[j] = t;
+      }
+      return a;
+    }
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+    function speak(text) {
+      try {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "en-US";
+        u.rate = 0.92;
+        speechSynthesis.cancel();
+        speechSynthesis.speak(u);
+      } catch (e) { /* 音声が使えない環境では何もしない */ }
+    }
+    function starsFor(ratio) { return ratio >= 0.99 ? 3 : ratio >= 0.66 ? 2 : ratio >= 0.33 ? 1 : 0; }
+    function starHTML(n) {
+      let s = "";
+      for (let i = 0; i < 3; i++) s += i < n ? "★" : '<span class="off">★</span>';
+      return s;
+    }
+
+    /* ================= data: STORY QUEST ================= */
+    const QUEST = {
+      1: [
+        { title: "Mika and the Library", text: `Mika loves books. Every Saturday, she goes to the library near her house. Last Saturday, she found a book about stars. She read it all afternoon. "I want to be an astronaut," she said.`,
+          qs: [
+            { q: "Where does Mika go every Saturday?", choices: ["To the library", "To the park", "To school"], a: 0 },
+            { q: "What was the book about?", choices: ["Animals", "Stars", "The sea"], a: 1 },
+            { q: "What does Mika want to be?", choices: ["A teacher", "A doctor", "An astronaut"], a: 2 }
+          ] },
+        { title: "The Lost Cat", text: `Ken has a cat named Mimi. One morning, Mimi was not in the house. Ken looked in the garden and under the table. Then he heard a small sound from the box in his room. Mimi was sleeping in the box!`,
+          qs: [
+            { q: "What is Ken's cat's name?", choices: ["Pochi", "Mimi", "Kuro"], a: 1 },
+            { q: "Where did Ken look first?", choices: ["In the garden", "In his room", "At school"], a: 0 },
+            { q: "Where was Mimi?", choices: ["Under the table", "In the garden", "In a box in Ken's room"], a: 2 }
+          ] },
+        { title: "A Rainy Day", text: `It rained all day on Sunday. Sora could not play soccer. He stayed home and made a cake with his mother. The cake was very good. "Rainy days are not bad," Sora said with a smile.`,
+          qs: [
+            { q: "Why could Sora not play soccer?", choices: ["Because he was sick", "Because it rained", "Because he was busy"], a: 1 },
+            { q: "What did Sora do at home?", choices: ["He watched TV", "He read a book", "He made a cake"], a: 2 },
+            { q: "Who did Sora make the cake with?", choices: ["His mother", "His father", "His friend"], a: 0 }
+          ] }
+      ],
+      2: [
+        { title: "The School Festival", text: `Last month, our school had a big festival. My class sold takoyaki. At first, no one came to our shop. Then my friend Aya started singing, and many people came. We sold all the takoyaki by three o'clock. It was hard work, but we had a great time.`,
+          qs: [
+            { q: "What did the class sell?", choices: ["Yakisoba", "Takoyaki", "Hot dogs"], a: 1 },
+            { q: "Why did many people come to the shop?", choices: ["Because Aya started singing", "Because it was free", "Because the teacher called them"], a: 0 },
+            { q: "When did they sell all the takoyaki?", choices: ["By noon", "By five o'clock", "By three o'clock"], a: 2 }
+          ] },
+        { title: "A Trip to the Mountains", text: `During summer vacation, Haru went camping with his family in the mountains. On the second day, they climbed a small mountain. At the top, Haru saw a sea of clouds. He took many pictures. "This is the best day of my summer," he wrote in his diary that night.`,
+          qs: [
+            { q: "Where did Haru go camping?", choices: ["By the sea", "In the mountains", "In a forest near his house"], a: 1 },
+            { q: "What did Haru see at the top of the mountain?", choices: ["A sea of clouds", "A big lake", "Many animals"], a: 0 },
+            { q: "What did Haru do that night?", choices: ["He took pictures", "He climbed again", "He wrote in his diary"], a: 2 }
+          ] },
+        { title: "The New Student", text: `A new student came to our class in April. Her name is Emma, and she is from Australia. She speaks English very fast, so I was nervous. But she is very kind. Now we teach each other: I teach her Japanese, and she teaches me English.`,
+          qs: [
+            { q: "Where is Emma from?", choices: ["Canada", "Australia", "The UK"], a: 1 },
+            { q: "Why was the writer nervous?", choices: ["Because Emma was not kind", "Because Emma speaks English very fast", "Because Emma came in April"], a: 1 },
+            { q: "What do the writer and Emma do now?", choices: ["They play soccer together", "They study only Japanese", "They teach each other languages"], a: 2 }
+          ] }
+      ],
+      3: [
+        { title: "The Old Bookshop", text: `There is an old bookshop near the station. The owner, Mr. Sato, has worked there for forty years. He knows every book in his shop. When I was looking for a book about the sea, he found three books for me in one minute. "Books are friends," he always says. "You just have to meet the right one."`,
+          qs: [
+            { q: "How long has Mr. Sato worked at the bookshop?", choices: ["For fourteen years", "For forty years", "For four years"], a: 1 },
+            { q: "What kind of book was the writer looking for?", choices: ["A book about the sea", "A book about history", "A book about cooking"], a: 0 },
+            { q: "What does Mr. Sato always say about books?", choices: ["Books are expensive", "Books are difficult", "Books are friends"], a: 2 }
+          ] },
+        { title: "Running in the Morning", text: `Three months ago, I started running every morning. At first, I could run only five minutes. It was very hard, and I wanted to stop many times. But my older sister ran with me and cheered me on. Now I can run for thirty minutes. Next month, I will join a ten-kilometer race in our town.`,
+          qs: [
+            { q: "How long could the writer run at first?", choices: ["Thirty minutes", "Five minutes", "Ten minutes"], a: 1 },
+            { q: "Who helped the writer keep running?", choices: ["The writer's older sister", "The writer's friend", "The writer's teacher"], a: 0 },
+            { q: "What will the writer do next month?", choices: ["Stop running", "Run every evening", "Join a ten-kilometer race"], a: 2 }
+          ] },
+        { title: "The Last Train", text: `One night, Kenji missed the last train home. He had only a little money, so he could not take a taxi. He decided to walk home — it was twelve kilometers away. On the way, an old man in a small shop gave him a warm drink. "Young people should not give up," the man said. Kenji got home at two in the morning, but he never forgot the man's kindness.`,
+          qs: [
+            { q: "Why did Kenji walk home?", choices: ["Because he wanted exercise", "Because he missed the last train", "Because the taxi was full"], a: 1 },
+            { q: "How far was Kenji's home?", choices: ["Two kilometers", "Twenty kilometers", "Twelve kilometers"], a: 2 },
+            { q: "What did the old man give Kenji?", choices: ["A warm drink", "Some money", "A map"], a: 0 }
+          ] }
+      ]
+    };
+
+    /* ================= data: STORY PUZZLE ================= */
+    const PUZZLE = {
+      1: [
+        { title: "Making Breakfast", lines: [
+          "I got up at seven this morning.",
+          "I washed my face and changed my clothes.",
+          "Then I went to the kitchen.",
+          "I made toast and fried eggs.",
+          "My family ate breakfast together."
+        ] },
+        { title: "At the Zoo", lines: [
+          "We went to the zoo by bus.",
+          "First, we saw the pandas.",
+          "The pandas were eating bamboo.",
+          "Next, we watched the elephants.",
+          "We had a lot of fun at the zoo."
+        ] },
+        { title: "My Birthday", lines: [
+          "Last Sunday was my birthday.",
+          "My friends came to my house.",
+          "We played games in the garden.",
+          "Then we ate a big chocolate cake.",
+          "I got a new soccer ball from my father."
+        ] }
+      ],
+      2: [
+        { title: "The School Trip", lines: [
+          "We left school at eight in the morning.",
+          "On the bus, we sang songs together.",
+          "We arrived at the museum at ten.",
+          "A guide told us about old Japanese houses.",
+          "We took many pictures before we went home."
+        ] },
+        { title: "Helping a Tourist", lines: [
+          "A tourist stopped me near the station.",
+          "He asked me the way to the castle.",
+          "I walked with him to the big street.",
+          "Then I showed him the castle on the hill.",
+          "He smiled and said, \"Thank you very much.\""
+        ] },
+        { title: "Baking Cookies", lines: [
+          "First, I washed my hands and put on an apron.",
+          "I mixed flour, sugar, and butter in a bowl.",
+          "Then I made small balls with the dough.",
+          "I put them in the oven for fifteen minutes.",
+          "The cookies smelled very good."
+        ] }
+      ],
+      3: [
+        { title: "Studying Abroad", lines: [
+          "Yui arrived in Canada on a cold morning in March.",
+          "Her host family was waiting for her at the airport.",
+          "At first, she could not understand the classes at school.",
+          "She studied English hard every night after dinner.",
+          "Three months later, she made a speech in English in front of her class."
+        ] },
+        { title: "The Village Festival", lines: [
+          "The festival has been held in the village for over 200 years.",
+          "Young people practice the traditional dance for weeks.",
+          "On the day of the festival, everyone wears colorful clothes.",
+          "Tourists come from many places to watch the dance.",
+          "At night, beautiful lights shine on the river."
+        ] },
+        { title: "The Young Inventor", lines: [
+          "Daichi has loved making things since he was a small child.",
+          "Last year, he built a small robot for the science contest.",
+          "The robot did not work well at first.",
+          "He changed the design many times and never gave up.",
+          "Finally, his robot won first prize at the contest."
+        ] }
+      ]
+    };
+
+    /* ================= data: CLOZE ================= */
+    /* segs: 文字列と {opts, a}（空らん）を交互に並べる */
+    const CLOZE = {
+      1: [
+        { title: "My Family", segs: [
+          "My name is Aoi. I live in a small town with my family. Every morning, I eat breakfast with my ",
+          { opts: ["family", "school", "dog"], a: 0 },
+          ". My father is a teacher, and my mother works at a hospital. After school, I play soccer with my ",
+          { opts: ["teachers", "friends", "books"], a: 1 },
+          ". On Sundays, we often go to the park. I ",
+          { opts: ["love", "hate", "cook"], a: 0 },
+          " my family very much. They are ",
+          { opts: ["difficult", "cold", "important"], a: 2 },
+          " to me."
+        ] },
+        { title: "Four Seasons", segs: [
+          "Japan has four seasons. I like spring the best. In spring, the weather is ",
+          { opts: ["warm", "cold", "snowy"], a: 0 },
+          " and cherry blossoms are beautiful. Many people go to parks to ",
+          { opts: ["eat", "see", "buy"], a: 1 },
+          " them. In summer, it is very ",
+          { opts: ["cool", "dark", "hot"], a: 2 },
+          ", so I swim in the sea. Swimming is my favorite ",
+          { opts: ["food", "sport", "color"], a: 1 },
+          "."
+        ] },
+        { title: "The School Library", segs: [
+          "Our school library is big and quiet. There are many ",
+          { opts: ["books", "desks", "balls"], a: 0 },
+          " in it. I go there every ",
+          { opts: ["night", "year", "day"], a: 2 },
+          " after lunch. My favorite book is about animals in Africa. The librarian is kind. She always ",
+          { opts: ["makes", "helps", "watches"], a: 1 },
+          " me find good books. Reading is ",
+          { opts: ["fun", "hard", "sleep"], a: 0 },
+          " for me."
+        ] }
+      ],
+      2: [
+        { title: "Smartphones", segs: [
+          "Many students use smartphones every day. They are very ",
+          { opts: ["useful", "dangerous", "expensive"], a: 0 },
+          " because we can look up words quickly. But using them too much is not good for our ",
+          { opts: ["homework", "health", "friends"], a: 1 },
+          ". Some students watch videos for hours and sleep late. We should make rules and ",
+          { opts: ["break", "forget", "follow"], a: 2 },
+          " them. For example, no smartphones after ten at night. Technology is useful when we use it ",
+          { opts: ["wisely", "loudly", "quickly"], a: 0 },
+          "."
+        ] },
+        { title: "The Beach Cleanup", segs: [
+          "Last Sunday, about fifty students joined a beach cleanup. We picked up plastic bottles, cans, and bags. The beach became ",
+          { opts: ["dirty", "clean", "noisy"], a: 1 },
+          " after two hours of work. A local fisherman said, \"Thank you. The sea is ",
+          { opts: ["important", "dangerous", "new"], a: 0 },
+          " for us.\" I learned that small actions can ",
+          { opts: ["break", "sell", "protect"], a: 2 },
+          " the environment. I want to join the cleanup ",
+          { opts: ["again", "never", "yesterday"], a: 0 },
+          " next month."
+        ] },
+        { title: "Learning English", segs: [
+          "I study English for thirty minutes every day. I listen to English songs and ",
+          { opts: ["write", "sing", "eat"], a: 0 },
+          " the words in my notebook. When I find a new word, I look it up in a ",
+          { opts: ["magazine", "dictionary", "menu"], a: 1 },
+          ". Speaking is still difficult for me, but I try to speak in class. My teacher says, \"Mistakes are OK. They help you ",
+          { opts: ["sleep", "run", "learn"], a: 2 },
+          ".\" I want to visit an English-speaking country ",
+          { opts: ["someday", "yesterday", "never"], a: 0 },
+          "."
+        ] }
+      ],
+      3: [
+        { title: "Our Changing Earth", segs: [
+          "The earth's climate is changing. Summers are getting hotter, and heavy rains cause floods in many places. Scientists say that human activities are the main ",
+          { opts: ["cause", "result", "answer"], a: 0 },
+          " of this change. To protect our future, we must use less energy. For example, we can ",
+          { opts: ["waste", "save", "buy"], a: 1 },
+          " electricity at home and ride bicycles more often. If everyone changes a little, it will make a big ",
+          { opts: ["mistake", "promise", "difference"], a: 2 },
+          ". The earth is our only home, so we should ",
+          { opts: ["protect", "forget", "leave"], a: 0 },
+          " it together."
+        ] },
+        { title: "Volunteering", segs: [
+          "When I was in the second year, I started volunteering at a children's center. At first, I just played games with the children. But soon I noticed that some children had no one to help them with homework. So I began to ",
+          { opts: ["teach", "watch", "leave"], a: 0 },
+          " them after school. Teaching was not easy, but their smiles gave me ",
+          { opts: ["trouble", "energy", "homework"], a: 1 },
+          ". Through this experience, I ",
+          { opts: ["forgot", "lost", "learned"], a: 2 },
+          " a lot about myself. I want to continue volunteering when I become an ",
+          { opts: ["adult", "child", "baby"], a: 0 },
+          "."
+        ] },
+        { title: "Jobs of the Future", segs: [
+          "Artificial intelligence is changing the way we work. Some jobs will disappear, but new jobs will also be ",
+          { opts: ["created", "closed", "forgotten"], a: 0 },
+          ". Experts say that skills like creativity and communication will become more ",
+          { opts: ["difficult", "expensive", "important"], a: 2 },
+          " in the future. Machines are good at calculating, but they cannot understand people's ",
+          { opts: ["numbers", "feelings", "speed"], a: 1 },
+          " like humans do. That is why we should keep learning and ",
+          { opts: ["try", "avoid", "stop"], a: 0 },
+          " new things throughout our lives."
+        ] }
+      ]
+    };
+
+    /* ================= data: TRUE OR FALSE ================= */
+    const TF = {
+      1: [
+        { title: "Pandas", text: `Pandas live in China. They are black and white. Pandas eat bamboo. They eat for a long time every day — about twelve hours! Baby pandas are very small and pink. Pandas can climb trees, but they cannot run fast.`,
+          stmts: [
+            { s: "Pandas live in Japan.", t: false },
+            { s: "Pandas eat bamboo.", t: true },
+            { s: "Baby pandas are black and white.", t: false },
+            { s: "Pandas can climb trees.", t: true }
+          ] },
+        { title: "My School", text: `My school is near the sea. There are about 300 students. School starts at 8:30. My favorite subject is music. After school, I play tennis on Monday and Wednesday. On Friday, I go to the library club.`,
+          stmts: [
+            { s: "The school is near a mountain.", t: false },
+            { s: "School starts at 8:30.", t: true },
+            { s: "The writer plays tennis every day.", t: false },
+            { s: "The writer's favorite subject is music.", t: true }
+          ] },
+        { title: "Penguins", text: `Penguins are birds, but they cannot fly. They swim very well. Penguins live in cold places. They eat fish. A father penguin keeps the egg warm on his feet.`,
+          stmts: [
+            { s: "Penguins can fly.", t: false },
+            { s: "Penguins swim very well.", t: true },
+            { s: "Penguins eat bamboo.", t: false },
+            { s: "Penguins live in cold places.", t: true }
+          ] }
+      ],
+      2: [
+        { title: "Recycling in Our Town", text: `In our town, we recycle cans, bottles, and paper. Every Tuesday, trucks collect cans and bottles. Paper is collected on Friday. Last year, our town recycled 60% of its garbage. The town's goal is 80% by 2030.`,
+          stmts: [
+            { s: "Trucks collect paper on Tuesday.", t: false },
+            { s: "The town recycled 60% of its garbage last year.", t: true },
+            { s: "The town's goal is 80% by 2030.", t: true },
+            { s: "Cans are collected on Friday.", t: false }
+          ] },
+        { title: "The City Marathon", text: `The city marathon is held every November. About 10,000 people run in it. The course is 42 kilometers long. Last year, the winner finished in two hours and ten minutes. Many volunteers give water to the runners along the course.`,
+          stmts: [
+            { s: "The marathon is held in summer.", t: false },
+            { s: "About 10,000 people run in the marathon.", t: true },
+            { s: "The course is 20 kilometers long.", t: false },
+            { s: "Volunteers give water to the runners.", t: true }
+          ] },
+        { title: "Bees", text: `Bees are very important for farming. They carry pollen from flower to flower, so plants can make seeds and fruit. About one third of the food we eat needs bees. However, the number of bees is going down around the world because of chemicals and climate change.`,
+          stmts: [
+            { s: "Bees help plants make seeds and fruit.", t: true },
+            { s: "Half of the food we eat needs bees.", t: false },
+            { s: "The number of bees is going down.", t: true },
+            { s: "Chemicals are one reason bees are decreasing.", t: true }
+          ] }
+      ],
+      3: [
+        { title: "Learning on the Internet", text: `The internet has changed how we learn. Students can now watch lessons from famous universities for free. However, not all information online is correct. Experts say we should check who wrote the information and compare it with other sources before we believe it.`,
+          stmts: [
+            { s: "Students can watch university lessons for free online.", t: true },
+            { s: "All information on the internet is correct.", t: false },
+            { s: "We should check who wrote the information.", t: true },
+            { s: "Experts say checking one source is enough.", t: false }
+          ] },
+        { title: "Sleep and Study", text: `Doctors say that junior high school students need about nine hours of sleep every night. Sleep helps the brain remember what we learned during the day. Students who sleep well get better grades and feel less stressed. Using smartphones just before bed makes it harder to fall asleep.`,
+          stmts: [
+            { s: "Junior high students need about six hours of sleep.", t: false },
+            { s: "Sleep helps us remember what we learned.", t: true },
+            { s: "Students who sleep well feel less stressed.", t: true },
+            { s: "Smartphones before bed help us fall asleep.", t: false }
+          ] },
+        { title: "The Space Station", text: `The International Space Station goes around the Earth every 90 minutes. Astronauts from many countries live and work there together. They study how the human body changes in space. Their research will help future trips to the Moon and Mars.`,
+          stmts: [
+            { s: "The space station goes around the Earth every 90 minutes.", t: true },
+            { s: "Only American astronauts work on the space station.", t: false },
+            { s: "Astronauts study how the human body changes in space.", t: true },
+            { s: "The research will help only trips to the Moon.", t: false }
+          ] }
+      ]
+    };
+
+    /* ================= state ================= */
+    let grade = 1;
+    const best = { quest: 0, puzzle: 0, cloze: 0, tf: 0 };
+    const view = document.getElementById("view");
+    const GAMES = {
+      quest:  { name: "ストーリークエスト", en: "STORY QUEST", stage: "STAGE 1" },
+      puzzle: { name: "ストーリーパズル", en: "STORY PUZZLE", stage: "STAGE 2" },
+      cloze:  { name: "あなうめリーディング", en: "CLOZE READING", stage: "STAGE 3" },
+      tf:     { name: "トゥルー・オア・フォルス", en: "TRUE OR FALSE", stage: "STAGE 4" }
+    };
+    const ICONS = {
+      quest: '<svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 10c6-2.5 12-2.5 18 .5 6-3 12-3 18-.5v28c-6-2.5-12-2.5-18 .5-6-3-12-3-18-.5z" fill="#e3f2fb" stroke="#17382f" stroke-width="2.5"/><path d="M24 10.5v28" stroke="#17382f" stroke-width="2.5"/><path d="M11 17c3-.8 5.5-.7 8 .3M11 23c3-.8 5.5-.7 8 .3M29 17.3c2.5-1 5-1.1 8-.3M29 23.3c2.5-1 5-1.1 8-.3" stroke="#0e7c6b" stroke-width="2.2" stroke-linecap="round"/></svg>',
+      puzzle: '<svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="16" height="16" rx="4" fill="#ffb703" stroke="#17382f" stroke-width="2.5"/><rect x="26" y="6" width="16" height="16" rx="4" fill="#e3f2fb" stroke="#17382f" stroke-width="2.5"/><rect x="6" y="26" width="16" height="16" rx="4" fill="#e3f2fb" stroke="#17382f" stroke-width="2.5"/><rect x="26" y="26" width="16" height="16" rx="4" fill="#ff7a1a" stroke="#17382f" stroke-width="2.5"/></svg>',
+      cloze: '<svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 38l3.5-10L34 7.5a3.6 3.6 0 0 1 5 0l1.5 1.5a3.6 3.6 0 0 1 0 5L20 34.5z" fill="#ffb703" stroke="#17382f" stroke-width="2.5" stroke-linejoin="round"/><path d="M30.5 11L37 17.5" stroke="#17382f" stroke-width="2.5"/><path d="M6 43h36" stroke="#0e7c6b" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 7"/></svg>',
+      tf: '<svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="27" r="16" fill="#e3f2fb" stroke="#17382f" stroke-width="2.5"/><path d="M24 19v8l6 4" stroke="#ff7a1a" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M18 4h12M24 4v7" stroke="#17382f" stroke-width="3" stroke-linecap="round"/></svg>'
+    };
+
+    function updateStarBank() {
+      const total = best.quest + best.puzzle + best.cloze + best.tf;
+      document.getElementById("star-total").textContent = total;
+    }
+    function setGrade(g) { grade = g; renderHome(); }
+
+    /* ================= home ================= */
+    function renderHome() {
+      updateStarBank();
+      const cards = [
+        { key: "quest", desc: "物語をじっくり読んで、内容クイズに答える王道アドベンチャー。", fn: "startQuest()" },
+        { key: "puzzle", desc: "バラバラになった文を、物語の流れを考えながら正しい順番にならべよう。", fn: "startPuzzle()" },
+        { key: "cloze", desc: "物語の空らんに入る言葉を、まわりの文から推理して選ぼう。", fn: "startCloze()" },
+        { key: "tf", desc: "短い文を読んで、内容が合っているか○×ですばやく判定しよう。タイムも計るよ。", fn: "startTF()" }
+      ];
+      view.innerHTML =
+        '<div class="grade-row"><span class="label">学年をえらぶ</span>' +
+        [1, 2, 3].map(g =>
+          '<button class="grade-btn' + (g === grade ? " on" : "") + '" onclick="setGrade(' + g + ')">中' + g + '</button>'
+        ).join("") +
+        '</div>' +
+        '<div class="cards">' +
+        cards.map(c =>
+          '<button class="game-card" onclick="' + c.fn + '">' +
+            '<span class="stage">' + GAMES[c.key].stage + '</span>' +
+            ICONS[c.key] +
+            '<h2>' + GAMES[c.key].name + '<small>' + GAMES[c.key].en + '</small></h2>' +
+            '<p>' + c.desc + '</p>' +
+            '<span class="foot"><span class="best">ベスト <span class="star">' + "★".repeat(best[c.key]) + "☆".repeat(3 - best[c.key]) + '</span></span>' +
+            '<span class="play">あそぶ ▶</span></span>' +
+          '</button>'
+        ).join("") +
+        '</div>';
+      window.scrollTo(0, 0);
+    }
+
+    /* ================= shared game frame ================= */
+    function frameHTML(key, pct, extra) {
+      return '<div class="topbar">' +
+        '<button class="back-btn" onclick="renderHome()">← もどる</button>' +
+        '<div class="gtitle">' + GAMES[key].name + '<small>' + GAMES[key].en + '</small></div>' +
+        (extra || "") +
+        '<span class="chip-grade">中' + grade + '</span>' +
+        '</div>' +
+        '<div class="progress"><div style="width:' + pct + '%"></div></div>' +
+        '<div id="game-body"></div>';
+    }
+    function showResult(key, stars, heading, detailHTML) {
+      if (stars > best[key]) best[key] = stars;
+      updateStarBank();
+      document.getElementById("game-body").innerHTML =
+        '<div class="panel result">' +
+          '<div class="stars">' + starHTML(stars) + '</div>' +
+          '<h3>' + heading + '</h3>' +
+          '<div class="detail">' + detailHTML + '</div>' +
+          '<div class="btn-row">' +
+            '<button class="btn primary" onclick="' + ({ quest: "startQuest()", puzzle: "startPuzzle()", cloze: "startCloze()", tf: "startTF()" })[key] + '">もう一度あそぶ</button>' +
+            '<button class="btn" onclick="renderHome()">ホームへ</button>' +
+          '</div>' +
+        '</div>';
+      const bar = document.querySelector(".progress > div");
+      if (bar) bar.style.width = "100%";
+    }
+    function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+    /* ============ STORY QUEST ============ */
+    let Q = null;
+    function startQuest() {
+      const story = pick(QUEST[grade]);
+      Q = { story: story, queue: [], qi: 0, wrongOnce: {}, doneOrig: {}, locked: false };
+      view.innerHTML = frameHTML("quest", 5);
+      document.getElementById("game-body").innerHTML =
+        '<div class="panel">' +
+          '<h3>📖 ' + esc(story.title) + '</h3>' +
+          '<p class="passage">' + esc(story.text) + '</p>' +
+          '<div class="btn-row">' +
+            '<button class="btn listen" onclick="speak(Q.story.text)">🔊 読み上げを聞く</button>' +
+            '<button class="btn primary" onclick="questBegin()">クイズスタート ▶</button>' +
+          '</div>' +
+        '</div>';
+      window.scrollTo(0, 0);
+    }
+    function questBegin() {
+      Q.queue = Q.story.qs.map((q, i) => ({ q: q.q, choices: shuffle(q.choices.map((c, ci) => ({ t: c, ok: ci === q.a }))), orig: i, review: false }));
+      Q.qi = 0;
+      questRender();
+    }
+    function questRender() {
+      const item = Q.queue[Q.qi];
+      const doneCount = Object.keys(Q.doneOrig).length;
+      const bar = document.querySelector(".progress > div");
+      if (bar) bar.style.width = Math.round(doneCount / Q.story.qs.length * 100) + "%";
+      document.getElementById("game-body").innerHTML =
+        '<div class="mini-passage">' + esc(Q.story.text) + '</div>' +
+        '<div class="panel">' +
+          '<div class="q-label">Question ' + (Q.qi + 1) + (item.review ? ' <span class="review-badge">↻ 復習問題</span>' : "") + '</div>' +
+          '<p class="question">' + esc(item.q) + '</p>' +
+          '<div class="choices">' +
+            item.choices.map((c, i) => '<button class="choice" id="qc-' + i + '" onclick="questAnswer(' + i + ')">' + esc(c.t) + '</button>').join("") +
+          '</div>' +
+          '<div class="feedback" id="q-fb"></div>' +
+        '</div>';
+    }
+    function questAnswer(i) {
+      if (Q.locked) return;
+      Q.locked = true;
+      const item = Q.queue[Q.qi];
+      const chosen = item.choices[i];
+      item.choices.forEach((c, ci) => {
+        const b = document.getElementById("qc-" + ci);
+        b.disabled = true;
+        if (c.ok) b.classList.add("right");
+      });
+      const fb = document.getElementById("q-fb");
+      if (chosen.ok) {
+        Q.doneOrig[item.orig] = true;
+        fb.className = "feedback show ok";
+        fb.innerHTML = '<span class="big">⭕ せいかい！</span><br>よく読めていました。' +
+          '<div class="btn-row"><button class="btn teal" onclick="questNext()">つぎへ ▶</button></div>';
+      } else {
+        document.getElementById("qc-" + i).classList.add("wrong");
+        Q.wrongOnce[item.orig] = true;
+        const right = item.choices.find(c => c.ok);
+        fb.className = "feedback show ng";
+        fb.innerHTML = '<span class="big">❌ ざんねん…</span><br>こたえは <b>' + esc(right.t) + '</b> でした。本文をもう一度見てみよう。この問題は あとでもう一度出てきます。' +
+          '<div class="btn-row"><button class="btn teal" onclick="questNext()">つぎへ ▶</button></div>';
+        const at = Math.min(Q.qi + 3, Q.queue.length);
+        Q.queue.splice(at, 0, { q: item.q, choices: item.choices, orig: item.orig, review: true });
+      }
+    }
+    function questNext() {
+      Q.locked = false;
+      Q.qi++;
+      if (Q.qi >= Q.queue.length) {
+        const total = Q.story.qs.length;
+        const firstTry = total - Object.keys(Q.wrongOnce).length;
+        const stars = starsFor(firstTry / total);
+        let wrongList = "";
+        const wrongIdx = Object.keys(Q.wrongOnce);
+        if (wrongIdx.length) {
+          wrongList = '<div class="wrong-list"><b>まちがえた問題（もう一度本文を読んでみよう）</b><ul>' +
+            wrongIdx.map(i => {
+              const q = Q.story.qs[Number(i)];
+              return '<li>' + esc(q.q) + '<br>→ <span class="ans">' + esc(q.choices[q.a]) + '</span></li>';
+            }).join("") + '</ul></div>';
+        }
+        showResult("quest", stars, "冒険クリア！",
+          '「' + esc(Q.story.title) + '」 全' + total + '問中、' + firstTry + '問を一発で正解しました。' + wrongList);
+      } else {
+        questRender();
+      }
+    }
+
+    /* ============ STORY PUZZLE ============ */
+    let P = null;
+    function startPuzzle() {
+      const pz = pick(PUZZLE[grade]);
+      P = { pz: pz, pool: shuffle(pz.lines.map((_, i) => i)), placed: 0, mistakes: 0 };
+      view.innerHTML = frameHTML("puzzle", 0);
+      puzzleRender();
+      window.scrollTo(0, 0);
+    }
+    function puzzleRender() {
+      const bar = document.querySelector(".progress > div");
+      if (bar) bar.style.width = Math.round(P.placed / P.pz.lines.length * 100) + "%";
+      const placedHTML = P.placed === 0
+        ? '<div class="empty-note">下の文を、物語の順番にタップしていこう。</div>'
+        : P.pz.lines.slice(0, P.placed).map((l, i) =>
+            '<div class="placed-line"><span class="num">' + (i + 1) + '</span>' + esc(l) + '</div>').join("");
+      document.getElementById("game-body").innerHTML =
+        '<div class="panel">' +
+          '<h3>🧩 ' + esc(P.pz.title) + '</h3>' +
+          '<div class="story-box">' + placedHTML + '</div>' +
+          '<div class="pool">' +
+            P.pool.map(li => '<button class="pool-chip" id="pc-' + li + '" onclick="puzzleTap(' + li + ')">' + esc(P.pz.lines[li]) + '</button>').join("") +
+          '</div>' +
+          '<div class="mistake-note">まちがえた回数：' + P.mistakes + ' 回</div>' +
+        '</div>';
+    }
+    function puzzleTap(li) {
+      if (li === P.placed) {
+        P.pool = P.pool.filter(x => x !== li);
+        P.placed++;
+        if (P.placed >= P.pz.lines.length) {
+          const stars = P.mistakes === 0 ? 3 : P.mistakes <= 2 ? 2 : 1;
+          view.querySelector(".progress > div").style.width = "100%";
+          document.getElementById("game-body").innerHTML =
+            '<div class="panel">' +
+              '<h3>🧩 ' + esc(P.pz.title) + '</h3>' +
+              '<div class="story-box">' +
+                P.pz.lines.map((l, i) => '<div class="placed-line"><span class="num">' + (i + 1) + '</span>' + esc(l) + '</div>').join("") +
+              '</div>' +
+              '<div class="btn-row"><button class="btn listen" onclick="speak(P.pz.lines.join(\' \'))">🔊 物語を聞く</button></div>' +
+            '</div>';
+          showResultAfterPuzzle(stars);
+        } else {
+          puzzleRender();
+        }
+      } else {
+        P.mistakes++;
+        const chip = document.getElementById("pc-" + li);
+        if (chip) { chip.classList.remove("shake"); void chip.offsetWidth; chip.classList.add("shake"); }
+        const note = document.querySelector(".mistake-note");
+        if (note) note.textContent = "まちがえた回数：" + P.mistakes + " 回 ― その文はまだ先のようです。流れを考えてみよう。";
+      }
+    }
+    function showResultAfterPuzzle(stars) {
+      const body = document.getElementById("game-body");
+      const div = document.createElement("div");
+      div.style.marginTop = "16px";
+      div.innerHTML =
+        '<div class="panel result">' +
+          '<div class="stars">' + starHTML(stars) + '</div>' +
+          '<h3>物語が完成した！</h3>' +
+          '<div class="detail">まちがえた回数は ' + P.mistakes + ' 回でした。</div>' +
+          '<div class="btn-row">' +
+            '<button class="btn primary" onclick="startPuzzle()">もう一度あそぶ</button>' +
+            '<button class="btn" onclick="renderHome()">ホームへ</button>' +
+          '</div>' +
+        '</div>';
+      body.appendChild(div);
+      if (stars > best.puzzle) { best.puzzle = stars; updateStarBank(); }
+      div.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    /* ============ CLOZE ============ */
+    let C = null;
+    function startCloze() {
+      const item = pick(CLOZE[grade]);
+      const blanks = [];
+      item.segs.forEach(s => { if (typeof s !== "string") blanks.push(s); });
+      C = { item: item, blanks: blanks, filled: {}, queue: blanks.map((_, i) => ({ bi: i, review: false })), qi: 0, wrongOnce: {}, locked: false };
+      view.innerHTML = frameHTML("cloze", 0);
+      clozeRender();
+      window.scrollTo(0, 0);
+    }
+    function clozePassageHTML() {
+      let bi = -1;
+      const cur = C.queue[C.qi];
+      const active = cur ? cur.bi : -1;
+      return C.item.segs.map(s => {
+        if (typeof s === "string") return esc(s);
+        bi++;
+        if (C.filled[bi] !== undefined) return '<span class="blank filled">' + esc(C.filled[bi]) + '</span>';
+        if (bi === active) return '<span class="blank active">（ ' + (bi + 1) + ' ）</span>';
+        return '<span class="blank">（ ' + (bi + 1) + ' ）</span>';
+      }).join("");
+    }
+    function clozeRender() {
+      const total = C.blanks.length;
+      const doneN = Object.keys(C.filled).length;
+      const bar = document.querySelector(".progress > div");
+      if (bar) bar.style.width = Math.round(doneN / total * 100) + "%";
+      const cur = C.queue[C.qi];
+      const active = cur.bi;
+      const blank = C.blanks[active];
+      const opts = blank._opts || (blank._opts = shuffle(blank.opts.map((o, oi) => ({ t: o, ok: oi === blank.a }))));
+      document.getElementById("game-body").innerHTML =
+        '<div class="panel">' +
+          '<h3>✏️ ' + esc(C.item.title) + '</h3>' +
+          '<p class="passage">' + clozePassageHTML() + '</p>' +
+          '<div class="q-label">空らん（ ' + (active + 1) + ' ）に入る言葉は？' +
+            (cur.review ? ' <span class="review-badge">↻ 復習問題</span>' : "") + '</div>' +
+          '<div class="choices">' +
+            opts.map((o, i) => '<button class="choice" id="cc-' + i + '" onclick="clozeAnswer(' + i + ')">' + esc(o.t) + '</button>').join("") +
+          '</div>' +
+          '<div class="feedback" id="c-fb"></div>' +
+        '</div>';
+    }
+    function clozeAnswer(i) {
+      if (C.locked) return;
+      C.locked = true;
+      const active = C.queue[C.qi].bi;
+      const blank = C.blanks[active];
+      const opts = blank._opts;
+      const chosen = opts[i];
+      opts.forEach((o, oi) => {
+        const b = document.getElementById("cc-" + oi);
+        b.disabled = true;
+        if (o.ok) b.classList.add("right");
+      });
+      const fb = document.getElementById("c-fb");
+      if (chosen.ok) {
+        C.filled[active] = chosen.t;
+        fb.className = "feedback show ok";
+        fb.innerHTML = '<span class="big">⭕ せいかい！</span>' +
+          '<div class="btn-row"><button class="btn teal" onclick="clozeNext()">つぎへ ▶</button></div>';
+      } else {
+        document.getElementById("cc-" + i).classList.add("wrong");
+        C.wrongOnce[active] = true;
+        const right = opts.find(o => o.ok);
+        fb.className = "feedback show ng";
+        fb.innerHTML = '<span class="big">❌ ざんねん…</span><br>こたえは <b>' + esc(right.t) + '</b> でした。まわりの文をもう一度読んでみよう。この空らんは あとでもう一度出てきます。' +
+          '<div class="btn-row"><button class="btn teal" onclick="clozeNext()">つぎへ ▶</button></div>';
+        const at = Math.min(C.qi + 3, C.queue.length);
+        C.queue.splice(at, 0, { bi: active, review: true });
+      }
+    }
+    function clozeNext() {
+      C.locked = false;
+      C.qi++;
+      if (C.qi >= C.queue.length) {
+        const total = C.blanks.length;
+        const firstTry = total - Object.keys(C.wrongOnce).length;
+        const stars = starsFor(firstTry / total);
+        const fullText = C.item.segs.map(s => typeof s === "string" ? s : s.opts[s.a]).join("");
+        window.CFULL = fullText;
+        document.getElementById("game-body").innerHTML =
+          '<div class="panel">' +
+            '<h3>✏️ ' + esc(C.item.title) + '（完成）</h3>' +
+            '<p class="passage">' + clozePassageHTML() + '</p>' +
+            '<div class="btn-row"><button class="btn listen" onclick="speak(CFULL)">🔊 完成した文を聞く</button></div>' +
+          '</div><div style="height:16px"></div>';
+        const body = document.getElementById("game-body");
+        const div = document.createElement("div");
+        div.innerHTML =
+          '<div class="panel result">' +
+            '<div class="stars">' + starHTML(stars) + '</div>' +
+            '<h3>冒険クリア！</h3>' +
+            '<div class="detail">全' + total + 'か所中、' + firstTry + 'か所を一発で正解しました。</div>' +
+            '<div class="btn-row">' +
+              '<button class="btn primary" onclick="startCloze()">もう一度あそぶ</button>' +
+              '<button class="btn" onclick="renderHome()">ホームへ</button>' +
+            '</div>' +
+          '</div>';
+        body.appendChild(div);
+        if (stars > best.cloze) { best.cloze = stars; updateStarBank(); }
+        const bar = document.querySelector(".progress > div");
+        if (bar) bar.style.width = "100%";
+      } else {
+        clozeRender();
+      }
+    }
+
+    /* ============ TRUE OR FALSE ============ */
+    let T = null;
+    function startTF() {
+      const item = pick(TF[grade]);
+      T = { item: item, queue: [], qi: 0, wrongOnce: {}, locked: false, startAt: 0, timerId: null };
+      view.innerHTML = frameHTML("tf", 5, '<span class="timer" id="tf-timer">⏱ 0:00</span>');
+      document.getElementById("game-body").innerHTML =
+        '<div class="panel">' +
+          '<h3>⚡ ' + esc(item.title) + '</h3>' +
+          '<p class="passage">' + esc(item.text) + '</p>' +
+          '<div class="btn-row">' +
+            '<button class="btn listen" onclick="speak(T.item.text)">🔊 読み上げを聞く</button>' +
+            '<button class="btn primary" onclick="tfBegin()">判定スタート ▶</button>' +
+          '</div>' +
+        '</div>';
+      window.scrollTo(0, 0);
+    }
+    function fmtTime(ms) {
+      const s = Math.floor(ms / 1000);
+      return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    }
+    function tfBegin() {
+      T.queue = T.item.stmts.map((st, i) => ({ s: st.s, t: st.t, orig: i, review: false }));
+      T.qi = 0;
+      T.startAt = Date.now();
+      T.timerId = setInterval(() => {
+        const el = document.getElementById("tf-timer");
+        if (el) el.textContent = "⏱ " + fmtTime(Date.now() - T.startAt);
+      }, 250);
+      tfRender();
+    }
+    function tfRender() {
+      const item = T.queue[T.qi];
+      const doneN = T.qi;
+      const bar = document.querySelector(".progress > div");
+      if (bar) bar.style.width = Math.min(100, Math.round(doneN / T.item.stmts.length * 100)) + "%";
+      document.getElementById("game-body").innerHTML =
+        '<div class="mini-passage">' + esc(T.item.text) + '</div>' +
+        '<div class="panel">' +
+          '<div class="q-label">Statement ' + (T.qi + 1) + (item.review ? ' <span class="review-badge">↻ 復習問題</span>' : "") + ' ― 本文と合っている？</div>' +
+          '<p class="statement">' + esc(item.s) + '</p>' +
+          '<div class="tf-row">' +
+            '<button class="tf-btn t" id="tf-true" onclick="tfAnswer(true)">○<small>TRUE</small></button>' +
+            '<button class="tf-btn f" id="tf-false" onclick="tfAnswer(false)">×<small>FALSE</small></button>' +
+          '</div>' +
+          '<div class="feedback" id="t-fb"></div>' +
+        '</div>';
+    }
+    function tfAnswer(v) {
+      if (T.locked) return;
+      T.locked = true;
+      const item = T.queue[T.qi];
+      const ok = v === item.t;
+      const btnT = document.getElementById("tf-true");
+      const btnF = document.getElementById("tf-false");
+      btnT.disabled = true; btnF.disabled = true;
+      (item.t ? btnT : btnF).classList.add("right");
+      const fb = document.getElementById("t-fb");
+      if (ok) {
+        fb.className = "feedback show ok";
+        fb.innerHTML = '<span class="big">⭕ せいかい！</span>' +
+          '<div class="btn-row"><button class="btn teal" onclick="tfNext()">つぎへ ▶</button></div>';
+      } else {
+        (v ? btnT : btnF).classList.add("wrong");
+        T.wrongOnce[item.orig] = true;
+        fb.className = "feedback show ng";
+        fb.innerHTML = '<span class="big">❌ ざんねん…</span><br>こたえは <b>' + (item.t ? "○ TRUE" : "× FALSE") + '</b> でした。本文を確かめてみよう。この問題は あとでもう一度出てきます。' +
+          '<div class="btn-row"><button class="btn teal" onclick="tfNext()">つぎへ ▶</button></div>';
+        const at = Math.min(T.qi + 3, T.queue.length);
+        T.queue.splice(at, 0, { s: item.s, t: item.t, orig: item.orig, review: true });
+      }
+    }
+    function tfNext() {
+      T.locked = false;
+      T.qi++;
+      if (T.qi >= T.queue.length) {
+        clearInterval(T.timerId);
+        const elapsed = Date.now() - T.startAt;
+        const total = T.item.stmts.length;
+        const firstTry = total - Object.keys(T.wrongOnce).length;
+        const stars = starsFor(firstTry / total);
+        showResult("tf", stars, "判定完了！",
+          '「' + esc(T.item.title) + '」 全' + total + '問中、' + firstTry + '問を一発で正解。タイムは <b>' + fmtTime(elapsed) + '</b> でした。');
+      } else {
+        tfRender();
+      }
+    }
+
+    /* ================= init ================= */
+    renderHome();
+    </script>
+  </body>
+</html>
