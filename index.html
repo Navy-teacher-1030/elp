@@ -778,6 +778,9 @@
             <button type="button" class="chip" data-type="チャット" aria-pressed="false">チャット</button>
             <button type="button" class="chip" data-type="ライティング支援" aria-pressed="false">ライティング支援</button>
             <button type="button" class="chip" data-type="語形変化" aria-pressed="false">語形変化</button>
+            <button type="button" class="chip" data-type="読解ゲーム" aria-pressed="false">読解ゲーム</button>
+            <button type="button" class="chip" data-type="推理" aria-pressed="false">推理</button>
+            <button type="button" class="chip" data-type="情報検索" aria-pressed="false">情報検索</button>
           </div>
         </div>
         <div class="filter-group">
@@ -812,6 +815,10 @@
         更新情報
       </h2>
       <div class="log">
+        <div class="log-item">
+          <span class="log-date">2026.12.03</span>
+          <p><span class="log-tag">NEW</span>リーディングに読解アプリ3本を追加しました（読解アドベンチャー／読解ミステリー探偵／読解インフォハンター）。</p>
+        </div>
         <div class="log-item">
           <span class="log-date">2026.12.02</span>
           <p><span class="log-tag">NEW</span>その他に「動詞変化マスター」を追加しました。</p>
@@ -891,7 +898,7 @@
         教材データ：新しい教材は、この配列に1件追加するだけでカードが増えます。
         grade: "1" | "2" | "3"（複数学年は配列で指定可）
         type:  カードのアイコン用キー（"drill" | "other" など）。
-               TYPEフィルターは typeLabel（ドリル／文法／文法ドリル／語順ドリル／ゲーム／チャット／ライティング支援／語形変化）で判定します。
+               TYPEフィルターは typeLabel（ドリル／文法／文法ドリル／語順ドリル／ゲーム／チャット／ライティング支援／語形変化／読解ゲーム／推理／情報検索）で判定します。
         skill: "listening" | "reading" | "writing" | "speaking" | "other"（技能）
         url:   教材ページ（別Space）のURL。リンク先が変わっても、ここだけ直せばOKです。
       */
@@ -1133,6 +1140,56 @@
             { icon: "user", text: "1人で" }
           ],
           url: "sutoripazuru.html"
+        },
+        {
+          title: "読解アドベンチャー",
+          grade: ["1", "2", "3"],
+          gradeLabel: "1年・2年・3年",
+          type: "other",
+          typeLabel: "読解ゲーム",
+          skill: "reading",
+          skillLabel: "リーディング",
+          isNew: true,
+          desc: "物語を読んで進む冒険型。ストーリークエスト・パズル・穴埋め・○×判定の4ゲーム、中1〜中3・全36本のオリジナル英文。",
+          meta: [
+            { icon: "list", text: "全36本" },
+            { icon: "book", text: "リーディング" },
+            { icon: "user", text: "1人で" }
+          ],
+          url: "du-jie-adobentiya.html"
+        },
+        {
+          title: "読解ミステリー探偵",
+          grade: ["1", "2", "3"],
+          gradeLabel: "1年・2年・3年",
+          type: "other",
+          typeLabel: "推理",
+          skill: "reading",
+          skillLabel: "リーディング",
+          isNew: true,
+          desc: "事件ストーリーを読んで犯人を推理。証言のウソ発見と物語並べ替えも収録。中1〜中3対応。",
+          meta: [
+            { icon: "book", text: "リーディング" },
+            { icon: "user", text: "1人で" }
+          ],
+          url: "du-jie-misuteritan-zhen.html"
+        },
+        {
+          title: "読解インフォハンター",
+          grade: ["1", "2", "3"],
+          gradeLabel: "1年・2年・3年",
+          type: "other",
+          typeLabel: "情報検索",
+          skill: "reading",
+          skillLabel: "リーディング",
+          isNew: true,
+          desc: "メール・お知らせ・ニュースなど9本の英文から情報を探す探偵ゲーム。全54問、根拠文ハイライト付き。中1〜中3対応。",
+          meta: [
+            { icon: "list", text: "全54問" },
+            { icon: "book", text: "リーディング" },
+            { icon: "user", text: "1人で" }
+          ],
+          url: "du-jie-inhuohanta.html"
         },
         {
           title: "英文クラフト工房",
