@@ -1,0 +1,1136 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>ELP｜English Learning Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #fff6e0;
+        --surface: #fffdf7;
+        --surface-2: #fdeec9;
+        --ink: #33302a;
+        --muted: #756c5b;
+        --line: #ecd9ae;
+        --brand: #178a4c;
+        --brand-strong: #0f6b3a;
+        --brand-soft: #d9f2df;
+        --accent: #ff6b5e;
+        --accent-soft: #ffe3df;
+        --sun: #ffb703;
+        --chip-bg: #fffdf7;
+        --dot: rgba(226, 170, 40, .28);
+        --shadow: 0 3px 8px rgba(122, 90, 20, .10), 0 12px 24px rgba(122, 90, 20, .08);
+        --radius: 14px;
+        /* カードの色画用紙カラー（5色を順番に使う） */
+        --t0-acc: #d94836; --t0-btn: #e05240; --t0-btnink: #ffffff; --t0-soft: #ffe0da; --t0-tape: rgba(255, 107, 94, .8);
+        --t1-acc: #1c7fc4; --t1-btn: #1c86cf; --t1-btnink: #ffffff; --t1-soft: #dcf0fd; --t1-tape: rgba(88, 180, 246, .8);
+        --t2-acc: #b97a00; --t2-btn: #ffb703; --t2-btnink: #4a3200; --t2-soft: #fff0c2; --t2-tape: rgba(255, 183, 3, .85);
+        --t3-acc: #178a4c; --t3-btn: #178a4c; --t3-btnink: #ffffff; --t3-soft: #d9f2df; --t3-tape: rgba(64, 199, 122, .8);
+        --t4-acc: #d84f83; --t4-btn: #dd5b8d; --t4-btnink: #ffffff; --t4-soft: #ffe0ec; --t4-tape: rgba(255, 123, 172, .8);
+        --note-1: #ffefa8; --note-2: #ffd9e4; --note-3: #cdeffd;
+        /* 技能カラー（バッジと共通） */
+        --sk-listening: #1c7fc4; --sk-reading: #178a4c; --sk-writing: #9c5a08;
+        --sk-speaking: #c13a6d; --sk-other: #756c5b;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #161a15;
+          --surface: #21281f;
+          --surface-2: #2c352a;
+          --ink: #f2f0e4;
+          --muted: #a9b3a0;
+          --line: #3d4636;
+          --brand: #4cc97e;
+          --brand-strong: #7ce3a6;
+          --brand-soft: #173b26;
+          --accent: #ff8a7a;
+          --accent-soft: #40231e;
+          --chip-bg: #21281f;
+          --dot: rgba(255, 255, 255, .07);
+          --shadow: 0 3px 8px rgba(0,0,0,.4), 0 12px 24px rgba(0,0,0,.35);
+          --t0-acc: #ff9a8a; --t0-btn: #c24a3a; --t0-btnink: #ffffff; --t0-soft: #40231e;
+          --t1-acc: #7cc4f5; --t1-btn: #1f6da8; --t1-btnink: #ffffff; --t1-soft: #17344a;
+          --t2-acc: #ffcf5c; --t2-btn: #ffb703; --t2-btnink: #4a3200; --t2-soft: #42350e;
+          --t3-acc: #6fdc9d; --t3-btn: #177a43; --t3-btnink: #ffffff; --t3-soft: #173b26;
+          --t4-acc: #ff9ec2; --t4-btn: #b83e6c; --t4-btnink: #ffffff; --t4-soft: #40222f;
+          --note-1: #57491c; --note-2: #57303f; --note-3: #24485c;
+          --sk-listening: #7cc4f5; --sk-reading: #6fdc9d; --sk-writing: #ffcf5c;
+          --sk-speaking: #ff9ec2; --sk-other: #c9c2b2;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background-color: var(--bg);
+        background-image: radial-gradient(var(--dot) 2.2px, transparent 2.4px);
+        background-size: 26px 26px;
+        color: var(--ink);
+        font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
+        line-height: 1.6;
+      }
+      a { color: inherit; }
+      button { font-family: inherit; cursor: pointer; }
+
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 22px 18px 56px; }
+
+      /* ---------- Hero（黒板） ---------- */
+      .hero {
+        position: relative;
+        background: linear-gradient(160deg, #1e7046, #14512f 72%);
+        border: 12px solid #bd8a58;
+        border-radius: 20px;
+        box-shadow: inset 0 0 0 3px rgba(0,0,0,.18), inset 0 0 46px rgba(0,0,0,.22), var(--shadow);
+        padding: 40px 36px 36px;
+        color: #ffffff;
+      }
+      .hero::before {
+        content: "";
+        position: absolute;
+        inset: 9px;
+        border: 2px dashed rgba(255,255,255,.28);
+        border-radius: 10px;
+        pointer-events: none;
+      }
+      .hero .school {
+        position: relative;
+        display: inline-block;
+        font-size: .82rem;
+        font-weight: 700;
+        letter-spacing: .08em;
+        color: #ffffff;
+        border: 1.5px solid rgba(255,255,255,.7);
+        border-radius: 999px;
+        padding: 5px 14px;
+        margin-bottom: 14px;
+      }
+      .wordmark {
+        position: relative;
+        font-family: "Baloo 2", "M PLUS Rounded 1c", sans-serif;
+        font-size: clamp(64px, 16vw, 118px);
+        font-weight: 800;
+        line-height: .95;
+        letter-spacing: .01em;
+        margin: 0;
+        color: #ffffff;
+        text-shadow: 2px 3px 0 rgba(0,0,0,.22);
+      }
+      .wordmark .dot { color: var(--sun); }
+      .hero .full-name {
+        position: relative;
+        margin: 4px 0 0;
+        font-family: "Baloo 2", "M PLUS Rounded 1c", sans-serif;
+        font-weight: 700;
+        font-size: 1.05rem;
+        letter-spacing: .14em;
+        color: #bfe6cc;
+      }
+      .tagline {
+        position: relative;
+        font-size: clamp(1.25rem, 4.6vw, 1.7rem);
+        font-weight: 800;
+        margin: 16px 0 6px;
+        color: #ffffff;
+      }
+      .tagline em {
+        font-style: normal;
+        color: #ffe066;
+      }
+      .hero p.lead {
+        position: relative;
+        margin: 0;
+        color: #d9f0e0;
+        font-size: .98rem;
+        max-width: 36em;
+      }
+      @media (max-width: 640px) {
+        .hero { padding: 30px 22px 28px; border-width: 9px; }
+      }
+
+      /* ---------- How to（付箋） ---------- */
+      .howto {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin: 34px 0 6px;
+      }
+      .howto .step {
+        position: relative;
+        border-radius: 6px;
+        box-shadow: 0 5px 12px rgba(122, 90, 20, .18);
+        padding: 20px 14px 13px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: .92rem;
+        font-weight: 800;
+      }
+      .howto .step::before {
+        content: "";
+        position: absolute;
+        top: -11px; left: 50%;
+        transform: translateX(-50%) rotate(-2deg);
+        width: 76px; height: 21px;
+        background: rgba(255,255,255,.55);
+        box-shadow: 0 1px 2px rgba(0,0,0,.10);
+      }
+      .howto .step:nth-child(1) { background: var(--note-1); transform: rotate(-1.2deg); }
+      .howto .step:nth-child(2) { background: var(--note-2); transform: rotate(1deg); }
+      .howto .step:nth-child(3) { background: var(--note-3); transform: rotate(-.6deg); }
+      .howto .num {
+        flex: 0 0 auto;
+        width: 30px; height: 30px;
+        border-radius: 50%;
+        color: #fff;
+        display: grid; place-items: center;
+        font-family: "Baloo 2", sans-serif;
+        font-weight: 800;
+        font-size: 1rem;
+      }
+      .howto .step:nth-child(1) .num { background: #e05240; }
+      .howto .step:nth-child(2) .num { background: #1c86cf; }
+      .howto .step:nth-child(3) .num { background: #178a4c; }
+      @media (max-width: 640px) {
+        .howto { grid-template-columns: 1fr; }
+      }
+
+      /* ---------- Filters ---------- */
+      .filters {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: var(--bg);
+        padding: 16px 0 12px;
+        margin-top: 18px;
+      }
+      .filter-group { margin-bottom: 10px; }
+      .filter-group:last-child { margin-bottom: 0; }
+      .filter-label {
+        font-size: .78rem;
+        font-weight: 800;
+        letter-spacing: .12em;
+        color: var(--muted);
+        margin: 0 0 7px 2px;
+      }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      .chip {
+        min-height: 44px;
+        padding: 8px 18px;
+        border-radius: 999px;
+        border: 2px solid var(--line);
+        background: var(--chip-bg);
+        color: var(--ink);
+        font-size: .95rem;
+        font-weight: 700;
+        box-shadow: 0 2px 0 var(--line);
+        transition: background .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
+      }
+      .chip:hover { border-color: var(--brand); }
+      .chip[aria-pressed="true"] {
+        background: var(--brand);
+        border-color: var(--brand-strong);
+        box-shadow: 0 2px 0 var(--brand-strong);
+        color: #fff;
+      }
+      /* 選択中のTYPEボタンにはチェックを付けて、選ばれていることを一目で分かるようにする */
+      #type-chips .chip[aria-pressed="true"]::before {
+        content: "✓";
+        font-weight: 800;
+        margin-right: 7px;
+      }
+      @media (prefers-color-scheme: dark) {
+        .chip[aria-pressed="true"] { color: #0d2018; }
+      }
+      .count {
+        margin: 14px 2px 0;
+        font-size: .88rem;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .count strong { color: var(--ink); }
+
+      /* ---------- Skill jump（技能ボタン：セクションへジャンプ） ---------- */
+      .chip.skill-jump {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .chip.skill-jump::before {
+        content: "";
+        width: 11px; height: 11px;
+        border-radius: 50%;
+        background: var(--skc, var(--muted));
+        flex: 0 0 auto;
+      }
+      .chip.skill-jump:hover { border-color: var(--skc, var(--brand)); }
+      .chip.skill-jump[data-jump="listening"] { --skc: var(--sk-listening); }
+      .chip.skill-jump[data-jump="reading"] { --skc: var(--sk-reading); }
+      .chip.skill-jump[data-jump="writing"] { --skc: var(--sk-writing); }
+      .chip.skill-jump[data-jump="other"] { --skc: var(--sk-other); }
+      .chip.skill-jump[data-jump="speaking"] { --skc: var(--sk-speaking); }
+
+      /* ---------- Skill sections（技能別セクション） ---------- */
+      .skill-section { margin-top: 42px; }
+      .skill-section:first-child { margin-top: 14px; }
+      .skill-heading {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        font-size: 1.32rem;
+        font-weight: 800;
+        margin: 0;
+        padding-bottom: 9px;
+        border-bottom: 3px dashed var(--skc, var(--line));
+      }
+      .skill-heading.sk-listening { --skc: var(--sk-listening); }
+      .skill-heading.sk-reading { --skc: var(--sk-reading); }
+      .skill-heading.sk-writing { --skc: var(--sk-writing); }
+      .skill-heading.sk-other { --skc: var(--sk-other); }
+      .skill-heading.sk-speaking { --skc: var(--sk-speaking); }
+      .skill-heading-icon {
+        width: 42px; height: 42px;
+        border-radius: 12px;
+        background: var(--skc);
+        color: #fff;
+        display: grid; place-items: center;
+        transform: rotate(-3deg);
+        flex: 0 0 auto;
+      }
+      .skill-heading-icon svg { width: 23px; height: 23px; }
+      @media (prefers-color-scheme: dark) {
+        .skill-heading-icon { color: #1c2418; }
+      }
+      .skill-heading-en {
+        font-family: "Baloo 2", sans-serif;
+        font-size: .82rem;
+        font-weight: 700;
+        letter-spacing: .12em;
+        color: var(--muted);
+      }
+      .skill-heading-count {
+        margin-left: auto;
+        font-size: .8rem;
+        font-weight: 800;
+        background: var(--surface-2);
+        border-radius: 999px;
+        padding: 3px 13px;
+      }
+      .skill-section .grid { margin-top: 24px; }
+      .section-empty {
+        margin-top: 18px;
+        border: 2px dashed var(--line);
+        border-radius: var(--radius);
+        padding: 28px 20px;
+        text-align: center;
+        color: var(--muted);
+        font-weight: 700;
+        background: var(--surface);
+      }
+
+      /* ---------- Cards（掲示板に貼った色画用紙カード） ---------- */
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 22px 16px;
+        margin-top: 20px;
+      }
+      @media (max-width: 380px) {
+        .grid { grid-template-columns: 1fr; }
+      }
+      .card {
+        --acc: var(--t0-acc); --btn: var(--t0-btn); --btnink: var(--t0-btnink);
+        --soft: var(--t0-soft); --tape: var(--t0-tape);
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        background: var(--surface);
+        border: 2px solid var(--line);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        text-decoration: none;
+        transition: transform .15s ease, box-shadow .15s ease;
+      }
+      .card.tint-1 { --acc: var(--t1-acc); --btn: var(--t1-btn); --btnink: var(--t1-btnink); --soft: var(--t1-soft); --tape: var(--t1-tape); }
+      .card.tint-2 { --acc: var(--t2-acc); --btn: var(--t2-btn); --btnink: var(--t2-btnink); --soft: var(--t2-soft); --tape: var(--t2-tape); }
+      .card.tint-3 { --acc: var(--t3-acc); --btn: var(--t3-btn); --btnink: var(--t3-btnink); --soft: var(--t3-soft); --tape: var(--t3-tape); }
+      .card.tint-4 { --acc: var(--t4-acc); --btn: var(--t4-btn); --btnink: var(--t4-btnink); --soft: var(--t4-soft); --tape: var(--t4-tape); }
+      .grid .card:nth-child(3n+1) { transform: rotate(-.45deg); }
+      .grid .card:nth-child(3n+2) { transform: rotate(.4deg); }
+      .card:hover, .card:focus-visible {
+        transform: translateY(-4px) rotate(0deg);
+        outline: none;
+        box-shadow: 0 6px 12px rgba(122,90,20,.14), 0 18px 34px rgba(122,90,20,.14);
+      }
+      .tape {
+        position: absolute;
+        top: -13px; left: 50%;
+        transform: translateX(-50%) rotate(-3deg);
+        width: 96px; height: 26px;
+        border-radius: 2px;
+        background-color: var(--tape);
+        background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.28) 0 6px, transparent 6px 12px);
+        box-shadow: 0 1px 3px rgba(0,0,0,.14);
+        z-index: 2;
+      }
+      .card-top {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        padding: 24px 20px 0;
+      }
+      .card-icon {
+        flex: 0 0 auto;
+        width: 58px; height: 58px;
+        border-radius: 14px;
+        background: var(--soft);
+        color: var(--acc);
+        display: grid; place-items: center;
+        transform: rotate(-3deg);
+      }
+      .card-icon svg { width: 30px; height: 30px; }
+      .card-head { min-width: 0; flex: 1; }
+      .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 7px; }
+      .badge {
+        font-size: .74rem;
+        font-weight: 800;
+        border-radius: 999px;
+        padding: 3px 10px;
+        line-height: 1.5;
+      }
+      .badge-grade { background: var(--brand); color: #fff; }
+      @media (prefers-color-scheme: dark) { .badge-grade { color: #0d2018; } }
+      .badge-type { background: var(--surface-2); color: var(--ink); }
+      .badge-skill { color: #fff; }
+      .badge-skill-listening { background: #1c7fc4; }
+      .badge-skill-reading { background: #178a4c; }
+      .badge-skill-writing { background: #9c5a08; }
+      .badge-skill-speaking { background: #c13a6d; }
+      .badge-skill-other { background: #756c5b; }
+      .badge-new { background: var(--accent); color: #fff; transform: rotate(-4deg); }
+      .card h2 {
+        font-size: 1.18rem;
+        font-weight: 800;
+        line-height: 1.4;
+        margin: 0;
+      }
+      .card .desc {
+        padding: 10px 20px 0;
+        margin: 0;
+        color: var(--muted);
+        font-size: .93rem;
+      }
+      .card .meta {
+        display: flex; flex-wrap: wrap; gap: 6px 14px;
+        padding: 12px 20px 0;
+        font-size: .84rem;
+        font-weight: 700;
+        color: var(--ink);
+      }
+      .card .meta span { display: inline-flex; align-items: center; gap: 5px; }
+      .card .meta svg { width: 15px; height: 15px; color: var(--acc); flex: 0 0 auto; }
+      .card .go {
+        margin-top: auto;
+        padding: 16px 20px 18px;
+      }
+      .card .go .btn {
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        min-height: 48px;
+        border-radius: 10px;
+        background: var(--btn);
+        color: var(--btnink);
+        font-weight: 800;
+        font-size: 1rem;
+        box-shadow: 0 3px 0 rgba(60, 40, 0, .28);
+      }
+      .card .go .btn svg { width: 18px; height: 18px; }
+
+      .empty {
+        display: none;
+        border: 2px dashed var(--accent);
+        border-radius: var(--radius);
+        padding: 34px 20px;
+        text-align: center;
+        color: var(--muted);
+        font-weight: 700;
+        margin-top: 20px;
+        background: var(--surface);
+      }
+      .empty.show { display: block; }
+
+      /* ---------- Update log（掲示のお知らせ） ---------- */
+      .section-title {
+        font-size: 1.15rem;
+        font-weight: 800;
+        margin: 48px 0 14px;
+        display: flex; align-items: center; gap: 10px;
+      }
+      .section-title svg {
+        width: 20px; height: 20px;
+        background: var(--sun);
+        color: #5a3d00;
+        border-radius: 50%;
+        padding: 7px;
+        box-sizing: content-box;
+        flex: 0 0 auto;
+      }
+      .log {
+        position: relative;
+        background: var(--surface);
+        border: 2px solid var(--line);
+        border-radius: 12px;
+        padding: 10px 20px 6px;
+        box-shadow: var(--shadow);
+        transform: rotate(-.25deg);
+      }
+      .log::before {
+        content: "";
+        position: absolute;
+        top: -13px; left: 50%;
+        transform: translateX(-50%) rotate(2deg);
+        width: 110px; height: 26px;
+        border-radius: 2px;
+        background-color: rgba(88, 180, 246, .8);
+        background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.28) 0 6px, transparent 6px 12px);
+        box-shadow: 0 1px 3px rgba(0,0,0,.14);
+      }
+      .log-item {
+        display: flex; gap: 14px; align-items: baseline;
+        padding: 13px 0;
+        border-bottom: 1px dashed var(--line);
+        font-size: .93rem;
+      }
+      .log-item:last-child { border-bottom: none; }
+      .log-date {
+        flex: 0 0 auto;
+        font-weight: 800;
+        color: var(--brand);
+        font-size: .85rem;
+        white-space: nowrap;
+      }
+      .log-item p { margin: 0; }
+      .log-tag {
+        display: inline-block;
+        font-size: .7rem; font-weight: 800;
+        background: var(--accent-soft); color: var(--accent);
+        border-radius: 6px; padding: 1px 7px; margin-right: 6px;
+        vertical-align: 1px;
+      }
+      @media (prefers-color-scheme: dark) {
+        .log-tag { color: #ff9a8a; }
+        .log-date { color: var(--brand-strong); }
+      }
+
+      footer {
+        margin-top: 48px;
+        padding-top: 18px;
+        border-top: 2px dashed var(--line);
+        color: var(--muted);
+        font-size: .85rem;
+        display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between;
+      }
+      footer .f-name {
+        font-family: "Baloo 2", sans-serif;
+        font-weight: 800; color: var(--ink);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .card, .chip { transition: none; }
+        .card:hover { transform: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- ===== Hero（黒板） ===== -->
+      <header class="hero">
+        <span class="school">英語学習ポータル</span>
+        <h1 class="wordmark">ELP<span class="dot">.</span></h1>
+        <p class="full-name">English Learning Portal</p>
+        <p class="tagline">活動を選んで、<em>はじめよう。</em></p>
+        <p class="lead">授業や家庭学習で使う英語教材がここに集まっています。技能ボタンを押すとその技能の教材までジャンプできます。学年・種類で絞り込むこともできます。</p>
+      </header>
+
+      <!-- ===== How to（付箋） ===== -->
+      <div class="howto" aria-label="使い方">
+        <div class="step"><span class="num">1</span>技能ボタンでジャンプ／学年・種類で絞り込む</div>
+        <div class="step"><span class="num">2</span>教材カードをタップ</div>
+        <div class="step"><span class="num">3</span>活動スタート！</div>
+      </div>
+
+      <!-- ===== Filters ===== -->
+      <div class="filters" role="group" aria-label="教材の絞り込み">
+        <div class="filter-group">
+          <p class="filter-label">GRADE（学年）</p>
+          <div class="chips" id="grade-chips">
+            <button type="button" class="chip" data-grade="all" aria-pressed="true">すべて</button>
+            <button type="button" class="chip" data-grade="1" aria-pressed="false">1年</button>
+            <button type="button" class="chip" data-grade="2" aria-pressed="false">2年</button>
+            <button type="button" class="chip" data-grade="3" aria-pressed="false">3年</button>
+          </div>
+        </div>
+        <div class="filter-group">
+          <p class="filter-label">TYPE（種類）― ボタンを押すと、その種類の教材だけが表示されます</p>
+          <div class="chips" id="type-chips">
+            <button type="button" class="chip" data-type="all" aria-pressed="true">すべて</button>
+            <button type="button" class="chip" data-type="ドリル" aria-pressed="false">ドリル</button>
+            <button type="button" class="chip" data-type="文法" aria-pressed="false">文法</button>
+            <button type="button" class="chip" data-type="文法ドリル" aria-pressed="false">文法ドリル</button>
+            <button type="button" class="chip" data-type="語順ドリル" aria-pressed="false">語順ドリル</button>
+            <button type="button" class="chip" data-type="ゲーム" aria-pressed="false">ゲーム</button>
+            <button type="button" class="chip" data-type="チャット" aria-pressed="false">チャット</button>
+            <button type="button" class="chip" data-type="ライティング支援" aria-pressed="false">ライティング支援</button>
+          </div>
+        </div>
+        <div class="filter-group">
+          <p class="filter-label">SKILL（技能）― ボタンを押すと、その技能の教材へジャンプします</p>
+          <div class="chips" id="skill-nav">
+            <button type="button" class="chip skill-jump" data-jump="listening">リスニング</button>
+            <button type="button" class="chip skill-jump" data-jump="reading">リーディング</button>
+            <button type="button" class="chip skill-jump" data-jump="writing">ライティング</button>
+            <button type="button" class="chip skill-jump" data-jump="other">その他</button>
+            <button type="button" class="chip skill-jump" data-jump="speaking">スピーキング</button>
+          </div>
+        </div>
+        <p class="count" id="count" aria-live="polite"></p>
+      </div>
+
+      <!-- ===== Cards ===== -->
+      <main>
+        <div id="sections"></div>
+        <div class="empty" id="empty">
+          この条件の教材は、まだありません。<br />別の学年・種類を選んでみてください。
+        </div>
+      </main>
+
+      <!-- ===== Update log ===== -->
+      <h2 class="section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        更新情報
+      </h2>
+      <div class="log">
+        <div class="log-item">
+          <span class="log-date">2026.12.02</span>
+          <p><span class="log-tag">NEW</span>ライティングに「ライティング支援アプリ」を追加しました。</p>
+        </div>
+        <div class="log-item">
+          <span class="log-date">2026.12.01</span>
+          <p><span class="log-tag">NEW</span>スピーキングに「My Hero チャット」を追加しました。</p>
+        </div>
+        <div class="log-item">
+          <span class="log-date">2026.12.01</span>
+          <p><span class="log-tag">NEW</span>リーディング・ライティング・リスニングのゲーム教材を6つ追加し、デザインを教室風にリニューアルしました。</p>
+        </div>
+        <div class="log-item">
+          <span class="log-date">2026.12.01</span>
+          <p><span class="log-tag">NEW</span>ゲーム教材を5つ追加しました（語順シューティング／動詞ソート工場／疑問詞レーダー／現在進行形スナップ／三単現 -s キャッチ）。</p>
+        </div>
+        <div class="log-item">
+          <span class="log-date">2026.11.26</span>
+          <p><span class="log-tag">NEW</span>「現在進行形マスター 50（否定文・疑問文）」を追加しました。</p>
+        </div>
+        <div class="log-item">
+          <span class="log-date">2026.11.25</span>
+          <p><span class="log-tag">お知らせ</span>サイト名を「ETO」から「ELP（English Learning Portal）」に変更しました。</p>
+        </div>
+        <div class="log-item">
+          <span class="log-date">2026.11.25</span>
+          <p><span class="log-tag">NEW</span>「動詞キャッチ！」と「語順トレーニング」を追加しました。</p>
+        </div>
+        <div class="log-item">
+          <span class="log-date">2026.11.25</span>
+          <p><span class="log-tag">NEW</span>「現在進行形 肯定文の作り方」と「現在進行形マスター 50」を追加しました。</p>
+        </div>
+        <div class="log-item">
+          <span class="log-date">2026.11.22</span>
+          <p><span class="log-tag">NEW</span>「英語重要表現マスター 100+」を公開しました。ETOがスタートしました。</p>
+        </div>
+      </div>
+
+      <footer>
+        <span><span class="f-name">ELP.</span> — English Learning Portal</span>
+        <span>English Learning Portal</span>
+        <span>Created by Takashi Orimoto</span>
+      </footer>
+    </div>
+
+    <script>
+      /*
+        教材データ：新しい教材は、この配列に1件追加するだけでカードが増えます。
+        grade: "1" | "2" | "3"（複数学年は配列で指定可）
+        type:  カードのアイコン用キー（"drill" | "other" など）。
+               TYPEフィルターは typeLabel（ドリル／文法／文法ドリル／語順ドリル／ゲーム／チャット／ライティング支援）で判定します。
+        skill: "listening" | "reading" | "writing" | "speaking" | "other"（技能）
+        url:   教材ページ（別Space）のURL。リンク先が変わっても、ここだけ直せばOKです。
+      */
+      var MATERIALS = [
+        {
+          title: "英語重要表現マスター 100+",
+          grade: ["1"],
+          gradeLabel: "1年",
+          type: "drill",
+          typeLabel: "ドリル",
+          skill: "other",
+          skillLabel: "その他",
+          isNew: true,
+          desc: "Unit 5 / Unit 6 / My Hero の重要表現をマスターするドリル。単語をつないで英文を組み立て、レベルアップしながら全問クリアを目指そう。",
+          meta: [
+            { icon: "list", text: "全105問" },
+            { icon: "book", text: "Unit 5 ・ Unit 6 ・ My Hero" },
+            { icon: "user", text: "1人で" }
+          ],
+          url: "ying-yu-zhong-yao-biao-xian-masuta-100.html"
+        },
+        {
+          title: "現在進行形 肯定文の作り方",
+          grade: ["1"],
+          gradeLabel: "1年",
+          type: "drill",
+          typeLabel: "文法",
+          skill: "other",
+          skillLabel: "その他",
+          isNew: true,
+          desc: "現在進行形の肯定文の作り方をスライドで学ぼう。be動詞の選び方と -ing のつけ方、確認クイズ付き。",
+          meta: [
+            { icon: "book", text: "Unit 7" },
+            { icon: "list", text: "スライド＋確認クイズ" },
+            { icon: "user", text: "1人で" }
+          ],
+          url: "xian-zai-jin-xing-xing-ken-ding-wen-nozuo-rifang.html"
+        },
+        {
+          title: "現在進行形マスター 50",
+          grade: ["1"],
+          gradeLabel: "1年",
+          type: "drill",
+          typeLabel: "文法ドリル",
+          skill: "other",
+          skillLabel: "その他",
+          isNew: true,
+          desc: "現在進行形の肯定文の問題50問。穴埋め・入力・選択・並べ替えの4つの形式で、解説と効果音付き。",
+          meta: [
+            { icon: "list", text: "全50問" },
+            { icon: "book", text: "Unit 7" },
+            { icon: "user", text: "1人で" }
+          ],
+          url: "xian-zai-jin-xing-xing-masuta-50.html"
+        },
+        {
+          title: "動詞キャッチ！",
+          grade: ["1"],
+          gradeLabel: "1年",
+          type: "other",
+          typeLabel: "ゲーム",
+          skill: "other",
+          skillLabel: "その他",
+          isNew: true,
+          desc: "落ちてくる英単語の中から、お題の意味に合う動詞をタップして消すゲーム。NEW HORIZON 1の動詞68語、速さは5段階から選べます。",
+          meta: [
+            { icon: "list", text: "全68語" },
+            { icon: "book", text: "文法全般（動詞）" },
+            { icon: "user", text: "1人で" }
+          ],
+          url: "dong-ci-kiyatuti.html"
+        },
+        {
+          title: "語順トレーニング",
+          grade: ["1"],
+          gradeLabel: "1年",
+          type: "drill",
+          typeLabel: "語順ドリル",
+          skill: "other",
+          skillLabel: "その他",
+          isNew: true,
+          desc: "単語を並べ替えて英文を作るトレーニング。be動詞・一般動詞・三単現のs・現在進行形・過去形×肯定文・否定文・疑問文の150問。間違えた問題は3問後に再出題されます。",
+          meta: [
+            { icon: "list", text: "全150問" },
+            { icon: "book", text: "文法全般" },
+            { icon: "user", text: "1人で" }
+          ],
+          url: "yu-shun-toreningu.html"
+        },
+        {
+          title: "現在進行形マスター 50（否定文・疑問文）",
+          grade: ["1"],
+          gradeLabel: "1年",
+          type: "drill",
+          typeLabel: "文法ドリル",
+          skill: "other",
+          skillLabel: "その他",
+          isNew: true,
+          desc: "現在進行形の否定文と疑問文の問題50問。穴埋め・入力・選択・並べ替えの4つの形式で、解説と効果音付き。間違えた問題は3問後に再出題されます。",
+          meta: [
+            { icon: "list", text: "全50問" },
+            { icon: "book", text: "Unit 7" },
+            { icon: "user", text: "1人で" }
+          ],
+          url: "xian-zai-jin-xing-xing-masuta-50-fou-ding-wen-yi-wen-wen.html"
+        },
+        {
+          title: "語順シューティング",
+          grade: ["1"],
+          gradeLabel: "1年",
+          type: "other",
+          typeLabel: "ゲーム",
+          skill: "other",
+          skillLabel: "その他",
+          isNew: true,
+          desc: "英単語がバラバラに落ちてきて、正しい語順でタップすると文が完成して撃ち落とせるゲーム。What does he like? のような疑問詞＋doesの文を中心に、canや現在進行形の文も混ぜました。間違えた問題は3問後に再出題されます。",
+          meta: [
+            { icon: "list", text: "全28問" },
+            { icon: "book", text: "文法全般（語順）" },
+            { icon: "user", text: "1人で" }
+          ],
+          url: "yu-shun-siyuteingu.html"
+        },
+        {
+          title: "動詞ソート工場",
+          grade: ["1"],
+          gradeLabel: "1年",
+          type: "other",
+          typeLabel: "ゲーム",
+          skill: "other",
+          skillLabel: "その他",
+          isNew: true,
+          desc: "ベルトコンベアを流れてくる英文カードを「be動詞レーン」「一般動詞レーン」に仕分けるゲーム。連続正解でコンボとスコアボーナスが付き、進むほどベルトが加速します。間違えた問題は3問後に再出題されます。",
+          meta: [
+            { icon: "list", text: "全38問" },
+            { icon: "book", text: "文法全般（be動詞・一般動詞）" },
+            { icon: "user", text: "1人で" }
+          ],
+          url: "dong-ci-sotogong-chang.html"
+        },
+        {
+          title: "疑問詞レーダー",
+          grade: ["1"],
+          gradeLabel: "1年",
+          type: "other",
+          typeLabel: "ゲーム",
+          skill: "other",
+          skillLabel: "その他",
+          isNew: true,
+          desc: "答えの文（下線部がヒント）を見て、質問を作るための疑問詞を What / When / Where / Who / How / What time から当てるゲーム。各問に日本語訳と解説付き。間違えた問題は3問後に再出題されます。",
+          meta: [
+            { icon: "list", text: "全24問" },
+            { icon: "book", text: "Unit 3 〜 Unit 6" },
+            { icon: "user", text: "1人で" }
+          ],
+          url: "yi-wen-ci-reda.html"
+        },
+        {
+          title: "現在進行形スナップ",
+          grade: ["1"],
+          gradeLabel: "1年",
+          type: "other",
+          typeLabel: "ゲーム",
+          skill: "other",
+          skillLabel: "その他",
+          isNew: true,
+          desc: "場面に合う現在進行形の文を選んでシャッターを切るゲーム。is running / are running のような形のちがいを見分けて、制限時間内に何枚撮れるかを競います。間違えた問題は3問後に再出題されます。",
+          meta: [
+            { icon: "book", text: "Unit 7" },
+            { icon: "clock", text: "制限時間あり" },
+            { icon: "user", text: "1人で" }
+          ],
+          url: "xian-zai-jin-xing-xing-sunatupu.html"
+        },
+        {
+          title: "三単現 -s キャッチ",
+          grade: ["1"],
+          gradeLabel: "1年",
+          type: "other",
+          typeLabel: "ゲーム",
+          skill: "other",
+          skillLabel: "その他",
+          isNew: true,
+          desc: "主語カードを見て、落ちてくる動詞を「-s あり」「-s なし」のカゴでキャッチするゲーム。have→has、study→studies のような特殊な変化も入っています。間違えた問題は3問後に再出題されます。",
+          meta: [
+            { icon: "list", text: "全20問" },
+            { icon: "book", text: "三単現の -s" },
+            { icon: "user", text: "1人で" }
+          ],
+          url: "san-dan-xian-s-kiyatuti.html"
+        },
+        {
+          title: "読解トレジャーハント",
+          grade: ["1"],
+          gradeLabel: "1年",
+          type: "other",
+          typeLabel: "ゲーム",
+          skill: "reading",
+          skillLabel: "リーディング",
+          isNew: true,
+          desc: "短い英文を読んでクイズに答え、宝の地図を進むすごろく式リーディングゲーム。",
+          meta: [
+            { icon: "list", text: "全20問" },
+            { icon: "book", text: "リーディング" },
+            { icon: "user", text: "1人で" }
+          ],
+          url: "du-jie-toreziyahanto.html"
+        },
+        {
+          title: "ストーリーパズル",
+          grade: ["1"],
+          gradeLabel: "1年",
+          type: "other",
+          typeLabel: "ゲーム",
+          skill: "reading",
+          skillLabel: "リーディング",
+          isNew: true,
+          desc: "バラバラの5文を正しい順序に並べて物語を完成させるゲーム。",
+          meta: [
+            { icon: "list", text: "物語13本入り" },
+            { icon: "book", text: "リーディング" },
+            { icon: "user", text: "1人で" }
+          ],
+          url: "sutoripazuru.html"
+        },
+        {
+          title: "英文クラフト工房",
+          grade: ["1"],
+          gradeLabel: "1年",
+          type: "other",
+          typeLabel: "ゲーム",
+          skill: "writing",
+          skillLabel: "ライティング",
+          isNew: true,
+          desc: "単語カードをレシピ通りに合成して英文を作るクラフトゲーム。",
+          meta: [
+            { icon: "list", text: "全20問" },
+            { icon: "book", text: "ライティング" },
+            { icon: "user", text: "1人で" }
+          ],
+          url: "ying-wen-kurahutogong-fang.html"
+        },
+        {
+          title: "返信チャレンジ",
+          grade: ["1"],
+          gradeLabel: "1年",
+          type: "other",
+          typeLabel: "ゲーム",
+          skill: "writing",
+          skillLabel: "ライティング",
+          isNew: true,
+          desc: "ALTからのチャットに制限時間内に英文で返信するゲーム。",
+          meta: [
+            { icon: "list", text: "全24問" },
+            { icon: "book", text: "ライティング" },
+            { icon: "clock", text: "制限時間あり" }
+          ],
+          url: "fan-xin-tiyarenzi.html"
+        },
+        {
+          title: "ライティング支援アプリ",
+          grade: ["1"],
+          gradeLabel: "1年",
+          type: "writing",
+          typeLabel: "ライティング支援",
+          skill: "writing",
+          skillLabel: "ライティング",
+          isNew: true,
+          desc: "テーマを選んで質問に一文ずつ答えながら英文を組み立てるライティング支援アプリ。正解は出さず、直す場所の種類を1つずつ教えてくれる段階的ヒントで、自分の力で見直して仕上げられます。",
+          meta: [
+            { icon: "book", text: "ライティング" },
+            { icon: "user", text: "1人で" }
+          ],
+          url: "zhong-1raiteinguzhi-yuan-apuri.html"
+        },
+        {
+          title: "聞き取りキャッチャー",
+          grade: ["1"],
+          gradeLabel: "1年",
+          type: "other",
+          typeLabel: "ゲーム",
+          skill: "listening",
+          skillLabel: "リスニング",
+          isNew: true,
+          desc: "音声で流れた単語・文を聞き取ってキャッチするリスニングゲーム。スピード3段階。",
+          meta: [
+            { icon: "list", text: "全36問" },
+            { icon: "book", text: "リスニング" },
+            { icon: "user", text: "1人で" }
+          ],
+          url: "wen-kiqu-rikiyatutiya.html"
+        },
+        {
+          title: "ディクテーションパズル",
+          grade: ["1"],
+          gradeLabel: "1年",
+          type: "other",
+          typeLabel: "ゲーム",
+          skill: "listening",
+          skillLabel: "リスニング",
+          isNew: true,
+          desc: "音声で流れた文を単語を並べて再現する書き取りゲーム。穴埋めモード付き。",
+          meta: [
+            { icon: "list", text: "全24問" },
+            { icon: "book", text: "リスニング" },
+            { icon: "user", text: "1人で" }
+          ],
+          url: "deikutesiyonpazuru.html"
+        },
+        {
+          title: "My Hero チャット",
+          grade: ["1"],
+          gradeLabel: "1年",
+          type: "speaking",
+          typeLabel: "チャット",
+          skill: "speaking",
+          skillLabel: "スピーキング",
+          isNew: true,
+          desc: "ALTのMichael先生と英語でチャット練習。自分の発表原稿を入力すると、500のQ&Aマトリックスから質問が返ってきて、答える練習ができます。",
+          meta: [
+            { icon: "book", text: "Unit 6" },
+            { icon: "list", text: "Q&A 500" },
+            { icon: "user", text: "1人で" }
+          ],
+          url: "my-hero-tiyatuto.html"
+        }
+      ];
+
+      var ICONS = {
+        listening: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-3a9 9 0 0 1 18 0v3"/><path d="M3 14h3a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2z"/><path d="M21 14h-3a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h1a2 2 0 0 0 2-2z"/></svg>',
+        drill: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+        speaking: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+        reading: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+        writing: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>',
+        other: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+        list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>',
+        book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/></svg>',
+        user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>',
+        users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.3 3-5.2 6.5-5.2s6.5 1.9 6.5 5.2"/><path d="M16 5a3.5 3.5 0 0 1 0 6.6M17.8 15.2c2.2.7 3.7 2.3 3.7 4.8"/></svg>',
+        clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+        arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>'
+      };
+
+      /*
+        技能セクションの並び順：リスニング → リーディング → ライティング → その他 → スピーキング
+        技能ボタンは絞り込みではなく、この順で並んだ各セクションへのジャンプです。
+      */
+      var SKILLS = [
+        { key: "listening", label: "リスニング", en: "Listening", icon: "listening" },
+        { key: "reading", label: "リーディング", en: "Reading", icon: "reading" },
+        { key: "writing", label: "ライティング", en: "Writing", icon: "writing" },
+        { key: "other", label: "その他", en: "Other", icon: "other" },
+        { key: "speaking", label: "スピーキング", en: "Speaking", icon: "speaking" }
+      ];
+
+      var state = { grade: "all", type: "all" };
+      var sections = document.getElementById("sections");
+      var empty = document.getElementById("empty");
+      var count = document.getElementById("count");
+      var filtersBar = document.querySelector(".filters");
+
+      function matches(m) {
+        var gOk = state.grade === "all" || m.grade.indexOf(state.grade) !== -1;
+        var tOk = state.type === "all" || m.typeLabel === state.type;
+        return gOk && tOk;
+      }
+
+      function cardHTML(m, i) {
+        var meta = m.meta.map(function (x) {
+          return '<span>' + (ICONS[x.icon] || "") + x.text + "</span>";
+        }).join("");
+        return (
+          '<a class="card tint-' + (i % 5) + '" href="' + m.url + '">' +
+            '<span class="tape" aria-hidden="true"></span>' +
+            '<div class="card-top">' +
+              '<div class="card-icon">' + (ICONS[m.type] || ICONS.other) + "</div>" +
+              '<div class="card-head">' +
+                '<div class="badges">' +
+                  '<span class="badge badge-grade">' + m.gradeLabel + "</span>" +
+                  '<span class="badge badge-type">' + m.typeLabel + "</span>" +
+                  '<span class="badge badge-skill badge-skill-' + m.skill + '">' + m.skillLabel + "</span>" +
+                  (m.isNew ? '<span class="badge badge-new">NEW</span>' : "") +
+                "</div>" +
+                "<h2>" + m.title + "</h2>" +
+              "</div>" +
+            "</div>" +
+            '<p class="desc">' + m.desc + "</p>" +
+            '<div class="meta">' + meta + "</div>" +
+            '<div class="go"><span class="btn">はじめる ' + ICONS.arrow + "</span></div>" +
+          "</a>"
+        );
+      }
+
+      function render() {
+        var total = 0;
+        var html = "";
+        SKILLS.forEach(function (s) {
+          var list = MATERIALS.filter(function (m) {
+            return m.skill === s.key && matches(m);
+          });
+          /* 該当カードのない技能セクションは見出しごと隠す（スピーキングも通常のセクションとして同じ扱い）。 */
+          if (list.length === 0) return;
+          total += list.length;
+          html +=
+            '<section class="skill-section" id="sec-' + s.key + '">' +
+              '<h2 class="skill-heading sk-' + s.key + '">' +
+                '<span class="skill-heading-icon">' + (ICONS[s.icon] || "") + "</span>" +
+                "<span>" + s.label + "</span>" +
+                '<span class="skill-heading-en">' + s.en + "</span>" +
+                '<span class="skill-heading-count">' + list.length + "件</span>" +
+              "</h2>";
+          if (list.length === 0) {
+            html += '<div class="section-empty">' + s.label + "の教材はまだありません。これから増えていく予定です。お楽しみに！</div>";
+          } else {
+            html += '<div class="grid">' + list.map(cardHTML).join("") + "</div>";
+          }
+          html += "</section>";
+        });
+        sections.innerHTML = html;
+        empty.classList.toggle("show", total === 0);
+        count.innerHTML = "教材は <strong>" + total + "件</strong> あります";
+      }
+
+      /* 教材一覧の先頭が見える位置までスクロールする
+         （固定表示のフィルターバーの高さ分だけ手前に止める） */
+      function scrollToListTop() {
+        var offset = filtersBar ? filtersBar.offsetHeight : 0;
+        var y = sections.getBoundingClientRect().top + window.pageYOffset - offset - 10;
+        var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({ top: Math.max(y, 0), behavior: reduce ? "auto" : "smooth" });
+      }
+
+      function wireChips(containerId, key, attr, after) {
+        var box = document.getElementById(containerId);
+        box.addEventListener("click", function (e) {
+          var btn = e.target.closest("button.chip");
+          if (!btn) return;
+          state[key] = btn.getAttribute(attr);
+          var chips = box.querySelectorAll("button.chip");
+          for (var i = 0; i < chips.length; i++) {
+            chips[i].setAttribute("aria-pressed", chips[i] === btn ? "true" : "false");
+          }
+          render();
+          if (after) after();
+        });
+      }
+      wireChips("grade-chips", "grade", "data-grade");
+      /* TYPEボタンは、押した瞬間に絞り込んで一覧の先頭までスクロールする */
+      wireChips("type-chips", "type", "data-type", scrollToListTop);
+
+      /* 技能ボタン：対応するセクションの見出し位置までスムーズスクロール
+         （固定表示のフィルターバーの高さ分だけ手前に止める） */
+      document.getElementById("skill-nav").addEventListener("click", function (e) {
+        var btn = e.target.closest("button.chip");
+        if (!btn) return;
+        var target = document.getElementById("sec-" + btn.getAttribute("data-jump"));
+        if (!target) return;
+        var offset = filtersBar ? filtersBar.offsetHeight : 0;
+        var y = target.getBoundingClientRect().top + window.pageYOffset - offset - 10;
+        var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({ top: Math.max(y, 0), behavior: reduce ? "auto" : "smooth" });
+      });
+
+      render();
+    </script>
+  </body>
+</html>

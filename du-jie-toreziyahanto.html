@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>読解トレジャーハント</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #eaf4f6;
+        --bg-deep: #d7ebee;
+        --card: #fffdf4;
+        --card-line: #d8c491;
+        --ink: #2b2118;
+        --ink-soft: #5d4c36;
+        --sea: #0e7c86;
+        --sea-dark: #0a5a62;
+        --gold: #e9a13b;
+        --gold-soft: #fbe3ae;
+        --path: #f3e3bb;
+        --path-line: #c9a95c;
+        --good: #1e9e62;
+        --good-bg: #e2f6ec;
+        --bad: #d64545;
+        --bad-bg: #fdecec;
+        --review: #b3541e;
+        --review-bg: #fdeeda;
+        --shadow: 0 4px 14px rgba(60, 42, 10, .14);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d2229;
+          --bg-deep: #081820;
+          --card: #1d2f33;
+          --card-line: #4a5a4e;
+          --ink: #f3ead8;
+          --ink-soft: #c9bda6;
+          --sea: #2fb3c0;
+          --sea-dark: #7fd6de;
+          --gold: #f0b95a;
+          --gold-soft: #5a4517;
+          --path: #2c3d3a;
+          --path-line: #6b7a52;
+          --good: #4cc38a;
+          --good-bg: #14352a;
+          --bad: #ff8585;
+          --bad-bg: #402222;
+          --review: #f0a05a;
+          --review-bg: #40301c;
+          --shadow: 0 4px 14px rgba(0, 0, 0, .45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
+        background: linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+        color: var(--ink);
+        min-height: 100vh;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .wrap { max-width: 760px; margin: 0 auto; padding: 14px 14px 40px; }
+
+      /* ===== stats bar ===== */
+      .stats {
+        display: flex; gap: 8px; flex-wrap: wrap;
+        position: sticky; top: 8px; z-index: 20;
+      }
+      .stat {
+        flex: 1 1 100px;
+        background: var(--card);
+        border: 2px solid var(--card-line);
+        border-radius: 14px;
+        padding: 7px 10px;
+        text-align: center;
+        box-shadow: var(--shadow);
+      }
+      .stat .num { font-size: 1.25rem; font-weight: 800; line-height: 1.15; }
+      .stat .lbl { font-size: .72rem; font-weight: 700; color: var(--ink-soft); letter-spacing: .04em; }
+      .stat.review-stat .num { color: var(--review); }
+
+      /* ===== map board ===== */
+      .map-card {
+        margin-top: 12px;
+        background: var(--card);
+        border: 2px solid var(--card-line);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        padding: 12px;
+      }
+      .map-head {
+        display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+        margin-bottom: 10px;
+      }
+      .map-head .map-title { font-weight: 800; font-size: 1rem; }
+      .map-head .map-left { font-weight: 800; color: var(--sea-dark); font-size: .9rem; white-space: nowrap; }
+      .board {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 5px;
+      }
+      .cell {
+        position: relative;
+        aspect-ratio: 1 / 1;
+        border-radius: 10px;
+        background: var(--path);
+        border: 2px dashed var(--path-line);
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 800; font-size: .95rem; color: var(--ink-soft);
+        min-height: 40px;
+      }
+      .cell.passed { background: var(--gold-soft); border-style: solid; border-color: var(--gold); color: var(--ink); }
+      .cell.passed::after { content: "✓"; font-size: .8rem; }
+      .cell.passed .cellnum { display: none; }
+      .cell.start, .cell.goal {
+        border-style: solid; font-size: .62rem; letter-spacing: .02em; text-align: center; line-height: 1.2;
+      }
+      .cell.start { background: var(--sea); border-color: var(--sea-dark); color: #fff; }
+      .cell.goal { background: var(--gold-soft); border-color: var(--gold); font-size: 1.15rem; }
+      .cell.goal .cellnum { display: none; }
+      @media (prefers-color-scheme: dark) {
+        .cell.start { color: #062a30; }
+      }
+      .token {
+        position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center;
+        pointer-events: none;
+      }
+      .token svg {
+        width: 72%; height: 72%;
+        filter: drop-shadow(0 2px 3px rgba(0,0,0,.35));
+      }
+      .token.hop svg { animation: hop .55s ease; }
+      @keyframes hop {
+        0% { transform: translateY(0) scale(1); }
+        35% { transform: translateY(-38%) scale(1.12); }
+        70% { transform: translateY(2%) scale(.96); }
+        100% { transform: translateY(0) scale(1); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .token.hop svg { animation: none; }
+      }
+
+      /* ===== screens ===== */
+      .screen { margin-top: 14px; }
+      .hidden { display: none !important; }
+
+      .hero {
+        background: var(--card);
+        border: 2px solid var(--card-line);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        padding: 22px 18px;
+        text-align: center;
+      }
+      .hero h1 { margin: 0 0 6px; font-size: 1.65rem; font-weight: 800; }
+      .hero .sub { color: var(--ink-soft); font-weight: 700; margin: 0 0 14px; font-size: .95rem; }
+      .howto {
+        text-align: left; margin: 0 auto 18px; max-width: 480px;
+        display: grid; gap: 8px; padding: 0; list-style: none;
+      }
+      .howto li {
+        background: var(--path); border-radius: 12px; padding: 9px 12px;
+        font-weight: 700; font-size: .92rem; line-height: 1.5;
+      }
+      .howto .stage-line { display: block; font-size: .82rem; color: var(--ink-soft); margin-top: 2px; }
+
+      .btn {
+        font-family: inherit;
+        border: none; cursor: pointer;
+        border-radius: 999px;
+        font-weight: 800;
+        min-height: 48px;
+        padding: 10px 28px;
+        font-size: 1.05rem;
+      }
+      .btn-primary { background: var(--sea); color: #fff; box-shadow: 0 3px 0 var(--sea-dark); }
+      .btn-primary:active { transform: translateY(2px); box-shadow: none; }
+      @media (prefers-color-scheme: dark) { .btn-primary { color: #062a30; } }
+
+      /* ===== game ===== */
+      .q-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+      .badge {
+        display: inline-block; border-radius: 999px; padding: 4px 12px;
+        font-size: .8rem; font-weight: 800;
+      }
+      .badge-stage { background: var(--sea); color: #fff; }
+      @media (prefers-color-scheme: dark) { .badge-stage { color: #062a30; } }
+      .badge-review { background: var(--review-bg); color: var(--review); border: 2px solid var(--review); }
+      .badge-count { background: var(--path); color: var(--ink-soft); border: 2px solid var(--path-line); }
+
+      .story-card {
+        background: var(--card);
+        border: 2px solid var(--card-line);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        padding: 18px;
+      }
+      .story-title { font-weight: 800; font-size: .9rem; color: var(--sea-dark); margin-bottom: 8px; }
+      .story-text {
+        font-size: 1.22rem; line-height: 1.75; font-weight: 700; margin: 0;
+        letter-spacing: .01em;
+      }
+      .question { margin: 16px 0 4px; font-size: 1.12rem; font-weight: 800; line-height: 1.5; }
+      .question-jp { margin: 0 0 6px; color: var(--ink-soft); font-weight: 700; font-size: .92rem; }
+
+      .choices { display: grid; gap: 10px; margin-top: 12px; }
+      @media (min-width: 560px) { .choices { grid-template-columns: 1fr 1fr; } }
+      .choice {
+        font-family: inherit;
+        text-align: left;
+        background: var(--card);
+        border: 2.5px solid var(--card-line);
+        border-radius: 14px;
+        padding: 12px 14px;
+        font-size: 1.05rem; font-weight: 700;
+        cursor: pointer; color: var(--ink);
+        min-height: 52px;
+        box-shadow: var(--shadow);
+        display: flex; align-items: center; gap: 10px;
+      }
+      .choice .cnum {
+        flex: 0 0 auto;
+        width: 28px; height: 28px; border-radius: 50%;
+        background: var(--path); border: 2px solid var(--path-line);
+        display: flex; align-items: center; justify-content: center;
+        font-size: .85rem; font-weight: 800;
+      }
+      .choice:not(:disabled):hover { border-color: var(--sea); }
+      .choice:disabled { cursor: default; opacity: .92; }
+      .choice.correct { background: var(--good-bg); border-color: var(--good); }
+      .choice.correct .cnum { background: var(--good); border-color: var(--good); color: #fff; }
+      .choice.wrong { background: var(--bad-bg); border-color: var(--bad); }
+      .choice.wrong .cnum { background: var(--bad); border-color: var(--bad); color: #fff; }
+
+      .feedback {
+        margin-top: 14px; border-radius: 14px; padding: 14px 16px;
+        font-weight: 700; line-height: 1.6;
+      }
+      .feedback.ok { background: var(--good-bg); border: 2px solid var(--good); }
+      .feedback.ng { background: var(--bad-bg); border: 2px solid var(--bad); }
+      .feedback .fb-head { font-size: 1.1rem; font-weight: 800; margin-bottom: 4px; }
+      .feedback .fb-exp { font-size: .95rem; }
+      .feedback .btn { margin-top: 12px; width: 100%; }
+
+      /* ===== result ===== */
+      .result-card {
+        background: var(--card);
+        border: 2px solid var(--card-line);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        padding: 24px 18px;
+        text-align: center;
+      }
+      .result-card .gem { font-size: 3.2rem; line-height: 1; }
+      .result-card h2 { margin: 8px 0 4px; font-size: 1.5rem; font-weight: 800; }
+      .rank { font-weight: 800; color: var(--sea-dark); font-size: 1.05rem; margin: 4px 0 16px; }
+      .result-stats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+      .result-stats .stat { box-shadow: none; }
+      .missed {
+        text-align: left; background: var(--path); border-radius: 12px;
+        padding: 12px 14px; margin-bottom: 18px;
+      }
+      .missed h3 { margin: 0 0 6px; font-size: .92rem; font-weight: 800; }
+      .missed ul { margin: 0; padding-left: 1.2em; font-weight: 700; font-size: .9rem; line-height: 1.7; }
+      .missed p { margin: 0; font-weight: 700; font-size: .9rem; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- counters -->
+      <div class="stats" aria-label="進み具合">
+        <div class="stat">
+          <div class="num"><span id="statMastered">0</span>／<span id="statTotal">20</span></div>
+          <div class="lbl">マスター</div>
+        </div>
+        <div class="stat review-stat">
+          <div class="num"><span id="statReview">0</span>問</div>
+          <div class="lbl">復習待ち</div>
+        </div>
+        <div class="stat">
+          <div class="num">あと<span id="statLeft">20</span>マス</div>
+          <div class="lbl">ゴールまで</div>
+        </div>
+      </div>
+
+      <!-- treasure map -->
+      <section class="map-card" aria-label="宝の地図">
+        <div class="map-head">
+          <span class="map-title">🗺 たからの地図</span>
+          <span class="map-left" id="mapLeft">ゴールまで あと20マス</span>
+        </div>
+        <div class="board" id="board"></div>
+      </section>
+
+      <!-- start screen -->
+      <section class="screen hero" id="screenStart">
+        <h1>読解トレジャーハント</h1>
+        <p class="sub">英文を読んでクイズに答え、宝島をめざそう！</p>
+        <ul class="howto">
+          <li>📖 短い英文を読んで、内容についての問いに答えます。
+            <span class="stage-line">ステージが進むと英文は 3文 → 4文 → 5文 と少しずつ長くなります。</span></li>
+          <li>⭕ 正解すると、地図のマスが1つ進みます。全20問でゴールです。</li>
+          <li>↻ まちがえた問題は、3問後に「復習問題」としてもう一度出ます。正解するまでくり返し出題されます。</li>
+          <li>🔎 「だれが・何を・どこで・いつ」を素早く見つけるのがコツです。</li>
+        </ul>
+        <button class="btn btn-primary" id="btnStart" type="button">▶ たから探しスタート</button>
+      </section>
+
+      <!-- game screen -->
+      <section class="screen hidden" id="screenGame">
+        <div class="q-meta">
+          <span class="badge badge-stage" id="stageBadge">ステージ1</span>
+          <span class="badge badge-review hidden" id="reviewBadge">↻ 復習問題</span>
+          <span class="badge badge-count" id="countBadge">1問目</span>
+        </div>
+        <div class="story-card">
+          <div class="story-title" id="storyTitle"></div>
+          <p class="story-text" id="storyText"></p>
+          <p class="question" id="questionText"></p>
+          <p class="question-jp" id="questionJp"></p>
+        </div>
+        <div class="choices" id="choices"></div>
+        <div class="feedback hidden" id="feedback">
+          <div class="fb-head" id="fbHead"></div>
+          <div class="fb-exp" id="fbExp"></div>
+          <button class="btn btn-primary" id="btnNext" type="button">つぎへ ▶</button>
+        </div>
+      </section>
+
+      <!-- result screen -->
+      <section class="screen hidden" id="screenResult">
+        <div class="result-card">
+          <div class="gem" aria-hidden="true">💎</div>
+          <h2>宝物ゲット！ ゴール！</h2>
+          <p class="rank" id="rankText"></p>
+          <div class="result-stats">
+            <div class="stat">
+              <div class="num"><span id="resFirst">0</span>／20</div>
+              <div class="lbl">初回正解数</div>
+            </div>
+            <div class="stat">
+              <div class="num">20／20</div>
+              <div class="lbl">マスター</div>
+            </div>
+            <div class="stat">
+              <div class="num"><span id="resMissed">0</span>問</div>
+              <div class="lbl">復習した問題</div>
+            </div>
+          </div>
+          <div class="missed" id="missedBox"></div>
+          <button class="btn btn-primary" id="btnRetry" type="button">↻ もう一度挑戦する</button>
+        </div>
+      </section>
+
+    </div>
+
+    <script>
+      "use strict";
+
+      /* ================= data =================
+         NEW HORIZON 1 (Unit 0-7) level passages.
+         Stage 1: 3 sentences / Stage 2: 4 / Stage 3: 5 */
+      var STORIES = [
+        { stage: 1, title: "ケンとサッカー",
+          text: "Ken is a student. He lives in Matsuyama. He likes soccer.",
+          q: "Where does Ken live?", qj: "ケンはどこに住んでいますか。",
+          choices: ["In Matsuyama", "In Tokyo", "In Kyoto", "In Osaka"], answer: 0,
+          exp: "2文目「He lives in Matsuyama.」に答えがあります。" },
+        { stage: 1, title: "ユキのねこ",
+          text: "This is Yuki. She has a cat. The cat's name is Mimi.",
+          q: "What does Yuki have?", qj: "ユキは何を飼っていますか。",
+          choices: ["A dog", "A bird", "A cat", "A fish"], answer: 2,
+          exp: "2文目「She has a cat.」がヒントです。" },
+        { stage: 1, title: "トムのテニス",
+          text: "Tom plays tennis on Sundays. He plays with his friends. They play at the park.",
+          q: "Where do they play tennis?", qj: "彼らはどこでテニスをしますか。",
+          choices: ["At school", "At home", "In the gym", "At the park"], answer: 3,
+          exp: "3文目「They play at the park.」に場所が出てきます。" },
+        { stage: 1, title: "泳ぎが得意なアヤ",
+          text: "Aya is my friend. She can swim very well. She swims in the sea in summer.",
+          q: "What can Aya do?", qj: "アヤは何ができますか。",
+          choices: ["She can sing well.", "She can swim very well.", "She can dance.", "She can run fast."], answer: 1,
+          exp: "2文目「She can swim very well.」が答えです。" },
+        { stage: 1, title: "田中先生",
+          text: "Mr. Tanaka is an English teacher. He is from Ehime. He likes English songs.",
+          q: "What does Mr. Tanaka teach?", qj: "田中先生は何を教えていますか。",
+          choices: ["Math", "Music", "English", "Science"], answer: 2,
+          exp: "1文目「an English teacher（英語の先生）」から分かります。" },
+        { stage: 1, title: "サキの朝",
+          text: "Saki gets up at six. She eats breakfast at six thirty. She goes to school by bike.",
+          q: "How does Saki go to school?", qj: "サキはどうやって学校へ行きますか。",
+          choices: ["By bus", "On foot", "By train", "By bike"], answer: 3,
+          exp: "3文目「She goes to school by bike.」の by bike がヒントです。" },
+        { stage: 1, title: "ぼくの弟レン",
+          text: "I have a brother. His name is Ren. He is ten years old.",
+          q: "How old is Ren?", qj: "レンは何歳ですか。",
+          choices: ["Ten", "Nine", "Eleven", "Twelve"], answer: 0,
+          exp: "3文目「He is ten years old.」が答えです。" },
+
+        { stage: 2, title: "図書室のヒナ",
+          text: "Hina is in the library now. She is reading a book about animals. She likes dogs and cats. Her favorite animal is the panda.",
+          q: "What is Hina doing now?", qj: "ヒナは今、何をしていますか。",
+          choices: ["She is playing soccer.", "She is eating lunch.", "She is reading a book.", "She is sleeping."], answer: 2,
+          exp: "2文目「She is reading a book about animals.」が答えです。" },
+        { stage: 2, title: "お父さんの仕事",
+          text: "My father works at a hospital. He is a doctor. He helps sick people. He goes to work by train.",
+          q: "Where does he work?", qj: "お父さんはどこで働いていますか。",
+          choices: ["At a school", "At a hospital", "At a station", "At a shop"], answer: 1,
+          exp: "1文目「My father works at a hospital.」に場所が出てきます。" },
+        { stage: 2, title: "カイトとソラ",
+          text: "Kaito and Sora are friends. They are in the same class. After school, they play basketball together. They are on the school team.",
+          q: "What do Kaito and Sora play after school?", qj: "2人は放課後、何をしますか。",
+          choices: ["Tennis", "Baseball", "Volleyball", "Basketball"], answer: 3,
+          exp: "3文目「they play basketball together」がヒントです。" },
+        { stage: 2, title: "わたしの町",
+          text: "This is my town. There is a big park near my house. I play there with my sister on weekends. We fly a kite in spring.",
+          q: "When do they fly a kite?", qj: "彼らはいつ、たこあげをしますか。",
+          choices: ["In spring", "In summer", "In fall", "In winter"], answer: 0,
+          exp: "4文目「We fly a kite in spring.」の in spring が答えです。" },
+        { stage: 2, title: "グリーン先生",
+          text: "Ms. Green is our ALT. She is from Canada. She can speak Japanese a little. She teaches English with Mr. Sato.",
+          q: "Where is Ms. Green from?", qj: "グリーン先生はどこの出身ですか。",
+          choices: ["America", "Canada", "Australia", "England"], answer: 1,
+          exp: "2文目「She is from Canada.」が答えです。" },
+        { stage: 2, title: "リクの自転車",
+          text: "Riku has a new bike. It is red and cool. He rides it to the library every Saturday. He loves reading comics there.",
+          q: "What color is Riku's bike?", qj: "リクの自転車は何色ですか。",
+          choices: ["Blue", "Black", "Green", "Red"], answer: 3,
+          exp: "2文目「It is red and cool.」の red が答えです。It は bike を指します。" },
+        { stage: 2, title: "今日の給食",
+          text: "Our school lunch is delicious. Today we have curry and rice. I drink milk every day. My friend Mei likes bread.",
+          q: "What do they have for lunch today?", qj: "今日の給食は何ですか。",
+          choices: ["Curry and rice", "Sushi", "Noodles", "Pizza"], answer: 0,
+          exp: "2文目「Today we have curry and rice.」が答えです。" },
+
+        { stage: 3, title: "動物園のユナ",
+          text: "Yuna is at the zoo with her family. She is looking at the elephants now. They are very big. Her little brother is eating ice cream. They are having a great time.",
+          q: "Who is eating ice cream?", qj: "アイスクリームを食べているのは誰ですか。",
+          choices: ["Yuna", "Her father", "Her little brother", "Her mother"], answer: 2,
+          exp: "4文目「Her little brother is eating ice cream.」が答えです。" },
+        { stage: 3, title: "ダイチのピアノ",
+          text: "Daichi practices the piano every day. He gets up early and practices before school. His teacher is Ms. Ito. He practices for one hour. He wants to play in a concert in December.",
+          q: "When is the concert?", qj: "コンサートはいつですか。",
+          choices: ["In October", "In November", "In January", "In December"], answer: 3,
+          exp: "5文目「a concert in December」の in December が答えです。" },
+        { stage: 3, title: "夏の写真",
+          text: "Look at this photo. My grandfather is fishing by the river. My grandmother is making sandwiches. My cousins are swimming. It is a happy summer day.",
+          q: "What is the grandfather doing?", qj: "おじいさんは何をしていますか。",
+          choices: ["Fishing", "Swimming", "Making sandwiches", "Sleeping"], answer: 0,
+          exp: "2文目「My grandfather is fishing by the river.」が答えです。" },
+        { stage: 3, title: "ミオの夢",
+          text: "Mio wants to be a baker. She makes bread with her mother on Sundays. Their bread is very popular in the family. She reads books about bread. She wants her own shop one day.",
+          q: "What does Mio want to be?", qj: "ミオは何になりたいですか。",
+          choices: ["A teacher", "A singer", "A baker", "A nurse"], answer: 2,
+          exp: "1文目「Mio wants to be a baker.」が答えです。" },
+        { stage: 3, title: "学校祭の劇",
+          text: "The school festival is next week. Class 1-3 is doing a play. Ren is acting, and Aoi is singing. I am making posters for the play. We practice after school every day.",
+          q: "Who is singing in the play?", qj: "劇で歌っているのは誰ですか。",
+          choices: ["Ren", "Aoi", "The teacher", "The writer"], answer: 1,
+          exp: "3文目「Aoi is singing」が答えです。Ren is acting と読み分けましょう。" },
+        { stage: 3, title: "ハルのサッカー",
+          text: "Haru is on the soccer team. He practices on Tuesdays and Fridays. He is a goalkeeper. His team has a game this Sunday. He wants to win the game.",
+          q: "When does Haru practice?", qj: "ハルはいつ練習しますか。",
+          choices: ["Every day", "On Mondays and Thursdays", "On Tuesdays and Fridays", "On the weekend"], answer: 2,
+          exp: "2文目「He practices on Tuesdays and Fridays.」が答えです。this Sunday は試合の日です。" }
+      ];
+      var TOTAL = STORIES.length;
+      var STAGE_NAMES = { 1: "ステージ1（3文）", 2: "ステージ2（4文）", 3: "ステージ3（5文）" };
+
+      /* ================= state ================= */
+      var mainQueue, reviews, mastered, attempted, firstTryCorrect, missedFirst;
+      var presentedCount, current, answered;
+
+      function resetState() {
+        mainQueue = [];
+        for (var i = 0; i < TOTAL; i++) mainQueue.push(i);
+        reviews = [];              // [{qi, dueAt}]
+        mastered = []; attempted = [];
+        for (var j = 0; j < TOTAL; j++) { mastered.push(false); attempted.push(false); }
+        firstTryCorrect = 0;
+        missedFirst = [];
+        presentedCount = 0;
+        current = null;
+        answered = false;
+      }
+
+      /* ================= audio ================= */
+      var audioCtx = null;
+      function ac() {
+        if (!audioCtx) {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      }
+      function tone(freq, start, dur, type) {
+        var ctx = ac(); if (!ctx) return;
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = type || "sine";
+        o.frequency.value = freq;
+        var t = ctx.currentTime + start;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.22, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t); o.stop(t + dur + 0.05);
+      }
+      function sndClick() { tone(660, 0, 0.07, "triangle"); }
+      function sndCorrect() { tone(523, 0, 0.12); tone(659, 0.09, 0.12); tone(784, 0.18, 0.2); }
+      function sndWrong() { tone(220, 0, 0.18, "square"); tone(165, 0.12, 0.24, "square"); }
+      function sndGoal() {
+        var notes = [523, 659, 784, 1047, 784, 1047, 1319];
+        for (var i = 0; i < notes.length; i++) tone(notes[i], i * 0.13, 0.22, "triangle");
+      }
+
+      /* ================= board ================= */
+      var boardEl = document.getElementById("board");
+      // snake layout: 21 cells (START + 19 + GOAL), 7 per row
+      var LAYOUT = ["S", 1, 2, 3, 4, 5, 6, 13, 12, 11, 10, 9, 8, 7, 14, 15, 16, 17, 18, 19, "G"];
+      var STAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#0e7c86" stroke="#fff" stroke-width="2"/><path d="M12 5.5l1.9 3.9 4.3.6-3.1 3 0.7 4.2L12 15.2l-3.8 2-0.7-4.2-3.1-3 4.3-.6z" fill="#ffd94d"/></svg>';
+
+      function masteredCount() {
+        var n = 0;
+        for (var i = 0; i < TOTAL; i++) if (mastered[i]) n++;
+        return n;
+      }
+
+      function renderBoard(hop) {
+        var pos = masteredCount();
+        boardEl.innerHTML = "";
+        LAYOUT.forEach(function (cell) {
+          var d = document.createElement("div");
+          d.className = "cell";
+          var cellPos, label;
+          if (cell === "S") { cellPos = 0; label = "START"; d.classList.add("start"); }
+          else if (cell === "G") { cellPos = TOTAL; label = "💎"; d.classList.add("goal"); }
+          else { cellPos = cell; label = String(cell); }
+          if (cellPos < pos) d.classList.add("passed");
+          var num = document.createElement("span");
+          num.className = "cellnum";
+          num.textContent = label;
+          d.appendChild(num);
+          if (cellPos === pos) {
+            var t = document.createElement("span");
+            t.className = "token" + (hop ? " hop" : "");
+            t.innerHTML = STAR_SVG;
+            d.appendChild(t);
+          }
+          boardEl.appendChild(d);
+        });
+        var left = TOTAL - pos;
+        document.getElementById("statMastered").textContent = pos;
+        document.getElementById("statTotal").textContent = TOTAL;
+        document.getElementById("statReview").textContent = reviews.length;
+        document.getElementById("statLeft").textContent = left;
+        document.getElementById("mapLeft").textContent =
+          left === 0 ? "ゴール到着！" : "ゴールまで あと" + left + "マス";
+      }
+
+      /* ================= flow ================= */
+      var el = function (id) { return document.getElementById(id); };
+
+      function pickNext() {
+        presentedCount++;
+        // a due review comes first
+        for (var i = 0; i < reviews.length; i++) {
+          if (reviews[i].dueAt <= presentedCount) {
+            var r = reviews.splice(i, 1)[0];
+            return { qi: r.qi, isReview: true };
+          }
+        }
+        if (mainQueue.length > 0) {
+          return { qi: mainQueue.shift(), isReview: false };
+        }
+        if (reviews.length > 0) {
+          var r2 = reviews.shift();
+          return { qi: r2.qi, isReview: true };
+        }
+        return null;
+      }
+
+      function showQuestion() {
+        var next = pickNext();
+        if (!next) { showResult(); return; }
+        current = next;
+        answered = false;
+        var s = STORIES[next.qi];
+        el("stageBadge").textContent = STAGE_NAMES[s.stage];
+        el("reviewBadge").classList.toggle("hidden", !next.isReview);
+        el("countBadge").textContent = presentedCount + "問目";
+        el("storyTitle").textContent = "📖 ストーリー" + (next.qi + 1) + "：" + s.title;
+        el("storyText").textContent = s.text;
+        el("questionText").textContent = "Q. " + s.q;
+        el("questionJp").textContent = s.qj;
+        el("feedback").classList.add("hidden");
+        var box = el("choices");
+        box.innerHTML = "";
+        s.choices.forEach(function (choice, idx) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "choice";
+          var num = document.createElement("span");
+          num.className = "cnum";
+          num.textContent = String(idx + 1);
+          b.appendChild(num);
+          b.appendChild(document.createTextNode(choice));
+          b.addEventListener("click", function () { answer(idx, b); });
+          box.appendChild(b);
+        });
+        renderBoard(false);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function answer(idx, btn) {
+        if (answered) return;
+        answered = true;
+        var s = STORIES[current.qi];
+        var qi = current.qi;
+        var isFirst = !attempted[qi];
+        attempted[qi] = true;
+        var correct = idx === s.answer;
+        var buttons = el("choices").querySelectorAll(".choice");
+        buttons.forEach(function (b, i) {
+          b.disabled = true;
+          if (i === s.answer) b.classList.add("correct");
+        });
+        var fb = el("feedback");
+        fb.classList.remove("hidden", "ok", "ng");
+        if (correct) {
+          sndCorrect();
+          mastered[qi] = true;
+          if (isFirst) firstTryCorrect++;
+          fb.classList.add("ok");
+          el("fbHead").textContent = current.isReview ? "⭕ 正解！ 復習クリア！ マスが1つ進んだよ" : "⭕ 正解！ マスが1つ進んだよ";
+          el("fbExp").textContent = s.exp;
+          renderBoard(true);
+        } else {
+          sndWrong();
+          btn.classList.add("wrong");
+          if (isFirst) missedFirst.push(qi);
+          // re-ask after 3 more questions, until correct
+          reviews.push({ qi: qi, dueAt: presentedCount + 4 });
+          fb.classList.add("ng");
+          el("fbHead").textContent = "❌ ざんねん… 正解は「" + s.choices[s.answer] + "」";
+          el("fbExp").textContent = s.exp + " この問題は3問後に「↻ 復習問題」としてもう一度出ます。";
+          renderBoard(false);
+        }
+        el("btnNext").textContent =
+          (mainQueue.length === 0 && reviews.length === 0) ? "結果を見る ▶" : "つぎへ ▶";
+      }
+
+      function showResult() {
+        el("screenGame").classList.add("hidden");
+        el("screenResult").classList.remove("hidden");
+        renderBoard(false);
+        sndGoal();
+        el("resFirst").textContent = firstTryCorrect;
+        el("resMissed").textContent = missedFirst.length;
+        var rank;
+        if (firstTryCorrect >= 18) rank = "🏆 伝説のトレジャーハンター！";
+        else if (firstTryCorrect >= 14) rank = "✨ じゅんちょうな宝探し！";
+        else if (firstTryCorrect >= 10) rank = "👍 よくがんばった宝探し！";
+        else rank = "🌱 復習でしっかり身につけた宝探し！";
+        el("rankText").textContent = rank;
+        var box = el("missedBox");
+        if (missedFirst.length === 0) {
+          box.innerHTML = "<p>🎉 ぜんぶ初回で正解！ パーフェクトです。</p>";
+        } else {
+          var html = "<h3>↻ 復習でマスターしたストーリー</h3><ul>";
+          missedFirst.forEach(function (qi) {
+            html += "<li>ストーリー" + (qi + 1) + "：" + STORIES[qi].title + "</li>";
+          });
+          html += "</ul>";
+          box.innerHTML = html;
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      /* ================= wiring ================= */
+      el("btnStart").addEventListener("click", function () {
+        ac(); sndClick();
+        el("screenStart").classList.add("hidden");
+        el("screenResult").classList.add("hidden");
+        el("screenGame").classList.remove("hidden");
+        showQuestion();
+      });
+      el("btnNext").addEventListener("click", function () {
+        sndClick();
+        if (mainQueue.length === 0 && reviews.length === 0 && masteredCount() === TOTAL) showResult();
+        else showQuestion();
+      });
+      el("btnRetry").addEventListener("click", function () {
+        sndClick();
+        resetState();
+        el("screenResult").classList.add("hidden");
+        el("screenGame").classList.remove("hidden");
+        renderBoard(false);
+        showQuestion();
+      });
+
+      resetState();
+      renderBoard(false);
+    </script>
+  </body>
+</html>

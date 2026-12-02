@@ -1,0 +1,979 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>語順トレーニング</title>
+    <style>
+      :root {
+        --bg: #f7f5ee;
+        --surface: #ffffff;
+        --surface-2: #f0eee4;
+        --ink: #22303c;
+        --muted: #5f7180;
+        --line: #ddd8c8;
+        --accent: #0e7a6d;
+        --accent-dark: #0a5c52;
+        --accent-soft: #e2f2ee;
+        --amber: #e8930c;
+        --amber-soft: #fdf0da;
+        --good: #1c8a4e;
+        --good-soft: #e2f5e9;
+        --bad: #cf3f3f;
+        --bad-soft: #fdeaea;
+        --chip-bg: #ffffff;
+        --shadow: 0 2px 0 rgba(34, 48, 60, 0.14);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #131a1f;
+          --surface: #1e282f;
+          --surface-2: #26323b;
+          --ink: #edf3f5;
+          --muted: #9db0bd;
+          --line: #35434e;
+          --accent: #2cb39f;
+          --accent-dark: #2cb39f;
+          --accent-soft: #173832;
+          --amber: #f0a832;
+          --amber-soft: #3d2f14;
+          --good: #3ecf7f;
+          --good-soft: #173829;
+          --bad: #ff7a6b;
+          --bad-soft: #3d1f1c;
+          --chip-bg: #26323b;
+          --shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Hiragino Maru Gothic ProN", "Hiragino Maru Gothic Pro", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+        font-weight: 500;
+        line-height: 1.6;
+      }
+      button {
+        font-family: inherit;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .wrap {
+        max-width: 660px;
+        margin: 0 auto;
+        padding: 20px 16px 48px;
+      }
+      .screen { display: none; }
+      .screen.active { display: block; }
+
+      /* ---------- Home / mode select ---------- */
+      .lead {
+        font-size: 1.35rem;
+        font-weight: 900;
+        margin: 6px 0 4px;
+        letter-spacing: 0.02em;
+      }
+      .lead-sub { color: var(--muted); margin: 0 0 20px; font-size: 0.98rem; }
+      .card {
+        background: var(--surface);
+        border: 1.5px solid var(--line);
+        border-radius: 14px;
+        padding: 18px 16px 20px;
+        margin-bottom: 18px;
+      }
+      .card h2 {
+        font-size: 1.08rem;
+        font-weight: 900;
+        margin: 0 0 4px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .card h2 .num {
+        background: var(--accent);
+        color: #fff;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        padding: 1px 9px;
+        font-weight: 900;
+      }
+      .card .desc { color: var(--muted); font-size: 0.92rem; margin: 0 0 14px; }
+      .group-label {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--muted);
+        margin: 14px 0 8px;
+      }
+      .group-label:first-of-type { margin-top: 4px; }
+      .pick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .pick-grid.single { grid-template-columns: 1fr; }
+      .pick-grid.types { grid-template-columns: repeat(3, 1fr); }
+      .pick {
+        background: var(--surface-2);
+        border: 2px solid var(--line);
+        border-radius: 12px;
+        padding: 12px 10px;
+        font-size: 1.02rem;
+        font-weight: 700;
+        color: var(--ink);
+        text-align: center;
+        min-height: 52px;
+        line-height: 1.35;
+      }
+      .pick small { display: block; font-size: 0.78rem; font-weight: 500; color: var(--muted); margin-top: 2px; }
+      .pick.selected {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+        color: var(--ink);
+        box-shadow: var(--shadow);
+      }
+      .pick.selected small { color: var(--accent-dark); }
+      @media (prefers-color-scheme: dark) {
+        .pick.selected small { color: var(--accent); }
+      }
+      .start-btn {
+        width: 100%;
+        margin-top: 18px;
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        border-radius: 12px;
+        padding: 15px 16px;
+        font-size: 1.15rem;
+        font-weight: 900;
+        box-shadow: 0 3px 0 var(--accent-dark);
+      }
+      .start-btn:disabled { opacity: 0.45; box-shadow: none; cursor: not-allowed; }
+      .start-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--accent-dark); }
+      .start-btn.mix { background: var(--amber); box-shadow: 0 3px 0 #b96f06; }
+      .start-btn.mix:active { box-shadow: 0 1px 0 #b96f06; }
+
+      /* ---------- Game ---------- */
+      .game-top {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+      }
+      .mode-pill {
+        background: var(--accent-soft);
+        color: var(--accent-dark);
+        border: 1.5px solid var(--accent);
+        border-radius: 999px;
+        padding: 5px 14px;
+        font-weight: 900;
+        font-size: 0.95rem;
+      }
+      @media (prefers-color-scheme: dark) { .mode-pill { color: var(--accent); } }
+      .spacer { flex: 1; }
+      .icon-btn {
+        background: var(--surface);
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        min-width: 46px;
+        min-height: 44px;
+        padding: 6px 10px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--ink);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+      .icon-btn svg { width: 20px; height: 20px; flex: none; }
+      .stats {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+      }
+      .stat {
+        background: var(--surface);
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        padding: 6px 12px;
+        font-size: 0.92rem;
+        font-weight: 700;
+      }
+      .stat b { color: var(--accent-dark); font-size: 1.05rem; }
+      @media (prefers-color-scheme: dark) { .stat b { color: var(--accent); } }
+      .stat.warn b { color: var(--amber); }
+      .bar {
+        height: 10px;
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        overflow: hidden;
+        margin-bottom: 18px;
+      }
+      .bar > div {
+        height: 100%;
+        background: var(--accent);
+        width: 0%;
+        transition: width 0.4s ease;
+      }
+      .q-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 6px;
+      }
+      .q-count { font-weight: 900; color: var(--muted); font-size: 0.95rem; }
+      .review-badge {
+        display: none;
+        background: var(--amber-soft);
+        color: var(--amber);
+        border: 1.5px solid var(--amber);
+        border-radius: 999px;
+        padding: 2px 12px;
+        font-weight: 900;
+        font-size: 0.88rem;
+      }
+      .review-badge.show { display: inline-block; }
+      .q-jp {
+        font-size: 1.45rem;
+        font-weight: 900;
+        margin: 2px 0 16px;
+        line-height: 1.5;
+      }
+      .area-label { font-size: 0.85rem; font-weight: 700; color: var(--muted); margin: 0 0 6px; }
+      .answer-area {
+        min-height: 74px;
+        background: var(--surface);
+        border: 2px dashed var(--line);
+        border-radius: 12px;
+        padding: 10px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-content: flex-start;
+        margin-bottom: 16px;
+      }
+      .answer-area.good { border: 2px solid var(--good); background: var(--good-soft); }
+      .answer-area.bad { border: 2px solid var(--bad); background: var(--bad-soft); }
+      .answer-area .empty-hint { color: var(--muted); font-size: 0.95rem; padding: 8px 4px; }
+      .pool {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-bottom: 20px;
+        min-height: 52px;
+      }
+      .chip {
+        background: var(--chip-bg);
+        border: 2px solid var(--accent);
+        color: var(--ink);
+        border-radius: 10px;
+        padding: 10px 16px;
+        font-size: 1.18rem;
+        font-weight: 700;
+        min-height: 50px;
+        box-shadow: var(--shadow);
+        line-height: 1.2;
+      }
+      .chip:active { transform: translateY(2px); box-shadow: none; }
+      .chip.placed {
+        background: var(--accent-soft);
+        border-color: var(--accent-dark);
+      }
+      .chip:disabled { opacity: 0.55; cursor: default; }
+      .check-btn {
+        width: 100%;
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        border-radius: 12px;
+        padding: 15px;
+        font-size: 1.15rem;
+        font-weight: 900;
+        box-shadow: 0 3px 0 var(--accent-dark);
+      }
+      .check-btn:disabled { opacity: 0.45; box-shadow: none; cursor: not-allowed; }
+      .check-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--accent-dark); }
+      .feedback {
+        display: none;
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 16px;
+      }
+      .feedback.show { display: block; }
+      .feedback.good { background: var(--good-soft); border: 1.5px solid var(--good); }
+      .feedback.bad { background: var(--bad-soft); border: 1.5px solid var(--bad); }
+      .feedback .verdict { font-size: 1.6rem; font-weight: 900; margin: 0 0 6px; }
+      .feedback.good .verdict { color: var(--good); }
+      .feedback.bad .verdict { color: var(--bad); }
+      .feedback .correct-sentence { font-size: 1.2rem; font-weight: 900; margin: 0 0 6px; }
+      .feedback .note { margin: 0 0 6px; }
+      .feedback .review-note { font-weight: 900; color: var(--amber); margin: 0 0 6px; }
+      .next-btn {
+        display: none;
+        width: 100%;
+        background: var(--ink);
+        color: var(--bg);
+        border: none;
+        border-radius: 12px;
+        padding: 15px;
+        font-size: 1.15rem;
+        font-weight: 900;
+      }
+      .next-btn.show { display: block; }
+
+      /* ---------- Result ---------- */
+      .result-card {
+        background: var(--surface);
+        border: 1.5px solid var(--line);
+        border-radius: 14px;
+        padding: 24px 18px;
+        text-align: center;
+        margin-bottom: 18px;
+      }
+      .result-card .trophy { font-size: 2.6rem; font-weight: 900; color: var(--accent-dark); margin: 0; }
+      @media (prefers-color-scheme: dark) { .result-card .trophy { color: var(--accent); } }
+      .result-card .big-score { font-size: 3rem; font-weight: 900; margin: 4px 0 2px; line-height: 1.2; }
+      .result-card .big-score small { font-size: 1.2rem; color: var(--muted); }
+      .result-card .msg { color: var(--muted); margin: 0 0 8px; }
+      .result-rows { text-align: left; margin: 16px auto 4px; max-width: 420px; }
+      .result-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding: 10px 4px;
+        border-bottom: 1px solid var(--line);
+        font-size: 1rem;
+      }
+      .result-row:last-child { border-bottom: none; }
+      .result-row b { font-size: 1.25rem; font-weight: 900; }
+      .result-btns { display: grid; gap: 10px; }
+      .ghost-btn {
+        width: 100%;
+        background: var(--surface);
+        color: var(--ink);
+        border: 2px solid var(--line);
+        border-radius: 12px;
+        padding: 14px;
+        font-size: 1.08rem;
+        font-weight: 900;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- ======== モード選択 ======== -->
+      <section id="screen-home" class="screen active">
+        <p class="lead">練習する範囲をえらぼう</p>
+        <p class="lead-sub">日本語に合うように、単語チップをタップして正しい語順に並べ替えるトレーニングです。1回10問、まちがえた問題は3問後にもう一度出てきます。</p>
+
+        <div class="card">
+          <h2><span class="num">1</span>項目別モード</h2>
+          <p class="desc">文法項目と文の種類をえらんで、その項目だけを10問練習します。</p>
+
+          <p class="group-label">文法項目</p>
+          <div class="pick-grid" id="grammar-picks"></div>
+
+          <p class="group-label">文の種類</p>
+          <div class="pick-grid types" id="type-picks"></div>
+
+          <button class="start-btn" id="start-pick" disabled>えらんだ項目でスタート</button>
+        </div>
+
+        <div class="card">
+          <h2><span class="num">2</span>全て混合ランダムモード</h2>
+          <p class="desc">15項目すべてからランダムに10問出題します。実力チェックにおすすめです。</p>
+          <button class="start-btn mix" id="start-mix">全て混合でスタート</button>
+        </div>
+      </section>
+
+      <!-- ======== ゲーム ======== -->
+      <section id="screen-game" class="screen">
+        <div class="game-top">
+          <span class="mode-pill" id="mode-label"></span>
+          <span class="spacer"></span>
+          <button class="icon-btn" id="btn-back" type="button">← モード選択</button>
+          <button class="icon-btn" id="btn-sound" type="button" aria-label="音のオン・オフ">
+            <svg id="sound-on-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
+            <svg id="sound-off-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><line x1="16" y1="9" x2="22" y2="15"/><line x1="22" y1="9" x2="16" y2="15"/></svg>
+            <span id="sound-label">音あり</span>
+          </button>
+        </div>
+
+        <div class="stats">
+          <span class="stat">マスター <b id="stat-mastered">0</b>／<span id="stat-total">10</span>問</span>
+          <span class="stat warn">復習待ち <b id="stat-pending">0</b>問</span>
+          <span class="stat">正解 <b id="stat-correct">0</b>回</span>
+        </div>
+        <div class="bar"><div id="bar-fill"></div></div>
+
+        <div class="q-head">
+          <span class="q-count" id="q-count"></span>
+          <span class="review-badge" id="review-badge">↻ 復習問題</span>
+        </div>
+        <p class="q-jp" id="q-jp"></p>
+
+        <p class="area-label">あなたの答え（タップで取り消し）</p>
+        <div class="answer-area" id="answer-area"></div>
+
+        <p class="area-label">単語チップ</p>
+        <div class="pool" id="pool"></div>
+
+        <div class="feedback" id="feedback">
+          <p class="verdict" id="fb-verdict"></p>
+          <p class="correct-sentence" id="fb-sentence" style="display:none"></p>
+          <p class="review-note" id="fb-review" style="display:none">この問題は3問後に もう一度出題されます</p>
+          <p class="note" id="fb-note"></p>
+        </div>
+
+        <button class="check-btn" id="btn-check" disabled>答え合わせ</button>
+        <button class="next-btn" id="btn-next">つぎへ →</button>
+      </section>
+
+      <!-- ======== 結果 ======== -->
+      <section id="screen-result" class="screen">
+        <div class="result-card">
+          <p class="trophy">結果発表</p>
+          <p class="big-score"><span id="res-first">0</span><small> / <span id="res-total">10</span>問</small></p>
+          <p class="msg">初めて解いたときの正解数</p>
+          <p class="msg" id="res-msg"></p>
+          <div class="result-rows">
+            <div class="result-row"><span>マスターした問題</span><b><span id="res-mastered">0</span>問</b></div>
+            <div class="result-row"><span>復習の挑戦回数</span><b><span id="res-review">0</span>回</b></div>
+            <div class="result-row"><span>正解した回数（合計）</span><b><span id="res-correct">0</span>回</b></div>
+          </div>
+        </div>
+        <div class="result-btns">
+          <button class="start-btn" id="btn-again" style="margin-top:0">もう一度</button>
+          <button class="ghost-btn" id="btn-home">モード選択に戻る</button>
+        </div>
+      </section>
+
+    </div>
+
+    <script>
+      "use strict";
+
+      /* ================= 問題データ =================
+         c: 文法項目 (be / verb / s / prog / past)
+         t: 文の種類 (aff 肯定文 / neg 否定文 / q 疑問文)
+         jp: 日本語の意味, en: 正しい英文, note: 解説 */
+      const QUESTIONS = [
+        /* ---------- be動詞・肯定文 ---------- */
+        { c: "be", t: "aff", jp: "私はケンです。", en: "I am Ken.", note: "主語のあとに be動詞を置きます。I のあとは am です。" },
+        { c: "be", t: "aff", jp: "あなたは先生です。", en: "You are a teacher.", note: "You のあとの be動詞は are です。「You are 〜.」の語順で言います。" },
+        { c: "be", t: "aff", jp: "彼は私の友達です。", en: "He is my friend.", note: "He は単数なので be動詞は is です。主語＋is＋〜の順に並べます。" },
+        { c: "be", t: "aff", jp: "この本は面白いです。", en: "This book is interesting.", note: "This book は単数扱いなので is を使います。「This book is 〜.」の語順です。" },
+        { c: "be", t: "aff", jp: "私たちは忙しいです。", en: "We are busy.", note: "We は複数なので be動詞は are です。We are 〜. と続けます。" },
+        /* ---------- be動詞・否定文 ---------- */
+        { c: "be", t: "neg", jp: "私は学生ではありません。", en: "I am not a student.", note: "be動詞の否定文は、be動詞のすぐあとに not を入れます。I am not 〜. の語順です。" },
+        { c: "be", t: "neg", jp: "彼女は先生ではありません。", en: "She is not a teacher.", note: "否定文は is のあとに not を置きます。She is not 〜. が正しい語順です。" },
+        { c: "be", t: "neg", jp: "それは私のペンではありません。", en: "It is not my pen.", note: "It is not 〜. のように、be動詞＋not の順で否定を表します。" },
+        { c: "be", t: "neg", jp: "彼らは忙しくありません。", en: "They are not busy.", note: "They の be動詞は are。そのあとに not を入れて are not 〜. にします。" },
+        { c: "be", t: "neg", jp: "このかばんは新しくありません。", en: "This bag is not new.", note: "This bag は単数なので is not 〜. の語順です。not は be動詞のあとに置きます。" },
+        /* ---------- be動詞・疑問文 ---------- */
+        { c: "be", t: "q", jp: "あなたは学生ですか。", en: "Are you a student?", note: "be動詞の疑問文は、be動詞を主語の前に出します。Are you 〜? の語順です。" },
+        { c: "be", t: "q", jp: "彼はあなたの友達ですか。", en: "Is he your friend?", note: "He is 〜. の is を前に出して Is he 〜? にします。" },
+        { c: "be", t: "q", jp: "これはあなたの本ですか。", en: "Is this your book?", note: "This is 〜. の is を文頭に出して Is this 〜? と疑問文にします。" },
+        { c: "be", t: "q", jp: "彼女は忙しいですか。", en: "Is she busy?", note: "She is 〜. の is を前に出すと疑問文になります。Is she 〜? の語順です。" },
+        { c: "be", t: "q", jp: "彼らはあなたの友達ですか。", en: "Are they your friends?", note: "They are 〜. の are を前に出します。Are they 〜? の語順です。" },
+
+        /* ---------- 一般動詞・肯定文 ---------- */
+        { c: "verb", t: "aff", jp: "私は毎日英語を勉強します。", en: "I study English every day.", note: "一般動詞の文は「主語＋動詞＋〜」の語順です。「毎日」は every day として文の最後に置きます。" },
+        { c: "verb", t: "aff", jp: "あなたはサッカーをします。", en: "You play soccer.", note: "「主語＋動詞」の順で You play 〜. となります。スポーツの名前の前には the は付けません。" },
+        { c: "verb", t: "aff", jp: "私たちは日本語を話します。", en: "We speak Japanese.", note: "We speak 〜. の語順です。Japanese（日本語）が speak のあとに続きます。" },
+        { c: "verb", t: "aff", jp: "彼らは音楽を聞きます。", en: "They listen to music.", note: "「聞く」は listen to 〜 で表します。to を忘れずに、music の前に置きましょう。" },
+        { c: "verb", t: "aff", jp: "私は本を読みます。", en: "I read books.", note: "I read 〜. の語順です。「本」は数えられる名詞なので、ふつう複数形 books にします。" },
+        /* ---------- 一般動詞・否定文 ---------- */
+        { c: "verb", t: "neg", jp: "私はサッカーをしません。", en: "I don't play soccer.", note: "一般動詞の否定文は、主語のあとに don't を入れて、そのあとに動詞の原形を置きます。" },
+        { c: "verb", t: "neg", jp: "あなたは英語を話しません。", en: "You don't speak English.", note: "You don't 〜. の語順です。don't のあとの動詞は原形 speak です。" },
+        { c: "verb", t: "neg", jp: "私たちはテレビを見ません。", en: "We don't watch TV.", note: "否定文は We don't watch 〜. don't のあとは動詞の原形を使います。" },
+        { c: "verb", t: "neg", jp: "彼らは朝ごはんを食べません。", en: "They don't eat breakfast.", note: "They don't eat 〜. の語順です。eat は原形のまま使います。" },
+        { c: "verb", t: "neg", jp: "私はピアノを弾きません。", en: "I don't play the piano.", note: "I don't play 〜. の語順です。楽器の前には the を付けて the piano とします。" },
+        /* ---------- 一般動詞・疑問文 ---------- */
+        { c: "verb", t: "q", jp: "あなたは英語を勉強しますか。", en: "Do you study English?", note: "一般動詞の疑問文は、文頭に Do を置きます。Do you 〜? のあとの動詞は原形です。" },
+        { c: "verb", t: "q", jp: "あなたは音楽を聞きますか。", en: "Do you listen to music?", note: "Do you listen to 〜? の語順です。listen のあとの to も忘れずに並べます。" },
+        { c: "verb", t: "q", jp: "あなたたちは野球をしますか。", en: "Do you play baseball?", note: "疑問文は Do を文頭に出します。Do you play 〜? の語順です。" },
+        { c: "verb", t: "q", jp: "彼らは本を読みますか。", en: "Do they read books?", note: "主語が they の疑問文も Do they 〜? と、文頭に Do を置きます。" },
+        { c: "verb", t: "q", jp: "あなたは朝ごはんを食べますか。", en: "Do you eat breakfast?", note: "Do you eat 〜? の語順です。Do のあとの動詞は原形 eat です。" },
+
+        /* ---------- 三単現のs・肯定文 ---------- */
+        { c: "s", t: "aff", jp: "彼はサッカーをします。", en: "He plays soccer.", note: "主語が he のとき、動詞に s を付けて plays にします。これが三単現の s です。" },
+        { c: "s", t: "aff", jp: "彼女は英語を勉強します。", en: "She studies English.", note: "主語が she なので study は studies になります。study の y が i に変わって es が付きます。" },
+        { c: "s", t: "aff", jp: "ケンは音楽を聞きます。", en: "Ken listens to music.", note: "主語が Ken（1人）なので listen に s を付けて listens にします。listen to 〜 の形も確認しましょう。" },
+        { c: "s", t: "aff", jp: "私の母は朝早く起きます。", en: "My mother gets up early.", note: "主語が my mother（1人）なので get に s を付けて gets up とします。「早く」は early として最後に置きます。" },
+        { c: "s", t: "aff", jp: "彼は毎日走ります。", en: "He runs every day.", note: "He が主語なので run に s を付けます。「毎日」の every day は文の最後です。" },
+        /* ---------- 三単現のs・否定文 ---------- */
+        { c: "s", t: "neg", jp: "彼はサッカーをしません。", en: "He doesn't play soccer.", note: "三単現の否定文は doesn't を使います。s は doesn't が引き受けるので、動詞は原形 play に戻ります。" },
+        { c: "s", t: "neg", jp: "彼女はテレビを見ません。", en: "She doesn't watch TV.", note: "She doesn't watch 〜. の語順です。doesn't のあとの動詞は原形 watch です。" },
+        { c: "s", t: "neg", jp: "ケンは朝ごはんを食べません。", en: "Ken doesn't eat breakfast.", note: "主語が Ken の否定文は doesn't を使います。動詞は原形 eat のままです。" },
+        { c: "s", t: "neg", jp: "私の父はコーヒーを飲みません。", en: "My father doesn't drink coffee.", note: "My father doesn't drink 〜. doesn't を使うので drink は原形です。" },
+        { c: "s", t: "neg", jp: "彼女は日本語を話しません。", en: "She doesn't speak Japanese.", note: "doesn't のあとは動詞の原形 speak です。speaks と s を付けないよう注意しましょう。" },
+        /* ---------- 三単現のs・疑問文 ---------- */
+        { c: "s", t: "q", jp: "彼はテニスをしますか。", en: "Does he play tennis?", note: "三単現の疑問文では Does を文頭に使います。s は Does が引き受けるので、動詞は原形 play に戻ります。" },
+        { c: "s", t: "q", jp: "彼女は本を読みますか。", en: "Does she read books?", note: "Does she 〜? の語順です。Does があるので read は原形のままです。" },
+        { c: "s", t: "q", jp: "ケンはピアノを弾きますか。", en: "Does Ken play the piano?", note: "主語が Ken の疑問文は Does Ken 〜? となります。動詞は原形 play です。" },
+        { c: "s", t: "q", jp: "あなたの母は料理をしますか。", en: "Does your mother cook?", note: "Does your mother cook? の語順です。Does のあとの動詞は原形にします。" },
+        { c: "s", t: "q", jp: "彼は早く起きますか。", en: "Does he get up early?", note: "Does he get up 〜? gets の s は Does に移るので、get up と原形で並べます。" },
+
+        /* ---------- 現在進行形・肯定文 ---------- */
+        { c: "prog", t: "aff", jp: "私は今、英語を勉強しています。", en: "I am studying English now.", note: "現在進行形は「be動詞＋動詞の ing形」です。I am studying 〜. の語順で、「今」は now として最後に置きます。" },
+        { c: "prog", t: "aff", jp: "彼はサッカーをしています。", en: "He is playing soccer.", note: "He is playing 〜. be動詞 is と playing をセットで使います。" },
+        { c: "prog", t: "aff", jp: "彼女は本を読んでいます。", en: "She is reading a book.", note: "She is reading 〜. の語順です。be動詞を忘れずに入れましょう。" },
+        { c: "prog", t: "aff", jp: "私たちは音楽を聞いています。", en: "We are listening to music.", note: "We are listening to 〜. 複数なので be動詞は are、listen には ing を付けます。" },
+        { c: "prog", t: "aff", jp: "彼らは走っています。", en: "They are running.", note: "They are running. の語順です。run は n を重ねて running になります。" },
+        /* ---------- 現在進行形・否定文 ---------- */
+        { c: "prog", t: "neg", jp: "私はテレビを見ていません。", en: "I am not watching TV.", note: "進行形の否定文は be動詞のあとに not を入れます。I am not watching 〜. の語順です。" },
+        { c: "prog", t: "neg", jp: "彼は勉強していません。", en: "He is not studying.", note: "He is not studying. is のあとに not、そのあとに studying が続きます。" },
+        { c: "prog", t: "neg", jp: "彼女は泳いでいません。", en: "She is not swimming.", note: "She is not swimming. の語順です。swim は m を重ねて swimming になります。" },
+        { c: "prog", t: "neg", jp: "私たちはサッカーをしていません。", en: "We are not playing soccer.", note: "We are not playing 〜. are のあとに not を置いて否定します。" },
+        { c: "prog", t: "neg", jp: "彼らは本を読んでいません。", en: "They are not reading books.", note: "They are not reading 〜. be動詞＋not＋ing形の語順を確認しましょう。" },
+        /* ---------- 現在進行形・疑問文 ---------- */
+        { c: "prog", t: "q", jp: "あなたは勉強していますか。", en: "Are you studying?", note: "進行形の疑問文は be動詞を主語の前に出します。Are you studying? の語順です。" },
+        { c: "prog", t: "q", jp: "彼は走っていますか。", en: "Is he running?", note: "Is he running? He is 〜. の is を前に出して疑問文にします。" },
+        { c: "prog", t: "q", jp: "彼女は歌を歌っていますか。", en: "Is she singing a song?", note: "Is she singing 〜? の語順です。be動詞＋主語＋ing形の順に並べます。" },
+        { c: "prog", t: "q", jp: "あなたたちは昼ごはんを食べていますか。", en: "Are you eating lunch?", note: "Are you eating 〜? you の be動詞は are なので、文頭は Are になります。" },
+        { c: "prog", t: "q", jp: "彼らは泳いでいますか。", en: "Are they swimming?", note: "Are they swimming? They are 〜. の are を前に出すのがポイントです。" },
+
+        /* ---------- 過去形・肯定文 ---------- */
+        { c: "past", t: "aff", jp: "私は昨日サッカーをしました。", en: "I played soccer yesterday.", note: "過去形は動詞を played のように過去形に変えます。「昨日」の yesterday は文の最後に置きます。" },
+        { c: "past", t: "aff", jp: "彼は北海道へ行きました。", en: "He went to Hokkaido.", note: "go の過去形は went という不規則な形です。He went to 〜. の語順で言います。" },
+        { c: "past", t: "aff", jp: "彼女はその映画を見ました。", en: "She saw the movie.", note: "see の過去形は saw です。She saw 〜. のように主語のあとに saw を置きます。" },
+        { c: "past", t: "aff", jp: "私たちは昼ごはんを食べました。", en: "We ate lunch.", note: "eat の過去形は ate です。不規則動詞は形をそのまま覚えましょう。" },
+        { c: "past", t: "aff", jp: "私は昨日テレビを見ました。", en: "I watched TV yesterday.", note: "watch の過去形は watched（ed を付ける規則動詞）です。yesterday は最後に置きます。" },
+        /* ---------- 過去形・否定文 ---------- */
+        { c: "past", t: "neg", jp: "私は昨日勉強しませんでした。", en: "I didn't study yesterday.", note: "過去形の否定文は didn't を使います。didn't の後ろは動詞の原形 study です。" },
+        { c: "past", t: "neg", jp: "彼は学校へ行きませんでした。", en: "He didn't go to school.", note: "didn't のあとは原形 go に戻します。went は使いません。" },
+        { c: "past", t: "neg", jp: "彼女は朝ごはんを食べませんでした。", en: "She didn't eat breakfast.", note: "She didn't eat 〜. didn't があるので eat は原形です。ate にはしません。" },
+        { c: "past", t: "neg", jp: "私たちはその映画を見ませんでした。", en: "We didn't see the movie.", note: "We didn't see 〜. の語順です。didn't のあとは原形 see です。" },
+        { c: "past", t: "neg", jp: "彼らはサッカーをしませんでした。", en: "They didn't play soccer.", note: "They didn't play 〜. 過去の否定でも didn't＋原形が基本の形です。" },
+        /* ---------- 過去形・疑問文 ---------- */
+        { c: "past", t: "q", jp: "あなたは昨日勉強しましたか。", en: "Did you study yesterday?", note: "過去形の疑問文は文頭に Did を置きます。Did のあとの動詞は原形 study です。" },
+        { c: "past", t: "q", jp: "彼はその本を読みましたか。", en: "Did he read the book?", note: "Did he read 〜? Did を使うので read は原形のまま（読み方は変わりますが形は同じ）です。" },
+        { c: "past", t: "q", jp: "彼女は昼ごはんを食べましたか。", en: "Did she eat lunch?", note: "Did she eat 〜? の語順です。ate ではなく原形 eat を使います。" },
+        { c: "past", t: "q", jp: "あなたはその映画を見ましたか。", en: "Did you see the movie?", note: "Did you see 〜? Did のあとは原形 see です。saw は使いません。" },
+        { c: "past", t: "q", jp: "彼らは北海道へ行きましたか。", en: "Did they go to Hokkaido?", note: "Did they go 〜? went ではなく原形 go を並べるのがポイントです。" },
+
+        /* ---------- be動詞・追加分 ---------- */
+        { c: "be", t: "aff", jp: "彼女は私の妹です。", en: "She is my sister.", note: "She は単数なので be動詞は is です。She is 〜. の語順で言います。" },
+        { c: "be", t: "aff", jp: "今日は暑いです。", en: "It is hot today.", note: "天気や気温は It is 〜. で表します。「今日」は today として最後に置きます。" },
+        { c: "be", t: "aff", jp: "彼らは私のクラスメートです。", en: "They are my classmates.", note: "They は複数なので are を使います。classmates も複数形にします。" },
+        { c: "be", t: "aff", jp: "彼は背が高いです。", en: "He is tall.", note: "He is 〜. の語順です。tall（背が高い）は is のあとに置きます。" },
+        { c: "be", t: "aff", jp: "この犬は小さいです。", en: "This dog is small.", note: "This dog は単数扱いなので is を使います。This dog is 〜. の語順です。" },
+        { c: "be", t: "neg", jp: "彼は私の兄ではありません。", en: "He is not my brother.", note: "否定文は is のあとに not を入れます。He is not 〜. の語順です。" },
+        { c: "be", t: "neg", jp: "今日は日曜日ではありません。", en: "It is not Sunday today.", note: "It is not 〜. be動詞のあとに not を置きます。today は最後です。" },
+        { c: "be", t: "neg", jp: "あなたは学生ではありません。", en: "You are not a student.", note: "You の be動詞は are。そのあとに not を入れて are not 〜. にします。" },
+        { c: "be", t: "neg", jp: "この部屋は広くありません。", en: "This room is not big.", note: "This room は単数なので is not 〜. の語順です。" },
+        { c: "be", t: "neg", jp: "彼女は速くありません。", en: "She is not fast.", note: "She is not 〜. not は be動詞 is のすぐあとに置きます。" },
+        { c: "be", t: "q", jp: "彼はあなたの兄ですか。", en: "Is he your brother?", note: "be動詞の疑問文は be動詞を前に出します。Is he 〜? の語順です。" },
+        { c: "be", t: "q", jp: "彼女はあなたの妹ですか。", en: "Is she your sister?", note: "She is 〜. の is を文頭に出して Is she 〜? にします。" },
+        { c: "be", t: "q", jp: "今日は暑いですか。", en: "Is it hot today?", note: "It is 〜. の is を前に出します。today は最後に置きます。" },
+        { c: "be", t: "q", jp: "彼らはあなたのクラスメートですか。", en: "Are they your classmates?", note: "They are 〜. の are を前に出して Are they 〜? にします。" },
+        { c: "be", t: "q", jp: "この犬は小さいですか。", en: "Is this dog small?", note: "This dog is 〜. の is を前に出します。Is this dog 〜? の語順です。" },
+
+        /* ---------- 一般動詞・追加分 ---------- */
+        { c: "verb", t: "aff", jp: "私は毎日走ります。", en: "I run every day.", note: "I run 〜. の語順です。「毎日」の every day は文の最後に置きます。" },
+        { c: "verb", t: "aff", jp: "彼らは英語を話します。", en: "They speak English.", note: "They speak 〜. 主語＋動詞＋目的語の語順です。" },
+        { c: "verb", t: "aff", jp: "私たちは放課後サッカーをします。", en: "We play soccer after school.", note: "We play soccer のあとに「放課後」の after school を続けます。" },
+        { c: "verb", t: "aff", jp: "私は犬が好きです。", en: "I like dogs.", note: "「好き」は like で表します。I like 〜. の語順で、dogs は複数形です。" },
+        { c: "verb", t: "aff", jp: "あなたは毎朝早く起きます。", en: "You get up early every morning.", note: "You get up 〜. の語順です。「毎朝」は every morning として最後に置きます。" },
+        { c: "verb", t: "neg", jp: "私は走りません。", en: "I don't run.", note: "否定文は I don't 〜. don't のあとの動詞は原形 run です。" },
+        { c: "verb", t: "neg", jp: "彼らは日本語を話しません。", en: "They don't speak Japanese.", note: "They don't speak 〜. の語順です。don't のあとは原形を使います。" },
+        { c: "verb", t: "neg", jp: "あなたは本を読みません。", en: "You don't read books.", note: "You don't read 〜. don't＋原形が否定文の形です。" },
+        { c: "verb", t: "neg", jp: "私たちは放課後遊びません。", en: "We don't play after school.", note: "We don't play のあとに after school を続けます。" },
+        { c: "verb", t: "neg", jp: "私は犬が好きではありません。", en: "I don't like dogs.", note: "I don't like 〜. の語順です。don't のあとの like は原形です。" },
+        { c: "verb", t: "q", jp: "あなたは毎日走りますか。", en: "Do you run every day?", note: "疑問文は文頭に Do を置きます。every day は最後です。" },
+        { c: "verb", t: "q", jp: "彼らは英語を話しますか。", en: "Do they speak English?", note: "Do they 〜? の語順です。主語が they でも文頭は Do です。" },
+        { c: "verb", t: "q", jp: "あなたは犬が好きですか。", en: "Do you like dogs?", note: "Do you like 〜? Do のあとの動詞は原形 like です。" },
+        { c: "verb", t: "q", jp: "あなたたちは放課後サッカーをしますか。", en: "Do you play soccer after school?", note: "Do you play soccer のあとに after school を続けます。" },
+        { c: "verb", t: "q", jp: "あなたは早く起きますか。", en: "Do you get up early?", note: "Do you get up 〜? の語順です。get up は2語でひとかたまりです。" },
+
+        /* ---------- 三単現のs・追加分 ---------- */
+        { c: "s", t: "aff", jp: "彼女はよく歌を歌います。", en: "She sings well.", note: "主語が she なので sing に s を付けて sings にします。「よく」は well として最後に置きます。" },
+        { c: "s", t: "aff", jp: "ケンは毎日勉強します。", en: "Ken studies every day.", note: "主語が Ken（1人）なので studies になります。every day は最後です。" },
+        { c: "s", t: "aff", jp: "私の兄はサッカーをします。", en: "My brother plays soccer.", note: "主語が my brother（1人）なので play に s を付けて plays にします。" },
+        { c: "s", t: "aff", jp: "彼女は朝ごはんを作ります。", en: "She makes breakfast.", note: "She が主語なので make は makes になります。これが三単現の s です。" },
+        { c: "s", t: "aff", jp: "彼は手紙を書きます。", en: "He writes letters.", note: "He writes 〜. write に s を付けるのを忘れずに。" },
+        { c: "s", t: "neg", jp: "彼女は歌いません。", en: "She doesn't sing.", note: "三単現の否定文は doesn't を使います。動詞は原形 sing に戻ります。" },
+        { c: "s", t: "neg", jp: "ケンは勉強しません。", en: "Ken doesn't study.", note: "Ken doesn't study. doesn't のあとは原形 study です。studies にはしません。" },
+        { c: "s", t: "neg", jp: "私の兄は走りません。", en: "My brother doesn't run.", note: "My brother doesn't run. doesn't＋原形が否定文の形です。" },
+        { c: "s", t: "neg", jp: "彼女は朝ごはんを作りません。", en: "She doesn't make breakfast.", note: "She doesn't make 〜. doesn't があるので make は原形です。" },
+        { c: "s", t: "neg", jp: "彼は手紙を書きません。", en: "He doesn't write letters.", note: "He doesn't write 〜. の語順です。writes の s は doesn't が引き受けます。" },
+        { c: "s", t: "q", jp: "彼女はよく歌いますか。", en: "Does she sing well?", note: "三単現の疑問文は Does を文頭に置きます。動詞は原形 sing に戻ります。" },
+        { c: "s", t: "q", jp: "ケンは毎日勉強しますか。", en: "Does Ken study every day?", note: "Does Ken study 〜? Does のあとは原形 study です。every day は最後に置きます。" },
+        { c: "s", t: "q", jp: "あなたの兄はサッカーをしますか。", en: "Does your brother play soccer?", note: "Does your brother play 〜? の語順です。play は原形のままです。" },
+        { c: "s", t: "q", jp: "彼女は朝ごはんを作りますか。", en: "Does she make breakfast?", note: "Does she make 〜? Does があるので makes ではなく原形 make を使います。" },
+        { c: "s", t: "q", jp: "彼は手紙を書きますか。", en: "Does he write letters?", note: "Does he write 〜? の語順です。s は Does に移るので write は原形です。" },
+
+        /* ---------- 現在進行形・追加分 ---------- */
+        { c: "prog", t: "aff", jp: "彼は今、走っています。", en: "He is running now.", note: "He is running 〜. be動詞＋ing形が進行形です。「今」は now として最後に置きます。" },
+        { c: "prog", t: "aff", jp: "彼女は歌を歌っています。", en: "She is singing a song.", note: "She is singing 〜. の語順です。is と singing をセットで使います。" },
+        { c: "prog", t: "aff", jp: "私たちは英語を話しています。", en: "We are speaking English.", note: "We are speaking 〜. 複数なので be動詞は are です。" },
+        { c: "prog", t: "aff", jp: "彼らは昼ごはんを食べています。", en: "They are eating lunch.", note: "They are eating 〜. are＋ing形の語順を確認しましょう。" },
+        { c: "prog", t: "aff", jp: "ケンは本を読んでいます。", en: "Ken is reading a book.", note: "Ken is reading 〜. 主語が1人なので be動詞は is です。" },
+        { c: "prog", t: "neg", jp: "彼は走っていません。", en: "He is not running.", note: "進行形の否定文は is のあとに not を入れます。He is not running. の語順です。" },
+        { c: "prog", t: "neg", jp: "彼女は歌っていません。", en: "She is not singing.", note: "She is not singing. be動詞＋not＋ing形の順に並べます。" },
+        { c: "prog", t: "neg", jp: "私たちは英語を話していません。", en: "We are not speaking English.", note: "We are not speaking 〜. are のあとに not を置きます。" },
+        { c: "prog", t: "neg", jp: "彼らは昼ごはんを食べていません。", en: "They are not eating lunch.", note: "They are not eating 〜. の語順です。not の位置は be動詞のあとです。" },
+        { c: "prog", t: "neg", jp: "ケンは勉強していません。", en: "Ken is not studying.", note: "Ken is not studying. is not のあとに studying が続きます。" },
+        { c: "prog", t: "q", jp: "彼はサッカーをしていますか。", en: "Is he playing soccer?", note: "進行形の疑問文は be動詞を前に出します。Is he playing 〜? の語順です。" },
+        { c: "prog", t: "q", jp: "彼女は本を読んでいますか。", en: "Is she reading a book?", note: "Is she reading 〜? be動詞＋主語＋ing形の順に並べます。" },
+        { c: "prog", t: "q", jp: "あなたはテレビを見ていますか。", en: "Are you watching TV?", note: "Are you watching 〜? you の be動詞 are を文頭に出します。" },
+        { c: "prog", t: "q", jp: "ケンは走っていますか。", en: "Is Ken running?", note: "Is Ken running? Ken is 〜. の is を前に出した語順です。" },
+        { c: "prog", t: "q", jp: "彼らは勉強していますか。", en: "Are they studying?", note: "Are they studying? They are 〜. の are を前に出すのがポイントです。" },
+
+        /* ---------- 過去形・追加分 ---------- */
+        { c: "past", t: "aff", jp: "彼は昨日走りました。", en: "He ran yesterday.", note: "run の過去形は ran という不規則な形です。yesterday は最後に置きます。" },
+        { c: "past", t: "aff", jp: "私は手紙を書きました。", en: "I wrote a letter.", note: "write の過去形は wrote です。不規則動詞は形をそのまま覚えましょう。" },
+        { c: "past", t: "aff", jp: "私たちは昨日勉強しました。", en: "We studied yesterday.", note: "study の過去形は studied。y が i に変わって ed が付きます。" },
+        { c: "past", t: "aff", jp: "彼女はケーキを作りました。", en: "She made a cake.", note: "make の過去形は made です。She made 〜. の語順で言います。" },
+        { c: "past", t: "aff", jp: "私は昨日買い物をしました。", en: "I went shopping yesterday.", note: "「買い物に行った」は went shopping で表します。went は go の過去形です。" },
+        { c: "past", t: "neg", jp: "彼は昨日走りませんでした。", en: "He didn't run yesterday.", note: "過去形の否定文は didn't を使います。didn't の後ろは原形 run です。ran は使いません。" },
+        { c: "past", t: "neg", jp: "私は手紙を書きませんでした。", en: "I didn't write a letter.", note: "I didn't write 〜. didn't のあとは原形 write です。" },
+        { c: "past", t: "neg", jp: "彼女はケーキを作りませんでした。", en: "She didn't make a cake.", note: "She didn't make 〜. didn't があるので make は原形です。made にはしません。" },
+        { c: "past", t: "neg", jp: "私たちは昨日勉強しませんでした。", en: "We didn't study yesterday.", note: "We didn't study 〜. の語順です。didn't＋原形が基本の形です。" },
+        { c: "past", t: "neg", jp: "彼らはその本を読みませんでした。", en: "They didn't read the book.", note: "They didn't read 〜. didn't のあとは原形 read です。" },
+        { c: "past", t: "q", jp: "彼は昨日走りましたか。", en: "Did he run yesterday?", note: "過去形の疑問文は文頭に Did を置きます。Did のあとは原形 run です。" },
+        { c: "past", t: "q", jp: "あなたは手紙を書きましたか。", en: "Did you write a letter?", note: "Did you write 〜? wrote ではなく原形 write を使います。" },
+        { c: "past", t: "q", jp: "彼女はケーキを作りましたか。", en: "Did she make a cake?", note: "Did she make 〜? の語順です。Did があるので make は原形です。" },
+        { c: "past", t: "q", jp: "彼らはその本を読みましたか。", en: "Did they read the book?", note: "Did they read 〜? Did のあとの read は原形（形は現在形と同じ）です。" },
+        { c: "past", t: "q", jp: "ケンは昨日泳ぎましたか。", en: "Did Ken swim yesterday?", note: "Did Ken swim 〜? Did のあとは原形 swim です。yesterday は最後に置きます。" }
+      ];
+
+      const GRAMMARS = [
+        { id: "be", name: "be動詞", sub: "am / is / are" },
+        { id: "verb", name: "一般動詞", sub: "現在形" },
+        { id: "s", name: "一般動詞・三単現のs", sub: "he / she / it が主語" },
+        { id: "prog", name: "現在進行形", sub: "be動詞＋ing形" },
+        { id: "past", name: "過去形", sub: "ed / went / saw など" }
+      ];
+      const TYPES = [
+        { id: "aff", name: "肯定文" },
+        { id: "neg", name: "否定文" },
+        { id: "q", name: "疑問文" }
+      ];
+      QUESTIONS.forEach((q, i) => { q.id = i; q.words = q.en.split(" "); });
+
+      /* ================= 画面と状態 ================= */
+      const $ = (id) => document.getElementById(id);
+      const screens = { home: $("screen-home"), game: $("screen-game"), result: $("screen-result") };
+      function showScreen(name) {
+        Object.keys(screens).forEach((k) => screens[k].classList.toggle("active", k === name));
+        window.scrollTo(0, 0);
+      }
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+      function sameOrder(a, b) {
+        return a.length === b.length && a.every((v, i) => v === b[i]);
+      }
+
+      /* ---------- モード選択 ---------- */
+      let selGrammar = null, selType = null;
+      const grammarPicks = $("grammar-picks");
+      GRAMMARS.forEach((g) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "pick";
+        b.innerHTML = "";
+        b.textContent = g.name;
+        const sm = document.createElement("small");
+        sm.textContent = g.sub;
+        b.appendChild(sm);
+        b.addEventListener("click", () => {
+          selGrammar = g.id;
+          grammarPicks.querySelectorAll(".pick").forEach((p) => p.classList.remove("selected"));
+          b.classList.add("selected");
+          updateStartPick();
+        });
+        grammarPicks.appendChild(b);
+      });
+      const typePicks = $("type-picks");
+      TYPES.forEach((t) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "pick";
+        b.textContent = t.name;
+        b.addEventListener("click", () => {
+          selType = t.id;
+          typePicks.querySelectorAll(".pick").forEach((p) => p.classList.remove("selected"));
+          b.classList.add("selected");
+          updateStartPick();
+        });
+        typePicks.appendChild(b);
+      });
+      function updateStartPick() {
+        $("start-pick").disabled = !(selGrammar && selType);
+      }
+      $("start-pick").addEventListener("click", () => {
+        const g = GRAMMARS.find((x) => x.id === selGrammar);
+        const t = TYPES.find((x) => x.id === selType);
+        const pool = QUESTIONS.filter((q) => q.c === selGrammar && q.t === selType);
+        startSession(pool, g.name + "・" + t.name);
+      });
+      $("start-mix").addEventListener("click", () => {
+        startSession(QUESTIONS.slice(), "全て混合ランダム");
+      });
+
+      /* ---------- 効果音（Web Audio API） ---------- */
+      let audioCtx = null;
+      let soundOn = true;
+      function tone(freq, start, dur) {
+        const t0 = audioCtx.currentTime + start;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, t0);
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(0.22, t0 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(t0); osc.stop(t0 + dur + 0.05);
+      }
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      }
+      function playCorrect() {
+        if (!soundOn) return;
+        ensureAudio();
+        if (!audioCtx) return;
+        tone(659.25, 0, 0.22);   /* ピン */
+        tone(987.77, 0.16, 0.34); /* ポーン */
+      }
+      function playWrong() {
+        if (!soundOn) return;
+        ensureAudio();
+        if (!audioCtx) return;
+        tone(220, 0, 0.18);
+        tone(185, 0.14, 0.26);
+      }
+      $("btn-sound").addEventListener("click", () => {
+        soundOn = !soundOn;
+        $("sound-on-icon").style.display = soundOn ? "" : "none";
+        $("sound-off-icon").style.display = soundOn ? "none" : "";
+        $("sound-label").textContent = soundOn ? "音あり" : "音なし";
+        if (soundOn) playCorrect();
+      });
+
+      /* ---------- セッション ---------- */
+      const SESSION_SIZE = 10;
+      let S = null;
+
+      function startSession(pool, label) {
+        const picked = shuffle(pool).slice(0, Math.min(SESSION_SIZE, pool.length));
+        S = {
+          label: label,
+          total: picked.length,
+          queue: picked.map((q) => ({ q: q, isReview: false })),
+          idx: 0,
+          presented: 0,
+          mastered: new Set(),
+          firstAttempted: new Set(),
+          firstCorrect: 0,
+          reviewAttempts: 0,
+          totalCorrect: 0,
+          tokens: [],
+          placed: [],
+          checked: false
+        };
+        $("mode-label").textContent = label;
+        $("stat-total").textContent = S.total;
+        showScreen("game");
+        renderQuestion();
+      }
+
+      function pendingReviews() {
+        if (!S) return 0;
+        let n = 0;
+        for (let i = S.idx + 1; i < S.queue.length; i++) if (S.queue[i].isReview) n++;
+        return n;
+      }
+      function updateStats() {
+        $("stat-mastered").textContent = S.mastered.size;
+        $("stat-pending").textContent = pendingReviews();
+        $("stat-correct").textContent = S.totalCorrect;
+        $("bar-fill").style.width = (S.total ? (S.mastered.size / S.total) * 100 : 0) + "%";
+      }
+
+      function currentItem() { return S.queue[S.idx]; }
+
+      function renderQuestion() {
+        const item = currentItem();
+        const q = item.q;
+        S.presented++;
+        S.checked = false;
+
+        /* チップを用意（正解の順とちがう並びにする） */
+        let order = shuffle(q.words.map((w, i) => i));
+        if (q.words.length > 1) {
+          let guard = 0;
+          while (sameOrder(order, q.words.map((w, i) => i)) && guard < 20) {
+            order = shuffle(order); guard++;
+          }
+        }
+        S.tokens = order.map((wi, pos) => ({ key: pos, text: q.words[wi] }));
+        S.placed = [];
+
+        $("q-count").textContent = "第" + S.presented + "問";
+        $("review-badge").classList.toggle("show", item.isReview);
+        $("q-jp").textContent = q.jp;
+
+        const fb = $("feedback");
+        fb.className = "feedback";
+        $("btn-check").style.display = "";
+        $("btn-next").classList.remove("show");
+        renderChips();
+        updateStats();
+      }
+
+      function renderChips() {
+        const area = $("answer-area");
+        area.className = "answer-area";
+        area.innerHTML = "";
+        if (S.placed.length === 0) {
+          const hint = document.createElement("span");
+          hint.className = "empty-hint";
+          hint.textContent = "下のチップをタップして並べよう";
+          area.appendChild(hint);
+        }
+        S.placed.forEach((key) => {
+          const tok = S.tokens.find((t) => t.key === key);
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "chip placed";
+          b.textContent = tok.text;
+          b.disabled = S.checked;
+          b.addEventListener("click", () => {
+            if (S.checked) return;
+            S.placed = S.placed.filter((k) => k !== key);
+            renderChips();
+          });
+          area.appendChild(b);
+        });
+
+        const pool = $("pool");
+        pool.innerHTML = "";
+        S.tokens.forEach((tok) => {
+          if (S.placed.indexOf(tok.key) !== -1) return;
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "chip";
+          b.textContent = tok.text;
+          b.disabled = S.checked;
+          b.addEventListener("click", () => {
+            if (S.checked) return;
+            S.placed.push(tok.key);
+            renderChips();
+          });
+          pool.appendChild(b);
+        });
+
+        $("btn-check").disabled = S.checked || S.placed.length !== S.tokens.length;
+      }
+
+      $("btn-check").addEventListener("click", () => {
+        if (!S || S.checked) return;
+        const item = currentItem();
+        const q = item.q;
+        S.checked = true;
+
+        const answer = S.placed.map((key) => S.tokens.find((t) => t.key === key).text);
+        const correct = sameOrder(answer, q.words);
+
+        const isFirst = !S.firstAttempted.has(q.id);
+        if (isFirst) {
+          S.firstAttempted.add(q.id);
+          if (correct) S.firstCorrect++;
+        } else {
+          S.reviewAttempts++;
+        }
+
+        const fb = $("feedback");
+        const area = $("answer-area");
+        if (correct) {
+          S.mastered.add(q.id);
+          S.totalCorrect++;
+          playCorrect();
+          fb.className = "feedback show good";
+          area.classList.add("good");
+          $("fb-verdict").textContent = "⭕ 正解！";
+          $("fb-sentence").style.display = "none";
+          $("fb-review").style.display = "none";
+        } else {
+          playWrong();
+          /* 3問後に再出題（残りが少ないときは最後尾） */
+          const insertAt = Math.min(S.idx + 3, S.queue.length);
+          S.queue.splice(insertAt, 0, { q: q, isReview: true });
+          fb.className = "feedback show bad";
+          area.classList.add("bad");
+          $("fb-verdict").textContent = "❌ 不正解…";
+          $("fb-sentence").style.display = "";
+          $("fb-sentence").textContent = "正しい文：" + q.en;
+          $("fb-review").style.display = "";
+        }
+        $("fb-note").textContent = q.note;
+        $("btn-check").style.display = "none";
+        const nextBtn = $("btn-next");
+        nextBtn.classList.add("show");
+        nextBtn.textContent = (S.idx + 1 < S.queue.length) ? "つぎへ →" : "結果を見る →";
+        renderChips();
+        area.classList.toggle("good", correct);
+        area.classList.toggle("bad", !correct);
+        updateStats();
+      });
+
+      $("btn-next").addEventListener("click", () => {
+        S.idx++;
+        if (S.idx >= S.queue.length) {
+          showResult();
+        } else {
+          renderQuestion();
+        }
+      });
+
+      function showResult() {
+        $("res-first").textContent = S.firstCorrect;
+        $("res-total").textContent = S.total;
+        $("res-mastered").textContent = S.mastered.size;
+        $("res-review").textContent = S.reviewAttempts;
+        $("res-correct").textContent = S.totalCorrect;
+        let msg;
+        const r = S.total ? S.firstCorrect / S.total : 0;
+        if (r >= 1) msg = "全問一発正解！語順マスターです。";
+        else if (r >= 0.8) msg = "とてもよくできました。まちがえた問題も復習でクリアしました。";
+        else if (r >= 0.5) msg = "よくがんばりました。復習でもう一度解くと定着します。";
+        else msg = "復習で全問マスターできました。項目別モードで少しずつ練習しましょう。";
+        $("res-msg").textContent = msg;
+        showScreen("result");
+      }
+
+      $("btn-again").addEventListener("click", () => {
+        /* 同じモードでもう一度（問題は引き直す） */
+        if (S && S.label === "全て混合ランダム") {
+          startSession(QUESTIONS.slice(), S.label);
+        } else if (selGrammar && selType) {
+          const g = GRAMMARS.find((x) => x.id === selGrammar);
+          const t = TYPES.find((x) => x.id === selType);
+          startSession(QUESTIONS.filter((q) => q.c === selGrammar && q.t === selType), g.name + "・" + t.name);
+        } else {
+          showScreen("home");
+        }
+      });
+      $("btn-home").addEventListener("click", () => showScreen("home"));
+      $("btn-back").addEventListener("click", () => showScreen("home"));
+    </script>
+  </body>
+</html>

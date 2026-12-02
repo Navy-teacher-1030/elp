@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>三単現 -s キャッチ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f2f6f3;
+    --panel:#ffffff;
+    --panel2:#eaf2ec;
+    --ink:#16211a;
+    --muted:#5a6b5f;
+    --line:#d3ded5;
+    --teal:#0e7a5f;
+    --teal-dark:#0a5c48;
+    --teal-soft:#d9efe6;
+    --amber:#e89b0c;
+    --amber-soft:#fff0c9;
+    --amber-ink:#6b4a00;
+    --red:#d64545;
+    --red-soft:#fde8e8;
+    --blue:#2563eb;
+    --shadow:0 10px 28px rgba(18,40,28,.12);
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#121a15;
+      --panel:#1c2820;
+      --panel2:#24352a;
+      --ink:#eef5f0;
+      --muted:#a8bcad;
+      --line:#33463a;
+      --teal:#2fbf97;
+      --teal-dark:#7fe3c3;
+      --teal-soft:#173d31;
+      --amber:#f2b63d;
+      --amber-soft:#3d3212;
+      --amber-ink:#ffe9a8;
+      --red:#ff7a7a;
+      --red-soft:#3d1f1f;
+      --shadow:0 10px 28px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"M PLUS Rounded 1c","Noto Sans JP",system-ui,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    -webkit-tap-highlight-color:transparent;
+  }
+  button{font-family:inherit;cursor:pointer;min-height:48px}
+  .wrap{max-width:760px;margin:0 auto;padding:14px 14px 28px}
+
+  /* counters */
+  .counters{
+    display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px;
+  }
+  .counter{
+    background:var(--panel);border:1.5px solid var(--line);border-radius:14px;
+    padding:9px 10px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.04);
+  }
+  .counter .label{font-size:.72rem;font-weight:700;color:var(--muted);letter-spacing:.04em}
+  .counter .value{font-size:1.28rem;font-weight:800;line-height:1.15}
+  .counter .value small{font-size:.85rem;color:var(--muted);font-weight:700}
+  .counter.review-warn{border-color:var(--amber);background:var(--amber-soft)}
+  .counter.review-warn .value{color:var(--amber-ink)}
+  @media (prefers-color-scheme: dark){ .counter.review-warn .value{color:var(--amber)} }
+
+  .progress{height:10px;background:var(--panel2);border-radius:999px;overflow:hidden;border:1px solid var(--line);margin-bottom:12px}
+  .progress-bar{height:100%;width:0%;background:var(--teal);border-radius:999px;transition:width .45s ease}
+
+  .card{background:var(--panel);border:1.5px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+
+  /* start screen */
+  .start{padding:22px 18px 20px;text-align:center}
+  .start h1{font-size:1.65rem;line-height:1.25;margin:2px 0 6px;font-weight:900}
+  .start h1 .s{color:var(--teal);background:var(--teal-soft);padding:0 .28em;border-radius:.3em}
+  .start .lead{color:var(--muted);font-weight:700;line-height:1.7;margin:6px auto 16px;max-width:520px;font-size:.96rem}
+  .rule-box{text-align:left;background:var(--panel2);border-radius:14px;padding:14px 14px 10px;margin:0 auto 14px;max-width:560px}
+  .rule-box h2{font-size:.95rem;margin:0 0 8px}
+  .rule-row{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px dashed var(--line)}
+  .rule-row:first-of-type{border-top:none}
+  .rule-badge{flex:0 0 auto;font-weight:800;font-size:.82rem;padding:5px 9px;border-radius:999px;white-space:nowrap}
+  .badge-s{background:var(--teal);color:#fff}
+  .badge-nos{background:var(--panel);border:2px solid var(--teal);color:var(--teal-dark)}
+  @media (prefers-color-scheme: dark){ .badge-nos{color:var(--teal)} }
+  .rule-row p{margin:2px 0 0;font-size:.9rem;line-height:1.6;font-weight:600}
+  .rule-row p b{font-weight:900}
+  .specials{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 4px}
+  .chip{font-size:.82rem;font-weight:800;background:var(--panel);border:1.5px solid var(--line);border-radius:999px;padding:6px 11px}
+  .chip span{color:var(--teal)}
+  .howto{font-size:.86rem;color:var(--muted);font-weight:700;line-height:1.7;margin:12px 0 16px}
+  .howto kbd{background:var(--panel2);border:1.5px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 7px;font-family:inherit;font-weight:800;color:var(--ink)}
+  .btn-primary{
+    background:var(--teal);color:#fff;border:none;border-radius:999px;
+    font-size:1.1rem;font-weight:900;padding:14px 34px;min-height:56px;width:100%;max-width:420px;
+    box-shadow:0 6px 0 var(--teal-dark);
+  }
+  .btn-primary:active{transform:translateY(3px);box-shadow:0 3px 0 var(--teal-dark)}
+  @media (prefers-color-scheme: dark){ .btn-primary{color:#0c1a13;box-shadow:0 6px 0 #14532d} }
+
+  /* game */
+  .game{display:none}
+  .subject-area{padding:14px 14px 10px;text-align:center;position:relative}
+  .review-pill{
+    display:none;margin:0 auto 8px;width:fit-content;background:var(--amber);color:#231a00;
+    font-weight:900;font-size:.82rem;padding:5px 13px;border-radius:999px;
+  }
+  .review-pill.show{display:block}
+  .qnum{font-size:.78rem;font-weight:800;color:var(--muted);letter-spacing:.05em}
+  .subject-card{
+    display:inline-block;margin-top:6px;background:var(--ink);color:var(--bg);
+    font-size:1.55rem;font-weight:900;padding:10px 22px;border-radius:14px;letter-spacing:.01em;
+  }
+  @media (prefers-color-scheme: dark){ .subject-card{background:#eef5f0;color:#16211a} }
+  .subject-hint{margin-top:7px;font-size:.86rem;font-weight:700;color:var(--muted)}
+  .subject-hint b{color:var(--teal)}
+  .sentence{margin-top:10px;font-size:1.02rem;font-weight:800;line-height:1.6}
+  .sentence .blank{display:inline-block;min-width:86px;border-bottom:3px dashed var(--amber);color:var(--amber-ink);padding:0 4px}
+  @media (prefers-color-scheme: dark){ .sentence .blank{color:var(--amber)} }
+  .sentence .obj{color:var(--muted);font-weight:700;font-size:.94rem}
+
+  .lane-wrap{padding:4px 14px 0}
+  .lane{
+    position:relative;height:300px;border-radius:16px;overflow:hidden;
+    background:
+      repeating-linear-gradient(to bottom, transparent 0 49px, var(--line) 49px 50px),
+      var(--panel2);
+    border:1.5px solid var(--line);
+  }
+  .lane::after{
+    content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--red);opacity:.55;
+  }
+  .falling{
+    position:absolute;left:50%;top:0;transform:translateX(-50%);
+    background:var(--panel);border:3px solid var(--ink);border-radius:16px;
+    padding:12px 22px;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.18);will-change:transform;min-width:150px;
+  }
+  .falling .verb{font-size:1.7rem;font-weight:900;line-height:1.1}
+  .falling .verb-jp{font-size:.78rem;font-weight:700;color:var(--muted);margin-top:2px}
+  .falling.caught-ok{border-color:var(--teal);background:var(--teal-soft)}
+  .falling.caught-ng{border-color:var(--red);background:var(--red-soft)}
+  .combo{
+    position:absolute;top:10px;right:12px;font-weight:900;font-size:.9rem;color:var(--amber-ink);
+    background:var(--amber-soft);border:1.5px solid var(--amber);padding:4px 10px;border-radius:999px;display:none;
+  }
+  @media (prefers-color-scheme: dark){ .combo{color:var(--amber)} }
+  .combo.show{display:block}
+
+  .feedback{
+    display:none;margin:12px 14px 0;border-radius:14px;padding:12px 14px;font-weight:700;line-height:1.65;font-size:.95rem;
+  }
+  .feedback.show{display:block}
+  .feedback.ok{background:var(--teal-soft);border:1.5px solid var(--teal)}
+  .feedback.ng{background:var(--red-soft);border:1.5px solid var(--red)}
+  .feedback .verdict{font-size:1.08rem;font-weight:900}
+  .feedback .full{font-size:1.12rem;font-weight:900;margin-top:2px}
+  .feedback .why{color:var(--muted);font-size:.88rem}
+  @media (prefers-color-scheme: dark){ .feedback .why{color:var(--ink);opacity:.75} }
+
+  .baskets{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px}
+  .basket{
+    border-radius:16px;padding:14px 8px 12px;text-align:center;border:none;width:100%;
+    display:flex;flex-direction:column;align-items:center;gap:2px;min-height:104px;justify-content:center;
+  }
+  .basket:disabled{opacity:.55;cursor:default}
+  .basket-s{background:var(--teal);color:#fff;box-shadow:0 5px 0 var(--teal-dark)}
+  .basket-s:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 var(--teal-dark)}
+  @media (prefers-color-scheme: dark){ .basket-s{color:#0c1a13} }
+  .basket-nos{background:var(--panel);color:var(--ink);border:2.5px solid var(--teal);box-shadow:0 5px 0 var(--line)}
+  .basket-nos:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+  .basket .b-label{font-size:.86rem;font-weight:900;letter-spacing:.03em}
+  .basket .b-form{font-size:1.5rem;font-weight:900;line-height:1.15}
+  .basket .b-key{font-size:.72rem;font-weight:700;opacity:.75}
+  .keys-hint{text-align:center;font-size:.78rem;color:var(--muted);font-weight:700;padding:0 14px 14px;margin-top:-6px}
+  .keys-hint kbd{background:var(--panel2);border:1.5px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:0 6px;font-family:inherit;font-weight:800;color:var(--ink)}
+
+  /* result */
+  .result{display:none;padding:22px 18px;text-align:center}
+  .result .emoji-mark{font-size:2.6rem;line-height:1}
+  .result h2{margin:8px 0 4px;font-size:1.4rem;font-weight:900}
+  .result .msg{color:var(--muted);font-weight:700;line-height:1.7;font-size:.94rem;margin:0 auto 16px;max-width:460px}
+  .result-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:480px;margin:0 auto 16px}
+  .result-cell{background:var(--panel2);border-radius:14px;padding:12px 8px}
+  .result-cell .r-label{font-size:.74rem;font-weight:800;color:var(--muted)}
+  .result-cell .r-value{font-size:1.5rem;font-weight:900;line-height:1.2}
+  .result-cell.hero{grid-column:1/-1;background:var(--teal-soft);border:1.5px solid var(--teal)}
+  .result-cell.hero .r-value{font-size:2rem;color:var(--teal-dark)}
+  @media (prefers-color-scheme: dark){ .result-cell.hero .r-value{color:var(--teal)} }
+  .miss-list{text-align:left;max-width:480px;margin:0 auto 18px}
+  .miss-list h3{font-size:.9rem;margin:0 0 6px}
+  .miss-list ul{margin:0;padding-left:1.2em;font-size:.9rem;font-weight:600;line-height:1.8;color:var(--muted)}
+  .miss-list ul b{color:var(--ink)}
+  .btn-ghost{
+    background:var(--panel);border:2px solid var(--line);color:var(--ink);border-radius:999px;
+    font-weight:800;padding:12px 22px;font-size:.98rem;margin-top:8px;width:100%;max-width:420px;
+  }
+  @media (max-width:420px){
+    .lane{height:260px}
+    .subject-card{font-size:1.35rem}
+    .falling .verb{font-size:1.45rem}
+    .basket .b-form{font-size:1.25rem}
+    .counters{grid-template-columns:1fr 1fr 1fr;gap:6px}
+    .counter .value{font-size:1.05rem}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- counters: always visible -->
+  <div class="counters" aria-live="polite">
+    <div class="counter">
+      <div class="label">マスター</div>
+      <div class="value"><span id="masterCount">0</span><small> ／ </small><span id="totalCount">20</span><small> 問</small></div>
+    </div>
+    <div class="counter" id="reviewCounter">
+      <div class="label">復習待ち</div>
+      <div class="value"><span id="reviewCount">0</span><small> 問</small></div>
+    </div>
+    <div class="counter">
+      <div class="label">連続正解</div>
+      <div class="value"><span id="comboCount">0</span><small> コンボ</small></div>
+    </div>
+  </div>
+  <div class="progress" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+
+  <!-- START -->
+  <section class="card start" id="startScreen">
+    <h1>三単現 <span class="s">-s</span> キャッチ</h1>
+    <p class="lead">主語カードを見て、落ちてくる動詞を<br>「-s あり」か「-s なし」か、正しいカゴでキャッチしよう。<br>三単現の -s の付け忘れだけを集中特訓！</p>
+
+    <div class="rule-box">
+      <h2>ルールはこれだけ</h2>
+      <div class="rule-row">
+        <span class="rule-badge badge-s">-s あり</span>
+        <p>主語が <b>He / She / It</b> や <b>1人・1つ</b>（Ken、my sister、this dog など）のとき<br>→ 動詞に <b>-s</b> をつける</p>
+      </div>
+      <div class="rule-row">
+        <span class="rule-badge badge-nos">-s なし</span>
+        <p>主語が <b>I / You / We / They</b> や <b>複数</b>（my friends、Ken and Yui など）のとき<br>→ 動詞は <b>そのまま</b></p>
+      </div>
+    </div>
+
+    <div class="specials" aria-label="特別な変化">
+      <span class="chip">have → <span>has</span></span>
+      <span class="chip">study → <span>studies</span></span>
+      <span class="chip">watch → <span>watches</span></span>
+      <span class="chip">go → <span>goes</span></span>
+      <span class="chip">teach → <span>teaches</span></span>
+    </div>
+
+    <p class="howto">動詞が下の赤いラインに届く前にカゴをタップ！<br>
+    キーボードでも遊べます： <kbd>←</kbd> = -s あり　<kbd>→</kbd> = -s なし<br>
+    間違えた問題は、3問後に「↻ 復習問題」としてもう一度出てきます。正解するまで繰り返し出題されます。</p>
+
+    <button class="btn-primary" id="startBtn" type="button">▶ スタート（全20問）</button>
+  </section>
+
+  <!-- GAME -->
+  <section class="card game" id="gameScreen">
+    <div class="subject-area">
+      <div class="review-pill" id="reviewPill">↻ 復習問題</div>
+      <div class="qnum" id="qNum">第 1 問</div>
+      <div><span class="subject-card" id="subjectCard">He</span></div>
+      <div class="subject-hint" id="subjectHint"></div>
+      <div class="sentence" id="sentenceLine"></div>
+    </div>
+
+    <div class="lane-wrap">
+      <div class="lane" id="lane">
+        <div class="combo" id="comboBadge">🔥 3コンボ</div>
+        <div class="falling" id="falling">
+          <div class="verb" id="fallVerb">play</div>
+          <div class="verb-jp" id="fallVerbJp">〜する</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feedback" id="feedback" role="status"></div>
+
+    <div class="baskets">
+      <button class="basket basket-s" id="btnS" type="button">
+        <span class="b-label">🧺 -s あり でキャッチ</span>
+        <span class="b-form" id="formS">plays</span>
+        <span class="b-key">← キー</span>
+      </button>
+      <button class="basket basket-nos" id="btnNoS" type="button">
+        <span class="b-label">🧺 -s なし でキャッチ</span>
+        <span class="b-form" id="formNoS">play</span>
+        <span class="b-key">→ キー</span>
+      </button>
+    </div>
+    <div class="keys-hint">キーボード： <kbd>←</kbd> -s あり ／ <kbd>→</kbd> -s なし</div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="card result" id="resultScreen">
+    <div class="emoji-mark" id="resultMark">🎉</div>
+    <h2 id="resultTitle">全問マスター！</h2>
+    <p class="msg" id="resultMsg"></p>
+    <div class="result-grid">
+      <div class="result-cell hero">
+        <div class="r-label">初回正解数（1回目で正解した問題）</div>
+        <div class="r-value"><span id="firstTryCount">0</span> ／ <span class="sessionTotalOut">20</span> 問</div>
+      </div>
+      <div class="result-cell">
+        <div class="r-label">マスター</div>
+        <div class="r-value"><span id="finalMaster">0</span> ／ <span class="sessionTotalOut">20</span> 問</div>
+      </div>
+      <div class="result-cell">
+        <div class="r-label">のべ回答数</div>
+        <div class="r-value"><span id="finalAttempts">0</span> 回</div>
+      </div>
+      <div class="result-cell">
+        <div class="r-label">最高コンボ</div>
+        <div class="r-value"><span id="finalCombo">0</span></div>
+      </div>
+      <div class="result-cell">
+        <div class="r-label">復習で正解した問題</div>
+        <div class="r-value"><span id="finalReviewCleared">0</span> 問</div>
+      </div>
+    </div>
+    <div class="miss-list" id="missListWrap" style="display:none">
+      <h3>復習した問題（最初は間違えた問題）</h3>
+      <ul id="missList"></ul>
+    </div>
+    <button class="btn-primary" id="againBtn" type="button">↻ もう一度あそぶ</button>
+    <br>
+    <button class="btn-ghost" id="reviewOnlyBtn" type="button" style="display:none">間違えた問題だけ もう一度</button>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- Question bank (NEW HORIZON 1, Unit 0-7 level) ----------
+  // needsS: true = third-person singular -> verb takes -s
+  var BANK = [
+    {id:1,  subject:"He",          third:true,  verb:"play",  formS:"plays",   jp:"〜をする", rest:"soccer.",        restJp:"サッカー"},
+    {id:2,  subject:"They",        third:false, verb:"play",  formS:"plays",   jp:"〜をする", rest:"tennis.",        restJp:"テニス"},
+    {id:3,  subject:"She",         third:true,  verb:"like",  formS:"likes",   jp:"〜が好き", rest:"music.",         restJp:"音楽"},
+    {id:4,  subject:"I",           third:false, verb:"like",  formS:"likes",   jp:"〜が好き", rest:"music.",         restJp:"音楽"},
+    {id:5,  subject:"Ken",         third:true,  verb:"watch", formS:"watches", jp:"〜を見る", rest:"TV.",            restJp:"テレビ"},
+    {id:6,  subject:"We",          third:false, verb:"watch", formS:"watches", jp:"〜を見る", rest:"movies.",        restJp:"映画"},
+    {id:7,  subject:"Yui",         third:true,  verb:"study", formS:"studies", jp:"〜を勉強する", rest:"English.",   restJp:"英語"},
+    {id:8,  subject:"You",         third:false, verb:"study", formS:"studies", jp:"〜を勉強する", rest:"math.",      restJp:"数学"},
+    {id:9,  subject:"This dog",    third:true,  verb:"run",   formS:"runs",    jp:"走る",     rest:"fast.",          restJp:"速く"},
+    {id:10, subject:"These dogs",  third:false, verb:"run",   formS:"runs",    jp:"走る",     rest:"fast.",          restJp:"速く"},
+    {id:11, subject:"My father",   third:true,  verb:"work",  formS:"works",   jp:"働く",     rest:"in Matsuyama.",  restJp:"松山で"},
+    {id:12, subject:"My parents",  third:false, verb:"work",  formS:"works",   jp:"働く",     rest:"in Matsuyama.",  restJp:"松山で"},
+    {id:13, subject:"She",         third:true,  verb:"have",  formS:"has",     jp:"〜を持っている", rest:"a cat.",     restJp:"ねこ"},
+    {id:14, subject:"They",        third:false, verb:"have",  formS:"has",     jp:"〜を持っている", rest:"a dog.",     restJp:"犬"},
+    {id:15, subject:"He",          third:true,  verb:"go",    formS:"goes",    jp:"〜へ行く", rest:"to school by bus.", restJp:"バスで学校へ"},
+    {id:16, subject:"Ken and Yui", third:false, verb:"go",    formS:"goes",    jp:"〜へ行く", rest:"to school by bus.", restJp:"バスで学校へ"},
+    {id:17, subject:"Ms. Tanaka",  third:true,  verb:"teach", formS:"teaches", jp:"〜を教える", rest:"English.",     restJp:"英語"},
+    {id:18, subject:"I",           third:false, verb:"speak", formS:"speaks",  jp:"〜を話す", rest:"Japanese.",      restJp:"日本語"},
+    {id:19, subject:"Tom",         third:true,  verb:"read",  formS:"reads",   jp:"〜を読む", rest:"books every day.", restJp:"毎日 本"},
+    {id:20, subject:"You and I",   third:false, verb:"read",  formS:"reads",   jp:"〜を読む", rest:"books every day.", restJp:"毎日 本"}
+  ];
+  var TOTAL = BANK.length;
+  var sessionTotal = TOTAL;
+
+  // ---------- State ----------
+  var queue = [];            // upcoming questions (objects, may carry isReview)
+  var current = null;
+  var mastered = {};         // id -> true
+  var masteredCount = 0;
+  var attempted = {};        // id -> true once answered at least once
+  var firstTryCorrect = 0;
+  var totalAttempts = 0;
+  var combo = 0, bestCombo = 0;
+  var reviewCleared = 0;     // items mastered via review
+  var missedEver = {};       // id -> question (for result list / review-only mode)
+  var questionNo = 0;        // how many questions have been presented
+  var answering = false;     // input locked during feedback
+  var rafId = null, fallStart = 0, fallDuration = 5000, pausedY = 0;
+
+  // ---------- DOM ----------
+  function $(id){ return document.getElementById(id); }
+  var elMaster=$("masterCount"), elTotal=$("totalCount"), elReview=$("reviewCount"),
+      elReviewBox=$("reviewCounter"), elCombo=$("comboCount"), elBar=$("progressBar"),
+      startScreen=$("startScreen"), gameScreen=$("gameScreen"), resultScreen=$("resultScreen"),
+      reviewPill=$("reviewPill"), qNum=$("qNum"), subjectCard=$("subjectCard"),
+      subjectHint=$("subjectHint"), sentenceLine=$("sentenceLine"),
+      lane=$("lane"), falling=$("falling"), fallVerb=$("fallVerb"), fallVerbJp=$("fallVerbJp"),
+      comboBadge=$("comboBadge"), feedback=$("feedback"),
+      btnS=$("btnS"), btnNoS=$("btnNoS"), formS=$("formS"), formNoS=$("formNoS");
+
+  elTotal.textContent = TOTAL;
+
+  function shuffle(a){
+    for(var i=a.length-1;i>0;i--){
+      var j=Math.floor(Math.random()*(i+1));
+      var t=a[i]; a[i]=a[j]; a[j]=t;
+    }
+    return a;
+  }
+
+  function reviewWaitingCount(){
+    var seen={}, n=0;
+    for(var i=0;i<queue.length;i++){
+      if(queue[i].isReview && !seen[queue[i].id]){ seen[queue[i].id]=true; n++; }
+    }
+    // also count the current question if it is a review not yet cleared
+    return n;
+  }
+
+  function updateCounters(){
+    elMaster.textContent = masteredCount;
+    var rw = reviewWaitingCount();
+    elReview.textContent = rw;
+    elReviewBox.classList.toggle("review-warn", rw>0);
+    elCombo.textContent = combo;
+    elTotal.textContent = sessionTotal;
+    elBar.style.width = (sessionTotal ? masteredCount/sessionTotal*100 : 0) + "%";
+  }
+
+  function subjectHintText(q){
+    if(q.third){
+      return "主語は <b>1人・1つ</b>（三単現）→ -s が必要かな？";
+    }
+    return "主語は <b>複数・I / You など</b> → -s は必要かな？";
+  }
+
+  function correctForm(q){ return q.third ? q.formS : q.verb; }
+  function fullSentence(q){ return q.subject + " " + correctForm(q) + " " + q.rest; }
+
+  // ---------- Falling animation ----------
+  function laneTravel(){
+    // distance the chip can travel inside the lane
+    return lane.clientHeight - falling.offsetHeight - 8;
+  }
+  function startFall(){
+    cancelAnimationFrame(rafId);
+    fallStart = performance.now();
+    // speed up slightly as mastery grows
+    fallDuration = Math.max(3200, 5200 - masteredCount*90);
+    function step(now){
+      var t = (now - fallStart) / fallDuration;
+      if(t >= 1){
+        falling.style.transform = "translateX(-50%) translateY(" + laneTravel() + "px)";
+        onTimeout();
+        return;
+      }
+      var y = t * laneTravel();
+      falling.style.transform = "translateX(-50%) translateY(" + y + "px)";
+      rafId = requestAnimationFrame(step);
+    }
+    rafId = requestAnimationFrame(step);
+  }
+  function stopFall(){
+    cancelAnimationFrame(rafId);
+  }
+
+  // ---------- Game flow ----------
+  function nextQuestion(){
+    if(queue.length === 0){
+      showResult();
+      return;
+    }
+    current = queue.shift();
+    questionNo++;
+    answering = false;
+
+    reviewPill.classList.toggle("show", !!current.isReview);
+    qNum.textContent = current.isReview ? "復習問題" : ("第 " + questionNo + " 問");
+    subjectCard.textContent = current.subject;
+    subjectHint.innerHTML = subjectHintText(current);
+    sentenceLine.innerHTML =
+      escapeHtml(current.subject) + ' <span class="blank">' + escapeHtml(current.verb) + '</span> ' +
+      '<span class="obj">' + escapeHtml(current.rest) + '</span>';
+
+    fallVerb.textContent = current.verb;
+    fallVerbJp.textContent = current.jp;
+    falling.className = "falling";
+    falling.style.transform = "translateX(-50%) translateY(0px)";
+
+    formS.textContent = current.formS;
+    formNoS.textContent = current.verb;
+    btnS.disabled = false;
+    btnNoS.disabled = false;
+
+    feedback.className = "feedback";
+    feedback.innerHTML = "";
+    comboBadge.classList.toggle("show", combo >= 2);
+    comboBadge.textContent = "🔥 " + combo + "コンボ";
+
+    updateCounters();
+    startFall();
+  }
+
+  function scheduleReview(q){
+    var copy = {};
+    for(var k in q){ copy[k]=q[k]; }
+    copy.isReview = true;
+    var pos = Math.min(3, queue.length); // re-appear after 3 questions
+    queue.splice(pos, 0, copy);
+  }
+
+  function answer(choseS){
+    if(!current || answering) return;
+    answering = true;
+    stopFall();
+    btnS.disabled = true;
+    btnNoS.disabled = true;
+    totalAttempts++;
+
+    var correct = (choseS === current.third);
+    var firstAttempt = !attempted[current.id];
+    attempted[current.id] = true;
+
+    if(correct){
+      if(firstAttempt) firstTryCorrect++;
+      if(current.isReview) reviewCleared++;
+      if(!mastered[current.id]){ mastered[current.id]=true; masteredCount++; }
+      combo++;
+      if(combo>bestCombo) bestCombo=combo;
+      falling.classList.add("caught-ok");
+      showFeedback(true, false);
+    } else {
+      combo = 0;
+      missedEver[current.id] = current;
+      falling.classList.add("caught-ng");
+      scheduleReview(current);
+      showFeedback(false, false);
+    }
+    updateCounters();
+    setTimeout(nextQuestion, 2100);
+  }
+
+  function onTimeout(){
+    if(!current || answering) return;
+    answering = true;
+    btnS.disabled = true;
+    btnNoS.disabled = true;
+    totalAttempts++;
+    attempted[current.id] = true;
+    combo = 0;
+    missedEver[current.id] = current;
+    falling.classList.add("caught-ng");
+    scheduleReview(current);
+    showFeedback(false, true);
+    updateCounters();
+    setTimeout(nextQuestion, 2400);
+  }
+
+  function whyText(q){
+    if(q.third){
+      if(q.verb === "have") return "have は特別で has になります。";
+      if(q.verb === "study") return "y を i に変えて -es になります（study → studies）。";
+      if(q.verb === "go") return "go → goes と -es になります。";
+      if(q.formS.slice(-2) === "es") return "語尾の音の関係で -es になります（" + q.verb + " → " + q.formS + "）。";
+      return "主語が1人・1つ（三単現）なので、動詞に -s をつけます。";
+    }
+    return "主語が複数（または I / You）なので、動詞はそのまま。-s はつけません。";
+  }
+
+  function showFeedback(ok, timedOut){
+    var q = current;
+    feedback.className = "feedback show " + (ok ? "ok" : "ng");
+    var verdict = ok ? "⭕ 正解！ ナイスキャッチ！" :
+                  (timedOut ? "⏰ 時間切れ… 落ちてしまった！" : "❌ おしい！ ちがうカゴだよ");
+    feedback.innerHTML =
+      '<div class="verdict">' + verdict + '</div>' +
+      '<div class="full">' + escapeHtml(fullSentence(q)) + '</div>' +
+      '<div class="why">' +
+        (ok ? escapeHtml(whyText(q))
+            : '正しくは「' + (q.third ? "-s あり" : "-s なし") + '」。' + escapeHtml(whyText(q)) +
+              '<br>この問題は <b>3問後に ↻ 復習問題</b> としてもう一度出てきます。') +
+      '</div>';
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  // ---------- Result ----------
+  function showResult(){
+    current = null;
+    stopFall();
+    gameScreen.style.display = "none";
+    resultScreen.style.display = "block";
+    updateCounters();
+
+    $("firstTryCount").textContent = firstTryCorrect;
+    $("finalMaster").textContent = masteredCount;
+    $("finalAttempts").textContent = totalAttempts;
+    $("finalCombo").textContent = bestCombo;
+    $("finalReviewCleared").textContent = reviewCleared;
+
+    var missedIds = Object.keys(missedEver);
+    var mark=$("resultMark"), title=$("resultTitle"), msg=$("resultMsg");
+    var outs=document.querySelectorAll(".sessionTotalOut");
+    for(var oi=0;oi<outs.length;oi++) outs[oi].textContent=sessionTotal;
+    if(firstTryCorrect === sessionTotal){
+      mark.textContent="🏆"; title.textContent="パーフェクト！ 全問マスター！";
+      msg.textContent="1回も間違えずに全" + sessionTotal + "問正解。三単現の -s はもう完璧です。この調子でテストでも付け忘れゼロを目指そう！";
+    } else if(firstTryCorrect >= Math.ceil(sessionTotal*0.75)){
+      mark.textContent="🎉"; title.textContent="全問マスター！";
+      msg.textContent="初回で " + firstTryCorrect + " 問正解。間違えた問題も復習で全てクリアしました。主語を見て「1人・1つ？」と考えるクセがついてきましたね。";
+    } else if(firstTryCorrect >= Math.ceil(sessionTotal*0.5)){
+      mark.textContent="👏"; title.textContent="全問マスター！";
+      msg.textContent="初回正解は " + firstTryCorrect + " 問。復習で全て正解できました。迷ったら「主語は1人・1つ（三単現）か、複数か」を声に出して確認しよう。";
+    } else {
+      mark.textContent="💪"; title.textContent="全問マスター！";
+      msg.textContent="初回正解は " + firstTryCorrect + " 問でしたが、復習を繰り返して全問クリア。間違えた問題こそ伸びるチャンス。もう一度あそぶと初回正解が増えるはずです。";
+    }
+
+    if(missedIds.length){
+      $("missListWrap").style.display="block";
+      $("reviewOnlyBtn").style.display="inline-block";
+      var ul=$("missList"); ul.innerHTML="";
+      missedIds.forEach(function(id){
+        var q=missedEver[id];
+        var li=document.createElement("li");
+        li.innerHTML = "<b>" + escapeHtml(fullSentence(q)) + "</b>（" +
+          escapeHtml(q.subject) + " は" + (q.third ? "三単現 → -s あり" : "複数など → -s なし") + "）";
+        ul.appendChild(li);
+      });
+    } else {
+      $("missListWrap").style.display="none";
+      $("reviewOnlyBtn").style.display="none";
+    }
+    resultScreen.scrollIntoView({behavior:"smooth", block:"start"});
+  }
+
+  // ---------- Start / restart ----------
+  function resetState(){
+    mastered={}; masteredCount=0; attempted={}; firstTryCorrect=0;
+    totalAttempts=0; combo=0; bestCombo=0; reviewCleared=0;
+    missedEver={}; questionNo=0; current=null; answering=false;
+  }
+  function startGame(items){
+    resetState();
+    sessionTotal = items.length;
+    queue = shuffle(items.slice());
+    startScreen.style.display="none";
+    resultScreen.style.display="none";
+    gameScreen.style.display="block";
+    updateCounters();
+    nextQuestion();
+  }
+
+  $("startBtn").addEventListener("click", function(){ startGame(BANK); });
+  $("againBtn").addEventListener("click", function(){ startGame(BANK); });
+  $("reviewOnlyBtn").addEventListener("click", function(){
+    var items = Object.keys(missedEver).map(function(id){ return missedEver[id]; });
+    if(items.length) startGame(items);
+  });
+
+  btnS.addEventListener("click", function(){ answer(true); });
+  btnNoS.addEventListener("click", function(){ answer(false); });
+
+  document.addEventListener("keydown", function(e){
+    if(gameScreen.style.display !== "block") return;
+    if(e.key === "ArrowLeft"){ e.preventDefault(); answer(true); }
+    else if(e.key === "ArrowRight"){ e.preventDefault(); answer(false); }
+  });
+
+  updateCounters();
+})();
+</script>
+</body>
+</html>

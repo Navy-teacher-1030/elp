@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>ディクテーションパズル</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#eef3f0;
+        --surface:#ffffff;
+        --surface2:#e2ece7;
+        --ink:#1c2b26;
+        --ink-soft:#4b5d55;
+        --line:#c9d8d1;
+        --teal:#0f766e;
+        --teal-dark:#0b5a54;
+        --teal-soft:#d7efea;
+        --amber:#d97706;
+        --amber-soft:#fdf0d9;
+        --red:#c2410c;
+        --red-soft:#fdeadd;
+        --green:#15803d;
+        --green-soft:#dcf2e2;
+        --chip:#ffffff;
+        --shadow:0 2px 0 rgba(28,43,38,.14);
+        --radius:14px;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#101815;
+          --surface:#1a2420;
+          --surface2:#24322c;
+          --ink:#e8f0ec;
+          --ink-soft:#a9bcb3;
+          --line:#33463d;
+          --teal:#2dd4bf;
+          --teal-dark:#5eead4;
+          --teal-soft:#123832;
+          --amber:#fbbf24;
+          --amber-soft:#3a2c10;
+          --red:#fb923c;
+          --red-soft:#3d2412;
+          --green:#4ade80;
+          --green-soft:#14301d;
+          --chip:#222f2a;
+          --shadow:0 2px 0 rgba(0,0,0,.4);
+        }
+      }
+      *{box-sizing:border-box;}
+      html,body{margin:0;padding:0;}
+      body{
+        background:var(--bg);
+        color:var(--ink);
+        font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;
+        -webkit-tap-highlight-color:transparent;
+      }
+      .en{font-family:"Nunito","M PLUS Rounded 1c",sans-serif;}
+      button{font-family:inherit;cursor:pointer;}
+      button,[role="button"]{min-height:2.75rem;}
+      .wrap{max-width:720px;margin:0 auto;padding:14px 14px 40px;}
+
+      /* ---------- header counters ---------- */
+      .topbar{
+        display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin-bottom:12px;
+      }
+      .stat{
+        flex:1 1 140px;background:var(--surface);border:2px solid var(--line);
+        border-radius:var(--radius);padding:8px 12px;box-shadow:var(--shadow);
+      }
+      .stat .label{font-size:.72rem;font-weight:700;color:var(--ink-soft);letter-spacing:.04em;}
+      .stat .value{font-size:1.25rem;font-weight:800;line-height:1.2;}
+      .stat .value small{font-size:.85rem;color:var(--ink-soft);font-weight:700;}
+      .stat.review-wait .value{color:var(--amber);}
+      .progress-track{height:10px;background:var(--surface2);border-radius:99px;overflow:hidden;border:1px solid var(--line);margin-bottom:14px;}
+      .progress-fill{height:100%;background:var(--teal);width:0%;transition:width .4s ease;border-radius:99px;}
+
+      h1{font-size:1.55rem;margin:6px 0 4px;font-weight:800;line-height:1.3;}
+      .lead{color:var(--ink-soft);font-size:.95rem;line-height:1.7;margin:0 0 16px;}
+
+      /* ---------- start screen ---------- */
+      .mode-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:16px;}
+      @media(min-width:560px){.mode-grid{grid-template-columns:1fr 1fr;}}
+      .mode-card{
+        text-align:left;background:var(--surface);border:2.5px solid var(--line);
+        border-radius:18px;padding:16px;box-shadow:var(--shadow);color:var(--ink);width:100%;
+      }
+      .mode-card.selected{border-color:var(--teal);background:var(--teal-soft);}
+      .mode-card .mode-name{font-size:1.1rem;font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:8px;}
+      .mode-card .mode-desc{font-size:.85rem;color:var(--ink-soft);line-height:1.6;}
+      .mode-badge{font-size:.68rem;font-weight:800;background:var(--teal);color:#fff;border-radius:99px;padding:2px 8px;}
+      @media (prefers-color-scheme: dark){.mode-badge{color:#06231f;}}
+      .howto{background:var(--surface);border:2px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:16px;}
+      .howto h2{font-size:.95rem;margin:0 0 8px;}
+      .howto ol{margin:0;padding-left:1.3em;font-size:.88rem;line-height:1.8;color:var(--ink-soft);}
+      .big-start{
+        width:100%;border:none;border-radius:16px;background:var(--teal);color:#fff;
+        font-size:1.15rem;font-weight:800;padding:16px;box-shadow:0 4px 0 var(--teal-dark);
+      }
+      .big-start:active{transform:translateY(2px);box-shadow:0 2px 0 var(--teal-dark);}
+      @media (prefers-color-scheme: dark){.big-start{color:#06231f;}}
+      .note{font-size:.78rem;color:var(--ink-soft);line-height:1.6;margin-top:12px;}
+
+      /* ---------- game screen ---------- */
+      .q-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+      .q-num{font-weight:800;font-size:1rem;}
+      .q-unit{font-size:.72rem;font-weight:700;color:var(--ink-soft);background:var(--surface2);border-radius:99px;padding:3px 10px;}
+      .review-badge{
+        display:none;font-size:.78rem;font-weight:800;color:var(--amber);
+        background:var(--amber-soft);border:1.5px solid var(--amber);border-radius:99px;padding:3px 10px;
+      }
+      .review-badge.show{display:inline-block;}
+      .listen-card{
+        background:var(--surface);border:2px solid var(--line);border-radius:18px;
+        padding:16px;box-shadow:var(--shadow);margin-bottom:14px;text-align:center;
+      }
+      .wave{display:flex;justify-content:center;align-items:flex-end;gap:4px;height:34px;margin-bottom:10px;}
+      .wave span{width:6px;border-radius:99px;background:var(--teal);height:8px;}
+      .wave.playing span{animation:waveAnim .7s ease-in-out infinite alternate;}
+      .wave.playing span:nth-child(2){animation-delay:.1s}.wave.playing span:nth-child(3){animation-delay:.2s}
+      .wave.playing span:nth-child(4){animation-delay:.3s}.wave.playing span:nth-child(5){animation-delay:.15s}
+      .wave.playing span:nth-child(6){animation-delay:.25s}.wave.playing span:nth-child(7){animation-delay:.05s}
+      @keyframes waveAnim{from{height:6px}to{height:32px}}
+      @media (prefers-reduced-motion: reduce){.wave.playing span{animation:none;height:18px;}}
+      .listen-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+      .btn-play{
+        border:none;border-radius:99px;background:var(--teal);color:#fff;font-weight:800;
+        font-size:1.05rem;padding:12px 26px;box-shadow:0 3px 0 var(--teal-dark);min-height:3rem;
+      }
+      .btn-play:active{transform:translateY(2px);box-shadow:0 1px 0 var(--teal-dark);}
+      @media (prefers-color-scheme: dark){.btn-play{color:#06231f;}}
+      .btn-sub{
+        border:2px solid var(--line);border-radius:99px;background:var(--surface);color:var(--ink);
+        font-weight:700;font-size:.88rem;padding:10px 16px;
+      }
+      .play-count{font-size:.78rem;color:var(--ink-soft);margin-top:8px;}
+      .hint-ja{display:none;margin-top:10px;font-size:.95rem;font-weight:700;background:var(--amber-soft);border-radius:10px;padding:8px 12px;}
+      .hint-ja.show{display:block;}
+
+      .section-label{font-size:.8rem;font-weight:800;color:var(--ink-soft);margin:14px 0 8px;letter-spacing:.03em;}
+      .answer-line{
+        min-height:64px;background:var(--surface);border:2px dashed var(--line);border-radius:var(--radius);
+        padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+      }
+      .answer-line.filled{border-style:solid;border-color:var(--teal);}
+      .slot-word{
+        border:none;border-radius:10px;background:var(--teal);color:#fff;font-weight:800;
+        font-size:1.05rem;padding:10px 13px;min-height:2.75rem;box-shadow:var(--shadow);
+      }
+      @media (prefers-color-scheme: dark){.slot-word{color:#06231f;}}
+      .slot-word.locked{background:var(--surface2);color:var(--ink-soft);cursor:default;box-shadow:none;border:2px solid var(--line);}
+      .slot-empty{
+        min-width:56px;min-height:2.75rem;border-radius:10px;border:2px dashed var(--amber);
+        background:var(--amber-soft);display:inline-flex;align-items:center;justify-content:center;
+        color:var(--amber);font-weight:800;font-size:.8rem;padding:0 8px;
+      }
+      .answer-placeholder{color:var(--ink-soft);font-size:.88rem;}
+      .bank{display:flex;flex-wrap:wrap;gap:8px;}
+      .chip{
+        border:2px solid var(--teal);border-radius:10px;background:var(--chip);color:var(--ink);
+        font-weight:800;font-size:1.05rem;padding:10px 14px;min-height:2.9rem;box-shadow:var(--shadow);
+      }
+      .chip:active{transform:scale(.96);}
+      .chip.decoy{border-color:var(--amber);}
+      .chip.used{visibility:hidden;pointer-events:none;}
+      .actions{display:flex;gap:8px;margin-top:18px;}
+      .btn-check{
+        flex:1;border:none;border-radius:14px;background:var(--teal);color:#fff;font-weight:800;
+        font-size:1.05rem;padding:14px;box-shadow:0 3px 0 var(--teal-dark);
+      }
+      .btn-check:disabled{background:var(--surface2);color:var(--ink-soft);box-shadow:none;cursor:not-allowed;}
+      @media (prefers-color-scheme: dark){.btn-check{color:#06231f;}.btn-check:disabled{color:var(--ink-soft);}}
+      .btn-clear{
+        border:2px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);
+        font-weight:700;padding:14px 18px;
+      }
+
+      /* ---------- feedback ---------- */
+      .feedback{display:none;border-radius:18px;padding:16px;margin-top:16px;border:2.5px solid;}
+      .feedback.show{display:block;}
+      .feedback.good{background:var(--green-soft);border-color:var(--green);}
+      .feedback.bad{background:var(--red-soft);border-color:var(--red);}
+      .feedback .fb-title{font-size:1.2rem;font-weight:800;margin-bottom:6px;}
+      .feedback.good .fb-title{color:var(--green);}
+      .feedback.bad .fb-title{color:var(--red);}
+      .fb-sentence{font-size:1.25rem;font-weight:800;line-height:1.5;}
+      .fb-ja{color:var(--ink-soft);font-size:.9rem;margin-top:2px;}
+      .fb-yours{font-size:.9rem;margin-top:8px;}
+      .fb-yours .wrong-part{color:var(--red);font-weight:800;text-decoration:line-through;}
+      .fb-point{margin-top:10px;font-size:.88rem;line-height:1.7;background:var(--surface);border-radius:10px;padding:10px 12px;}
+      .fb-point b{color:var(--teal-dark);}
+      @media (prefers-color-scheme: dark){.fb-point b{color:var(--teal);}}
+      .btn-next{
+        width:100%;margin-top:12px;border:none;border-radius:14px;background:var(--ink);color:var(--bg);
+        font-weight:800;font-size:1.05rem;padding:14px;
+      }
+      .review-note{font-size:.82rem;font-weight:700;color:var(--amber);margin-top:8px;}
+
+      /* ---------- result ---------- */
+      .result-card{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:20px 16px;box-shadow:var(--shadow);text-align:center;margin-bottom:14px;}
+      .result-emoji{font-size:2.6rem;line-height:1;}
+      .result-title{font-size:1.35rem;font-weight:800;margin:8px 0 4px;}
+      .result-sub{color:var(--ink-soft);font-size:.9rem;line-height:1.7;}
+      .result-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0;}
+      .result-stat{background:var(--surface2);border-radius:12px;padding:12px;}
+      .result-stat .n{font-size:1.6rem;font-weight:800;}
+      .result-stat .l{font-size:.75rem;color:var(--ink-soft);font-weight:700;}
+      .missed-list{text-align:left;margin-top:6px;}
+      .missed-list h3{font-size:.95rem;margin:0 0 8px;}
+      .missed-item{background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;}
+      .missed-item .en{font-weight:800;font-size:1rem;}
+      .missed-item .ja{font-size:.8rem;color:var(--ink-soft);}
+      .result-btns{display:grid;gap:10px;}
+      .hidden{display:none !important;}
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <!-- counters -->
+      <div class="topbar" id="topbar">
+        <div class="stat">
+          <div class="label">マスター</div>
+          <div class="value"><span id="masterCount">0</span> <small>／ <span id="totalCount">24</span>問</small></div>
+        </div>
+        <div class="stat review-wait">
+          <div class="label">復習待ち</div>
+          <div class="value"><span id="reviewCount">0</span> <small>問</small></div>
+        </div>
+        <div class="stat">
+          <div class="label">モード</div>
+          <div class="value" style="font-size:1rem;padding-top:4px;" id="modeLabel">―</div>
+        </div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+      <!-- ============ START ============ -->
+      <section id="startScreen">
+        <h1>🎧 ディクテーションパズル</h1>
+        <p class="lead">音声で流れる英文を聞き取って、バラバラになった単語を正しい順にタップし、文を再現する書き取りゲームです。<b>plays</b> の <b>-s</b> のような「聞き流すと消えてしまう音」こそ、並べ直すと耳に残ります。全24問・NEW HORIZON 1（Unit 0〜7）の範囲です。</p>
+
+        <div class="mode-grid">
+          <button type="button" class="mode-card selected" id="modeNormal" aria-pressed="true">
+            <div class="mode-name">🧩 パズルモード</div>
+            <div class="mode-desc">文の単語が全部バラバラに出てきます。聞こえた順にタップして、文全体を組み立てましょう。</div>
+          </button>
+          <button type="button" class="mode-card" id="modeHole" aria-pressed="false">
+            <div class="mode-name">🕳️ 穴埋めモード <span class="mode-badge">聞き取り集中</span></div>
+            <div class="mode-desc">文の一部だけが空欄になっています。空欄に入るのは、-s や does など「聞き取りにくい語」ばかり。まぎらわしい選択肢も混ざっています。</div>
+          </button>
+        </div>
+
+        <div class="howto">
+          <h2>あそび方</h2>
+          <ol>
+            <li>「聞く」ボタンを押して、英文をよく聞く（何回でも聞けます。ゆっくり再生もOK）</li>
+            <li>下の単語を、聞こえた順にタップして文を完成させる</li>
+            <li>まちがえた問題は、3問後に「↻ 復習問題」としてもう一度出てきます。正解するまで繰り返します</li>
+          </ol>
+        </div>
+
+        <button type="button" class="big-start" id="startBtn">▶ スタート（全24問）</button>
+        <p class="note">※ 音声はブラウザの読み上げ機能で再生します。音量を上げてから始めてください。イヤホン使用がおすすめです。</p>
+      </section>
+
+      <!-- ============ GAME ============ -->
+      <section id="gameScreen" class="hidden">
+        <div class="q-head">
+          <span class="q-num" id="qNum">第1問</span>
+          <span class="q-unit" id="qUnit">Unit 1</span>
+          <span class="review-badge" id="reviewBadge">↻ 復習問題</span>
+        </div>
+
+        <div class="listen-card">
+          <div class="wave" id="wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="listen-btns">
+            <button type="button" class="btn-play" id="playBtn">🔊 聞く</button>
+            <button type="button" class="btn-sub" id="slowBtn">🐢 ゆっくり聞く</button>
+            <button type="button" class="btn-sub" id="hintBtn">💡 ヒント（日本語）</button>
+          </div>
+          <div class="play-count" id="playCount">まだ聞いていません。まず音声を聞きましょう。</div>
+          <div class="hint-ja" id="hintJa"></div>
+        </div>
+
+        <div class="section-label">あなたの文（タップで取り消し）</div>
+        <div class="answer-line" id="answerLine"><span class="answer-placeholder">下の単語をタップすると、ここに並びます</span></div>
+
+        <div class="section-label">単語バンク</div>
+        <div class="bank" id="bank"></div>
+
+        <div class="actions" id="actions">
+          <button type="button" class="btn-clear" id="clearBtn">↩ もどす</button>
+          <button type="button" class="btn-check" id="checkBtn" disabled>✔ こたえ合わせ</button>
+        </div>
+
+        <div class="feedback" id="feedback">
+          <div class="fb-title" id="fbTitle"></div>
+          <div class="fb-sentence en" id="fbSentence"></div>
+          <div class="fb-ja" id="fbJa"></div>
+          <div class="fb-yours en" id="fbYours"></div>
+          <div class="fb-point" id="fbPoint"></div>
+          <div class="review-note" id="reviewNote"></div>
+          <button type="button" class="btn-next" id="nextBtn">次の問題へ ▶</button>
+        </div>
+      </section>
+
+      <!-- ============ RESULT ============ -->
+      <section id="resultScreen" class="hidden">
+        <div class="result-card">
+          <div class="result-emoji" id="resultEmoji">🏆</div>
+          <div class="result-title">全問マスター！</div>
+          <p class="result-sub" id="resultSub">おつかれさまでした。</p>
+          <div class="result-stats">
+            <div class="result-stat"><div class="n"><span id="resFirst">0</span> <small style="font-size:.9rem;">/ <span id="resTotal">24</span></small></div><div class="l">初回正解数（一度で正解）</div></div>
+            <div class="result-stat"><div class="n" id="resRate">0%</div><div class="l">初回正解率</div></div>
+          </div>
+          <div class="missed-list" id="missedWrap">
+            <h3>📝 復習した問題（まちがえた問題）</h3>
+            <div id="missedList"></div>
+          </div>
+          <div class="result-btns">
+            <button type="button" class="big-start hidden" id="retryMissedBtn">↻ まちがえた問題だけもう一度</button>
+            <button type="button" class="btn-clear" id="againBtn" style="min-height:3.2rem;font-size:1rem;font-weight:800;">🔁 最初から全問やる</button>
+            <button type="button" class="btn-clear" id="backStartBtn" style="min-height:3.2rem;font-size:1rem;font-weight:800;">モードを変える</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      // ================= DATA =================
+      // key: 穴埋めモードで空欄になる語の番号（0始まり）／ decoys: 穴埋めモードのまぎらわしい選択肢
+      var QUESTIONS = [
+        { en:"I am a junior high school student.", ja:"私は中学生です。", unit:"Unit 1", key:[1], decoys:["is","are"],
+          point:"<b>am</b> は I とセットで使う be動詞。主語が I のときだけ am になります。" },
+        { en:"You are my good friend.", ja:"あなたは私の良い友達です。", unit:"Unit 1", key:[1], decoys:["is","am"],
+          point:"You のあとは <b>are</b>。is は he / she / it のときだけです。" },
+        { en:"She is a basketball player.", ja:"彼女はバスケットボールの選手です。", unit:"Unit 1", key:[1], decoys:["are","am"],
+          point:"She のあとは <b>is</b>。主語が1人（もの）なら is を選びましょう。" },
+        { en:"He plays soccer after school.", ja:"彼は放課後にサッカーをします。", unit:"Unit 2", key:[1], decoys:["play"],
+          point:"三単現の <b>-s</b>！ 主語が He のとき、動詞 play に <b>s</b> が付きます。音は小さくても、書くと差が出ます。" },
+        { en:"My sister likes English very much.", ja:"私の妹（姉）は英語がとても好きです。", unit:"Unit 2", key:[2], decoys:["like"],
+          point:"My sister は「彼女」と同じ三人称単数。だから like に <b>-s</b> が付いて <b>likes</b> になります。" },
+        { en:"Do you like music?", ja:"あなたは音楽が好きですか。", unit:"Unit 2", key:[0], decoys:["Does"],
+          point:"主語が you の疑問文は <b>Do</b> から始めます。Does は he / she のときだけ。" },
+        { en:"Does he watch TV every day?", ja:"彼は毎日テレビを見ますか。", unit:"Unit 2", key:[0,2], decoys:["Do","watches"],
+          point:"<b>Does</b> が付くと、動詞はもとの形 watch にもどります。<b>watches</b> にはなりません。-s は Does のほうに引っ越した、と考えましょう。" },
+        { en:"What do you do after school?", ja:"あなたは放課後に何をしますか。", unit:"Unit 3", key:[0,2], decoys:["does","doing"],
+          point:"疑問詞 <b>What</b> のあとは do you 〜 の語順。2つ目の do は「する」という動詞です。" },
+        { en:"When is your birthday?", ja:"あなたの誕生日はいつですか。", unit:"Unit 3", key:[0,1], decoys:["are","do"],
+          point:"「いつ」を聞くときは <b>When</b>。be動詞の文なので do ではなく <b>is</b> が続きます。" },
+        { en:"Where does she live now?", ja:"彼女は今どこに住んでいますか。", unit:"Unit 3", key:[1,3], decoys:["do","lives"],
+          point:"<b>does</b> があるので live は原形のまま。<b>lives</b> と -s を重ねないように注意！" },
+        { en:"I can play the piano well.", ja:"私は上手にピアノを弾くことができます。", unit:"Unit 4", key:[1], decoys:["am","do"],
+          point:"<b>can</b> のあとは動詞の原形。can play の形をそのまま覚えましょう。" },
+        { en:"Can you speak English?", ja:"あなたは英語を話すことができますか。", unit:"Unit 4", key:[0], decoys:["Do","Are"],
+          point:"「〜できますか」は <b>Can you 〜?</b>。Can を文頭に出すだけで疑問文になります。" },
+        { en:"He has a new bike.", ja:"彼は新しい自転車を持っています。", unit:"Unit 5", key:[1], decoys:["have"],
+          point:"have の三単現は has。-s ではなく形そのものが変わる特別な変化です。" },
+        { en:"My father works at a school.", ja:"私の父は学校で働いています。", unit:"Unit 5", key:[2], decoys:["work"],
+          point:"My father も三人称単数。work に <b>-s</b> が付いて <b>works</b>。聞き取りでは最後の s を聞き逃さないように。" },
+        { en:"She does not like math.", ja:"彼女は数学が好きではありません。", unit:"Unit 5", key:[1,3], decoys:["do","likes"],
+          point:"否定文も <b>does</b> が -s の役目を引き受けます。だから like は原形のままです。" },
+        { en:"This is my favorite book.", ja:"これは私のお気に入りの本です。", unit:"Unit 5", key:[1], decoys:["are","am"],
+          point:"This は it と同じ扱いで、be動詞は <b>is</b> です。" },
+        { en:"How many pencils do you have?", ja:"あなたは鉛筆を何本持っていますか。", unit:"Unit 6", key:[0,3], decoys:["does","has"],
+          point:"数を聞くときは <b>How many</b> ＋数えられる名詞の複数形 pencils。主語 you なので do を使います。" },
+        { en:"It is sunny today.", ja:"今日は晴れています。", unit:"Unit 6", key:[1], decoys:["are"],
+          point:"天気を表す It のあとは <b>is</b>。この It は「それ」という意味ではありません。" },
+        { en:"We play tennis on Sundays.", ja:"私たちは日曜日にテニスをします。", unit:"Unit 6", key:[1], decoys:["plays"],
+          point:"主語が We（複数）のときは -s なしの <b>play</b>。-s が付くのは主語が1人のときだけです。" },
+        { en:"Please open your textbook.", ja:"教科書を開いてください。", unit:"Unit 0", key:[1], decoys:["opens"],
+          point:"命令文は動詞の原形から始めます。<b>opens</b> のように -s は付けません。" },
+        { en:"He is running in the park now.", ja:"彼は今、公園で走っています。", unit:"Unit 7", key:[1,2], decoys:["are","run"],
+          point:"現在進行形は <b>is ＋ 〜ing</b>。run は母音が短いので n を重ねて <b>running</b> になります。" },
+        { en:"They are studying English now.", ja:"彼らは今、英語を勉強しています。", unit:"Unit 7", key:[1], decoys:["is","am"],
+          point:"They の進行形は <b>are studying</b>。主語が複数のとき be動詞は are です。" },
+        { en:"Are you listening to music now?", ja:"あなたは今、音楽を聞いていますか。", unit:"Unit 7", key:[0], decoys:["Is","Do"],
+          point:"進行形の疑問文は be動詞を文頭へ。<b>Are you listening 〜?</b> の形です。" },
+        { en:"The cat is sleeping under the table.", ja:"その猫はテーブルの下で寝ています。", unit:"Unit 7", key:[2,3], decoys:["are","sleep"],
+          point:"The cat は1匹なので <b>is sleeping</b>。場所を表す under the table が最後に付きます。" }
+      ];
+
+      // ================= STATE =================
+      var mode = "normal"; // "normal" | "hole"
+      var sessionIds = QUESTIONS.map(function(_, i){ return i; }); // 開始前から全問数を表示
+      var queue = [];            // 出題キュー（問題ID）
+      var qIndex = 0;
+      var attempts = {};         // id -> 挑戦回数
+      var mastered = {};         // id -> true
+      var missedEver = {};       // id -> true（1回でも間違えた）
+      var firstTryCorrect = 0;
+      var current = null;        // 現在の問題オブジェクト
+      var currentId = null;
+      var isReviewNow = false;
+      var chips = [];            // {cid, word, decoy}
+      var slots = [];            // 各語位置: {locked:bool, word, cid:null}
+      var answered = false;
+      var playTimes = 0;
+      var attemptCount = 0;
+
+      var $ = function(id){ return document.getElementById(id); };
+
+      function shuffle(a){
+        var arr = a.slice();
+        for (var i = arr.length - 1; i > 0; i--){
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+        }
+        return arr;
+      }
+      function wordsOf(q){ return q.en.split(" "); }
+
+      // ================= SPEECH =================
+      var enVoice = null;
+      function pickVoice(){
+        if (!("speechSynthesis" in window)) return;
+        var vs = window.speechSynthesis.getVoices();
+        for (var i = 0; i < vs.length; i++){
+          if (/^en[-_]US/i.test(vs[i].lang)) { enVoice = vs[i]; return; }
+        }
+        for (var j = 0; j < vs.length; j++){
+          if (/^en/i.test(vs[j].lang)) { enVoice = vs[j]; return; }
+        }
+      }
+      if ("speechSynthesis" in window){
+        pickVoice();
+        window.speechSynthesis.onvoiceschanged = pickVoice;
+      }
+      function speak(text, rate){
+        if (!("speechSynthesis" in window)){
+          $("playCount").textContent = "このブラウザでは音声が再生できません。先生に知らせてください。";
+          return;
+        }
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = "en-US";
+        if (enVoice) u.voice = enVoice;
+        u.rate = rate;
+        var wave = $("wave");
+        u.onstart = function(){ wave.classList.add("playing"); };
+        u.onend = function(){ wave.classList.remove("playing"); };
+        u.onerror = function(){ wave.classList.remove("playing"); };
+        window.speechSynthesis.speak(u);
+      }
+
+      // 効果音（WebAudio・短いビープ）
+      var audioCtx = null;
+      function beep(freq, dur, type, delay){
+        try{
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          var t = audioCtx.currentTime + (delay || 0);
+          var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = type || "sine"; o.frequency.value = freq;
+          g.gain.setValueAtTime(0.12, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(t); o.stop(t + dur);
+        }catch(e){}
+      }
+      function soundGood(){ beep(660, .15, "sine", 0); beep(880, .25, "sine", .12); }
+      function soundBad(){ beep(220, .25, "sawtooth", 0); }
+
+      // ================= COUNTERS =================
+      function updateCounters(){
+        var m = Object.keys(mastered).length;
+        $("masterCount").textContent = m;
+        $("totalCount").textContent = sessionIds.length;
+        var waiting = 0;
+        for (var id in missedEver){ if (missedEver[id] && !mastered[id]) waiting++; }
+        $("reviewCount").textContent = waiting;
+        $("progressFill").style.width = (sessionIds.length ? (m / sessionIds.length * 100) : 0) + "%";
+        $("modeLabel").textContent = mode === "hole" ? "🕳️ 穴埋め" : "🧩 パズル";
+      }
+
+      // ================= GAME FLOW =================
+      function startGame(ids){
+        sessionIds = ids.slice();
+        queue = shuffle(ids);
+        qIndex = 0;
+        attempts = {}; mastered = {}; missedEver = {};
+        firstTryCorrect = 0; attemptCount = 0;
+        $("startScreen").classList.add("hidden");
+        $("resultScreen").classList.add("hidden");
+        $("gameScreen").classList.remove("hidden");
+        updateCounters();
+        loadQuestion();
+      }
+
+      function loadQuestion(){
+        currentId = queue[qIndex];
+        current = QUESTIONS[currentId];
+        isReviewNow = !!missedEver[currentId];
+        answered = false;
+        playTimes = 0;
+        attemptCount++;
+
+        $("qNum").textContent = "第" + attemptCount + "問";
+        $("qUnit").textContent = current.unit + " ／ 全" + sessionIds.length + "問中 " + Object.keys(mastered).length + "問マスター";
+        $("reviewBadge").classList.toggle("show", isReviewNow);
+        $("playCount").textContent = "まだ聞いていません。まず音声を聞きましょう。";
+        $("hintJa").classList.remove("show");
+        $("hintJa").textContent = current.ja;
+        $("feedback").className = "feedback";
+        $("actions").classList.remove("hidden");
+
+        buildPuzzle();
+        updateCounters();
+      }
+
+      function buildPuzzle(){
+        var words = wordsOf(current);
+        slots = [];
+        chips = [];
+        var cid = 0;
+        var keySet = {};
+        current.key.forEach(function(k){ keySet[k] = true; });
+
+        if (mode === "normal"){
+          words.forEach(function(w, i){
+            slots.push({ locked:false, word:w, cid:null });
+            chips.push({ cid:cid++, word:w, decoy:false });
+          });
+        } else {
+          words.forEach(function(w, i){
+            if (keySet[i]){
+              slots.push({ locked:false, word:w, cid:null });
+              chips.push({ cid:cid++, word:w, decoy:false });
+            } else {
+              slots.push({ locked:true, word:w, cid:null });
+            }
+          });
+          (current.decoys || []).forEach(function(d){
+            chips.push({ cid:cid++, word:d, decoy:true });
+          });
+        }
+        chips = shuffle(chips);
+        renderPuzzle();
+      }
+
+      function renderPuzzle(){
+        var line = $("answerLine");
+        line.innerHTML = "";
+        var anyFilled = false, allFilled = true;
+        slots.forEach(function(s, i){
+          if (s.locked){
+            var b = document.createElement("button");
+            b.type = "button"; b.className = "slot-word locked en"; b.textContent = s.word; b.disabled = true;
+            line.appendChild(b);
+          } else if (s.cid !== null){
+            anyFilled = true;
+            var chip = findChip(s.cid);
+            var b2 = document.createElement("button");
+            b2.type = "button"; b2.className = "slot-word en"; b2.textContent = chip.word;
+            b2.setAttribute("data-slot", i);
+            b2.addEventListener("click", function(){ if (!answered){ slots[i].cid = null; renderPuzzle(); } });
+            line.appendChild(b2);
+          } else {
+            allFilled = false;
+            var e = document.createElement("span");
+            e.className = "slot-empty"; e.textContent = "？";
+            line.appendChild(e);
+          }
+        });
+        if (!anyFilled && mode === "normal"){
+          line.innerHTML = '<span class="answer-placeholder">下の単語をタップすると、ここに並びます</span>';
+          allFilled = false;
+        }
+        line.classList.toggle("filled", allFilled);
+
+        var bank = $("bank");
+        bank.innerHTML = "";
+        chips.forEach(function(c){
+          var used = slots.some(function(s){ return s.cid === c.cid; });
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip en" + (c.decoy ? " decoy" : "") + (used ? " used" : "");
+          btn.textContent = c.word;
+          btn.addEventListener("click", function(){ tapChip(c.cid); });
+          bank.appendChild(btn);
+        });
+        $("checkBtn").disabled = !allFilled || answered;
+      }
+
+      function findChip(cid){
+        for (var i = 0; i < chips.length; i++) if (chips[i].cid === cid) return chips[i];
+        return null;
+      }
+      function tapChip(cid){
+        if (answered) return;
+        for (var i = 0; i < slots.length; i++){
+          if (!slots[i].locked && slots[i].cid === null){ slots[i].cid = cid; break; }
+        }
+        beep(520, .06, "sine", 0);
+        renderPuzzle();
+      }
+
+      function checkAnswer(){
+        if (answered) return;
+        answered = true;
+        attempts[currentId] = (attempts[currentId] || 0) + 1;
+        var words = wordsOf(current);
+        var yours = slots.map(function(s){
+          if (s.locked) return s.word;
+          var c = findChip(s.cid);
+          return c ? c.word : "";
+        });
+        var correct = yours.join(" ") === words.join(" ");
+
+        var fb = $("feedback");
+        fb.classList.add("show");
+        $("actions").classList.add("hidden");
+        $("fbSentence").textContent = current.en;
+        $("fbJa").textContent = current.ja;
+        $("fbPoint").innerHTML = "👂 <b>聞き取りポイント：</b>" + current.point;
+
+        if (correct){
+          if (attempts[currentId] === 1) firstTryCorrect++;
+          mastered[currentId] = true;
+          delete missedEver[currentId];
+          fb.classList.add("good");
+          $("fbTitle").textContent = isReviewNow ? "⭕ 復習クリア！ マスターしました" : "⭕ 正解！ マスターしました";
+          $("fbYours").textContent = "";
+          $("reviewNote").textContent = "";
+          soundGood();
+        } else {
+          missedEver[currentId] = true;
+          fb.classList.add("bad");
+          $("fbTitle").textContent = "❌ ざんねん…もう一度聞いてみよう";
+          // 自分の文と正解の差分表示（位置が違う語を打ち消し表示）
+          var html = "あなたの文： ";
+          yours.forEach(function(w, i){
+            if (w === words[i]) html += escapeHtml(w) + " ";
+            else html += '<span class="wrong-part">' + escapeHtml(w) + "</span> ";
+          });
+          $("fbYours").innerHTML = html;
+          // 3問後に再出題を予約
+          var insertAt = Math.min(qIndex + 4, queue.length);
+          queue.splice(insertAt, 0, currentId);
+          $("reviewNote").textContent = "↻ この問題は3問後に「復習問題」として出てきます。正解するまで繰り返します。";
+          soundBad();
+        }
+        renderPuzzle();
+        updateCounters();
+        speak(current.en, 0.9);
+        fb.scrollIntoView({ behavior:"smooth", block:"nearest" });
+      }
+
+      function escapeHtml(s){
+        return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+      }
+
+      function nextQuestion(){
+        qIndex++;
+        if (qIndex >= queue.length){ showResult(); return; }
+        loadQuestion();
+        window.scrollTo({ top:0, behavior:"smooth" });
+      }
+
+      function showResult(){
+        $("gameScreen").classList.add("hidden");
+        $("resultScreen").classList.remove("hidden");
+        var total = sessionIds.length;
+        $("resFirst").textContent = firstTryCorrect;
+        $("resTotal").textContent = total;
+        var rate = total ? Math.round(firstTryCorrect / total * 100) : 0;
+        $("resRate").textContent = rate + "%";
+        $("resultEmoji").textContent = rate >= 90 ? "🏆" : (rate >= 70 ? "🎉" : (rate >= 50 ? "😊" : "💪"));
+        $("resultSub").textContent = rate >= 90
+          ? "すばらしい！ 細かい音の違いまで聞き取れています。"
+          : rate >= 60
+          ? "よくがんばりました！ 復習した問題は、もう一度やると定着します。"
+          : "おつかれさま！ まちがえた問題をもう一度やると、耳が育ちます。";
+
+        var missedIds = sessionIds.filter(function(id){ return attempts[id] > 1 || (missedEver[id] === undefined && attempts[id] > 1); });
+        // 1回でも間違えた問題 = 挑戦回数が2回以上 or 復習を経た問題
+        var everMissed = sessionIds.filter(function(id){ return attempts[id] >= 2; });
+        // 初回で間違えたが記録として残すため、attempts>=2 を「復習した問題」とする
+        var list = $("missedList");
+        list.innerHTML = "";
+        if (everMissed.length === 0){
+          $("missedWrap").classList.add("hidden");
+          $("retryMissedBtn").classList.add("hidden");
+        } else {
+          $("missedWrap").classList.remove("hidden");
+          $("retryMissedBtn").classList.remove("hidden");
+          everMissed.forEach(function(id){
+            var q = QUESTIONS[id];
+            var div = document.createElement("div");
+            div.className = "missed-item";
+            div.innerHTML = '<div class="en">' + escapeHtml(q.en) + '</div><div class="ja">' + escapeHtml(q.ja) + "（" + escapeHtml(q.unit) + "）</div>";
+            list.appendChild(div);
+          });
+        }
+        updateCounters();
+        window.scrollTo({ top:0 });
+      }
+
+      // ================= EVENTS =================
+      $("modeNormal").addEventListener("click", function(){
+        mode = "normal";
+        $("modeNormal").classList.add("selected"); $("modeNormal").setAttribute("aria-pressed","true");
+        $("modeHole").classList.remove("selected"); $("modeHole").setAttribute("aria-pressed","false");
+        updateCounters();
+      });
+      $("modeHole").addEventListener("click", function(){
+        mode = "hole";
+        $("modeHole").classList.add("selected"); $("modeHole").setAttribute("aria-pressed","true");
+        $("modeNormal").classList.remove("selected"); $("modeNormal").setAttribute("aria-pressed","false");
+        updateCounters();
+      });
+      $("startBtn").addEventListener("click", function(){
+        var ids = QUESTIONS.map(function(_, i){ return i; });
+        startGame(ids);
+        setTimeout(function(){ speak(current.en, 0.9); playTimes = 1; $("playCount").textContent = "聞いた回数：1回（何回でも聞けます）"; }, 350);
+      });
+      $("playBtn").addEventListener("click", function(){
+        speak(current.en, 0.9);
+        playTimes++;
+        $("playCount").textContent = "聞いた回数：" + playTimes + "回（何回でも聞けます）";
+      });
+      $("slowBtn").addEventListener("click", function(){
+        speak(current.en, 0.65);
+        playTimes++;
+        $("playCount").textContent = "ゆっくり再生しました（聞いた回数：" + playTimes + "回）";
+      });
+      $("hintBtn").addEventListener("click", function(){
+        $("hintJa").classList.toggle("show");
+      });
+      $("clearBtn").addEventListener("click", function(){
+        if (answered) return;
+        slots.forEach(function(s){ if (!s.locked) s.cid = null; });
+        renderPuzzle();
+      });
+      $("checkBtn").addEventListener("click", checkAnswer);
+      $("nextBtn").addEventListener("click", nextQuestion);
+      $("againBtn").addEventListener("click", function(){
+        var ids = QUESTIONS.map(function(_, i){ return i; });
+        startGame(ids);
+      });
+      $("retryMissedBtn").addEventListener("click", function(){
+        var ids = sessionIds.filter(function(id){ return attempts[id] >= 2; });
+        if (ids.length) startGame(ids);
+      });
+      $("backStartBtn").addEventListener("click", function(){
+        $("resultScreen").classList.add("hidden");
+        $("startScreen").classList.remove("hidden");
+        window.scrollTo({ top:0 });
+      });
+
+      updateCounters();
+    </script>
+  </body>
+</html>

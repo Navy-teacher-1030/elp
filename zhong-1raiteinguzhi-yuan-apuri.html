@@ -1,0 +1,1044 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>中1ライティング支援アプリ｜一文ずつ書いて、ヒントで直す</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+<style>
+button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem;}
+* { box-sizing: border-box;}
+:root {
+color-scheme: light dark;
+--bg: #eef4f3;
+--surface: #ffffff;
+--surface2: #f4f8f7;
+--ink: #1c2b2a;
+--ink-soft: #47605d;
+--line: #cfdfdb;
+--teal: #0f766e;
+--teal-dark: #0b5a54;
+--teal-soft: #d9efec;
+--amber: #d97706;
+--amber-soft: #fdeed3;
+--coral: #d64533;
+--coral-soft: #fbe3de;
+--sky: #1d6fb8;
+--sky-soft: #dceefb;
+--good: #178a4c;
+--good-soft: #dcf3e4;
+--shadow: 0 2px 10px rgba(15, 60, 55,.10);
+--radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+:root {
+--bg: #0d1514;
+--surface: #17211f;
+--surface2: #1d2a28;
+--ink: #e8f1ef;
+--ink-soft: #a7bfba;
+--line: #33463f;
+--teal: #2dd4bf;
+--teal-dark: #5eead4;
+--teal-soft: #123c37;
+--amber: #f5b04c;
+--amber-soft: #453311;
+--coral: #ff8a76;
+--coral-soft: #472019;
+--sky: #7cc0f5;
+--sky-soft: #173650;
+--good: #5fd68f;
+--good-soft: #14402a;
+--shadow: 0 2px 10px rgba(0,0,0,.4);
+}
+}
+html { -webkit-text-size-adjust: 100%;}
+body {
+margin: 0;
+background: var(--bg);
+color: var(--ink);
+font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif;
+line-height: 1.65;
+}
+.en { font-family: "Nunito", "M PLUS Rounded 1c", sans-serif;}
+.wrap { max-width: 880px; margin: 0 auto; padding: 16px 14px 56px;}
+
+header.top { padding: 10px 2px 4px;}
+header.top h1 { font-size: 1.55rem; font-weight: 800; margin: 0 0 2px; letter-spacing:.01em;}
+header.top p.lead { margin: 0; color: var(--ink-soft); font-size:.95rem; font-weight: 500;}
+.rule-strip {
+display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px;
+}
+.rule-strip span {
+background: var(--surface); border: 2px solid var(--line); border-radius: 999px;
+padding: 6px 12px; font-size:.82rem; font-weight: 700;
+}
+.rule-strip span b { color: var(--teal);}
+
+.level-row {
+display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius);
+padding: 10px 12px; margin-top: 12px; box-shadow: var(--shadow);
+}
+.level-row .lab { font-weight: 800; font-size:.9rem;}
+.level-row .desc { font-size:.8rem; color: var(--ink-soft); flex-basis: 100%; margin: 0;}
+.seg { display: inline-flex; border: 2px solid var(--teal); border-radius: 999px; overflow: hidden;}
+.seg button {
+border: 0; background: var(--surface); color: var(--teal-dark); font: inherit; font-weight: 800;
+padding: 8px 16px; cursor: pointer; min-height: 2.75rem;
+}
+.seg button[aria-pressed="true"] { background: var(--teal); color: #fff;}
+@media (prefers-color-scheme: dark) {.seg button[aria-pressed="true"] { color: #06231f;}}
+
+nav.tabs {
+display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 14px;
+}
+nav.tabs button {
+flex: 1 1 17%; border: 2px solid var(--line); background: var(--surface); color: var(--ink-soft);
+border-radius: 12px; font: inherit; font-weight: 800; font-size:.88rem; padding: 8px 6px; cursor: pointer;
+white-space: nowrap;
+}
+@media (max-width: 560px) {
+nav.tabs button { flex: 1 1 30%; }
+}
+nav.tabs button[aria-selected="true"] { background: var(--teal); border-color: var(--teal); color: #fff;}
+@media (prefers-color-scheme: dark) { nav.tabs button[aria-selected="true"] { color: #06231f;}}
+
+section.panel { display: none;}
+section.panel.active { display: block;}
+.card {
+background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius);
+padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow);
+}
+.card h2 { font-size: 1.12rem; font-weight: 800; margin: 0 0 6px;}
+.card h3 { font-size: 1rem; font-weight: 800; margin: 14px 0 6px;}
+.card p.note { color: var(--ink-soft); font-size:.88rem; margin: 4px 0 10px;}
+.step-badge {
+display: inline-block; background: var(--amber-soft); color: var(--amber);
+font-weight: 800; font-size:.78rem; border-radius: 8px; padding: 3px 10px; margin-bottom: 8px;
+}
+
+.theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px;}
+.theme-btn {
+text-align: left; border: 2px solid var(--line); background: var(--surface2); border-radius: 12px;
+padding: 12px 14px; font: inherit; cursor: pointer; color: var(--ink); width: 100%;
+}
+.theme-btn:hover { border-color: var(--teal);}
+.theme-btn[aria-pressed="true"] { border-color: var(--teal); background: var(--teal-soft);}
+.theme-btn .t { font-weight: 800; font-size: 1rem; display: block;}
+.theme-btn .g { font-size:.78rem; font-weight: 700; color: var(--teal-dark); display: inline-block; background: var(--surface); border: 1.5px solid var(--line); border-radius: 999px; padding: 1px 9px; margin-top: 5px;}
+.theme-btn .d { font-size:.82rem; color: var(--ink-soft); display: block; margin-top: 5px;}
+
+.q-block { border-top: 2px dashed var(--line); padding: 14px 0 4px; margin-top: 14px;}
+.q-block:first-of-type { border-top: 0; margin-top: 4px; padding-top: 4px;}
+.q-num { font-weight: 800; color: var(--amber); font-size:.85rem;}
+.q-jp { font-weight: 800; font-size: 1.02rem; margin: 2px 0 0;}
+.q-en { color: var(--sky); font-weight: 700; margin: 0 0 6px; font-size:.95rem;}
+.frame {
+background: var(--sky-soft); border-radius: 10px; padding: 8px 12px; font-size:.95rem; margin: 6px 0 8px;
+}
+.frame .en { font-weight: 700;}
+body.mode-challenge .frame { display: none;}
+body.mode-challenge .frame.show { display: block;}
+.frame-toggle { display: none;}
+body.mode-challenge .frame-toggle {
+display: inline-block; background: none; border: 0; color: var(--sky); font: inherit;
+font-size:.85rem; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 6px 2px; min-height: 2.25rem;
+}
+textarea, input[type="text"] {
+width: 100%; border: 2px solid var(--line); border-radius: 10px; background: var(--surface);
+color: var(--ink); font: inherit; font-size: 1rem; padding: 10px 12px;
+}
+textarea:focus, input[type="text"]:focus { outline: 3px solid var(--teal-soft); border-color: var(--teal);}
+textarea.sent { min-height: 3.2rem; resize: vertical;}
+textarea.big { min-height: 9rem; resize: vertical; line-height: 1.8;}
+
+.btn {
+display: inline-flex; align-items: center; gap: 6px; border-radius: 10px; font: inherit; font-weight: 800;
+padding: 9px 16px; cursor: pointer; border: 2px solid var(--teal); background: var(--teal); color: #fff;
+}
+@media (prefers-color-scheme: dark) {.btn { color: #06231f;}}
+.btn.sub { background: var(--surface); color: var(--teal-dark);}
+.btn.ghost { background: var(--surface); border-color: var(--line); color: var(--ink-soft);}
+.btn.small { padding: 6px 12px; font-size:.88rem;}
+.btn:disabled { opacity:.45; cursor: default;}
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;}
+
+.hint-box { border-radius: 12px; padding: 12px 14px; margin-top: 10px; display: none;}
+.hint-box.show { display: block;}
+.hint-box.one { background: var(--amber-soft); border: 2px solid var(--amber);}
+.hint-box.ok { background: var(--good-soft); border: 2px solid var(--good);}
+.hint-box .cat {
+display: inline-block; font-size:.75rem; font-weight: 800; border-radius: 999px; padding: 2px 10px;
+background: var(--surface); border: 1.5px solid currentColor; margin-bottom: 6px;
+}
+.hint-box .msg { font-weight: 700; margin: 0;}
+.hint-box .sub { font-size:.85rem; color: var(--ink-soft); margin: 4px 0 0; font-weight: 500;}
+.hint-count { font-size:.82rem; color: var(--ink-soft); font-weight: 700; margin-top: 6px;}
+
+.need-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px;}
+.need-row button {
+border: 2px solid var(--line); background: var(--surface2); color: var(--ink); border-radius: 999px;
+font: inherit; font-weight: 700; font-size:.88rem; padding: 7px 14px; cursor: pointer;
+}
+.need-row button[aria-pressed="true"] { border-color: var(--amber); background: var(--amber-soft);}
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px;}
+.chip {
+border: 2px solid var(--line); background: var(--surface2); color: var(--ink); border-radius: 999px;
+font: inherit; font-weight: 700; font-size:.92rem; padding: 7px 14px; cursor: pointer;
+}
+.chip:hover { border-color: var(--teal);}
+.chip .en { font-weight: 800;}
+.example-box {
+background: var(--surface2); border: 2px dashed var(--line); border-radius: 10px;
+padding: 10px 12px; margin-top: 10px; display: none;
+}
+.example-box.show { display: block;}
+.example-box .en { font-size: 1.05rem; font-weight: 700;}
+.example-box .jp { color: var(--ink-soft); font-size:.88rem;}
+
+.counts { display: flex; flex-wrap: wrap; gap: 14px; font-size:.88rem; font-weight: 700; color: var(--ink-soft); margin-top: 8px;}
+.counts b { color: var(--ink); font-size: 1.05rem;}
+
+.check-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px;}
+.check-list button {
+width: 100%; text-align: left; display: flex; gap: 10px; align-items: flex-start;
+border: 2px solid var(--line); background: var(--surface2); border-radius: 12px; padding: 11px 13px;
+font: inherit; font-weight: 700; cursor: pointer; color: var(--ink);
+}
+.check-list .box {
+flex: 0 0 auto; width: 26px; height: 26px; border-radius: 7px; border: 2.5px solid var(--line);
+display: inline-flex; align-items: center; justify-content: center; font-weight: 800; color: transparent; margin-top: 1px;
+}
+.check-list button[aria-pressed="true"] { border-color: var(--good); background: var(--good-soft);}
+.check-list button[aria-pressed="true"] .box { background: var(--good); border-color: var(--good); color: #fff;}
+
+.timer { font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums;}
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 10px 0;}
+.stat {
+background: var(--surface2); border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; text-align: center;
+}
+.stat .n { font-size: 1.7rem; font-weight: 800; color: var(--teal-dark); line-height: 1.2;}
+.stat .l { font-size:.8rem; font-weight: 700; color: var(--ink-soft);}
+.bar-row { display: grid; grid-template-columns: 92px 1fr 30px; align-items: center; gap: 10px; margin: 6px 0; font-size:.9rem; font-weight: 700;}
+.bar-track { background: var(--surface2); border: 1.5px solid var(--line); border-radius: 999px; height: 16px; overflow: hidden;}
+.bar-fill { background: var(--amber); height: 100%; border-radius: 999px;}
+.next-box { background: var(--teal-soft); border: 2px solid var(--teal); border-radius: 12px; padding: 12px 14px; margin-top: 12px;}
+.next-box .t { font-weight: 800; margin: 0 0 2px;}
+.next-box p { margin: 0;}
+
+details.teacher { background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius); padding: 6px 16px 14px; margin-top: 18px;}
+details.teacher summary { font-weight: 800; cursor: pointer; padding: 10px 0 4px;}
+details.teacher p, details.teacher li { font-size:.9rem;}
+details.teacher ul { padding-left: 1.2em; margin: 6px 0;}
+details.teacher a { color: var(--sky); font-weight: 700;}
+.toast {
+position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(20px);
+background: var(--ink); color: var(--bg); font-weight: 800; font-size:.9rem; border-radius: 999px;
+padding: 10px 20px; opacity: 0; pointer-events: none; transition: opacity.25s, transform.25s; z-index: 50;
+max-width: 92vw; text-align: center;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0);}
+@media (prefers-reduced-motion: reduce) {.toast { transition: none;}}
+.hidden { display: none!important;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<h1>中1ライティング支援アプリ</h1>
+<p class="lead">一文ずつ書いて、ヒントで直して、最後は自分の力で仕上げる。</p>
+<div class="rule-strip" aria-label="このアプリの約束">
+<span><b>約束1</b>　答えは教えない</span>
+<span><b>約束2</b>　ヒントは1回に1つだけ</span>
+<span><b>約束3</b>　直すのは自分</span>
+</div>
+<div class="level-row">
+<span class="lab">レベル</span>
+<div class="seg" role="group" aria-label="レベル選択">
+<button type="button" id="lvSupport" aria-pressed="true">サポート</button>
+<button type="button" id="lvChallenge" aria-pressed="false">チャレンジ</button>
+</div>
+<p class="desc" id="levelDesc">サポート：文の型（フレーム）と単語ヒントを見ながら書けます。チャレンジ：フレームは隠れ、ヒントは「なぜ？」と問いかける形になります。</p>
+</div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="ステップ">
+<button type="button" role="tab" aria-selected="true" data-tab="build">① 文をつくる</button>
+<button type="button" role="tab" aria-selected="false" data-tab="revise">② 直す</button>
+<button type="button" role="tab" aria-selected="false" data-tab="bank">③ 表現バンク</button>
+<button type="button" role="tab" aria-selected="false" data-tab="finish">④ 仕上げ</button>
+<button type="button" role="tab" aria-selected="false" data-tab="reflect">⑤ ふりかえり</button>
+</nav>
+
+<!-- ① 文をつくる -->
+<section class="panel active" id="panel-build" role="tabpanel">
+<div class="card">
+<span class="step-badge">STEP 1</span>
+<h2>テーマを選ぼう</h2>
+<p class="note">書きたいテーマをタップ。質問に1文ずつ答えていくと、文章が組み上がります。</p>
+<div class="theme-grid" id="themeGrid"></div>
+</div>
+<div class="card hidden" id="builderCard">
+<span class="step-badge">STEP 2</span>
+<h2 id="builderTitle">文を組み立てよう</h2>
+<p class="note">1つの質問に1文で答えよう。書けたら「ヒントをもらう」でチェック。ヒントは1つずつしか出ないので、直したらもう一度チェックしてね。</p>
+<div id="questionList"></div>
+<div class="btn-row">
+<button type="button" class="btn" id="makeDraftBtn">下書きを作る（②へ）</button>
+</div>
+<p class="hint-count" id="buildMsg"></p>
+</div>
+</section>
+
+<!-- ② 直す -->
+<section class="panel" id="panel-revise" role="tabpanel">
+<div class="card">
+<span class="step-badge">STEP 3</span>
+<h2>下書きを直そう</h2>
+<p class="note">まず「どんな助けがほしいか」を選んでから、ヒントをもらおう。ほしい助けの種類は自分で選べます。</p>
+<div class="need-row" role="group" aria-label="ほしい助けの種類">
+<button type="button" data-need="all" aria-pressed="true">ぜんぶ</button>
+<button type="button" data-need="grammar" aria-pressed="false">文法</button>
+<button type="button" data-need="spell" aria-pressed="false">つづり・記号</button>
+<button type="button" data-need="content" aria-pressed="false">内容をふくらます</button>
+</div>
+<textarea class="big en" id="draftText" placeholder="ここに下書きが入ります。①で作っても、直接ここに書いてもOK。"></textarea>
+<div class="counts">
+<span>文の数 <b id="cntSent">0</b></span>
+<span>語の数 <b id="cntWord">0</b></span>
+<span>直せたヒント <b id="cntFixed">0</b></span>
+</div>
+<div class="btn-row">
+<button type="button" class="btn" id="draftHintBtn">ヒントをもらう（1つだけ）</button>
+<button type="button" class="btn sub" id="speakBtn">読み上げて聞く</button>
+</div>
+<div class="hint-box" id="draftHintBox" role="status"></div>
+<h3>つなぎ言葉を入れよう</h3>
+<p class="note">タップすると、下書きの文と文の間に言葉を入れられます。文の順番が伝わりやすくなります。</p>
+<div class="chips" id="connectorChips"></div>
+</div>
+</section>
+
+<!-- ③ 表現バンク -->
+<section class="panel" id="panel-bank" role="tabpanel">
+<div class="card">
+<span class="step-badge">表現バンク</span>
+<h2>使える表現を集めよう</h2>
+<p class="note">言葉をタップすると例文が出ます。「下書きに入れる」で②の下書きの最後に足せます。分からない単語を調べる代わりに、まずここを探してみよう。</p>
+<div id="bankSections"></div>
+<div class="example-box" id="bankExample" role="status"></div>
+</div>
+</section>
+
+<!-- ④ 仕上げ -->
+<section class="panel" id="panel-finish" role="tabpanel">
+<div class="card">
+<span class="step-badge">STEP 4</span>
+<h2>自分でチェック</h2>
+<p class="note">点数ではなく、自分で確かめるチェックです。確かめたらタップ。</p>
+<ul class="check-list" id="selfCheck"></ul>
+</div>
+<div class="card">
+<span class="step-badge">STEP 5</span>
+<h2>ヒントなしチャレンジ</h2>
+<p class="note">仕上げはヒントなしで、自分の力だけで書きます。ヒントありで書けた力が、ヒントなしでも残るようにするための大切な時間です。目安は3分・3文以上。</p>
+<div class="need-row" role="group" aria-label="チャレンジのお題">
+<button type="button" data-topic="0" aria-pressed="true">今日の朝ごはん</button>
+<button type="button" data-topic="1" aria-pressed="false">私の家族</button>
+<button type="button" data-topic="2" aria-pressed="false">好きな場所</button>
+</div>
+<p class="q-en en" id="soloTopicEn">What did you eat for breakfast today?</p>
+<textarea class="big en" id="soloText" placeholder="Write in English. No hints here — trust yourself!"></textarea>
+<div class="counts">
+<span>語の数 <b id="soloWords">0</b></span>
+<span>タイマー <span class="timer" id="timerDisp">3:00</span></span>
+</div>
+<div class="btn-row">
+<button type="button" class="btn sub" id="timerBtn">3分タイマー開始</button>
+<button type="button" class="btn ghost" id="timerReset">リセット</button>
+</div>
+</div>
+</section>
+
+<!-- ⑤ ふりかえり -->
+<section class="panel" id="panel-reflect" role="tabpanel">
+<div class="card">
+<span class="step-badge">STEP 6</span>
+<h2>今日のふりかえり</h2>
+<p class="note">自分の「間違いのクセ」を見つけることが、次に書くときの力になります。</p>
+<div class="stat-grid">
+<div class="stat"><div class="n" id="stHints">0</div><div class="l">もらったヒント</div></div>
+<div class="stat"><div class="n" id="stFixed">0</div><div class="l">自分で直せたヒント</div></div>
+<div class="stat"><div class="n" id="stPerfect">0</div><div class="l">ヒントなしOKの文</div></div>
+<div class="stat"><div class="n" id="stWords">0</div><div class="l">下書きの語数</div></div>
+</div>
+<h3>よく出たヒントの種類</h3>
+<div id="catBars"><p class="note">まだヒントをもらっていません。②でヒントをもらうと、ここに集計が出ます。</p></div>
+<div class="next-box">
+<p class="t">次に直すこと（1つだけ）</p>
+<p id="nextOne">ヒントをもらうと、あなたのクセに合わせて1つ提案します。</p>
+</div>
+<h3>今日分かったこと・気づいたこと</h3>
+<textarea class="sent" id="reflectNote" placeholder="例：三人称の s を忘れやすいことが分かった。"></textarea>
+<div class="btn-row">
+<button type="button" class="btn" id="copyBtn">まとめをコピー</button>
+<button type="button" class="btn sub" id="dlBtn">テキストでダウンロード</button>
+</div>
+<p class="note">まとめには、下書き・ヒントなしチャレンジの文・ふりかえりが入ります。先生への提出や、ロイロノートへの貼り付けに使えます。</p>
+</div>
+</section>
+
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+"use strict";
+
+/* ---------- データ ---------- */
+var THEMES = [
+{
+id: "self", title: "自己紹介をしよう", grammar: "be動詞・一般動詞", past: false,
+desc: "名前、住んでいるところ、好きなことを伝えます。",
+qs: [
+{ jp: "名前と、住んでいるところを言おう", en: "Who are you? Where do you live?", frame: "I am ____. I live in ____.", words: "Masaki / Ehime / Japan"},
+{ jp: "好きなことを言おう", en: "What do you like?", frame: "I like ____. I play ____ on ____.", words: "soccer / music / reading / Sundays"},
+{ jp: "得意なことや、がんばっていることを言おう", en: "What are you good at?", frame: "I am good at ____. I practice it every ____.", words: "English / basketball / piano / day"}
+]
+},
+{
+id: "friend", title: "友だち・家族を紹介しよう", grammar: "三単現の -s", past: false,
+desc: "「彼は〜します」の文で、人のことを伝えます。-s を忘れずに。",
+qs: [
+{ jp: "だれの紹介か言おう", en: "Who is this person?", frame: "This is my ____, ____.", words: "friend / brother / sister / mother"},
+{ jp: "その人がすること・好きなことを言おう", en: "What does he / she do? What does he / she like?", frame: "He likes ____. She plays ____.", words: "tennis / the piano / games / cooking"},
+{ jp: "その人への気持ちを言おう", en: "How do you feel about him / her?", frame: "He is very ____. I like him very much.", words: "kind / funny / cool / nice"}
+]
+},
+{
+id: "can", title: "できることを伝えよう", grammar: "can（〜できる）", past: false,
+desc: "can の後ろは動詞の元の形。to はいりません。",
+qs: [
+{ jp: "できることを言おう", en: "What can you do?", frame: "I can ____. I can ____ well.", words: "swim / run fast / cook / sing"},
+{ jp: "友だちや家族ができることを言おう", en: "What can your friend do?", frame: "My friend can ____.", words: "play the guitar / speak English / dance"},
+{ jp: "いつ・どこでするかを足そう", en: "When and where do you do it?", frame: "I ____ at ____ on ____.", words: "school / the park / Saturdays"}
+]
+},
+{
+id: "now", title: "今していることを伝えよう", grammar: "現在進行形（be + -ing）", past: false,
+desc: "写真や様子を言葉で説明するつもりで書こう。",
+qs: [
+{ jp: "自分が今していることを言おう", en: "What are you doing now?", frame: "I am ____ing now.", words: "studying / reading / listening"},
+{ jp: "ほかの人がしていることを言おう", en: "What is he / she doing?", frame: "He is ____ing. She is ____ing.", words: "running / playing / cooking"},
+{ jp: "場所や様子を足そう", en: "Where? How does it look?", frame: "We are ____ing in the ____. It is fun.", words: "park / classroom / library"}
+]
+},
+{
+id: "weekend", title: "週末・お正月の思い出", grammar: "過去形", past: true,
+desc: "SNS投稿のつもりで書こう。したこと→気持ち→詳しい内容の順がコツ。",
+qs: [
+{ jp: "何をしたか言おう（過去形）", en: "What did you do?", frame: "I ____ ____ last Sunday. I went to ____.", words: "played / watched / visited / ate"},
+{ jp: "だれと・どこでしたか足そう", en: "Who were you with? Where?", frame: "I ____ with my ____. We ____ together.", words: "family / friends / classmates"},
+{ jp: "気持ちを言おう", en: "How did you feel?", frame: "It was ____. I was very ____.", words: "fun / exciting / happy / great"}
+]
+},
+{
+id: "hero", title: "私のヒーロー", grammar: "総合（現在形・can）", past: false,
+desc: "あこがれの人を紹介します。できることと、その理由を書こう。",
+qs: [
+{ jp: "ヒーローはだれか言おう", en: "Who is your hero?", frame: "My hero is ____. He / She is a ____.", words: "player / singer / teacher / artist"},
+{ jp: "何ができる人か言おう", en: "What can he / she do?", frame: "He can ____. She plays ____ very well.", words: "run fast / sing / draw pictures"},
+{ jp: "なぜあこがれるのか言おう", en: "Why do you like him / her?", frame: "I like him because ____.", words: "he is kind / she works hard / he never gives up"}
+]
+}
+];
+
+var CONNECTORS = [
+{ en: "First,", jp: "まず、最初に"}, { en: "Then,", jp: "それから"},
+{ en: "After that,", jp: "そのあと"}, { en: "Finally,", jp: "最後に"},
+{ en: "But", jp: "でも（文の途中）"}, { en: "So", jp: "だから（文の途中）"},
+{ en: "Also,", jp: "それに、また"}, { en: "For example,", jp: "たとえば"}
+];
+
+var BANK = [
+{ title: "気持ちの言葉", items: [
+{ en: "happy", jp: "うれしい", ex: "I was very happy.", exjp: "とてもうれしかったです。"},
+{ en: "excited", jp: "わくわくした", ex: "We were excited.", exjp: "私たちはわくわくしました。"},
+{ en: "tired", jp: "つかれた", ex: "I was tired after the game.", exjp: "試合のあと、つかれました。"},
+{ en: "fun", jp: "楽しい", ex: "It was fun.", exjp: "楽しかったです。"},
+{ en: "proud", jp: "ほこらしい", ex: "I am proud of my team.", exjp: "チームをほこりに思います。"}
+]},
+{ title: "動きの言葉（現在形 → 過去形）", items: [
+{ en: "go → went", jp: "行く → 行った", ex: "I went to Matsuyama.", exjp: "松山へ行きました。"},
+{ en: "eat → ate", jp: "食べる → 食べた", ex: "We ate udon.", exjp: "うどんを食べました。"},
+{ en: "play → played", jp: "する・遊ぶ → した", ex: "I played soccer yesterday.", exjp: "昨日サッカーをしました。"},
+{ en: "see → saw", jp: "見る・会う → 見た", ex: "I saw a big castle.", exjp: "大きなお城を見ました。"},
+{ en: "have → had", jp: "持つ・過ごす → 〜した", ex: "We had a great time.", exjp: "すてきな時間を過ごしました。"},
+{ en: "buy → bought", jp: "買う → 買った", ex: "I bought a book.", exjp: "本を買いました。"}
+]},
+{ title: "時間・場所の言葉", items: [
+{ en: "yesterday", jp: "昨日", ex: "I studied yesterday.", exjp: "昨日勉強しました。"},
+{ en: "last Sunday", jp: "先週の日曜日", ex: "We played tennis last Sunday.", exjp: "先週の日曜日にテニスをしました。"},
+{ en: "every day", jp: "毎日", ex: "I practice every day.", exjp: "毎日練習します。"},
+{ en: "in the park", jp: "公園で", ex: "They are running in the park.", exjp: "彼らは公園で走っています。"},
+{ en: "with my friends", jp: "友だちと", ex: "I play games with my friends.", exjp: "友だちとゲームをします。"}
+]},
+{ title: "文をふくらます言葉", items: [
+{ en: "very", jp: "とても", ex: "She is very kind.", exjp: "彼女はとても親切です。"},
+{ en: "really", jp: "本当に", ex: "I really like music.", exjp: "本当に音楽が好きです。"},
+{ en: "every weekend", jp: "毎週末", ex: "He plays baseball every weekend.", exjp: "彼は毎週末、野球をします。"},
+{ en: "because", jp: "なぜなら", ex: "I like him because he is funny.", exjp: "おもしろいから彼が好きです。"}
+]}
+];
+
+var SELF_CHECKS = [
+"文の始まりは大文字、終わりは「.」「!」「?」になっている",
+"主語と動詞の形が合っている（be動詞、三単現の -s）",
+"伝えたいことが、順番に書けている",
+"つなぎ言葉を1つ以上使った",
+"声に出して読んで、変なところがないか確かめた"
+];
+
+var SOLO_TOPICS = [
+{ jp: "今日の朝ごはん", en: "What did you eat for breakfast today?"},
+{ jp: "私の家族", en: "Please write about your family."},
+{ jp: "好きな場所", en: "What is your favorite place? Why?"}
+];
+
+/* ---------- ヒントエンジン（ルールベース） ---------- */
+var BASE_VERBS = ["play","like","watch","study","go","have","run","swim","eat","read","sing","cook","speak","enjoy","live","want","help","use","make","take","see","buy","write","draw","dance","walk","work","teach","practice","visit","listen"];
+var PAST_FORMS = { go:"went", eat:"ate", see:"saw", buy:"bought", have:"had", take:"took", swim:"swam", run:"ran", sing:"sang", write:"wrote", make:"made", speak:"spoke", come:"came", get:"got", play:"played", watch:"watched", study:"studied", visit:"visited", cook:"cooked", walk:"walked", listen:"listened", practice:"practiced", enjoy:"enjoyed", help:"helped", live:"lived", want:"wanted", work:"worked", read:"read"};
+var ING_FORMS = { run:"running", swim:"swimming", play:"playing", study:"studying", read:"reading", sing:"singing", cook:"cooking", write:"writing", dance:"dancing", eat:"eating", watch:"watching", listen:"listening", speak:"speaking", draw:"drawing", make:"making", practice:"practicing"};
+var SPELL = { becouse:"because", freind:"friend", favorit:"favorite", favarite:"favorite", scool:"school", tenis:"tennis", baseboll:"baseball", baskeball:"basketball", socer:"soccer", libary:"library", tommorow:"tomorrow", tommorrow:"tomorrow", realy:"really", happpy:"happy", famly:"family", runing:"running", swiming:"swimming", studing:"studying", everytime:"every time"};
+var VOWEL_START = ["apple","orange","egg","elephant","umbrella","hour","ice","animal","english","art","idea"];
+
+var challenge = false;
+
+function esc(s) { return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+// 文1つをチェックし、ヒント配列 [{cat, msg, sub}] を優先度順に返す
+function checkSentence(raw, opts) {
+opts = opts || {};
+var hints = [];
+var s = raw.trim();
+if (!s) return hints;
+var words = s.replace(/[.!?,]/g, "").split(/\s+/).filter(Boolean);
+var lower = s.toLowerCase();
+
+if (/[\u3040-\u30ff\u4e00-\u9faf]/.test(s)) {
+hints.push({ cat: "content", label: "内容", msg: "日本語が混ざっています。英語で書いてみよう。", sub: "分からない単語は「③ 表現バンク」で探せます。"});
+return hints;
+}
+// 記号：文頭
+var firstAlpha = s.match(/[A-Za-z]/);
+if (firstAlpha && firstAlpha[0] === firstAlpha[0].toLowerCase()) {
+hints.push({ cat: "spell", label: "記号・大文字", msg: "文の始まりを確認してみよう。", sub: "英語の文は、最初の文字を大文字で書きます。"});
+}
+// 記号：文末
+var isQ = /^(what|where|when|who|how|do|does|can|are|is|did)\b/i.test(s);
+if (!/[.!?]$/.test(s)) {
+hints.push({ cat: "spell", label: "記号・大文字", msg: isQ? "この文は質問の文です。文の終わりを確認しよう。": "文の終わりを確認してみよう。", sub: isQ? "質問の文の終わりは「?」です。": "文の終わりには「.」を付けます。"});
+}
+if (/\bi\b/.test(s)) {
+hints.push({ cat: "spell", label: "記号・大文字", msg: "「わたし」を表す言葉の書き方を確認しよう。", sub: "I（わたし）は、文のどこでも大文字で書きます。"});
+}
+if (/\benglish\b/.test(s)) {
+hints.push({ cat: "spell", label: "記号・大文字", msg: "「英語」という言葉の書き方を確認しよう。", sub: "English は大文字の E で始めます（教科や言葉の名前は大文字）。"});
+}
+// be動詞の一致
+if (/\bi (is|are)\b/i.test(s)) hints.push({ cat: "grammar", label: "文法", msg: "I のあとの be動詞の形を確認しよう。", sub: "I には am を使います。"});
+if (/\b(he|she|it) (am|are)\b/i.test(s)) hints.push({ cat: "grammar", label: "文法", msg: "he / she / it のあとの be動詞の形を確認しよう。", sub: "he / she / it には is を使います。"});
+if (/\b(you|we|they) (am|is)\b/i.test(s)) hints.push({ cat: "grammar", label: "文法", msg: "you / we / they のあとの be動詞の形を確認しよう。", sub: "you / we / they には are を使います。"});
+if (/\b(i|he|she|it) were\b/i.test(s) || /\b(you|we|they) was\b/i.test(s)) {
+hints.push({ cat: "grammar", label: "文法", msg: "過去の be動詞の形を確認しよう。", sub: "I / he / she / it には was、you / we / they には were を使います。"});
+}
+// 三単現の -s
+var thirdVerb = lower.match(/\b(he|she|it)\s+([a-z]+)\b/);
+if (thirdVerb && BASE_VERBS.indexOf(thirdVerb[2]) >= 0) {
+if (thirdVerb[2] === "have") {
+hints.push({ cat: "grammar", label: "文法", msg: "he / she のあとの have の形を確認しよう。", sub: "have は has に変わります。"});
+} else {
+hints.push({ cat: "grammar", label: "文法", msg: challenge? "主語が he / she のとき、動詞の形はどうなるんだったかな？": "he / she / it が主語のとき、動詞の形を確認しよう。", sub: "三単現では動詞に -s（または -es）を付けます。例：play → plays、watch → watches。"});
+}
+}
+if (/\b(he|she|it) don't\b/i.test(s)) {
+hints.push({ cat: "grammar", label: "文法", msg: "he / she の否定文の形を確認しよう。", sub: "he / she / it の否定は doesn't を使います。"});
+}
+// can
+if (/\bcan to\b/i.test(s)) hints.push({ cat: "grammar", label: "文法", msg: "can の後ろの形を確認しよう。", sub: "can の後ろは動詞の元の形で、to はいりません。"});
+if (/\bcans\b/i.test(s)) hints.push({ cat: "grammar", label: "文法", msg: "can の形を確認しよう。", sub: "can は主語が he / she でも形が変わりません（-s は付けない）。"});
+// 現在進行形
+var prog = lower.match(/\b(am|is|are)\s+([a-z]+)\b/);
+if (prog && BASE_VERBS.indexOf(prog[2]) >= 0 && ING_FORMS[prog[2]]) {
+hints.push({ cat: "grammar", label: "文法", msg: "「〜している」の文の形を確認しよう。", sub: "現在進行形は be動詞 + 動詞の -ing形です。" + (challenge? "": "（" + prog[2] + " → " + ING_FORMS[prog[2]] + "）")});
+}
+if (/\b(i|he|she|we|they|you)\s+([a-z]+ing)\b/i.test(s) &&!/\b(am|is|are|was|were)\b/i.test(s)) {
+hints.push({ cat: "grammar", label: "文法", msg: "-ing の前に、足りない言葉がないか確認しよう。", sub: "現在進行形には be動詞（am / is / are）が必要です。"});
+}
+// 過去形（テーマが過去、または時間の言葉があるとき）
+var hasPastMarker = /\b(yesterday|last|ago)\b/i.test(s);
+if (opts.past || hasPastMarker) {
+var pastMatch = lower.match(/\b(i|you|he|she|it|we|they)\s+([a-z]+)\b/);
+if (pastMatch && PAST_FORMS[pastMatch[2]] && PAST_FORMS[pastMatch[2]]!== pastMatch[2]) {
+hints.push({ cat: "grammar", label: "文法", msg: challenge? "過去の出来事を書いているのに、動詞は現在の形のままになっていないかな？": "過去の出来事なので、動詞の形を確認しよう。", sub: "辞書ヒント：" + pastMatch[2] + " の過去形は " + PAST_FORMS[pastMatch[2]] + " です。"});
+}
+}
+// 疑問文の語順
+if (/^(what|where|when|who|how)\s+(you|he|she|it|they|we)\s+[a-z]/i.test(s) &&!/\b(do|does|did|can|is|are|was|were)\b/i.test(s)) {
+hints.push({ cat: "grammar", label: "文法", msg: "質問の文の語順を確認しよう。", sub: "What などの後ろには do / does（過去なら did）が来て、そのあとに主語が続きます。"});
+}
+// a / an
+var aMatch = lower.match(/\ba\s+([a-z]+)\b/);
+if (aMatch && VOWEL_START.indexOf(aMatch[1]) >= 0) {
+hints.push({ cat: "grammar", label: "文法", msg: "a の後ろの言葉の最初の音を確認しよう。", sub: "母音の音で始まる言葉の前では、a は an になります。"});
+}
+// つづり
+Object.keys(SPELL).forEach(function (bad) {
+var re = new RegExp("\\b" + bad + "\\b", "i");
+if (re.test(lower)) {
+hints.push({ cat: "spell", label: "つづり", msg: challenge? "つづりがあいまいな単語が1つあります。どれでしょう？ 確かめてみよう。": "つづりを確認したい単語が1つあります。", sub: challenge? "ヒント：よく間違える単語リストに入っている言葉です。": "正しいつづりは " + SPELL[bad] + " です。直してみよう。"});
+}
+});
+// 内容：短すぎる文
+if (words.length > 0 && words.length <= 3) {
+hints.push({ cat: "content", label: "内容", msg: "文が少し短いようです。詳しく足してみよう。", sub: "「いつ」「どこで」「だれと」「気持ち」のどれか1つを足すと、伝わりやすくなります。"});
+}
+// 優先度：記号 → 文法 → つづり → 内容（cat の並びで安定ソート）
+var order = { spell: 0, grammar: 1, content: 3};
+hints.sort(function (a, b) { return (order[a.cat] === undefined? 2: order[a.cat]) - (order[b.cat] === undefined? 2: order[b.cat]);});
+return hints;
+}
+
+/* ---------- 状態 ---------- */
+var state = {
+theme: null,
+hintsGiven: 0,
+hintsFixed: 0,
+perfectSentences: 0,
+catCount: { grammar: 0, spell: 0, content: 0},
+catLabel: { grammar: "文法", spell: "つづり・記号", content: "内容"},
+need: "all",
+seenHints: {} // 文ごとに「提示済みヒントのキー」を記録し、解消を数える
+};
+
+function hintKey(h) { return h.cat + "|" + h.msg;}
+
+// ヒントを1つ提示する共通処理。targetEl に出す。戻り値：提示したか
+function presentHint(text, opts, boxEl, countEl, contextKey) {
+var all = checkSentence(text, opts);
+var filtered = state.need === "all"? all: all.filter(function (h) { return h.cat === state.need || (state.need === "spell" && h.cat === "spell");});
+if (state.need!== "all") {
+filtered = all.filter(function (h) {
+if (state.need === "grammar") return h.cat === "grammar";
+if (state.need === "spell") return h.cat === "spell";
+if (state.need === "content") return h.cat === "content";
+return true;
+});
+}
+// 解消チェック：前回提示したヒントが今は出なければ「直せた」
+var seen = state.seenHints[contextKey] || {};
+var nowKeys = {};
+all.forEach(function (h) { nowKeys[hintKey(h)] = true;});
+Object.keys(seen).forEach(function (k) {
+if (!nowKeys[k]) { state.hintsFixed++; delete seen[k];}
+});
+state.seenHints[contextKey] = seen;
+
+boxEl.classList.add("show");
+if (filtered.length === 0) {
+if (all.length === 0) {
+boxEl.className = "hint-box show ok";
+boxEl.innerHTML = "<p class=\"msg\">この文はOKです。よく書けました！</p><p class=\"sub\">次の文に進もう。</p>";
+state.perfectSentences++;
+} else {
+boxEl.className = "hint-box show ok";
+boxEl.innerHTML = "<p class=\"msg\">選んだ種類のヒントはもうありません。</p><p class=\"sub\">ほかの種類のヒントが " + all.length + " 件残っています。「ぜんぶ」に変えて確かめよう。</p>";
+}
+if (countEl) countEl.textContent = "";
+updateCounts();
+return false;
+}
+var h = filtered[0];
+if (!seen[hintKey(h)]) {
+seen[hintKey(h)] = true;
+state.hintsGiven++;
+state.catCount[h.cat] = (state.catCount[h.cat] || 0) + 1;
+}
+state.seenHints[contextKey] = seen;
+boxEl.className = "hint-box show one";
+boxEl.innerHTML = "<span class=\"cat\">" + esc(h.label) + "のヒント</span><p class=\"msg\">" + esc(h.msg) + "</p><p class=\"sub\">" + esc(h.sub) + "</p>";
+if (countEl) countEl.textContent = "直すところは あと " + (filtered.length - 1) + " 件あります。1つずつ直そう。";
+updateCounts();
+return true;
+}
+
+/* ---------- 画面部品 ---------- */
+var $ = function (id) { return document.getElementById(id);};
+var toastTimer = null;
+function toast(msg) {
+var t = $("toast"); t.textContent = msg; t.classList.add("show");
+clearTimeout(toastTimer);
+toastTimer = setTimeout(function () { t.classList.remove("show");}, 2400);
+}
+
+// タブ
+var tabBtns = document.querySelectorAll("nav.tabs button");
+function goTab(name) {
+tabBtns.forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-tab") === name? "true": "false");});
+document.querySelectorAll("section.panel").forEach(function (p) { p.classList.remove("active");});
+$("panel-" + name).classList.add("active");
+if (name === "reflect") renderReflect();
+window.scrollTo({ top: 0, behavior: "smooth"});
+}
+tabBtns.forEach(function (b) { b.addEventListener("click", function () { goTab(b.getAttribute("data-tab"));});});
+
+// レベル切替
+function setLevel(isChallenge) {
+challenge = isChallenge;
+document.body.classList.toggle("mode-challenge", isChallenge);
+$("lvSupport").setAttribute("aria-pressed", String(!isChallenge));
+$("lvChallenge").setAttribute("aria-pressed", String(isChallenge));
+$("levelDesc").textContent = isChallenge
+? "チャレンジ：文の型は隠れています（必要なときだけ見られます）。ヒントは答えではなく「なぜ？」の問いかけになります。"
+: "サポート：文の型（フレーム）と単語ヒントを見ながら書けます。チャレンジ：フレームは隠れ、ヒントは「なぜ？」と問いかける形になります。";
+}
+$("lvSupport").addEventListener("click", function () { setLevel(false);});
+$("lvChallenge").addEventListener("click", function () { setLevel(true);});
+
+// テーマ一覧
+var themeGrid = $("themeGrid");
+THEMES.forEach(function (t) {
+var btn = document.createElement("button");
+btn.type = "button"; btn.className = "theme-btn"; btn.setAttribute("aria-pressed", "false");
+btn.innerHTML = "<span class=\"t\">" + esc(t.title) + "</span><span class=\"g en\">" + esc(t.grammar) + "</span><span class=\"d\">" + esc(t.desc) + "</span>";
+btn.addEventListener("click", function () { selectTheme(t, btn);});
+themeGrid.appendChild(btn);
+});
+
+function selectTheme(t, btn) {
+state.theme = t;
+themeGrid.querySelectorAll(".theme-btn").forEach(function (b) { b.setAttribute("aria-pressed", "false");});
+btn.setAttribute("aria-pressed", "true");
+$("builderCard").classList.remove("hidden");
+$("builderTitle").textContent = t.title + "：" + "文を組み立てよう";
+var list = $("questionList");
+list.innerHTML = "";
+t.qs.forEach(function (q, i) {
+var div = document.createElement("div");
+div.className = "q-block";
+div.innerHTML =
+"<span class=\"q-num\">質問 " + (i + 1) + " / " + t.qs.length + "</span>" +
+"<p class=\"q-jp\">" + esc(q.jp) + "</p>" +
+"<p class=\"q-en en\">" + esc(q.en) + "</p>" +
+"<button type=\"button\" class=\"frame-toggle\" data-frame=\"" + i + "\">文の型を見る</button>" +
+"<div class=\"frame\" id=\"frame-" + i + "\"><span class=\"en\">" + esc(q.frame) + "</span><br>使える言葉：<span class=\"en\">" + esc(q.words) + "</span></div>" +
+"<textarea class=\"sent en\" id=\"sent-" + i + "\" placeholder=\"Write one sentence in English.\"></textarea>" +
+"<div class=\"btn-row\"><button type=\"button\" class=\"btn sub small\" data-check=\"" + i + "\">ヒントをもらう（1つだけ）</button></div>" +
+"<div class=\"hint-box\" id=\"hintbox-" + i + "\" role=\"status\"></div>" +
+"<p class=\"hint-count\" id=\"hintcount-" + i + "\"></p>";
+list.appendChild(div);
+});
+list.querySelectorAll(".frame-toggle").forEach(function (b) {
+b.addEventListener("click", function () {
+var f = $("frame-" + b.getAttribute("data-frame"));
+f.classList.toggle("show");
+});
+});
+list.querySelectorAll("[data-check]").forEach(function (b) {
+b.addEventListener("click", function () {
+var i = b.getAttribute("data-check");
+var text = $("sent-" + i).value;
+if (!text.trim()) { toast("まず1文書いてみよう"); return;}
+presentHint(text, { past: t.past}, $("hintbox-" + i), $("hintcount-" + i), "sent-" + t.id + "-" + i);
+});
+});
+$("buildMsg").textContent = "";
+$("builderCard").scrollIntoView({ behavior: "smooth", block: "start"});
+}
+
+// 下書きを作る
+$("makeDraftBtn").addEventListener("click", function () {
+if (!state.theme) return;
+var parts = [];
+state.theme.qs.forEach(function (q, i) {
+var v = $("sent-" + i).value.trim();
+if (v) parts.push(v);
+});
+if (parts.length === 0) { toast("まだ文が書かれていません"); return;}
+var draft = $("draftText");
+draft.value = (draft.value.trim()? draft.value.trim() + " ": "") + parts.join(" ");
+updateCounts();
+goTab("revise");
+toast("下書きができました。②で直そう");
+});
+
+// ほしい助け（ニーズ）選択
+document.querySelectorAll("[data-need]").forEach(function (b) {
+b.addEventListener("click", function () {
+document.querySelectorAll("[data-need]").forEach(function (x) { x.setAttribute("aria-pressed", "false");});
+b.setAttribute("aria-pressed", "true");
+state.need = b.getAttribute("data-need");
+});
+});
+
+// 下書きのヒント：文ごとに走査し、最初のヒントを1つ出す
+$("draftHintBtn").addEventListener("click", function () {
+var text = $("draftText").value;
+var sentences = text.match(/[^.!?]+[.!?]?/g) || [];
+var said = false;
+for (var i = 0; i < sentences.length; i++) {
+var s = sentences[i].trim();
+if (!s) continue;
+var all = checkSentence(s, { past: state.theme? state.theme.past: false});
+var filtered = state.need === "all"? all: all.filter(function (h) { return h.cat === state.need;});
+// 解消カウント
+var key = "draft-" + i + "-" + s;
+if (filtered.length > 0) {
+said = presentHint(s, { past: state.theme? state.theme.past: false}, $("draftHintBox"), null, key);
+if (said) {
+var box = $("draftHintBox");
+var note = document.createElement("p");
+note.className = "sub";
+note.textContent = "（" + (i + 1) + " 文目へのヒントです）";
+box.appendChild(note);
+}
+break;
+}
+}
+if (!said) {
+var box = $("draftHintBox");
+box.className = "hint-box show ok";
+box.innerHTML = "<p class=\"msg\">" + (sentences.length? "下書き全体がOKです。よく直せました！": "まず下書きを書いてみよう。") + "</p>";
+updateCounts();
+}
+});
+
+// カウント
+function updateCounts() {
+var text = $("draftText").value;
+var sentences = (text.match(/[.!?]+/g) || []).length;
+var words = text.trim()? text.trim().split(/\s+/).length: 0;
+$("cntSent").textContent = sentences;
+$("cntWord").textContent = words;
+$("cntFixed").textContent = state.hintsFixed;
+var solo = $("soloText").value.trim();
+$("soloWords").textContent = solo? solo.split(/\s+/).length: 0;
+}
+$("draftText").addEventListener("input", updateCounts);
+$("soloText").addEventListener("input", updateCounts);
+
+// 読み上げ
+$("speakBtn").addEventListener("click", function () {
+var text = $("draftText").value.trim();
+if (!text) { toast("下書きがまだありません"); return;}
+if (!("speechSynthesis" in window)) { toast("この端末では読み上げが使えません"); return;}
+window.speechSynthesis.cancel();
+var u = new SpeechSynthesisUtterance(text);
+u.lang = "en-US"; u.rate = 0.9;
+var voices = window.speechSynthesis.getVoices();
+for (var i = 0; i < voices.length; i++) { if (/^en[-_]/i.test(voices[i].lang)) { u.voice = voices[i]; break;}}
+window.speechSynthesis.speak(u);
+});
+
+// つなぎ言葉チップ
+var connWrap = $("connectorChips");
+CONNECTORS.forEach(function (c) {
+var b = document.createElement("button");
+b.type = "button"; b.className = "chip";
+b.innerHTML = "<span class=\"en\">" + esc(c.en) + "</span>（" + esc(c.jp) + "）";
+b.addEventListener("click", function () { insertConnector(c.en);});
+connWrap.appendChild(b);
+});
+function insertConnector(word) {
+var ta = $("draftText");
+var v = ta.value;
+var sentenceStart = /^(But|So)$/.test(word);
+if (!v.trim()) { ta.value = sentenceStart? "": word + " "; if (sentenceStart) { toast("文の途中に入れる言葉です。先に文を書こう"); return;} updateCounts(); return;}
+var trimmed = v.replace(/\s+$/, "");
+if (sentenceStart) {
+// 最後の文の途中に差し込む代わりに、文頭に置く形を避け、末尾の文に接続する
+ta.value = trimmed + " " + word.toLowerCase() + " ";
+toast("文と文の間に入れました。後ろに文を続けよう");
+} else {
+ta.value = trimmed + (trimmed.match(/[.!?]$/)? " ": " ") + word + " ";
+toast("「" + word + "」を入れました。文を続けよう");
+}
+updateCounts();
+ta.focus();
+}
+
+// 表現バンク
+var bankWrap = $("bankSections");
+BANK.forEach(function (sec) {
+var h = document.createElement("h3"); h.textContent = sec.title; bankWrap.appendChild(h);
+var chips = document.createElement("div"); chips.className = "chips";
+sec.items.forEach(function (item) {
+var b = document.createElement("button");
+b.type = "button"; b.className = "chip";
+b.innerHTML = "<span class=\"en\">" + esc(item.en) + "</span>（" + esc(item.jp) + "）";
+b.addEventListener("click", function () { showBankExample(item);});
+chips.appendChild(b);
+});
+bankWrap.appendChild(chips);
+});
+var currentBankItem = null;
+function showBankExample(item) {
+currentBankItem = item;
+var box = $("bankExample");
+box.classList.add("show");
+box.innerHTML = "<span class=\"en\">" + esc(item.ex) + "</span><br><span class=\"jp\">" + esc(item.exjp) + "</span>" +
+"<div class=\"btn-row\"><button type=\"button\" class=\"btn small\" id=\"bankAddBtn\">この例文を下書きに入れる</button></div>";
+$("bankAddBtn").addEventListener("click", function () {
+var ta = $("draftText");
+ta.value = (ta.value.trim()? ta.value.trim() + " ": "") + item.ex;
+updateCounts();
+goTab("revise");
+toast("下書きに入れました。自分の文に合わせて直そう");
+});
+}
+
+// 自己チェック
+var checkWrap = $("selfCheck");
+SELF_CHECKS.forEach(function (label) {
+var li = document.createElement("li");
+var b = document.createElement("button");
+b.type = "button"; b.setAttribute("aria-pressed", "false");
+b.innerHTML = "<span class=\"box\">✓</span><span>" + esc(label) + "</span>";
+b.addEventListener("click", function () {
+b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true"? "false": "true");
+});
+li.appendChild(b); checkWrap.appendChild(li);
+});
+
+// ヒントなしチャレンジのお題
+document.querySelectorAll("[data-topic]").forEach(function (b) {
+b.addEventListener("click", function () {
+document.querySelectorAll("[data-topic]").forEach(function (x) { x.setAttribute("aria-pressed", "false");});
+b.setAttribute("aria-pressed", "true");
+$("soloTopicEn").textContent = SOLO_TOPICS[Number(b.getAttribute("data-topic"))].en;
+});
+});
+
+// タイマー
+var timerSec = 180, timerId = null;
+function drawTimer() {
+var m = Math.floor(timerSec / 60), s = timerSec % 60;
+$("timerDisp").textContent = m + ":" + (s < 10? "0": "") + s;
+}
+$("timerBtn").addEventListener("click", function () {
+if (timerId) { clearInterval(timerId); timerId = null; $("timerBtn").textContent = "3分タイマー開始"; return;}
+if (timerSec <= 0) timerSec = 180;
+$("timerBtn").textContent = "ストップ";
+timerId = setInterval(function () {
+timerSec--; drawTimer();
+if (timerSec <= 0) {
+clearInterval(timerId); timerId = null;
+$("timerBtn").textContent = "3分タイマー開始";
+toast("時間です。書けた文を声に出して読んでみよう");
+}
+}, 1000);
+});
+$("timerReset").addEventListener("click", function () {
+if (timerId) { clearInterval(timerId); timerId = null;}
+timerSec = 180; drawTimer(); $("timerBtn").textContent = "3分タイマー開始";
+});
+drawTimer();
+
+// ふりかえり
+function renderReflect() {
+$("stHints").textContent = state.hintsGiven;
+$("stFixed").textContent = state.hintsFixed;
+$("stPerfect").textContent = state.perfectSentences;
+$("stWords").textContent = $("draftText").value.trim()? $("draftText").value.trim().split(/\s+/).length: 0;
+var cats = [["grammar", "文法"], ["spell", "つづり・記号"], ["content", "内容"]];
+var max = 0;
+cats.forEach(function (c) { max = Math.max(max, state.catCount[c[0]] || 0);});
+var wrap = $("catBars");
+if (max === 0) {
+wrap.innerHTML = "<p class=\"note\">まだヒントをもらっていません。②でヒントをもらうと、ここに集計が出ます。</p>";
+$("nextOne").textContent = "ヒントをもらうと、あなたのクセに合わせて1つ提案します。";
+return;
+}
+wrap.innerHTML = "";
+var top = cats[0];
+cats.forEach(function (c) {
+var n = state.catCount[c[0]] || 0;
+if (n > (state.catCount[top[0]] || 0)) top = c;
+var row = document.createElement("div");
+row.className = "bar-row";
+row.innerHTML = "<span>" + c[1] + "</span><div class=\"bar-track\"><div class=\"bar-fill\" style=\"width:" + (max? Math.round(n / max * 100): 0) + "%\"></div></div><span>" + n + "</span>";
+wrap.appendChild(row);
+});
+var nextMap = {
+grammar: "次に書くときは、文を書いたらまず「主語と動詞の形」を確かめよう（be動詞・三単現の -s・過去形）。",
+spell: "次に書くときは、書き終わったら「文の始まりと終わり」と、よく間違える単語のつづりを確かめよう。",
+content: "次に書くときは、1文に「いつ・どこで・だれと・気持ち」のどれか1つを足してから次に進もう。"
+};
+$("nextOne").textContent = "「" + top[1] + "」のヒントが一番多かったです。" + nextMap[top[0]];
+}
+
+// まとめテキスト
+function buildSummary() {
+var checks = [];
+checkWrap.querySelectorAll("button").forEach(function (b, i) {
+checks.push((b.getAttribute("aria-pressed") === "true"? "✓": "・") + " " + SELF_CHECKS[i]);
+});
+var lines = [
+"",
+"テーマ：" + (state.theme? state.theme.title + "（" + state.theme.grammar + "）": "（未選択）"),
+"",
+"■ 下書き",
+$("draftText").value.trim() || "（なし）",
+"",
+"■ ヒントなしチャレンジ",
+$("soloText").value.trim() || "（なし）",
+"",
+"■ 記録",
+"もらったヒント：" + state.hintsGiven + " 件／自分で直せたヒント：" + state.hintsFixed + " 件",
+"よく出たヒント：文法 " + (state.catCount.grammar || 0) + " 件、つづり・記号 " + (state.catCount.spell || 0) + " 件、内容 " + (state.catCount.content || 0) + " 件",
+"次に直すこと：" + $("nextOne").textContent,
+"",
+"■ 自己チェック",
+checks.join("\n"),
+"",
+"■ 今日分かったこと",
+$("reflectNote").value.trim() || "（未記入）"
+];
+return lines.join("\n");
+}
+$("copyBtn").addEventListener("click", function () {
+var text = buildSummary();
+function done() { toast("まとめをコピーしました");}
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done();});
+} else { fallbackCopy(text); done();}
+});
+function fallbackCopy(text) {
+var ta = document.createElement("textarea");
+ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+document.body.appendChild(ta); ta.select();
+try { document.execCommand("copy");} catch (e) {}
+document.body.removeChild(ta);
+}
+$("dlBtn").addEventListener("click", function () {
+var blob = new Blob([buildSummary()], { type: "text/plain;charset=utf-8"});
+var url = URL.createObjectURL(blob);
+var a = document.createElement("a");
+a.href = url; a.download = "writing-reflection.txt";
+document.body.appendChild(a); a.click();
+document.body.removeChild(a);
+setTimeout(function () { URL.revokeObjectURL(url);}, 1000);
+toast("テキストをダウンロードしました");
+});
+
+updateCounts();
+})();
+</script>
+</body>
+</html>

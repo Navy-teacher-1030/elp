@@ -1,0 +1,2162 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Hero AI Chat & Feedback | Unit 0〜6 500Q&Aマトリックス対話アプリ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"M PLUS Rounded 1c"', '"Nunito"', 'sans-serif'],
+            en: ['"Nunito"', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              500: '#0284c7',
+              600: '#0369a1',
+              700: '#075985',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'M PLUS Rounded 1c', 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 100%);
+      min-height: 100vh;
+    }
+    .chat-bubble-ai {
+      background: #ffffff;
+      border: 2px solid #bae6fd;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      border-radius: 1.25rem 1.25rem 1.25rem 0.25rem;
+    }
+    .chat-bubble-user {
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      color: white;
+      box-shadow: 0 4px 6px -1px rgba(2, 132, 199, 0.2);
+      border-radius: 1.25rem 1.25rem 0.25rem 1.25rem;
+    }
+    .sheet-scroll::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .sheet-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.08); opacity: 0.4; }
+      100% { transform: scale(0.95); opacity: 0.8; }
+    }
+    .recording-pulse {
+      animation: pulse-ring 1.5s infinite;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased p-2 md:p-4 flex flex-col items-center justify-start min-h-screen">
+
+  <!-- Header -->
+  <header class="w-full max-w-5xl bg-white/95 backdrop-blur-md rounded-2xl shadow-sm border border-sky-100 p-3.5 mb-3 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center space-x-3">
+      <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-sky-600 to-indigo-700 flex items-center justify-center text-white text-xl shadow-md">
+        <i class="fa-solid fa-graduation-cap"></i>
+      </div>
+      <div>
+        <div class="flex items-center space-x-2 flex-wrap gap-y-1">
+          <span class="bg-sky-100 text-sky-700 text-xs px-2 py-0.5 rounded-full font-bold">中学1年 Unit 0〜6</span>
+          <span class="bg-emerald-100 text-emerald-700 text-xs px-2 py-0.5 rounded-full font-bold">My Hero 500Q&Aマトリックス</span>
+          <span id="modeBadge" class="bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] px-2 py-0.2 rounded-full font-bold flex items-center gap-1">
+            <i class="fa-solid fa-shield-halved text-indigo-500"></i>
+            <span id="modeBadgeText">学校端末・フィルタ対応モード (500対話エンジン)</span>
+          </span>
+        </div>
+        <h1 class="text-lg md:text-xl font-bold text-slate-800">あこがれの人を紹介しよう！ALT Michael先生と英語チャット</h1>
+      </div>
+    </div>
+    
+    <div class="flex items-center space-x-2 text-xs flex-wrap">
+      <!-- Practice Session Selector -->
+      <div class="flex items-center bg-amber-50 border border-amber-300 rounded-lg px-2 py-1">
+        <i class="fa-solid fa-shuffle text-amber-600 mr-1.5"></i>
+        <label for="roundSelect" class="font-bold text-amber-900 mr-1 text-[11px]">練習回数:</label>
+        <select id="roundSelect" onchange="changePracticeRound(this.value)" class="bg-transparent font-bold text-amber-900 outline-none text-xs cursor-pointer">
+          <option value="1">第1回 (ランダム質問)</option>
+          <option value="2">第2回 (質問変化)</option>
+          <option value="3">第3回 (質問変化)</option>
+          <option value="4">第4回 (質問変化)</option>
+          <option value="5">第5回 (質問変化)</option>
+          <option value="6">第6回 (マスター周回)</option>
+        </select>
+      </div>
+
+      <!-- Voice Toggle -->
+      <button id="toggleAudioBtn" onclick="toggleAutoSpeak()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 px-3 py-1.5 rounded-lg border border-emerald-300 font-bold transition flex items-center gap-1.5 shadow-xs">
+        <i id="audioIcon" class="fa-solid fa-volume-high text-emerald-600"></i>
+        <span id="audioText">自動音声: ON (英語のみ・ゆっくり男性声)</span>
+      </button>
+
+      <!-- 100/500 Q&A Guide Button -->
+      <button onclick="openWhGuideModal()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-3 py-1.5 rounded-lg border border-indigo-200 font-bold transition flex items-center gap-1">
+        <i class="fa-solid fa-book-open text-indigo-500"></i>
+        <span>500例文 Q&Aガイド</span>
+      </button>
+
+      <!-- Japanese Hint Toggle -->
+      <button id="toggleJpBtn" onclick="toggleJapaneseHints()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg border border-slate-300 font-semibold transition flex items-center gap-1.5">
+        <i class="fa-solid fa-language text-sky-600"></i>
+        <span id="toggleJpText">日本語訳: ON</span>
+      </button>
+
+    </div>
+  </header>
+
+  <main class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1">
+    
+    <!-- Left Column: Chat area -->
+    <section class="lg:col-span-7 flex flex-col bg-white rounded-2xl shadow-sm border border-sky-100 overflow-hidden min-h-[580px] h-[78vh]">
+      
+      <!-- ALT Status Bar -->
+      <div class="bg-gradient-to-r from-sky-50 to-indigo-50 border-b border-sky-100 px-4 py-2.5 flex items-center justify-between">
+        <div class="flex items-center space-x-2.5">
+          <div class="relative">
+            <div class="w-9 h-9 rounded-full bg-slate-700 flex items-center justify-center text-white font-bold border-2 border-white shadow-sm">
+              <i class="fa-solid fa-user-tie"></i>
+            </div>
+            <span class="w-3 h-3 bg-emerald-500 rounded-full border-2 border-white absolute bottom-0 right-0"></span>
+          </div>
+          <div>
+            <p class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+              Michael (マイケル先生 / ALT)
+              <span id="categoryBadge" class="text-[10px] bg-sky-200/80 text-sky-900 font-semibold px-1.5 py-0.5 rounded">Unit 0〜6 男性の声</span>
+            </p>
+            <p class="text-xs text-slate-500">あなたのヒーローについて【1問ずつ】深掘り質問してくれます！</p>
+          </div>
+        </div>
+
+        <div class="flex items-center space-x-2">
+          <span id="turnCounter" class="bg-white text-slate-600 text-xs px-2.5 py-1 rounded-full border border-slate-200 font-medium shadow-2xs">
+            やり取り: <strong id="turnCount" class="text-sky-600 font-bold">0</strong> / 12 回
+          </span>
+          <button id="endChatBtn" onclick="finishAndGenerateFeedback()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-1.5 rounded-lg shadow-sm font-bold transition flex items-center gap-1">
+            <i class="fa-solid fa-clipboard-check"></i>
+            <span>終了＆解説へ</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Chat Log Scroll Area -->
+      <div id="chatContainer" class="flex-1 p-3.5 md:p-4 overflow-y-auto space-y-3.5 bg-slate-50/40">
+      </div>
+
+      <!-- Typing Indicator -->
+      <div id="typingIndicator" class="hidden px-4 py-1.5 bg-slate-50 border-t border-slate-100 text-xs text-slate-500 flex items-center gap-2">
+        <div class="flex space-x-1">
+          <span class="w-2 h-2 bg-sky-400 rounded-full animate-bounce" style="animation-delay: 0s"></span>
+          <span class="w-2 h-2 bg-sky-400 rounded-full animate-bounce" style="animation-delay: 0.15s"></span>
+          <span class="w-2 h-2 bg-sky-400 rounded-full animate-bounce" style="animation-delay: 0.3s"></span>
+        </div>
+        <span>Michael is typing...（マイケル先生が次の質問を考えています）</span>
+      </div>
+
+      <!-- Input and Support Controls -->
+      <div class="p-3 bg-white border-t border-slate-200">
+        <!-- Quick Starter suggestions -->
+        <div class="mb-2 flex items-center gap-1.5 overflow-x-auto pb-1 sheet-scroll text-xs">
+          <span class="text-slate-400 font-bold whitespace-nowrap text-[11px]"><i class="fa-regular fa-comment-dots"></i> 書き出し:</span>
+          <button onclick="insertTemplate('My hero is ')" class="bg-sky-50 hover:bg-sky-100 text-sky-700 px-2 py-1 rounded-md border border-sky-200 whitespace-nowrap transition">
+            My hero is...
+          </button>
+          <button onclick="insertTemplate('He is from ')" class="bg-sky-50 hover:bg-sky-100 text-sky-700 px-2 py-1 rounded-md border border-sky-200 whitespace-nowrap transition">
+            He is from...
+          </button>
+          <button onclick="insertTemplate('She is from ')" class="bg-sky-50 hover:bg-sky-100 text-sky-700 px-2 py-1 rounded-md border border-sky-200 whitespace-nowrap transition">
+            She is from...
+          </button>
+          <button onclick="insertTemplate('Because he is ')" class="bg-sky-50 hover:bg-sky-100 text-sky-700 px-2 py-1 rounded-md border border-sky-200 whitespace-nowrap transition">
+            Because he is...
+          </button>
+          <button onclick="insertTemplate('Because she is ')" class="bg-sky-50 hover:bg-sky-100 text-sky-700 px-2 py-1 rounded-md border border-sky-200 whitespace-nowrap transition">
+            Because she is...
+          </button>
+          <button onclick="openLatestAnswerHint()" class="bg-amber-50 hover:bg-amber-100 text-amber-800 px-2 py-1 rounded-md border border-amber-300 font-bold whitespace-nowrap transition flex items-center gap-1">
+            <i class="fa-solid fa-lightbulb text-amber-500"></i>
+            <span>最新の質問のヒント</span>
+          </button>
+        </div>
+
+        <!-- Voice Input Guidance Banner -->
+        <div id="recordingBanner" class="hidden mb-2 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs flex flex-col gap-1 animate-in fade-in duration-200">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <span class="relative flex h-2.5 w-2.5">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span>
+              </span>
+              <span class="font-bold text-red-700">マイク聞き取り中：</span>
+              <span class="text-amber-800">言葉に詰まっても待っています！ゆっくり話してね</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="clearSpeechInput()" class="bg-white hover:bg-slate-100 text-slate-600 px-2 py-0.5 rounded text-[11px] border border-amber-200 font-semibold transition">
+                やり直す
+              </button>
+              <button type="button" onclick="stopSpeechRecognition()" class="bg-amber-200/80 hover:bg-amber-300 text-amber-900 px-2 py-0.5 rounded text-[11px] font-bold transition">
+                話し終わり
+              </button>
+            </div>
+          </div>
+          <div class="text-[11px] text-slate-500 italic bg-white/70 px-2 py-1 rounded border border-amber-200/60 flex items-center gap-1 overflow-x-auto">
+            <span class="text-[10px] font-bold text-amber-800 whitespace-nowrap">聞き取り文字:</span>
+            <span id="speechLivePreview" class="text-slate-700 font-en">話した英語がここに表示されます...</span>
+          </div>
+        </div>
+
+        <form id="chatForm" onsubmit="handleUserSubmit(event)" class="flex items-center gap-2">
+          <button type="button" id="micBtn" onclick="toggleSpeechRecognition()" title="音声入力（話して入力・ゆっくり話せます）" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition border border-slate-300 relative shrink-0">
+            <i id="micIcon" class="fa-solid fa-microphone text-base"></i>
+            <span id="micRing" class="hidden absolute inset-0 rounded-xl bg-red-400 recording-pulse -z-10"></span>
+          </button>
+
+          <div class="relative flex-1 flex items-center">
+            <input 
+              type="text" 
+              id="userInput" 
+              placeholder="英語でメッセージを入力、またはマイクで話してね..." 
+              autocomplete="off"
+              class="w-full bg-slate-50 focus:bg-white border border-slate-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 rounded-xl pl-3.5 pr-8 py-2.5 text-sm transition outline-none"
+            />
+            <button type="button" id="clearInputBtn" onclick="clearUserInput()" class="hidden absolute right-2.5 text-slate-400 hover:text-slate-600 p-1 text-xs" title="入力を消去">
+              <i class="fa-solid fa-circle-xmark"></i>
+            </button>
+          </div>
+
+          <button type="submit" id="sendBtn" class="bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white px-4 py-2.5 rounded-xl font-bold text-sm shadow-sm transition flex items-center gap-1.5 disabled:opacity-50 shrink-0">
+            <span>送信</span>
+            <i class="fa-solid fa-paper-plane text-xs"></i>
+          </button>
+        </form>
+      </div>
+
+    </section>
+
+    <!-- Right Column: Reaction & Support Sheet -->
+    <aside class="lg:col-span-5 flex flex-col gap-3 h-[78vh] overflow-y-auto sheet-scroll">
+      
+      <!-- Card 1: R8 リアクションお助けシート -->
+      <div class="bg-white rounded-2xl shadow-sm border border-amber-200 p-3.5 flex-1 flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-sm font-bold text-amber-900 flex items-center gap-1.5">
+            <i class="fa-solid fa-comments text-amber-500"></i>
+            <span>リアクションお助けシート (R8)</span>
+          </h2>
+          <span class="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold">タップで入力</span>
+        </div>
+        <p class="text-[11px] text-slate-500 mb-2">相手の話を聞いたときのリアクションや、ALTへの質問に使おう！</p>
+
+        <!-- Category Tabs -->
+        <div class="flex border-b border-slate-200 mb-2.5 text-xs gap-1">
+          <button id="tabBtn1" onclick="switchReactionTab(1)" class="pb-1.5 px-2 font-bold text-amber-800 border-b-2 border-amber-500 transition">
+            ① あいづち・褒める
+          </button>
+          <button id="tabBtn2" onclick="switchReactionTab(2)" class="pb-1.5 px-2 font-medium text-slate-500 hover:text-slate-700 border-b-2 border-transparent transition">
+            ② 聞き返す・確認
+          </button>
+          <button id="tabBtn3" onclick="switchReactionTab(3)" class="pb-1.5 px-2 font-medium text-slate-500 hover:text-slate-700 border-b-2 border-transparent transition">
+            ③ 質問を返す
+          </button>
+          <button id="tabBtn4" onclick="switchReactionTab(4)" class="pb-1.5 px-2 font-medium text-slate-500 hover:text-slate-700 border-b-2 border-transparent transition">
+            ④ 気持ち・感想
+          </button>
+        </div>
+
+        <!-- Tab 1: あいづち・褒め言葉 -->
+        <div id="reactionTab1" class="grid grid-cols-2 gap-1.5 text-xs">
+          <button onclick="insertTemplate('Great!')" class="text-left bg-amber-50/70 hover:bg-amber-100 border border-amber-200 p-2 rounded-xl transition">
+            <div class="font-bold text-amber-900 font-en">Great!</div>
+            <div class="text-[10px] text-slate-500">いいね！/ すごい！</div>
+          </button>
+          <button onclick="insertTemplate('Cool!')" class="text-left bg-amber-50/70 hover:bg-amber-100 border border-amber-200 p-2 rounded-xl transition">
+            <div class="font-bold text-amber-900 font-en">Cool!</div>
+            <div class="text-[10px] text-slate-500">かっこいいね！</div>
+          </button>
+          <button onclick="insertTemplate('Nice!')" class="text-left bg-amber-50/70 hover:bg-amber-100 border border-amber-200 p-2 rounded-xl transition">
+            <div class="font-bold text-amber-900 font-en">Nice!</div>
+            <div class="text-[10px] text-slate-500">すてきだね！</div>
+          </button>
+          <button onclick="insertTemplate('Wonderful!')" class="text-left bg-amber-50/70 hover:bg-amber-100 border border-amber-200 p-2 rounded-xl transition">
+            <div class="font-bold text-amber-900 font-en">Wonderful!</div>
+            <div class="text-[10px] text-slate-500">素晴らしい！</div>
+          </button>
+          <button onclick="insertTemplate('Sounds interesting!')" class="text-left bg-amber-50/70 hover:bg-amber-100 border border-amber-200 p-2 rounded-xl transition">
+            <div class="font-bold text-amber-900 font-en">Sounds interesting!</div>
+            <div class="text-[10px] text-slate-500">面白そうだね！</div>
+          </button>
+          <button onclick="insertTemplate('I see.')" class="text-left bg-amber-50/70 hover:bg-amber-100 border border-amber-200 p-2 rounded-xl transition">
+            <div class="font-bold text-amber-900 font-en">I see.</div>
+            <div class="text-[10px] text-slate-500">なるほど、そうなんだ</div>
+          </button>
+          <button onclick="insertTemplate('Wow, that\'s nice!')" class="text-left bg-amber-50/70 hover:bg-amber-100 border border-amber-200 p-2 rounded-xl transition">
+            <div class="font-bold text-amber-900 font-en">Wow, that's nice!</div>
+            <div class="text-[10px] text-slate-500">わあ、いいですね！</div>
+          </button>
+          <button onclick="insertTemplate('Really?')" class="text-left bg-amber-50/70 hover:bg-amber-100 border border-amber-200 p-2 rounded-xl transition">
+            <div class="font-bold text-amber-900 font-en">Really?</div>
+            <div class="text-[10px] text-slate-500">本当ですか？</div>
+          </button>
+        </div>
+
+        <!-- Tab 2: 聞き返し・確認 -->
+        <div id="reactionTab2" class="hidden grid grid-cols-2 gap-1.5 text-xs">
+          <button onclick="insertTemplate('Pardon me?')" class="text-left bg-sky-50/70 hover:bg-sky-100 border border-sky-200 p-2 rounded-xl transition">
+            <div class="font-bold text-sky-900 font-en">Pardon me?</div>
+            <div class="text-[10px] text-slate-500">もう一度言って？</div>
+          </button>
+          <button onclick="insertTemplate('One more time, please.')" class="text-left bg-sky-50/70 hover:bg-sky-100 border border-sky-200 p-2 rounded-xl transition">
+            <div class="font-bold text-sky-900 font-en">One more time, please.</div>
+            <div class="text-[10px] text-slate-500">もう一度お願いします</div>
+          </button>
+          <button onclick="insertTemplate('Excuse me?')" class="text-left bg-sky-50/70 hover:bg-sky-100 border border-sky-200 p-2 rounded-xl transition">
+            <div class="font-bold text-sky-900 font-en">Excuse me?</div>
+            <div class="text-[10px] text-slate-500">すみません（聞き返し）</div>
+          </button>
+          <button onclick="insertTemplate('What do you mean?')" class="text-left bg-sky-50/70 hover:bg-sky-100 border border-sky-200 p-2 rounded-xl transition">
+            <div class="font-bold text-sky-900 font-en">What do you mean?</div>
+            <div class="text-[10px] text-slate-500">どういう意味ですか？</div>
+          </button>
+        </div>
+
+        <!-- Tab 3: 質問を返す -->
+        <div id="reactionTab3" class="hidden grid grid-cols-1 gap-1.5 text-xs">
+          <button onclick="insertTemplate('Michael, do you know him?')" class="text-left bg-indigo-50/70 hover:bg-indigo-100 border border-indigo-200 p-2 rounded-xl transition">
+            <div class="font-bold text-indigo-900 font-en">Michael, do you know him?</div>
+            <div class="text-[10px] text-slate-500">マイケル先生、彼を知っていますか？</div>
+          </button>
+          <button onclick="insertTemplate('Michael, do you know her?')" class="text-left bg-indigo-50/70 hover:bg-indigo-100 border border-indigo-200 p-2 rounded-xl transition">
+            <div class="font-bold text-indigo-900 font-en">Michael, do you know her?</div>
+            <div class="text-[10px] text-slate-500">マイケル先生、彼女を知っていますか？</div>
+          </button>
+          <button onclick="insertTemplate('Michael, who is your hero?')" class="text-left bg-indigo-50/70 hover:bg-indigo-100 border border-indigo-200 p-2 rounded-xl transition">
+            <div class="font-bold text-indigo-900 font-en">Michael, who is your hero?</div>
+            <div class="text-[10px] text-slate-500">マイケル先生、あこがれの人はだれですか？</div>
+          </button>
+          <button onclick="insertTemplate('How about you?')" class="text-left bg-indigo-50/70 hover:bg-indigo-100 border border-indigo-200 p-2 rounded-xl transition">
+            <div class="font-bold text-indigo-900 font-en">How about you?</div>
+            <div class="text-[10px] text-slate-500">あなたはどうですか？</div>
+          </button>
+          <button onclick="insertTemplate('Which song do you like, A or B?')" class="text-left bg-indigo-50/70 hover:bg-indigo-100 border border-indigo-200 p-2 rounded-xl transition">
+            <div class="font-bold text-indigo-900 font-en">Which song do you like, A or B?</div>
+            <div class="text-[10px] text-slate-500">AとB、どちらの曲が好きですか？</div>
+          </button>
+        </div>
+
+        <!-- Tab 4: 気持ち・感想を伝える -->
+        <div id="reactionTab4" class="hidden grid grid-cols-1 gap-1.5 text-xs">
+          <button onclick="insertTemplate('I want to see him someday.')" class="text-left bg-emerald-50/70 hover:bg-emerald-100 border border-emerald-200 p-2 rounded-xl transition">
+            <div class="font-bold text-emerald-900 font-en">I want to see him someday.</div>
+            <div class="text-[10px] text-slate-500">いつか彼に会いたいです。</div>
+          </button>
+          <button onclick="insertTemplate('I want to see her someday.')" class="text-left bg-emerald-50/70 hover:bg-emerald-100 border border-emerald-200 p-2 rounded-xl transition">
+            <div class="font-bold text-emerald-900 font-en">I want to see her someday.</div>
+            <div class="text-[10px] text-slate-500">いつか彼女に会いたいです。</div>
+          </button>
+          <button onclick="insertTemplate('I want to become like him.')" class="text-left bg-emerald-50/70 hover:bg-emerald-100 border border-emerald-200 p-2 rounded-xl transition">
+            <div class="font-bold text-emerald-900 font-en">I want to become like him.</div>
+            <div class="text-[10px] text-slate-500">彼のようになりたいです。</div>
+          </button>
+          <button onclick="insertTemplate('His songs always cheer me up.')" class="text-left bg-emerald-50/70 hover:bg-emerald-100 border border-emerald-200 p-2 rounded-xl transition">
+            <div class="font-bold text-emerald-900 font-en">His songs always cheer me up.</div>
+            <div class="text-[10px] text-slate-500">彼の歌はいつも元気をくれます。</div>
+          </button>
+          <button onclick="insertTemplate('I respect him.')" class="text-left bg-emerald-50/70 hover:bg-emerald-100 border border-emerald-200 p-2 rounded-xl transition">
+            <div class="font-bold text-emerald-900 font-en">I respect him.</div>
+            <div class="text-[10px] text-slate-500">彼を尊敬しています。</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Card 2: 文法おさらいメモ -->
+      <div class="bg-white rounded-2xl shadow-sm border border-sky-100 p-3.5">
+        <h2 class="text-sm font-bold text-sky-900 flex items-center gap-1.5 mb-1.5">
+          <i class="fa-solid fa-spell-check text-sky-500"></i>
+          <span>Unit 0〜6 使える表現のポイント</span>
+        </h2>
+        
+        <div class="space-y-1.5 text-xs">
+          <div class="p-2 bg-sky-50/70 rounded-xl border border-sky-100">
+            <span class="font-bold text-sky-800">★ 人称代名詞の目的格 (〜を/に)</span>
+            <p class="text-slate-600 mt-0.5 text-[11px]">
+              「彼がすき」= I like <span class="text-indigo-600 font-bold underline">him</span>. / 
+              「彼女がすき」= I like <span class="text-pink-600 font-bold underline">her</span>.
+            </p>
+          </div>
+
+          <div class="p-2 bg-emerald-50/70 rounded-xl border border-emerald-100">
+            <span class="font-bold text-emerald-800">★ 三人称単数現在の「-s」</span>
+            <p class="text-slate-600 mt-0.5 text-[11px]">
+              He <span class="font-bold text-emerald-700">plays</span> basketball. / 
+              She <span class="font-bold text-emerald-700">sings</span> very well.
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- Feedback Report Modal -->
+  <div id="feedbackModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 md:p-6">
+    <div class="bg-white rounded-3xl shadow-2xl border border-sky-100 max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in duration-200">
+      
+      <div class="bg-gradient-to-r from-sky-700 to-indigo-800 text-white p-4 md:px-6 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-award text-amber-300"></i>
+          </div>
+          <div>
+            <h2 class="text-lg md:text-xl font-bold">やり取りの振り返り＆アドバイス</h2>
+            <p class="text-xs text-sky-100">次の発表（第8時）や文章作成（第9・10時）に生かそう！</p>
+          </div>
+        </div>
+        <button onclick="closeFeedbackModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div id="feedbackContent" class="p-4 md:p-6 overflow-y-auto space-y-4 sheet-scroll text-sm">
+        <div class="flex items-center justify-center py-12 space-x-3 text-sky-600">
+          <i class="fa-solid fa-circle-notch fa-spin text-2xl"></i>
+          <span class="font-bold">Michael先生があなたのやり取りを分析して解説を作成中...</span>
+        </div>
+      </div>
+
+      <div class="p-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <button onclick="copyFeedbackDraft()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs px-3.5 py-2 rounded-xl font-bold shadow-sm transition flex items-center gap-1.5">
+          <i class="fa-solid fa-copy"></i>
+          <span>紹介文モデルをコピー (ロイロノート提出用)</span>
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="closeFeedbackModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs px-3.5 py-2 rounded-xl font-bold transition">
+            チャットに戻る
+          </button>
+          <button onclick="restartChatSession()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs px-3.5 py-2 rounded-xl font-bold transition flex items-center gap-1">
+            <i class="fa-solid fa-rotate-left"></i>
+            <span>もう一度練習する</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Answer Hint Modal -->
+  <div id="answerHintModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 shadow-2xl border border-amber-200 flex flex-col space-y-3.5 animate-in fade-in zoom-in duration-150">
+      
+      <div class="flex items-center justify-between border-b border-amber-100 pb-3">
+        <div class="flex items-center space-x-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-400 to-orange-500 flex items-center justify-center text-white text-base shadow-sm">
+            <i class="fa-solid fa-lightbulb"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-800 text-sm md:text-base">答え方のヒント＆テンプレート</h3>
+            <p class="text-[11px] text-amber-800">質問の形に合わせて英語で答えてみよう！</p>
+          </div>
+        </div>
+        <button onclick="closeAnswerHintModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="bg-amber-50/70 p-3 rounded-xl border border-amber-200">
+        <span class="text-[10px] bg-amber-200/80 text-amber-900 font-bold px-1.5 py-0.5 rounded">マイケル先生の質問:</span>
+        <p id="hintTargetQuestionEn" class="text-sm font-bold text-slate-800 mt-1 font-en"></p>
+        <p id="hintTargetQuestionJp" class="text-xs text-slate-500 mt-0.5"></p>
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex items-center gap-1.5">
+          <span id="hintBadgeType" class="text-xs font-bold px-2 py-0.5 rounded bg-sky-100 text-sky-800">質問タイプ</span>
+          <span class="text-xs text-slate-500">この型で答えるのがオススメです：</span>
+        </div>
+
+        <div id="hintTemplatesContainer" class="space-y-2 max-h-60 overflow-y-auto sheet-scroll pr-1">
+        </div>
+      </div>
+
+      <div class="pt-2 border-t border-slate-100 flex items-center justify-end">
+        <button onclick="closeAnswerHintModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs px-4 py-1.5 rounded-xl font-bold transition">
+          閉じる
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 500 Q&A Matrix Guide Modal -->
+  <div id="whGuideModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 shadow-2xl border border-indigo-100 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-indigo-100 pb-3 mb-3">
+        <div class="flex items-center space-x-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-base shadow-sm">
+            <i class="fa-solid fa-spell-check"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-800 text-sm md:text-base">NEW HORIZON 1 500例文 Q&Aマトリックスガイド</h3>
+            <p class="text-[11px] text-indigo-600">Unit 0〜Unit 6＆Stage 2 の100コア対話ペア（5属性展開）を完全網羅！</p>
+          </div>
+        </div>
+        <button onclick="closeWhGuideModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-2.5 overflow-y-auto sheet-scroll pr-1 text-xs text-slate-700 flex-1">
+        <div class="p-2.5 bg-blue-50 rounded-xl border border-blue-200">
+          <div class="flex items-center justify-between font-bold text-blue-900 mb-1">
+            <span>■ 1. 人物の特定・基本の好み（Unit 0〜1: be動詞・一般動詞）</span>
+            <span class="text-[10px] bg-blue-200 text-blue-800 px-1.5 py-0.2 rounded">Q1〜Q20</span>
+          </div>
+          <p class="text-slate-600 font-en">Q: Who is your hero? / Do you know him? / Are you a fan of this band? / Do you often watch his games? / Do you read this comic?</p>
+          <p class="text-blue-800 font-semibold mt-0.5">A: My hero is Kawamura Yuki. / Yes, I do. He is in Class 1-3. / Yes, I love Haikyu!!.</p>
+        </div>
+
+        <div class="p-2.5 bg-emerald-50 rounded-xl border border-emerald-200">
+          <div class="flex items-center justify-between font-bold text-emerald-900 mb-1">
+            <span>■ 2. 出身・能力・得意なこと（Unit 2: can / 助動詞 / be good at）</span>
+            <span class="text-[10px] bg-emerald-200 text-emerald-800 px-1.5 py-0.2 rounded">Q21〜Q40</span>
+          </div>
+          <p class="text-slate-600 font-en">Q: Can he play basketball well? / Where is he from? / Can she speak English? / Can he jump high? / Can he write the words and music?</p>
+          <p class="text-emerald-800 font-semibold mt-0.5">A: Yes, he can. He is a good player. / He is from Yamaguchi. / Yes, he jumps very high.</p>
+        </div>
+
+        <div class="p-2.5 bg-amber-50 rounded-xl border border-amber-200">
+          <div class="flex items-center justify-between font-bold text-amber-900 mb-1">
+            <span>■ 3. 詳細情報・理由（Unit 3: 疑問詞 / because）</span>
+            <span class="text-[10px] bg-amber-200 text-amber-800 px-1.5 py-0.2 rounded">Q41〜Q60</span>
+          </div>
+          <p class="text-slate-600 font-en">Q: Why do you like him? / When is his birthday? / When do you listen to "Que Sera Sera"? / Why do you respect him?</p>
+          <p class="text-amber-800 font-semibold mt-0.5">A: Because he is strong and brave. / It's on May 2nd. / Because he is a hard worker.</p>
+        </div>
+
+        <div class="p-2.5 bg-purple-50 rounded-xl border border-purple-200">
+          <div class="flex items-center justify-between font-bold text-purple-900 mb-1">
+            <span>■ 4. 日常生活・習慣（Unit 4〜5: 三人称単数現在形 -s / ライフスタイル）</span>
+            <span class="text-[10px] bg-purple-200 text-purple-800 px-1.5 py-0.2 rounded">Q61〜Q80</span>
+          </div>
+          <p class="text-slate-600 font-en">Q: Does he play in the NBA? / What does he do on weekends? / Does he practice every day? / What can we see in the video?</p>
+          <p class="text-purple-800 font-semibold mt-0.5">A: Yes, he plays in the NBA. / He swims and surfs with friends. / You can see his great dribbles.</p>
+        </div>
+
+        <div class="p-2.5 bg-teal-50 rounded-xl border border-teal-200">
+          <div class="flex items-center justify-between font-bold text-teal-900 mb-1">
+            <span>■ 5. 目的格・所有格・二者択一・魅力（Unit 6 & Stage 2: him/her/whose/which）</span>
+            <span class="text-[10px] bg-teal-200 text-teal-800 px-1.5 py-0.2 rounded">Q81〜Q100</span>
+          </div>
+          <p class="text-slate-600 font-en">Q: Which do you like, this song or that song? / Do you want to see her someday? / Do their songs cheer you up? / Does he dribble very fast?</p>
+          <p class="text-teal-800 font-semibold mt-0.5">A: I like this one. Listen to it. / Yes, they always cheer me up. / Yes, he is also a good defender.</p>
+        </div>
+      </div>
+
+      <button onclick="closeWhGuideModal()" class="w-full mt-3 bg-indigo-600 text-white font-bold py-2 rounded-xl text-xs shadow-sm">
+        閉じる
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 bg-slate-800 text-white text-xs px-3.5 py-2 rounded-xl shadow-lg transform translate-y-16 opacity-0 transition duration-300 pointer-events-none flex items-center gap-2">
+    <i class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toastMsg">コピーしました</span>
+  </div>
+
+  <script>
+    // 6 Practice Session Themes
+    const ROUND_THEMES = {
+      1: {
+        name: "第1回: ランダム質問",
+        welcomeEn: "Hello! I'm Michael. Let's practice introducing your hero!\nWho is your hero?",
+        welcomeJp: "こんにちは！マイケル・ヘンリーです。あこがれの人を紹介する練習をしましょう！\nあなたのあこがれの人はだれですか？"
+      },
+      2: {
+        name: "第2回: 質問変化",
+        welcomeEn: "Welcome back! Let's introduce your hero again with different questions!\nWho is your hero?",
+        welcomeJp: "おかえりなさい！もう一度あこがれの人を紹介してみましょう。質問も少し変わりますよ！\nあなたのあこがれの人はだれですか？"
+      },
+      3: {
+        name: "第3回: 質問変化",
+        welcomeEn: "Great to see you again! Round 3!\nTell me about your hero from a fresh angle!\nWho is your hero?",
+        welcomeJp: "また会えましたね！第3回です！\n違う角度からあこがれの人について教えてね！\nあなたのあこがれの人はだれですか？"
+      },
+      4: {
+        name: "第4回: 質問変化",
+        welcomeEn: "Round 4! You are doing great!\nLet's keep challenging yourself with new questions!\nWho is your hero?",
+        welcomeJp: "第4回！とても順調ですね！\n新しい質問にどんどん即興で答えてみましょう！\nあなたのあこがれの人はだれですか？"
+      },
+      5: {
+        name: "第5回: 質問変化",
+        welcomeEn: "Welcome to Round 5!\nYou know your hero so well! Who is your hero today?",
+        welcomeJp: "第5回へようこそ！\nすっかり自分のヒーローについて語れるようになりましたね！あなたのあこがれの人はだれですか？"
+      },
+      6: {
+        name: "第6回: マスター周回",
+        welcomeEn: "Awesome! The final Round 6! Show me your best English introduction!\nWho is your hero?",
+        welcomeJp: "素晴らしい！いよいよ第6回です！最高の英語の紹介を聞かせてくださいね！\nあなたのあこがれの人はだれですか？"
+      }
+    };
+
+    // State management
+    const state = {
+      showJapaneseHints: true,
+      autoSpeak: true,
+      turnCount: 0,
+      maxTurns: 12,
+      practiceRound: 1,
+      isTyping: false,
+      isRecording: false,
+      recognition: null,
+      messages: [],
+      currentGeneratedDraft: "",
+      silenceTimer: null,
+      shouldKeepListening: false,
+      detectedGender: null,
+      askedTopics: [],
+      pastRoundsTopics: [],
+      lastAskedTopicId: null,
+      heroProfile: {
+        name: "",
+        category: "general", // 'athlete' | 'singer_idol' | 'anime' | 'friend_family' | 'youtuber' | 'celebrity' | 'general'
+        sport: "",
+        job: "",
+        origin: "",
+        practiceTime: "",
+        reason: "",
+        food: "",
+        birthday: "",
+        age: "",
+        ability: "",
+        song: "",
+        color: "",
+        subject: "",
+        animeTitle: "",
+        characteristics: []
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initSessionGreeting();
+      setupSpeechRecognition();
+      updateModeBadge();
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = () => {
+          window.speechSynthesis.getVoices();
+        };
+      }
+
+      const input = document.getElementById('userInput');
+      if (input) {
+        input.addEventListener('input', () => {
+          toggleClearBtn(input.value.length > 0);
+        });
+      }
+
+      const playInitialAudioOnce = () => {
+        if (state.autoSpeak) {
+          const firstMsg = state.messages[0]?.text || "Hello! I'm Michael. Who is your hero?";
+          speakText(firstMsg);
+        }
+        document.removeEventListener('click', playInitialAudioOnce);
+      };
+      document.addEventListener('click', playInitialAudioOnce, { once: true });
+    });
+
+    function initSessionGreeting() {
+      const theme = ROUND_THEMES[state.practiceRound] || ROUND_THEMES[1];
+      state.messages = [{
+        role: 'model',
+        text: `${theme.welcomeEn}\n[${theme.welcomeJp}]`,
+        jp: theme.welcomeJp
+      }];
+      renderChat();
+    }
+
+    function changePracticeRound(roundNum) {
+      state.practiceRound = parseInt(roundNum, 10);
+      restartChatSession(false);
+      showToast(`${ROUND_THEMES[state.practiceRound].name} に切り替えました`);
+    }
+
+    function updateModeBadge() {
+      const badgeText = document.getElementById('modeBadgeText');
+      if (!badgeText) return;
+      badgeText.innerText = "学校端末・500Q&A対話エンジン稼働中";
+    }
+
+    function toggleJapaneseHints() {
+      state.showJapaneseHints = !state.showJapaneseHints;
+      document.getElementById('toggleJpText').innerText = state.showJapaneseHints ? "日本語訳: ON" : "日本語訳: OFF";
+      const hints = document.querySelectorAll('.jp-hint');
+      hints.forEach(el => {
+        if (state.showJapaneseHints) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+    }
+
+    function toggleAutoSpeak() {
+      state.autoSpeak = !state.autoSpeak;
+      const icon = document.getElementById('audioIcon');
+      const text = document.getElementById('audioText');
+      if (state.autoSpeak) {
+        icon.className = "fa-solid fa-volume-high text-emerald-600";
+        text.innerText = "自動音声: ON (英語のみ・ゆっくり男性声)";
+        showToast("Michael先生の英語返答を自動で読み上げます（英語のみ・ゆっくり男性声）");
+      } else {
+        icon.className = "fa-solid fa-volume-xmark text-slate-400";
+        text.innerText = "自動音声: OFF";
+        showToast("自動読み上げをOFFにしました");
+      }
+    }
+
+    function switchReactionTab(tabIndex) {
+      for (let i = 1; i <= 4; i++) {
+        const tab = document.getElementById(`reactionTab${i}`);
+        const btn = document.getElementById(`tabBtn${i}`);
+        if (i === tabIndex) {
+          tab.classList.remove('hidden');
+          btn.className = "pb-1.5 px-2 font-bold text-amber-800 border-b-2 border-amber-500 transition";
+        } else {
+          tab.classList.add('hidden');
+          btn.className = "pb-1.5 px-2 font-medium text-slate-500 hover:text-slate-700 border-b-2 border-transparent transition";
+        }
+      }
+    }
+
+    function toggleClearBtn(visible) {
+      const btn = document.getElementById('clearInputBtn');
+      if (btn) {
+        if (visible) btn.classList.remove('hidden');
+        else btn.classList.add('hidden');
+      }
+    }
+
+    function clearUserInput() {
+      const input = document.getElementById('userInput');
+      if (input) {
+        input.value = '';
+        input.focus();
+      }
+      toggleClearBtn(false);
+    }
+
+    function clearSpeechInput() {
+      const input = document.getElementById('userInput');
+      const preview = document.getElementById('speechLivePreview');
+      if (input) input.value = '';
+      if (preview) {
+        preview.innerText = '話した英語がここに表示されます...';
+        preview.classList.add('text-slate-500');
+        preview.classList.remove('text-amber-900', 'font-medium');
+      }
+      toggleClearBtn(false);
+      resetSilenceTimer();
+      showToast("入力をクリアしました。もう一度話してください");
+    }
+
+    async function speakText(text) {
+      if (!text) return;
+
+      const lines = text.split('\n');
+      const englishOnlyLines = lines.filter(line => {
+        return !/[\u3000-\u303F\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF\uFF00-\uFFEF]/.test(line);
+      });
+
+      let cleanEnglish = englishOnlyLines.join(' ');
+
+      cleanEnglish = cleanEnglish
+        .replace(/\[[\s\S]*?\]/g, '')
+        .replace(/（[\s\S]*?）/g, '')
+        .replace(/\([\s\S]*?\)/g, '')
+        .replace(/【[\s\S]*?】/g, '');
+
+      cleanEnglish = cleanEnglish
+        .replace(/[^a-zA-Z0-9\s.,?!'"’\-]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      if (!cleanEnglish || cleanEnglish.length < 2) return;
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(cleanEnglish);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.72;
+        utterance.pitch = 0.85;
+
+        const voices = window.speechSynthesis.getVoices();
+        const maleVoice = voices.find(v => 
+          (v.lang.startsWith('en') || v.lang.startsWith('en-US')) && 
+          (v.name.includes('Male') || v.name.includes('David') || v.name.includes('Alex') || v.name.includes('George') || v.name.includes('Guy') || v.name.includes('Natural'))
+        );
+        if (maleVoice) {
+          utterance.voice = maleVoice;
+        }
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+    function setupSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        const micBtn = document.getElementById('micBtn');
+        if (micBtn) {
+          micBtn.title = "このブラウザは音声入力に対応していません（Chrome等推奨）";
+          micBtn.classList.add('opacity-50');
+        }
+        return;
+      }
+
+      state.recognition = new SpeechRecognition();
+      state.recognition.lang = 'en-US';
+      state.recognition.continuous = true;
+      state.recognition.interimResults = true;
+      state.recognition.maxAlternatives = 1;
+
+      state.recognition.onstart = () => {
+        state.isRecording = true;
+        const ring = document.getElementById('micRing');
+        const icon = document.getElementById('micIcon');
+        const banner = document.getElementById('recordingBanner');
+        const input = document.getElementById('userInput');
+
+        if (ring) ring.classList.remove('hidden');
+        if (icon) {
+          icon.classList.remove('text-slate-600');
+          icon.classList.add('text-red-500');
+        }
+        if (banner) banner.classList.remove('hidden');
+        if (input) {
+          input.classList.add('ring-2', 'ring-amber-300', 'bg-amber-50/20');
+        }
+
+        showToast("マイクON: 考えながらゆっくり話して大丈夫です！");
+        resetSilenceTimer();
+      };
+
+      state.recognition.onresult = (event) => {
+        resetSilenceTimer();
+        let finalTranscript = '';
+        let interimTranscript = '';
+
+        for (let i = 0; i < event.results.length; ++i) {
+          const item = event.results[i];
+          if (item.isFinal) {
+            finalTranscript += item[0].transcript + ' ';
+          } else {
+            interimTranscript += item[0].transcript;
+          }
+        }
+
+        const cleanFinal = finalTranscript.trim();
+        const cleanInterim = interimTranscript.trim();
+        const activeText = (cleanFinal + (cleanFinal && cleanInterim ? ' ' : '') + cleanInterim).trim();
+
+        const preview = document.getElementById('speechLivePreview');
+        if (preview && activeText) {
+          preview.innerText = activeText;
+          preview.classList.remove('text-slate-500');
+          preview.classList.add('text-amber-950', 'font-medium');
+        }
+
+        const input = document.getElementById('userInput');
+        if (input && activeText) {
+          input.value = activeText;
+          toggleClearBtn(true);
+        }
+      };
+
+      state.recognition.onerror = (event) => {
+        if (event.error === 'no-speech') return;
+        console.warn("Speech recognition error:", event.error);
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          showToast("アドレスバーの鍵マークからマイクを許可してください");
+          stopSpeechRecognition();
+        }
+      };
+
+      state.recognition.onend = () => {
+        if (state.shouldKeepListening) {
+          try {
+            state.recognition.start();
+            return;
+          } catch (e) {}
+        }
+        cleanupSpeechUI();
+      };
+    }
+
+    function resetSilenceTimer() {
+      if (state.silenceTimer) {
+        clearTimeout(state.silenceTimer);
+      }
+      state.silenceTimer = setTimeout(() => {
+        if (state.isRecording) {
+          showToast("マイク入力を完了しました");
+          stopSpeechRecognition();
+        }
+      }, 8500);
+    }
+
+    function toggleSpeechRecognition() {
+      if (!state.recognition) {
+        showToast("マイク機能はChrome等の対応ブラウザでご利用いただけます");
+        return;
+      }
+
+      if (state.isRecording) {
+        stopSpeechRecognition();
+      } else {
+        const preview = document.getElementById('speechLivePreview');
+        if (preview) {
+          preview.innerText = "聴き取り中...（英語を話してください）";
+          preview.classList.add('text-slate-500');
+          preview.classList.remove('text-amber-950', 'font-medium');
+        }
+
+        state.shouldKeepListening = true;
+        try {
+          state.recognition.start();
+        } catch (e) {
+          try { state.recognition.stop(); } catch(ignore) {}
+          setTimeout(() => {
+            if (state.shouldKeepListening) {
+              try { state.recognition.start(); } catch(err) {}
+            }
+          }, 150);
+        }
+      }
+    }
+
+    function stopSpeechRecognition() {
+      state.shouldKeepListening = false;
+      if (state.silenceTimer) {
+        clearTimeout(state.silenceTimer);
+        state.silenceTimer = null;
+      }
+      if (state.recognition && state.isRecording) {
+        try {
+          state.recognition.stop();
+        } catch(e) {}
+      }
+      cleanupSpeechUI();
+    }
+
+    function cleanupSpeechUI() {
+      state.isRecording = false;
+      state.shouldKeepListening = false;
+      if (state.silenceTimer) {
+        clearTimeout(state.silenceTimer);
+        state.silenceTimer = null;
+      }
+      const ring = document.getElementById('micRing');
+      const icon = document.getElementById('micIcon');
+      const banner = document.getElementById('recordingBanner');
+      const input = document.getElementById('userInput');
+
+      if (ring) ring.classList.add('hidden');
+      if (icon) {
+        icon.classList.remove('text-red-500');
+        icon.classList.add('text-slate-600');
+      }
+      if (banner) banner.classList.add('hidden');
+      if (input) {
+        input.classList.remove('ring-2', 'ring-amber-300', 'bg-amber-50/20');
+        toggleClearBtn(input.value.length > 0);
+      }
+    }
+
+    function insertTemplate(text) {
+      const input = document.getElementById('userInput');
+      input.value = input.value ? input.value + " " + text : text;
+      toggleClearBtn(true);
+      input.focus();
+    }
+
+    function detectAndLockGender(text) {
+      if (state.detectedGender) return state.detectedGender;
+      const lower = text.toLowerCase();
+      if (lower.match(/\b(she|her|hers|mother|mom|sister|woman|girl|anna|riko|diane|ryoko)\b/)) {
+        state.detectedGender = 'female';
+        return 'female';
+      }
+      if (lower.match(/\b(he|him|his|father|dad|brother|man|boy|jun|eddy|edward|david|fumiya|kawamura|ohtani|tom|kojiro|hikakin)\b/)) {
+        state.detectedGender = 'male';
+        return 'male';
+      }
+      return 'male';
+    }
+
+    function getOrDetectHeroGender() {
+      if (state.detectedGender) return state.detectedGender;
+      for (const m of state.messages) {
+        if (m.role === 'user') {
+          detectAndLockGender(m.text);
+          if (state.detectedGender) return state.detectedGender;
+        }
+      }
+      return 'male';
+    }
+
+    function extractFactsFromUserText(userText) {
+      const lower = userText.toLowerCase();
+
+      // Friends & Family (Q8, Q20, Q28, Q38, Q65)
+      if (lower.match(/\b(friend|brother|sister|father|mother|dad|mom|ken|classmate|cousin|family)\b/)) {
+        state.heroProfile.category = "friend_family";
+        state.heroProfile.job = "family_or_friend";
+      }
+
+      // YouTubers & Influencers (Q19, Q70, Q80)
+      if (lower.match(/\b(youtuber|youtube|video|channel|hikakin|streamer|minecraft)\b/)) {
+        state.heroProfile.category = "youtuber";
+        state.heroProfile.job = "youtuber";
+      }
+
+      // Anime & Manga (Q10 Haikyu!!, Q27, Q41 comic, Q42 Kojiro)
+      if (lower.match(/\b(anime|manga|comic|character|hinata|haikyu|sword|magic|luffy|goku|tanjiro|kojiro)\b/)) {
+        state.heroProfile.category = "anime";
+        state.heroProfile.job = "character";
+        if (lower.includes("haikyu")) state.heroProfile.animeTitle = "Haikyu!!";
+      }
+
+      // Sports & Athletes (Q1, Q7, Q21, Q24, Q32, Q62, Q92)
+      const sportMatch = lower.match(/\b(basketball|soccer|baseball|tennis|rugby|volleyball|swimming|table tennis|badminton|netball)\b/);
+      if (sportMatch) {
+        state.heroProfile.sport = sportMatch[1];
+        if (state.heroProfile.category !== "anime" && state.heroProfile.category !== "friend_family") {
+          state.heroProfile.category = "athlete";
+        }
+        state.askedTopics.push('sportOrJob');
+      }
+      if (lower.match(/\b(player|athlete|ohtani|kawamura|nba|dodgers|starter|defender)\b/)) {
+        if (state.heroProfile.category !== "anime") {
+          state.heroProfile.category = "athlete";
+        }
+        state.heroProfile.job = "player";
+      }
+
+      // Singers & Artists (Q2, Q5, Q23, Q39, Q48, Q63, Q71, Q85)
+      if (lower.match(/\b(singer|idol|mrs\.?\s*green\s*apple|song|music|dance|dancer|concert|band|cd|performance|que sera sera)\b/)) {
+        state.heroProfile.category = "singer_idol";
+        state.heroProfile.job = "singer";
+      }
+
+      // Celebrities, Leaders, Teachers, Volunteers (Q13 Diane, Q17, Q40 Kenya, Q77)
+      if (lower.match(/\b(actor|doctor|helen keller|leader|writer|creator|scientist|volunteer|rakugo|teacher)\b/)) {
+        state.heroProfile.category = "celebrity";
+        const job = lower.match(/\b(actor|doctor|leader|writer|teacher)\b/);
+        if (job) state.heroProfile.job = job[1];
+      }
+
+      // Origin / Location (Q22, Q25 Yamaguchi, Q61 Honolulu, Hawaii, Q74 New Zealand, Q77 Kenya)
+      const fromMatch = userText.match(/(?:from|live in|lives in)\s+([A-Za-z\s]+?)(?:\.|\,|\n|and|$)/i);
+      if (fromMatch && fromMatch[1]) {
+        state.heroProfile.origin = fromMatch[1].trim();
+        state.askedTopics.push('origin');
+      } else {
+        const place = lower.match(/\b(yamaguchi|japan|canada|america|u\.?s\.?|u\.?k\.?|hawaii|honolulu|tokyo|fukuoka|ehime|osaka|kenya|new zealand)\b/);
+        if (place) {
+          state.heroProfile.origin = place[1].toUpperCase();
+          state.askedTopics.push('origin');
+        }
+      }
+
+      // Practice / Habit Time (Q45, Q48, Q64, Q76)
+      const timeMatch = lower.match(/\b(every day|every night|after school|on weekends|on sundays|at six|after dinner|in the morning|rainy days)\b/);
+      if (timeMatch) {
+        state.heroProfile.practiceTime = timeMatch[1];
+        state.askedTopics.push('practiceTime');
+      }
+
+      // Reason / Traits (Q43, Q44, Q49, Q53, Q59)
+      if (lower.includes("because") || lower.includes("hard worker") || lower.includes("kind") || lower.includes("cool") || lower.includes("strong") || lower.includes("brave") || lower.includes("never gives up")) {
+        state.heroProfile.reason = userText;
+        state.askedTopics.push('reason');
+      }
+
+      // Food / Dish (Q14, Q28 gyoza, Q54 loco moco, Q66)
+      const foodMatch = lower.match(/\b(ramen|gyoza|sushi|pizza|curry|meat|fruit|matcha|sweets|loco moco|beef)\b/);
+      if (foodMatch) {
+        state.heroProfile.food = foodMatch[1];
+        state.askedTopics.push('food');
+      }
+
+      // Birthday (Q46 May 2nd)
+      const bdayMatch = lower.match(/\b(on\s+(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+\d+(?:st|nd|rd|th)?|in\s+(?:january|february|march|april|may|june|july|august|september|october|november|december))\b/);
+      if (bdayMatch) {
+        state.heroProfile.birthday = bdayMatch[1];
+        state.askedTopics.push('birthday');
+      }
+
+      const badge = document.getElementById('categoryBadge');
+      if (badge && state.heroProfile.category !== "general") {
+        const catMap = {
+          'friend_family': '友人・家族編 (Q&A 1〜100)',
+          'athlete': 'スポーツ選手編 (Q&A 1〜100)',
+          'singer_idol': '歌手・アーティスト編 (Q&A 1〜100)',
+          'youtuber': 'YouTuber編 (Q&A 1〜100)',
+          'anime': 'アニメ・漫画編 (Q&A 1〜100)',
+          'celebrity': '有名人・偉人編 (Q&A 1〜100)'
+        };
+        badge.innerText = catMap[state.heroProfile.category] || "500Q&A対応";
+      }
+    }
+
+    async function handleUserSubmit(event) {
+      event.preventDefault();
+      if (state.isRecording) {
+        stopSpeechRecognition();
+      }
+
+      if (state.turnCount >= state.maxTurns) {
+        showToast("やり取りが上限の12回に達しました。「終了＆解説へ」を押して振り返りましょう！");
+        return;
+      }
+
+      const input = document.getElementById('userInput');
+      const text = input.value.trim();
+      if (!text || state.isTyping) return;
+
+      detectAndLockGender(text);
+
+      if (state.lastAskedTopicId) {
+        if (!state.askedTopics.includes(state.lastAskedTopicId)) {
+          state.askedTopics.push(state.lastAskedTopicId);
+        }
+      }
+
+      state.messages.push({ role: 'user', text: text });
+      state.turnCount++;
+      document.getElementById('turnCount').innerText = state.turnCount;
+      input.value = '';
+      toggleClearBtn(false);
+      renderChat();
+
+      if (state.turnCount >= state.maxTurns) {
+        showToast("12回目の質問に回答しました！「終了＆解説へ」でまとめを確認しよう！");
+      }
+
+      await fetchAIResponse();
+    }
+
+    function renderChat() {
+      const container = document.getElementById('chatContainer');
+      container.innerHTML = '';
+
+      state.messages.forEach((msg, idx) => {
+        const isUser = msg.role === 'user';
+        const wrapper = document.createElement('div');
+        wrapper.className = `flex w-full ${isUser ? 'justify-end' : 'justify-start'} items-end space-x-2`;
+
+        if (!isUser) {
+          const avatar = document.createElement('div');
+          avatar.className = "w-8 h-8 rounded-full bg-slate-700 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-sm mb-1";
+          avatar.innerHTML = '<i class="fa-solid fa-user-tie"></i>';
+          wrapper.appendChild(avatar);
+        }
+
+        const bubble = document.createElement('div');
+        bubble.className = `max-w-[84%] p-3.5 ${isUser ? 'chat-bubble-user' : 'chat-bubble-ai'}`;
+
+        let mainEnglish = msg.text;
+        let jpText = msg.jp || "";
+
+        const jpMatch = mainEnglish.match(/\[([\s\S]*?)\]/);
+        if (jpMatch) {
+          if (!jpText) jpText = jpMatch[1].trim();
+          mainEnglish = mainEnglish.replace(/\[[\s\S]*?\]/g, '').trim();
+        }
+
+        let innerHTML = `<p class="text-sm font-medium leading-relaxed whitespace-pre-line font-en">${escapeHTML(mainEnglish)}</p>`;
+
+        if (jpText) {
+          innerHTML += `
+            <div class="jp-hint ${state.showJapaneseHints ? '' : 'hidden'} mt-2 pt-1.5 border-t ${isUser ? 'border-sky-400/40 text-sky-100' : 'border-slate-200 text-slate-500'} text-xs leading-relaxed">
+              <span class="inline-block bg-slate-200/60 px-1 rounded text-[10px] mr-1 text-slate-700 font-bold">訳</span>${escapeHTML(jpText)}
+            </div>
+          `;
+        }
+
+        if (!isUser) {
+          innerHTML += `
+            <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-1 text-xs">
+              <button onclick="openAnswerHintForMessage(${idx})" class="bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold py-1 px-2.5 rounded-lg border border-amber-200 flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-lightbulb text-amber-500"></i>
+                <span class="text-[11px]">答え方のヒント</span>
+              </button>
+              <button onclick="speakText('${escapeForAttr(mainEnglish)}')" title="発音を聴く（男性声・ゆっくり）" class="text-sky-600 hover:bg-sky-50 flex items-center gap-1 font-semibold py-1 px-2.5 rounded-lg transition">
+                <i class="fa-solid fa-volume-high"></i>
+                <span class="text-[11px]">聴く</span>
+              </button>
+            </div>
+          `;
+        }
+
+        bubble.innerHTML = innerHTML;
+        wrapper.appendChild(bubble);
+        container.appendChild(wrapper);
+      });
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>'"]/g, 
+        tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+      );
+    }
+
+    function escapeForAttr(str) {
+      return str.replace(/'/g, "\\'").replace(/\n/g, ' ');
+    }
+
+    async function fetchAIResponse() {
+      state.isTyping = true;
+      document.getElementById('typingIndicator').classList.remove('hidden');
+      document.getElementById('sendBtn').disabled = true;
+
+      const userText = state.messages[state.messages.length - 1].text;
+
+      await new Promise(r => setTimeout(r, 600));
+      const intelligentReply = generateContextAwareALTReply(userText, state.turnCount);
+      state.messages.push(intelligentReply);
+      renderChat();
+      if (state.autoSpeak) {
+        speakText(intelligentReply.text);
+      }
+
+      finishResponse();
+    }
+
+    function finishResponse() {
+      state.isTyping = false;
+      document.getElementById('typingIndicator').classList.add('hidden');
+      document.getElementById('sendBtn').disabled = false;
+      const input = document.getElementById('userInput');
+      if (input) input.focus();
+    }
+
+    function generateContextAwareALTReply(userText, turn) {
+      const lower = userText.toLowerCase().trim();
+      const gender = getOrDetectHeroGender();
+      const isFemale = gender === 'female';
+      const pronounSub = isFemale ? "she" : "he";
+      const pronounCap = isFemale ? "She" : "He";
+      const pronounObj = isFemale ? "her" : "him";
+      const pronounPoss = isFemale ? "her" : "his";
+
+      const isNegative = /^(no|no[\s,\.!\?]|i don't|he doesn't|she doesn't|he can't|she can't|not really|nope)\b/i.test(lower) || 
+                         lower === "no" || lower === "no." || lower === "no, i don't." || lower === "no, i don't";
+      const isUncertain = /\b(i don't know|i do not know|not sure|no idea|don't know)\b/i.test(lower);
+
+      // Unit 6 Interjection & Reaction chaining (Strict Single Reaction)
+      const positiveReactions = [
+        { en: "Sounds interesting!", jp: "面白そうですね！" },
+        { en: "That's nice!", jp: "いいですね！" },
+        { en: "Cool!", jp: "かっこいいね！" },
+        { en: "Wonderful!", jp: "素晴らしい！" },
+        { en: "Great!", jp: "すごいですね！" }
+      ];
+
+      function getRandomReaction() {
+        return positiveReactions[Math.floor(Math.random() * positiveReactions.length)];
+      }
+
+      // Single non-repeating reaction generator (prevents duplicate comments like "Cool! Cool!")
+      function getReactionPrefix(defaultEn = "", defaultJp = "") {
+        if (isUncertain) {
+          return { en: "That's okay! No problem at all.", jp: "知らなくても全然大丈夫ですよ！" };
+        }
+        if (isNegative) {
+          return { en: "I see! That's all right.", jp: "そうなんですね！大丈夫ですよ。" };
+        }
+
+        const genericPhrases = [
+          "cool!", "cool", "that's nice!", "that's nice", "nice!", "nice",
+          "wonderful!", "wonderful", "that's wonderful!", "that's wonderful",
+          "great!", "great", "sounds interesting!", "sounds interesting", "i see."
+        ];
+
+        const cleanEn = (defaultEn || "").trim();
+        const cleanJp = (defaultJp || "").trim();
+        const isGeneric = genericPhrases.includes(cleanEn.toLowerCase());
+
+        if (isGeneric || !cleanEn) {
+          return getRandomReaction();
+        }
+
+        const r = getRandomReaction();
+        return {
+          en: `${r.en} ${cleanEn}`,
+          jp: `${r.jp} ${cleanJp}`
+        };
+      }
+
+      // 1. Interactive Student-initiated Questions (Q18, Q81, etc.)
+      if (lower.includes("do you know him") || lower.includes("do you know her")) {
+        state.lastAskedTopicId = 'origin';
+        return {
+          role: 'model',
+          text: `Yes, I do! I know ${pronounObj} very well. ${pronounCap} is fantastic.\nWhere is ${pronounSub} from?\n[はい、知っています！とても素晴らしいですね。${isFemale ? '彼女' : '彼'}はどこの出身ですか？]`,
+          jp: `はい、知っています！とても素晴らしいですね。${isFemale ? '彼女' : '彼'}はどこの出身ですか？`
+        };
+      }
+      if (lower.includes("who is your hero")) {
+        state.lastAskedTopicId = 'reason';
+        return {
+          role: 'model',
+          text: `My hero is my father! He is very kind and a hard worker.\nWhy do you like ${pronounObj}?\n[私のあこがれの人は父です！とても優しくて努力家なんですよ。なぜ${isFemale ? '彼女' : '彼'}が好きなんですか？]`,
+          jp: `私のあこがれの人は父です！とても優しくて努力家なんですよ。なぜ${isFemale ? '彼女' : '彼'}が好きなんですか？`
+        };
+      }
+      if (lower.includes("which song do you like") || (lower.includes("which") && lower.includes("or"))) {
+        state.lastAskedTopicId = 'musicListen';
+        return {
+          role: 'model',
+          text: `I like this one. Listen to it!\nWhen do you listen to ${pronounPoss} songs?\n[私はこちらが好きです。聴いてみて！普段いつ${isFemale ? '彼女' : '彼'}の曲を聴きますか？]`,
+          jp: `私はこちらが好きです。聴いてみて！普段いつ${isFemale ? '彼女' : '彼'}の曲を聴きますか？`
+        };
+      }
+
+      extractFactsFromUserText(userText);
+
+      // Turn 1 Hero identification
+      if (turn === 1) {
+        let detectedName = state.heroProfile.name || userText
+          .replace(/^(my hero is|my favorite character is|he is|she is|this is)\s*/i, '')
+          .replace(/[\.\!]/g, '')
+          .trim();
+        if (detectedName.length > 0 && !isNegative && !isUncertain) {
+          state.heroProfile.name = detectedName;
+          state.askedTopics.push('name');
+          state.lastAskedTopicId = 'origin';
+          return {
+            role: 'model',
+            text: `Oh, ${detectedName}! That's nice!\nWhere is ${pronounSub} from?\n[おお、${detectedName}ですね！すてきですね！\n${isFemale ? '彼女' : '彼'}はどこの出身ですか？]`,
+            jp: `おお、${detectedName}ですね！すてきですね！\n${isFemale ? '彼女' : '彼'}はどこの出身ですか？`
+          };
+        }
+      }
+
+      const cat = state.heroProfile.category || "general";
+      const candidateTopics = [];
+
+      // Category 1: スポーツ選手 (Athletes - Q1, Q6, Q21, Q24, Q32, Q62, Q76, Q92)
+      if (cat === "athlete") {
+        if (!state.askedTopics.includes('athPlayNBA') && !state.heroProfile.origin?.includes('HONOLULU')) {
+          candidateTopics.push({
+            id: 'athPlayNBA',
+            reaction: getReactionPrefix("Athletes give us so much energy!", "スポーツ選手はたくさんの元気をくれますね！"),
+            questionEn: `Does ${pronounSub} play in the NBA or in the U.S.?`,
+            questionJp: `${isFemale ? '彼女' : '彼'}はNBAやアメリカでプレーしていますか？`
+          });
+        }
+        if (!state.askedTopics.includes('athDribbleDefender')) {
+          candidateTopics.push({
+            id: 'athDribbleDefender',
+            reaction: getReactionPrefix(),
+            questionEn: `Does ${pronounSub} dribble fast? Is ${pronounSub} a good defender?`,
+            questionJp: `${isFemale ? '彼女' : '彼'}は素早くドリブルしますか？良いディフェンダーですか？`
+          });
+        }
+        if (!state.askedTopics.includes('athWatchGames')) {
+          candidateTopics.push({
+            id: 'athWatchGames',
+            reaction: getReactionPrefix("Watching sports is so exciting!", "スポーツの観戦はとてもワクワクしますね！"),
+            questionEn: `Do you often watch ${pronounPoss} games on TV?`,
+            questionJp: `テレビでよく${isFemale ? '彼女' : '彼'}の試合を見ますか？`
+          });
+        }
+        if (!state.askedTopics.includes('practiceTime') && !state.heroProfile.practiceTime) {
+          candidateTopics.push({
+            id: 'practiceTime',
+            reaction: getReactionPrefix("Practicing hard is so important!", "一生懸命練習するのはとても大切ですね！"),
+            questionEn: `When does ${pronounSub} practice?`,
+            questionJp: `${isFemale ? '彼女' : '彼'}はいつ練習しますか？`
+          });
+        }
+        if (!state.askedTopics.includes('athJumpHigh')) {
+          candidateTopics.push({
+            id: 'athJumpHigh',
+            reaction: getReactionPrefix(),
+            questionEn: `Can ${pronounSub} jump high and run fast?`,
+            questionJp: `${isFemale ? '彼女' : '彼'}は高くジャンプしたり速く走れますか？`
+          });
+        }
+      }
+
+      // Category 2: 歌手・アーティスト (Singers / Artists - Q2, Q5, Q23, Q39, Q48, Q63, Q71, Q85, Q96)
+      else if (cat === "singer_idol") {
+        if (!state.askedTopics.includes('singWriteWordsMusic')) {
+          candidateTopics.push({
+            id: 'singWriteWordsMusic',
+            reaction: getReactionPrefix("Music connects people all over the world!", "音楽は世界中の人々を繋ぎますね！"),
+            questionEn: `Does ${pronounSub} write the words and the music?`,
+            questionJp: `${isFemale ? '彼女' : '彼'}は作詞や作曲をしますか？`
+          });
+        }
+        if (!state.askedTopics.includes('singCheerUp')) {
+          candidateTopics.push({
+            id: 'singCheerUp',
+            reaction: getReactionPrefix(),
+            questionEn: `Do ${pronounPoss} songs always cheer you up?`,
+            questionJp: `${isFemale ? '彼女' : '彼'}の歌はいつもあなたを元気づけてくれますか？`
+          });
+        }
+        if (!state.askedTopics.includes('singWhenListen')) {
+          candidateTopics.push({
+            id: 'singWhenListen',
+            reaction: getReactionPrefix("Listening to music is so relaxing.", "音楽を聴くのはとてもリラックスできますね。"),
+            questionEn: `When do you listen to ${pronounPoss} songs?`,
+            questionJp: `普段いつ${isFemale ? '彼女' : '彼'}の歌を聴きますか？`
+          });
+        }
+        if (!state.askedTopics.includes('singConcertDome')) {
+          candidateTopics.push({
+            id: 'singConcertDome',
+            reaction: getReactionPrefix("Live music is the best!", "生の音楽は最高ですね！"),
+            questionEn: `Do you want to go to ${pronounPoss} concert?`,
+            questionJp: `${isFemale ? '彼女' : '彼'}のコンサートに行きたいですか？`
+          });
+        }
+        if (!state.askedTopics.includes('singWhichSong')) {
+          candidateTopics.push({
+            id: 'singWhichSong',
+            reaction: getReactionPrefix(),
+            questionEn: `Which do you like, this song or that song?`,
+            questionJp: `こちらの歌とあちらの歌、どちらが好きですか？`
+          });
+        }
+      }
+
+      // Category 3: アニメ・漫画 (Anime / Manga - Q10 Haikyu!!, Q27, Q41, Q42 Kojiro, Q43)
+      else if (cat === "anime") {
+        if (!state.askedTopics.includes('aniComicAbout')) {
+          candidateTopics.push({
+            id: 'aniComicAbout',
+            reaction: getReactionPrefix("Anime and comics are so exciting!", "アニメや漫画はとてもワクワクしますね！"),
+            questionEn: `What is the comic about?`,
+            questionJp: `その漫画はどんなお話ですか？`
+          });
+        }
+        if (!state.askedTopics.includes('aniStrongBrave')) {
+          candidateTopics.push({
+            id: 'aniStrongBrave',
+            reaction: getReactionPrefix(),
+            questionEn: `Is ${pronounSub} strong and brave?`,
+            questionJp: `${isFemale ? '彼女' : '彼'}は強くて勇敢ですか？`
+          });
+        }
+        if (!state.askedTopics.includes('aniDrawCharacter')) {
+          candidateTopics.push({
+            id: 'aniDrawCharacter',
+            reaction: getReactionPrefix(),
+            questionEn: `Can you draw the character?`,
+            questionJp: `あなたはそのキャラクターの絵を描けますか？`
+          });
+        }
+        if (!state.askedTopics.includes('aniJumpOrSword')) {
+          candidateTopics.push({
+            id: 'aniJumpOrSword',
+            reaction: getReactionPrefix(),
+            questionEn: `Can ${pronounSub} jump very high or use a cool sword?`,
+            questionJp: `${isFemale ? '彼女' : '彼'}は高くジャンプしたり、かっこいい剣を使えますか？`
+          });
+        }
+      }
+
+      // Category 4: 友人・家族 (Friends / Family - Q3, Q5, Q8, Q20, Q28, Q35, Q44, Q65)
+      else if (cat === "friend_family") {
+        if (!state.askedTopics.includes('ffLiveWith')) {
+          candidateTopics.push({
+            id: 'ffLiveWith',
+            reaction: getReactionPrefix("Family and friends are so precious.", "家族や友達はとても大切ですね。"),
+            questionEn: `Does ${pronounSub} live with you?`,
+            questionJp: `${isFemale ? '彼女' : '彼'}はあなたと一緒に住んでいますか？`
+          });
+        }
+        if (!state.askedTopics.includes('ffHelpHomework')) {
+          candidateTopics.push({
+            id: 'ffHelpHomework',
+            reaction: getReactionPrefix(),
+            questionEn: `Does ${pronounSub} always help you with your homework?`,
+            questionJp: `${isFemale ? '彼女' : '彼'}はいつも宿題を手伝ってくれますか？`
+          });
+        }
+        if (!state.askedTopics.includes('ffCookGyoza')) {
+          candidateTopics.push({
+            id: 'ffCookGyoza',
+            reaction: getReactionPrefix("Yummy food brings big smiles!", "おいしい料理は笑顔にしてくれますね！"),
+            questionEn: `Can ${pronounSub} cook delicious food well?`,
+            questionJp: `${isFemale ? '彼女' : '彼'}はお料理が得意ですか？`
+          });
+        }
+        if (!state.askedTopics.includes('ffWeekendTennis')) {
+          candidateTopics.push({
+            id: 'ffWeekendTennis',
+            reaction: getReactionPrefix(),
+            questionEn: `What does ${pronounSub} do on weekends?`,
+            questionJp: `${isFemale ? '彼女' : '彼'}は週末に何をしますか？`
+          });
+        }
+      }
+
+      // Category 5: YouTuber / 偉人・先生 (YouTubers & Celebrities - Q13, Q19, Q40, Q53, Q77, Q80)
+      else if (cat === "youtuber" || cat === "celebrity") {
+        if (!state.askedTopics.includes('ytVideoAction')) {
+          candidateTopics.push({
+            id: 'ytVideoAction',
+            reaction: getReactionPrefix("Videos and inspiring people teach us a lot!", "動画や素敵な人々からは多くを学べますね！"),
+            questionEn: `What can we see in the video or work?`,
+            questionJp: `その動画や活動ではどんな姿が見られますか？`
+          });
+        }
+        if (!state.askedTopics.includes('celHelpPeople')) {
+          candidateTopics.push({
+            id: 'celHelpPeople',
+            reaction: getReactionPrefix(),
+            questionEn: `Does ${pronounSub} help people in need?`,
+            questionJp: `${isFemale ? '彼女' : '彼'}は困っている人々を助けていますか？`
+          });
+        }
+        if (!state.askedTopics.includes('celSpeakEnglish')) {
+          candidateTopics.push({
+            id: 'celSpeakEnglish',
+            reaction: getReactionPrefix(),
+            questionEn: `Can ${pronounSub} speak English well?`,
+            questionJp: `${isFemale ? '彼女' : '彼'}は英語を上手に話せますか？`
+          });
+        }
+      }
+
+      if (!state.askedTopics.includes('origin') && !state.heroProfile.origin) {
+        candidateTopics.push({
+          id: 'origin',
+          reaction: getReactionPrefix(),
+          questionEn: `Where is ${pronounSub} from?`,
+          questionJp: `${isFemale ? '彼女' : '彼'}はどこの出身ですか？`
+        });
+      }
+
+      if (!state.askedTopics.includes('reason') && !state.heroProfile.reason) {
+        candidateTopics.push({
+          id: 'reason',
+          reaction: getReactionPrefix("Thank you for sharing that with me!", "教えてくれてありがとうございます！"),
+          questionEn: `Why do you like ${pronounObj}?`,
+          questionJp: `なぜ${isFemale ? '彼女' : '彼'}が好きなんですか？`
+        });
+      }
+
+      if (!state.askedTopics.includes('birthday') && !state.heroProfile.birthday) {
+        candidateTopics.push({
+          id: 'birthday',
+          reaction: getReactionPrefix(),
+          questionEn: `When is ${pronounPoss} birthday?`,
+          questionJp: `${isFemale ? '彼女' : '彼'}の誕生日はいつですか？`
+        });
+      }
+
+      if (!state.askedTopics.includes('food') && !state.heroProfile.food) {
+        candidateTopics.push({
+          id: 'food',
+          reaction: getReactionPrefix("Food is always a fun topic!", "食べ物の話はいつでも楽しいですね！"),
+          questionEn: `What is ${pronounPoss} favorite dish?`,
+          questionJp: `${isFemale ? '彼女' : '彼'}の一番好きな料理は何ですか？`
+        });
+      }
+
+      // Later turns (Turns 7〜12): Connect to student themselves (Q7, Q12, Q91, Q95, Q97)
+      const validPlaySports = ['basketball', 'soccer', 'baseball', 'tennis', 'rugby', 'volleyball', 'table tennis', 'badminton', 'netball'];
+      const currentSport = state.heroProfile.sport;
+
+      if (currentSport && validPlaySports.includes(currentSport) && !state.askedTopics.includes('studentPlaySport')) {
+        candidateTopics.push({
+          id: 'studentPlaySport',
+          reaction: getReactionPrefix(`I really like ${currentSport}, too!`, `私も${currentSport}が大好きです！`),
+          questionEn: `Do you play ${currentSport}, too?`,
+          questionJp: `あなたも${currentSport}をしますか？`
+        });
+      }
+
+      if (!state.askedTopics.includes('studentClubOrArt')) {
+        candidateTopics.push({
+          id: 'studentClubOrArt',
+          reaction: getReactionPrefix("I want to know more about you, too!", "あなたのことももっと教えてください！"),
+          questionEn: `What sport or club do you enjoy at school?`,
+          questionJp: `学校では何のスポーツや部活を楽しんでいますか？`
+        });
+      }
+
+      if (!state.askedTopics.includes('studentAfterSchool')) {
+        candidateTopics.push({
+          id: 'studentAfterSchool',
+          reaction: getReactionPrefix(),
+          questionEn: `What do you do after school?`,
+          questionJp: `放課後は何をしますか？`
+        });
+      }
+
+      if (!state.askedTopics.includes('studentWhichAB')) {
+        candidateTopics.push({
+          id: 'studentWhichAB',
+          reaction: getReactionPrefix(),
+          questionEn: `Which do you like better, summer or winter?`,
+          questionJp: `夏と冬、どちらの方が好きですか？`
+        });
+      }
+
+      if (!state.askedTopics.includes('becomeLike')) {
+        candidateTopics.push({
+          id: 'becomeLike',
+          reaction: getReactionPrefix(),
+          questionEn: `Do you want to become like ${pronounObj}?`,
+          questionJp: `あなたも${isFemale ? '彼女' : '彼'}のようになりたいですか？`
+        });
+      }
+
+      if (!state.askedTopics.includes('respect')) {
+        candidateTopics.push({
+          id: 'respect',
+          reaction: getReactionPrefix("I hope your dream comes true!", "夢が叶うといいですね！"),
+          questionEn: `Do you respect ${pronounObj} very much?`,
+          questionJp: `${isFemale ? '彼女' : '彼'}のことをとても尊敬していますか？`
+        });
+      }
+
+      // Smart dynamic shuffling across repeat sessions
+      for (let i = candidateTopics.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [candidateTopics[i], candidateTopics[j]] = [candidateTopics[j], candidateTopics[i]];
+      }
+
+      const earlyTopics = ['origin', 'athPlayNBA', 'singWriteWordsMusic', 'aniComicAbout', 'ffLiveWith', 'birthday', 'food'];
+      const midTopics = ['athDribbleDefender', 'athWatchGames', 'singCheerUp', 'singWhenListen', 'aniStrongBrave', 'aniDrawCharacter', 'ffHelpHomework', 'ffCookGyoza', 'celHelpPeople'];
+      const lateTopics = ['reason', 'becomeLike', 'studentPlaySport', 'studentClubOrArt', 'studentAfterSchool', 'studentWhichAB', 'respect'];
+
+      candidateTopics.sort((a, b) => {
+        let scoreA = Math.random() * 40;
+        let scoreB = Math.random() * 40;
+
+        if (turn <= 4) {
+          if (earlyTopics.includes(a.id)) scoreA += 100;
+          if (earlyTopics.includes(b.id)) scoreB += 100;
+        } else if (turn <= 8) {
+          if (midTopics.includes(a.id)) scoreA += 80;
+          if (midTopics.includes(b.id)) scoreB += 80;
+          if (earlyTopics.includes(a.id)) scoreA += 40;
+          if (earlyTopics.includes(b.id)) scoreB += 40;
+        } else {
+          if (lateTopics.includes(a.id)) scoreA += 100;
+          if (lateTopics.includes(b.id)) scoreB += 100;
+          if (midTopics.includes(a.id)) scoreA += 50;
+          if (midTopics.includes(b.id)) scoreB += 50;
+        }
+
+        return scoreB - scoreA;
+      });
+
+      const nextTopic = candidateTopics[0];
+      if (nextTopic) {
+        state.lastAskedTopicId = nextTopic.id;
+        return {
+          role: 'model',
+          text: `${nextTopic.reaction.en}\n${nextTopic.questionEn}\n[${nextTopic.reaction.jp}\n${nextTopic.questionJp}]`,
+          jp: `${nextTopic.reaction.jp}\n${nextTopic.questionJp}`
+        };
+      }
+
+      // Safe Fallback (Unit 0〜6 guaranteed)
+      const fallbackList = [
+        { en: "Do you talk about him with your friends?", jp: "友達と彼の話をよくしますか？", id: "fbTalk" },
+        { en: "Does your family know him, too?", jp: "ご家族も彼を知っていますか？", id: "fbFamily" },
+        { en: "Do you have his goods or books?", jp: "彼のグッズや本を持っていますか？", id: "fbGoods" }
+      ];
+      const unused = fallbackList.find(q => !state.askedTopics.includes(q.id)) || fallbackList[0];
+      state.lastAskedTopicId = unused.id;
+
+      return {
+        role: 'model',
+        text: `That's nice! Thank you for sharing.\n${unused.en}\n[いいですね！教えてくれてありがとう。\n${unused.jp}]`,
+        jp: `いいですね！教えてくれてありがとう。\n${unused.jp}`
+      };
+    }
+
+    function openLatestAnswerHint() {
+      for (let i = state.messages.length - 1; i >= 0; i--) {
+        if (state.messages[i].role === 'model') {
+          openAnswerHintForMessage(i);
+          return;
+        }
+      }
+      openWhGuideModal();
+    }
+
+    function openAnswerHintForMessage(msgIndex) {
+      const msg = state.messages[msgIndex];
+      if (!msg) return;
+
+      const cleanEnglish = msg.text.replace(/\[[\s\S]*?\]/g, '').trim();
+      const jpText = msg.jp || (msg.text.match(/\[([\s\S]*?)\]/) ? msg.text.match(/\[([\s\S]*?)\]/)[1] : "");
+
+      document.getElementById('hintTargetQuestionEn').innerText = cleanEnglish;
+      document.getElementById('hintTargetQuestionJp').innerText = jpText ? `（訳: ${jpText}）` : "";
+
+      const lower = cleanEnglish.toLowerCase();
+      const container = document.getElementById('hintTemplatesContainer');
+      const badge = document.getElementById('hintBadgeType');
+      container.innerHTML = '';
+
+      let typeName = "質問";
+      let templates = [];
+
+      if (lower.includes("nba") || lower.includes("dribble") || lower.includes("defender")) {
+        typeName = "Sports / プレー・守備 (Q21, Q62, Q92)";
+        badge.className = "text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800";
+        templates = [
+          { text: "Yes, he plays in the NBA.", desc: "はい、NBAでプレーしています。" },
+          { text: "Yes, he dribbles very fast. He's also a good defender.", desc: "はい、ドリブルが速く、守備も得意です。" },
+          { text: "Yes, I watch his games on TV.", desc: "はい、テレビで試合を見ています。" }
+        ];
+      } else if (lower.includes("words and the music") || lower.includes("cheer you up")) {
+        typeName = "Music / 音楽・元気づけ (Q39, Q63, Q85)";
+        badge.className = "text-xs font-bold px-2 py-0.5 rounded bg-purple-100 text-purple-800";
+        templates = [
+          { text: "Yes, she writes the words and the music.", desc: "はい、作詞作曲も行います。" },
+          { text: "Yes, their songs always cheer me up.", desc: "はい、歌がいつも元気をくれます。" },
+          { text: "I listen to them after dinner.", desc: "夕食後に聴いています。" }
+        ];
+      } else if (lower.includes("comic") || lower.includes("magic") || lower.includes("sword")) {
+        typeName = "Anime / 漫画・能力 (Q10, Q41, Q43)";
+        badge.className = "text-xs font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800";
+        templates = [
+          { text: "It is about volleyball.", desc: "バレーボールについての漫画です。" },
+          { text: "He is strong and brave.", desc: "彼は強くて勇敢です。" },
+          { text: "Yes, he can jump very high.", desc: "はい、とても高く跳ぶことができます。" }
+        ];
+      } else if (lower.includes("live with you") || lower.includes("homework")) {
+        typeName = "Family / 家族・友達 (Q5, Q35, Q44)";
+        badge.className = "text-xs font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800";
+        templates = [
+          { text: "Yes, he lives with me.", desc: "はい、私と一緒に住んでいます。" },
+          { text: "No, he lives in Osaka.", desc: "いいえ、大阪に住んでいます。" },
+          { text: "Yes, she always helps me with my homework.", desc: "はい、いつも宿題を手伝ってくれます。" }
+        ];
+      } else if (lower.includes("where is") || lower.includes("where does")) {
+        typeName = "Where（出身・場所 Q22, Q25）";
+        badge.className = "text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800";
+        templates = [
+          { text: "He is from Yamaguchi.", desc: "山口県出身です。" },
+          { text: "She is from Japan.", desc: "日本出身です。" },
+          { text: "He lives in Honolulu, Hawaii.", desc: "ハワイのホノルルに住んでいます。" }
+        ];
+      } else if (lower.includes("why do you like") || lower.includes("why is")) {
+        typeName = "Why（理由 Q43, Q44, Q49, Q59）";
+        badge.className = "text-xs font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800";
+        templates = [
+          { text: "Because he is a hard worker.", desc: "とても努力家だからです。" },
+          { text: "Because she never gives up.", desc: "決して諦めないからです。" },
+          { text: "Because he always tries to do his best.", desc: "いつもベストを尽くすからです。" }
+        ];
+      } else if (lower.includes("which")) {
+        typeName = "Which（二者択一 Q82, Q91）";
+        badge.className = "text-xs font-bold px-2 py-0.5 rounded bg-teal-100 text-teal-800";
+        templates = [
+          { text: "I like this one. Listen to it.", desc: "こちらが好きです。聴いてみて！" },
+          { text: "I like summer.", desc: "夏が好きです。" }
+        ];
+      } else {
+        typeName = "Yes/No (Can / Do / Does / Is)";
+        badge.className = "text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-800";
+        templates = [
+          { text: "Yes, he does. He practices hard.", desc: "はい、そうです。一生懸命練習します。" },
+          { text: "Yes, I do. I respect him very much.", desc: "はい、とても尊敬しています。" },
+          { text: "No, I don't.", desc: "いいえ、そうではありません。" }
+        ];
+      }
+
+      badge.innerText = `質問タイプ: ${typeName}`;
+
+      templates.forEach(t => {
+        const item = document.createElement('div');
+        item.className = "p-2.5 bg-white rounded-xl border border-amber-200/80 hover:border-amber-400 flex items-center justify-between gap-2 shadow-xs transition";
+        item.innerHTML = `
+          <div>
+            <p class="font-bold text-slate-800 text-xs font-en">${escapeHTML(t.text)}</p>
+            <p class="text-[11px] text-slate-500">${escapeHTML(t.desc)}</p>
+          </div>
+          <button onclick="applyAnswerTemplate('${escapeForAttr(t.text)}')" class="bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs px-2.5 py-1.5 rounded-lg transition shrink-0 flex items-center gap-1 shadow-sm">
+            <i class="fa-solid fa-pen-to-square"></i>
+            <span>使う</span>
+          </button>
+        `;
+        container.appendChild(item);
+      });
+
+      document.getElementById('answerHintModal').classList.remove('hidden');
+    }
+
+    function applyAnswerTemplate(text) {
+      const input = document.getElementById('userInput');
+      input.value = text;
+      toggleClearBtn(true);
+      closeAnswerHintModal();
+      input.focus();
+      showToast("入力欄にヒントをセットしました！単語をあてはめてみよう");
+    }
+
+    function closeAnswerHintModal() {
+      document.getElementById('answerHintModal').classList.add('hidden');
+    }
+
+    function openWhGuideModal() {
+      document.getElementById('whGuideModal').classList.remove('hidden');
+    }
+
+    function closeWhGuideModal() {
+      document.getElementById('whGuideModal').classList.add('hidden');
+    }
+
+    async function finishAndGenerateFeedback() {
+      if (state.turnCount === 0) {
+        showToast("まずは一度、英語であいさつや紹介を送ってみよう！");
+        return;
+      }
+
+      const modal = document.getElementById('feedbackModal');
+      modal.classList.remove('hidden');
+
+      const instantFeedback = createDynamicFallbackFeedback();
+      renderFeedbackReport(instantFeedback);
+      showToast("解説と発表原稿を作成しました！");
+    }
+
+    function createDynamicFallbackFeedback() {
+      const userTexts = state.messages
+        .filter(m => m.role === 'user')
+        .map(m => m.text.trim());
+
+      const fullUserText = userTexts.join(" ");
+      const gender = getOrDetectHeroGender();
+      const isFemale = gender === 'female';
+      const pronounSub = isFemale ? "She" : "He";
+      const pronounObj = isFemale ? "her" : "him";
+      const pronounPoss = isFemale ? "her" : "his";
+
+      let detectedHero = state.heroProfile.name;
+      if (!detectedHero) {
+        const heroMatch = fullUserText.match(/(?:my hero is|favorite character is|he is|she is)\s+([A-Za-z\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\s]+?)(?:\.|\,|\n|$)/i);
+        if (heroMatch && heroMatch[1]) {
+          detectedHero = heroMatch[1].replace(/(do you know|a basketball|a singer|from).*/i, '').trim();
+        } else if (userTexts.length > 0) {
+          detectedHero = userTexts[0].replace(/^(my hero is|he is|she is)\s*/i, '').replace(/[\.\!]/g, '').trim();
+        }
+      }
+      if (!detectedHero || detectedHero.length < 2) detectedHero = "My Hero";
+
+      const lower = fullUserText.toLowerCase();
+      const grammarTips = [];
+
+      if (lower.match(/\b(he|she)\s+(play|sing|run|like|live|practice|study|work)\b/)) {
+        grammarTips.push({
+          title: "三人称単数現在の「-s」を意識しよう！ (Unit 5)",
+          explanation: `主語が ${pronounSub} のとき、一般動詞の後ろに「-s」または「-es」がつきます。`,
+          example: `${pronounSub} play / like ... ➜ ${pronounSub} plays / likes ...`
+        });
+      } else {
+        grammarTips.push({
+          title: "三人称単数現在の「-s」の正しい使い分け (Unit 5)",
+          explanation: `${pronounSub} について事実を話すときは、動詞に「-s」をつけて堂々と紹介できています！`,
+          example: `${pronounSub} plays very well. / ${pronounSub} practices hard every day.`
+        });
+      }
+
+      if (lower.match(/\b(like|know|see|respect)\s+(he|she)\b/)) {
+        grammarTips.push({
+          title: "代名詞の目的格（〜を、〜に）の復習 (Unit 6)",
+          explanation: `動詞の後ろで「彼を」「彼女を」と言うときは、${pronounSub} ではなく ${pronounObj} を使います。`,
+          example: `I like ${isFemale ? 'she' : 'he'}. ➜ I like ${pronounObj}.`
+        });
+      } else {
+        grammarTips.push({
+          title: "代名詞の目的格 him / her の活用 (Unit 6)",
+          explanation: `Unit 6の新出文法である「${pronounObj}（${isFemale ? '彼女を' : '彼を'}）」を正しく文の中に配置できています。`,
+          example: `Do you know ${pronounObj}? / I want to see ${pronounObj} someday.`
+        });
+      }
+
+      if (lower.includes("because")) {
+        grammarTips.push({
+          title: "理由を表す「because」の活用 (Unit 3/6)",
+          explanation: `「Because ...」を使って、なぜその人が好きなのかという具体的な理由を相手に分かりやすく伝えられています！`,
+          example: `Why do you like ${pronounObj}? ➜ Because ${pronounSub.toLowerCase()} is a hard worker.`
+        });
+      }
+
+      const praiseList = [
+        `「${userTexts[0] || 'My hero is...'}」から始めて、マイケル先生の即興質問に対して諦めずに英語で返答を続けられた意欲が素晴らしいです！`
+      ];
+
+      if (state.heroProfile.origin) {
+        praiseList.push(`出身地や住まい（${state.heroProfile.origin}）の情報を明確に相手に伝えられました。`);
+      }
+      if (state.heroProfile.practiceTime) {
+        praiseList.push(`いつ活動しているかなどの習慣を時間表現を使って具体的に答えられました。`);
+      }
+      if (lower.includes("because")) {
+        praiseList.push(`「because」を使って、あこがれている理由まで聞き手に伝わるように詳しく説明できました！`);
+      }
+      if (state.turnCount >= 6) {
+        praiseList.push(`マイケル先生と ${state.turnCount} 回ものやり取りを英語で完走しました！即興のコミュニケーション力が着実に身についています。`);
+      }
+
+      const draftOrigin = state.heroProfile.origin ? `${pronounSub} is from ${state.heroProfile.origin}.` : `${pronounSub} is very popular.`;
+      let draftDetail = "";
+      if (state.heroProfile.sport) {
+        draftDetail = `${pronounSub} plays ${state.heroProfile.sport} very well.`;
+      } else if (state.heroProfile.job) {
+        draftDetail = `${pronounSub} is a wonderful ${state.heroProfile.job}.`;
+      } else if (state.heroProfile.ability) {
+        draftDetail = `${pronounSub} is very strong and brave.`;
+      } else {
+        draftDetail = `${pronounSub} practices hard every day.`;
+      }
+
+      const draftReason = state.heroProfile.reason ? 
+        `I like ${pronounObj} because ${pronounSub.toLowerCase()} is a hard worker.` : 
+        `I like ${pronounObj} very much because ${pronounPoss.toLowerCase()} words and smile always cheer me up.`;
+
+      const englishDraft = `My hero is ${detectedHero}. Do you know ${pronounObj}?\n${draftOrigin}\n${draftDetail}\n${draftReason}\nI want to become like ${pronounObj}. Thank you!`;
+      const japaneseDraft = `私のあこがれの人は${detectedHero}です。${isFemale ? '彼女' : '彼'}を知っていますか？\n${state.heroProfile.origin ? `${isFemale ? '彼女' : '彼'}は${state.heroProfile.origin}出身です。` : `${isFemale ? '彼女' : '彼'}はとても人気があります。`}\n${isFemale ? '彼女' : '彼'}はいつも一生懸命活動しています。\n元気をくれるので、私は${isFemale ? '彼女' : '彼'}が大好きです。\n私も${isFemale ? '彼女' : '彼'}のようになりたいです。ありがとうございました！`;
+
+      return {
+        heroName: detectedHero,
+        praisePoints: praiseList,
+        grammarTips: grammarTips,
+        presentationDraft: englishDraft,
+        presentationDraftJp: japaneseDraft,
+        nextQuestionsToPrepare: [
+          `Where is ${pronounSub.toLowerCase()} from? (${isFemale ? '彼女' : '彼'}はどこの出身ですか？)`,
+          `Why do you like ${pronounObj}? (なぜ${isFemale ? '彼女' : '彼'}が好きなんですか？)`,
+          `Can you play like ${pronounObj}? (${isFemale ? '彼女' : '彼'}のようにプレーできますか？)`,
+          `Which do you like better, this or that? (どちらが好きですか？)`
+        ]
+      };
+    }
+
+    function renderFeedbackReport(data) {
+      state.currentGeneratedDraft = data.presentationDraft;
+      const content = document.getElementById('feedbackContent');
+      const hero = data.heroName || "My Hero";
+      const currentTheme = ROUND_THEMES[state.practiceRound] || ROUND_THEMES[1];
+
+      content.innerHTML = `
+        <div class="bg-gradient-to-r from-emerald-500 to-teal-600 rounded-2xl p-4 text-white shadow-sm flex items-center justify-between">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs bg-white/20 px-2 py-0.5 rounded-full font-bold">ALT Michaelからのメッセージ</span>
+              <span class="text-xs bg-amber-300 text-amber-950 px-2 py-0.5 rounded-full font-extrabold">${currentTheme.name} 達成!</span>
+              <span class="text-xs bg-sky-200 text-sky-950 px-2 py-0.5 rounded-full font-bold">テーマ: ${escapeHTML(hero)}</span>
+            </div>
+            <h3 class="text-lg font-bold mt-1.5">Great job! 豊かなやり取りができました！</h3>
+            <p class="text-xs text-emerald-100 mt-0.5">500パターンの質問の中から毎回ランダムに変わるマイケル先生からの質問に対して、英語で臨機応変に伝えようとする即興力が素晴らしかったです。</p>
+          </div>
+          <div class="text-3xl font-extrabold text-amber-300">
+            <i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <h4 class="text-sm font-bold text-slate-800 flex items-center gap-2 mb-2">
+            <i class="fa-solid fa-circle-check text-emerald-500"></i>
+            <span>あなたのやり取りのよかったところ（Good Points!）</span>
+          </h4>
+          <ul class="space-y-2 text-xs text-slate-700">
+            ${(data.praisePoints || []).map(p => `
+              <li class="flex items-start gap-2 bg-emerald-50/50 p-2.5 rounded-xl border border-emerald-100">
+                <span class="text-emerald-600 font-bold text-sm">✔</span>
+                <span class="leading-relaxed">${escapeHTML(p)}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+
+        <div class="bg-amber-50/50 rounded-2xl border border-amber-200 p-4 shadow-sm">
+          <h4 class="text-sm font-bold text-amber-900 flex items-center gap-2 mb-2">
+            <i class="fa-solid fa-lightbulb text-amber-500"></i>
+            <span>次（第8時発表・第9時英作文）に生かせる文法アドバイス</span>
+          </h4>
+          <div class="space-y-2.5 mt-2 text-xs">
+            ${(data.grammarTips || []).map(tip => `
+              <div class="bg-white p-3 rounded-xl border border-amber-200 shadow-2xs">
+                <p class="font-bold text-amber-800 mb-1 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                  ${escapeHTML(tip.title)}
+                </p>
+                <p class="text-slate-600 mb-2 leading-relaxed">${escapeHTML(tip.explanation)}</p>
+                <div class="bg-slate-50 p-2.5 rounded-lg text-slate-800 font-mono text-[11px] border border-slate-200 leading-relaxed">
+                  ${escapeHTML(tip.example)}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="bg-sky-50/70 rounded-2xl border border-sky-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h4 class="text-sm font-bold text-sky-900 flex items-center gap-2">
+                <i class="fa-solid fa-file-lines text-sky-600"></i>
+                <span>あなたの発話をまとめた発表原稿（スライド＆名鑑用）</span>
+              </h4>
+              <p class="text-[11px] text-sky-700">あなたがチャットで教えてくれた内容を、Unit 0〜6のきれいな英文に整理しました！</p>
+            </div>
+            <button onclick="speakText('${escapeForAttr(data.presentationDraft)}')" class="bg-white hover:bg-sky-100 text-sky-700 text-xs px-2.5 py-1.5 rounded-lg border border-sky-200 font-bold transition flex items-center gap-1 shrink-0">
+              <i class="fa-solid fa-volume-high"></i>
+              <span>音声で聴く</span>
+            </button>
+          </div>
+          
+          <div class="bg-white p-3.5 rounded-xl border border-sky-200 font-medium text-slate-800 text-sm leading-relaxed whitespace-pre-line mb-2 font-en shadow-2xs">
+            ${escapeHTML(data.presentationDraft)}
+          </div>
+
+          <div class="text-xs text-slate-700 bg-sky-100/60 p-2.5 rounded-lg border border-sky-200/60">
+            <span class="font-bold text-sky-900 text-[11px] block mb-1">【日本語訳】</span>
+            <p class="leading-relaxed">${escapeHTML(data.presentationDraftJp)}</p>
+          </div>
+        </div>
+
+        <div class="bg-indigo-50/50 rounded-2xl border border-indigo-200 p-4 shadow-sm">
+          <h4 class="text-sm font-bold text-indigo-900 flex items-center gap-2 mb-1">
+            <i class="fa-solid fa-question text-indigo-600"></i>
+            <span>本番（第8時）で友達やALTから聞かれそうな質問</span>
+          </h4>
+          <p class="text-xs text-slate-500 mb-2.5">あなたの発表を聞いた人が次に知りたくなりそうなポイントです。心の準備をしておこう！</p>
+          <ul class="space-y-1.5 text-xs text-indigo-950 font-medium font-en">
+            ${(data.nextQuestionsToPrepare || []).map(q => `
+              <li class="bg-white p-2.5 rounded-xl border border-indigo-100 flex items-start gap-2 shadow-2xs">
+                <i class="fa-regular fa-comment-dots text-indigo-500 mt-0.5"></i>
+                <span class="leading-relaxed">${escapeHTML(q)}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+      `;
+    }
+
+    function copyFeedbackDraft() {
+      if (!state.currentGeneratedDraft) {
+        showToast("原稿がありません");
+        return;
+      }
+
+      const textArea = document.createElement("textarea");
+      textArea.value = state.currentGeneratedDraft;
+      document.body.appendChild(textArea);
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        showToast("紹介文をクリップボードにコピーしました！");
+      } catch (err) {
+        showToast("コピーに失敗しました");
+      }
+      document.body.removeChild(textArea);
+    }
+
+    function closeFeedbackModal() {
+      document.getElementById('feedbackModal').classList.add('hidden');
+    }
+
+    function restartChatSession(autoAdvance = true) {
+      closeFeedbackModal();
+      if (autoAdvance) {
+        state.practiceRound = (state.practiceRound % 6) + 1;
+        const select = document.getElementById('roundSelect');
+        if (select) select.value = state.practiceRound;
+      }
+
+      // Save previously asked topics into pastRoundsTopics so future rounds pick fresh questions
+      if (!Array.isArray(state.pastRoundsTopics)) {
+        state.pastRoundsTopics = [];
+      }
+      if (state.askedTopics && state.askedTopics.length > 0) {
+        state.askedTopics.forEach(t => {
+          if (!state.pastRoundsTopics.includes(t)) {
+            state.pastRoundsTopics.push(t);
+          }
+        });
+        // Keep window of the last 15 topics to avoid pool starvation on high round counts
+        if (state.pastRoundsTopics.length > 20) {
+          state.pastRoundsTopics = state.pastRoundsTopics.slice(-15);
+        }
+      }
+
+      state.messages = [];
+      state.turnCount = 0;
+      state.detectedGender = null;
+      state.askedTopics = [];
+      state.lastAskedTopicId = null;
+      state.heroProfile = {
+        name: "",
+        category: "general",
+        sport: "",
+        job: "",
+        origin: "",
+        practiceTime: "",
+        reason: "",
+        food: "",
+        birthday: "",
+        age: "",
+        ability: "",
+        song: "",
+        color: "",
+        subject: "",
+        animeTitle: "",
+        characteristics: []
+      };
+      document.getElementById('turnCount').innerText = 0;
+      const catBadge = document.getElementById('categoryBadge');
+      if (catBadge) catBadge.innerText = "Unit 0〜6 男性の声";
+
+      initSessionGreeting();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+      toastMsg.innerText = msg;
+      toast.classList.remove('translate-y-16', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-16', 'opacity-0');
+      }, 2500);
+    }
+  </script>
+</body>
+</html>

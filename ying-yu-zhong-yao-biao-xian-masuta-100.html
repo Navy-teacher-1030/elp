@@ -1,0 +1,1970 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>中学英語 重要表現マスター (Unit 5 / Unit 6 / My Hero)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap');
+    body {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+    }
+    .word-chip {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      transition: all 0.12s ease-in-out;
+    }
+    .word-chip:active {
+      transform: scale(0.94);
+    }
+    /* アニメーション用 */
+    .fade-in {
+      animation: fadeIn 0.2s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* レベルアップ＆ストリーク演出 */
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0px rgba(99,102,241,0)); }
+      50% { transform: scale(1.08); filter: drop-shadow(0 0 12px rgba(245,158,11,0.6)); }
+    }
+    .level-up-anim {
+      animation: pulseGlow 0.8s ease-in-out 2;
+    }
+    @keyframes comboPop {
+      0% { transform: scale(0.7); opacity: 0; }
+      70% { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .combo-pop {
+      animation: comboPop 0.3s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800 flex flex-col">
+
+  <!-- ヘッダー -->
+  <header class="bg-indigo-600 text-white shadow-md sticky top-0 z-50">
+    <div class="max-w-4xl mx-auto px-4 py-2.5 flex justify-between items-center">
+      <div class="flex items-center space-x-2">
+        <i class="fa-solid fa-graduation-cap text-2xl text-amber-300"></i>
+        <h1 class="text-lg sm:text-xl font-bold tracking-wide">英語重要表現マスター 100+</h1>
+      </div>
+      <div class="flex items-center space-x-3">
+        <!-- 連続正答コンボバッジ -->
+        <div id="streak-badge-container" class="hidden sm:flex items-center bg-indigo-800/80 border border-amber-400/50 px-2.5 py-1 rounded-xl text-xs font-bold text-amber-300 shadow-inner">
+          <i class="fa-solid fa-fire text-amber-400 mr-1.5 animate-bounce"></i>
+          <span><span id="streak-count-header">0</span> 連続正解!</span>
+        </div>
+        <button id="reset-progress-btn" class="text-xs bg-indigo-700 hover:bg-indigo-800 px-3 py-1.5 rounded-lg border border-indigo-400 transition">
+          <i class="fa-solid fa-rotate-right mr-1"></i>履歴リセット
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="max-w-4xl mx-auto px-4 py-6 flex-grow w-full">
+
+    <!-- ゲーム要素：食物連鎖ピラミッド進化ステータスカード -->
+    <div id="evolution-card" class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-5 mb-6 shadow-xl border border-indigo-500/30 relative overflow-hidden">
+      <!-- 背景装飾 -->
+      <div class="absolute -right-8 -top-8 w-40 h-40 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none"></div>
+
+      <div class="flex flex-col md:flex-row items-center gap-5 relative z-10">
+        <!-- 動物アイコンとレベルバッジ -->
+        <div class="relative shrink-0 flex flex-col items-center">
+          <div id="animal-avatar" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-slate-800/90 border-2 border-amber-400/80 flex items-center justify-center text-4xl sm:text-5xl shadow-lg shadow-amber-500/20 transition-all duration-300">
+            🌱
+          </div>
+          <span id="animal-level-badge" class="absolute -bottom-2 bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 text-[11px] font-extrabold px-3 py-0.5 rounded-full shadow-md">
+            Lv.1
+          </span>
+        </div>
+
+        <!-- 進化情報とパラメータ -->
+        <div class="flex-grow w-full text-center md:text-left">
+          <div class="flex flex-wrap items-center justify-center md:justify-between gap-2 mb-1.5">
+            <div>
+              <span id="trophic-stage" class="text-[11px] font-bold text-indigo-300 tracking-wider uppercase">生産者 (植物プランクトン)</span>
+              <h2 id="animal-name" class="text-lg sm:text-xl font-black text-amber-300 flex items-center justify-center md:justify-start gap-1.5">
+                新芽・プランクトン
+              </h2>
+            </div>
+            <!-- コンボ表示 -->
+            <div class="flex items-center space-x-2">
+              <div class="bg-slate-800/90 border border-slate-700 px-3 py-1 rounded-xl text-xs flex items-center gap-1.5">
+                <i class="fa-solid fa-fire text-amber-400"></i>
+                <span class="text-slate-400">連続正解:</span>
+                <strong id="current-streak" class="text-amber-300 font-extrabold text-sm">0</strong>
+                <span class="text-[10px] text-slate-500">(最高 <span id="max-streak">0</span>)</span>
+              </div>
+            </div>
+          </div>
+
+          <p id="animal-desc" class="text-xs text-slate-300 mb-3 line-clamp-2 md:line-clamp-none font-medium">
+            食物連鎖のすべての源。太陽と正解のエネルギーを吸収して成長をはじめます。
+          </p>
+
+          <!-- 次の進化ゲージ -->
+          <div class="space-y-1.5">
+            <div class="flex justify-between items-center text-[11px] text-slate-300 font-semibold">
+              <span class="flex items-center gap-1">
+                <i class="fa-solid fa-dna text-indigo-400"></i>
+                <span>次の進化まで: <span id="next-evolution-target" class="text-amber-300">あと 30 pt</span></span>
+              </span>
+              <span id="evo-points-display" class="text-indigo-200">0 / 30 pt</span>
+            </div>
+            <div class="w-full bg-slate-800/90 h-3 rounded-full overflow-hidden p-0.5 border border-slate-700/80">
+              <div id="evo-progress-fill" class="bg-gradient-to-r from-amber-400 via-orange-500 to-indigo-500 h-full rounded-full w-0 transition-all duration-500 shadow-sm"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 食物連鎖ミニピラミッド表示（クリックで展開可能） -->
+      <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+        <span class="flex items-center gap-1.5">
+          <i class="fa-solid fa-mountain text-amber-400/80"></i>
+          <span>食物連鎖ピラミッド頂点「百獣の王」を目指そう！</span>
+        </span>
+        <button id="toggle-pyramid-btn" class="text-indigo-300 hover:text-amber-300 transition font-bold underline underline-offset-2">
+          ピラミッド10段階一覧
+        </button>
+      </div>
+
+      <!-- 10段階ピラミッドモーダル／アコーディオン -->
+      <div id="pyramid-overview" class="hidden mt-3 p-3 bg-slate-800/95 rounded-2xl border border-slate-700 text-xs text-slate-300 grid grid-cols-2 sm:grid-cols-5 gap-2">
+        <!-- JSで10段階を自動生成 -->
+      </div>
+    </div>
+
+    <!-- コントロール・フィルターバー -->
+    <div class="bg-white rounded-2xl shadow-sm p-4 mb-6 border border-slate-200">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <!-- ユニット選択 -->
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">単元・ユニット</label>
+          <select id="unit-select" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">すべて（全105問）</option>
+            <option value="unit5">Unit 5 (ハワイ・日常・三単現)</option>
+            <option value="unit6">Unit 6 (落語・所有代名詞・選択疑問)</option>
+            <option value="myhero">My Hero (人物紹介・会話フレーズ)</option>
+          </select>
+        </div>
+
+        <!-- 形式選択 -->
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">問題タイプ</label>
+          <select id="type-select" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">すべての形式</option>
+            <option value="reorder" selected>並べ替え (語順整序)</option>
+            <option value="fill">空欄補充 (穴埋め)</option>
+            <option value="choice">4択問題 (文法・語彙)</option>
+          </select>
+        </div>
+
+        <!-- 学習モード -->
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">学習モード</label>
+          <select id="mode-select" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">全問学習</option>
+            <option value="wrong">間違えた問題のみ</option>
+            <option value="random">ランダム10問テスト</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 進捗メーター -->
+      <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between text-xs text-slate-600 gap-2">
+        <div class="flex items-center space-x-3">
+          <span>対象: <strong id="total-count" class="text-indigo-600 text-sm">0</strong>問</span>
+          <span>回答済み: <strong id="answered-count" class="text-slate-800 text-sm">0</strong>問</span>
+          <span>正解率: <strong id="accuracy-rate" class="text-emerald-600 text-sm">0%</strong></span>
+        </div>
+        <div class="w-full sm:w-48 bg-slate-200 h-2.5 rounded-full overflow-hidden">
+          <div id="progress-bar-fill" class="bg-indigo-500 h-full w-0 transition-all duration-300"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 問題カードエリア -->
+    <div id="quiz-container" class="space-y-5">
+      <!-- 問題カードがここに動的に生成されます -->
+    </div>
+
+    <!-- ページネーション -->
+    <div id="pagination-controls" class="mt-8 flex justify-between items-center">
+      <button id="prev-btn" class="px-5 py-2.5 bg-white border border-slate-300 text-slate-700 font-bold rounded-xl shadow-sm hover:bg-slate-50 disabled:opacity-40 transition">
+        <i class="fa-solid fa-chevron-left mr-2"></i>前へ
+      </button>
+      <span id="page-indicator" class="text-sm font-bold text-slate-600">1 / 1</span>
+      <button id="next-btn" class="px-5 py-2.5 bg-indigo-600 text-white font-bold rounded-xl shadow-sm hover:bg-indigo-700 disabled:opacity-40 transition">
+        次へ<i class="fa-solid fa-chevron-right ml-2"></i>
+      </button>
+    </div>
+
+  </main>
+
+  <!-- モーダル（確認ダイアログの代替） -->
+  <div id="modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl text-center">
+      <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-3 text-xl font-bold">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3 class="text-base font-bold text-slate-800 mb-2">履歴をリセットしますか？</h3>
+      <p class="text-xs text-slate-500 mb-5">これまでの正答履歴・不正解リストがすべて消去されます。</p>
+      <div class="flex space-x-2">
+        <button id="modal-cancel-btn" class="flex-1 py-2 rounded-xl border border-slate-300 font-bold text-xs text-slate-600 hover:bg-slate-100 transition">キャンセル</button>
+        <button id="modal-confirm-btn" class="flex-1 py-2 rounded-xl bg-rose-600 font-bold text-xs text-white hover:bg-rose-700 transition">リセットする</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 mt-12">
+    中学英語 徹底反復トレーニング アプリ (Unit 5 / Unit 6 / My Hero)
+  </footer>
+
+  <script>
+    /* ========================================================
+       食物連鎖ピラミッド 10段階レベル定義
+       ======================================================== */
+    const EVOLUTION_STAGES = [
+      {
+        level: 1,
+        name: "新芽・植物プランクトン",
+        icon: "🌱",
+        trophic: "生産者 (太陽エネルギーの固定)",
+        requiredPts: 0,
+        desc: "食物連鎖すべての原点。正解エネルギーを光合成して生命のサイクルを回し始めます。"
+      },
+      {
+        level: 2,
+        name: "アブラムシ・小昆虫",
+        icon: "🐜",
+        trophic: "一次消費者 (草食生物)",
+        requiredPts: 30,
+        desc: "植物の蜜や葉を食べる小さな虫たち。群れで力を合わせ、大地を活発に動き回ります。"
+      },
+      {
+        level: 3,
+        name: "アマガエル",
+        icon: "🐸",
+        trophic: "二次消費者 (小型肉食生物)",
+        requiredPts: 70,
+        desc: "水辺や草木から虫をすばやく捕らえる両生類。反射神経と集中力がアップ！"
+      },
+      {
+        level: 4,
+        name: "オオカマキリ",
+        icon: "🦗",
+        trophic: "二次消費者 (ハンター節足動物)",
+        requiredPts: 120,
+        desc: "鋭い鎌と動体視力で確実に獲物を仕留める草むらの暗殺者。正確性が飛躍的に向上！"
+      },
+      {
+        level: 5,
+        name: "野ネズミ・リス",
+        icon: "🐭",
+        trophic: "二次消費者 (敏捷な小型哺乳類)",
+        requiredPts: 180,
+        desc: "知恵とスピードで危険をかいくぐる賢い森の住人。すばやい解答力を身につけました。"
+      },
+      {
+        level: 6,
+        name: "アオダイショウ・狩り蛇",
+        icon: "🐍",
+        trophic: "三次消費者 (中型捕食者)",
+        requiredPts: 260,
+        desc: "音もなく獲物に忍び寄る冷徹なハンター。複雑な語順も一瞬で見抜いて丸呑み！"
+      },
+      {
+        level: 7,
+        name: "シマフクロウ",
+        icon: "🦉",
+        trophic: "三次消費者 (夜の森の賢者)",
+        requiredPts: 350,
+        desc: "暗闇でも見通す驚異の視力と深い知識をもつ猛禽類。文法の落とし穴もすべてお見通し！"
+      },
+      {
+        level: 8,
+        name: "タイリクオオカミ",
+        icon: "🐺",
+        trophic: "上位捕食者 (群れの統率者)",
+        requiredPts: 460,
+        desc: "圧倒的なスタミナと連携で広大な原野を制する猛獣。連続正解の連撃が止まりません！"
+      },
+      {
+        level: 9,
+        name: "イヌワシ (大空の覇者)",
+        icon: "🦅",
+        trophic: "上位捕食者 (頂点猛禽類)",
+        requiredPts: 600,
+        desc: "高空から地上のすべてを見晴らし急降下する空の絶対王者。もはや死角はありません。"
+      },
+      {
+        level: 10,
+        name: "百獣の王ライオン",
+        icon: "🦁",
+        trophic: "頂点捕食者 (生態系の頂点 APEX)",
+        requiredPts: 780,
+        desc: "生態系ピラミッドの頂点に君臨する完全なる王者！英語の重要表現を完全に統べるマスター！"
+      }
+    ];
+
+    /* ========================================================
+       問題データベース（全105問）
+       ※並べ替え問題の全 words 配列、正解英文、句読点、大文字小文字をすべて精査済
+       ======================================================== */
+    const rawQuestions = [
+      /* Unit 5 (1 ~ 35) */
+      {
+        id: "u5_01",
+        unit: "unit5",
+        type: "fill",
+        jp: "彼は24歳です。",
+        sentence: "He is {blank} years old.",
+        correct: "twenty-four",
+        options: ["twenty-four", "twenty-fourth", "twelve", "fourteen"],
+        explanation: "年齢を表す基本表現は〈主語 + be動詞 + 数字 + years old〉です。「24」は twenty-four と書きます。"
+      },
+      {
+        id: "u5_02",
+        unit: "unit5",
+        type: "reorder",
+        jp: "彼はハワイに住んでいます。",
+        words: ["He", "lives", "in", "Hawaii."],
+        correct: "He lives in Hawaii.",
+        explanation: "主語が3人称単数(He)で現在の状態なので、動詞 live に三単現の -s がついて lives となります。"
+      },
+      {
+        id: "u5_03",
+        unit: "unit5",
+        type: "choice",
+        jp: "彼はツアーガイドとして働いています。",
+        question: "空欄に入る最も適切な語を選びなさい。\nHe works (     ) a tour guide.",
+        options: ["as", "for", "at", "to"],
+        correctIndex: 0,
+        explanation: "〈work as 〜〉で「〜として働く」という重要な前置詞の用法です。"
+      },
+      {
+        id: "u5_04",
+        unit: "unit5",
+        type: "fill",
+        jp: "彼は本当に日本が好きです。",
+        sentence: "He {blank} likes Japan.",
+        correct: "really",
+        options: ["really", "very", "much", "real"],
+        explanation: "一般動詞 likes を前から修飾して「本当に好きだ」と強調する場合は副詞 really を用います。"
+      },
+      {
+        id: "u5_05",
+        unit: "unit5",
+        type: "reorder",
+        jp: "ケンはハワイについてたくさん勉強しています。",
+        words: ["Ken", "studies", "a lot", "about", "Hawaii."],
+        correct: "Ken studies a lot about Hawaii.",
+        explanation: "study の三単現は y を i に変えて es を足した studies です。〈a lot〉は「たくさん」、〈about 〜〉は「〜について」という意味です。"
+      },
+      {
+        id: "u5_06",
+        unit: "unit5",
+        type: "choice",
+        jp: "彼はブログを書いています。",
+        question: "最も適切な文を選びなさい。",
+        options: ["He writes a blog.", "He write a blog.", "He writing a blog.", "He is writes a blog."],
+        correctIndex: 0,
+        explanation: "主語が He なので一般動詞 write に三単現の -s を付けた writes が正しい形です。"
+      },
+      {
+        id: "u5_07",
+        unit: "unit5",
+        type: "fill",
+        jp: "私は彼のブログを読むのを楽しんでいます。",
+        sentence: "I enjoy {blank} his blog.",
+        correct: "reading",
+        options: ["reading", "to read", "read", "reads"],
+        explanation: "動詞 enjoy の目的語には動名詞(-ing)をとります。〈enjoy ~ing〉で「〜して楽しむ」となります。"
+      },
+      {
+        id: "u5_08",
+        unit: "unit5",
+        type: "choice",
+        jp: "何か質問はありますか？",
+        question: "空欄に入る語を選びなさい。\nDo you have (     ) questions?",
+        options: ["any", "some", "a", "one"],
+        correctIndex: 0,
+        explanation: "疑問文で「いくつかの／何か」と尋ねる時は、通例 some ではなく any を用います。"
+      },
+      {
+        id: "u5_09",
+        unit: "unit5",
+        type: "reorder",
+        jp: "ケンはこの近くに住んでいますか？",
+        words: ["Does", "Ken", "live", "near", "here?"],
+        correct: "Does Ken live near here?",
+        explanation: "3人称単数(Ken)の一般動詞の疑問文は文頭に Does を置き、動詞は原形 live に戻します。near here は「この近くに」。"
+      },
+      {
+        id: "u5_10",
+        unit: "unit5",
+        type: "choice",
+        jp: "「ケンはこの近くに住んでいますか？」に対する否定の返答を選びなさい。",
+        question: "Does Ken live near here? — (     )",
+        options: ["No, he doesn't.", "No, he isn't.", "No, he don't.", "No, he didn't."],
+        correctIndex: 0,
+        explanation: "Does で聞かれているため、代名詞 he を受けて No, he doesn't. と答えます。"
+      },
+      {
+        id: "u5_11",
+        unit: "unit5",
+        type: "fill",
+        jp: "ハワイにはたくさんのビーチがあります。",
+        sentence: "Hawaii {blank} many beaches.",
+        correct: "has",
+        options: ["has", "have", "is", "are"],
+        explanation: "主語 Hawaii は単数名詞なので have ではなく has を用います。"
+      },
+      {
+        id: "u5_12",
+        unit: "unit5",
+        type: "reorder",
+        jp: "彼はビーチに行きますか？",
+        words: ["Does", "he", "go", "to", "the", "beach?"],
+        correct: "Does he go to the beach?",
+        explanation: "一般動詞 go の3人称単数疑問文は Does he go ... となり、go は原形になります。"
+      },
+      {
+        id: "u5_13",
+        unit: "unit5",
+        type: "fill",
+        jp: "彼は週末にビーチに行きます。",
+        sentence: "He goes to the beach {blank} weekends.",
+        correct: "on",
+        options: ["on", "in", "at", "to"],
+        explanation: "「週末に」は on weekends と前置詞 on を使います。"
+      },
+      {
+        id: "u5_14",
+        unit: "unit5",
+        type: "choice",
+        jp: "彼はそこで何をしますか？",
+        question: "適切な英語を選びなさい。",
+        options: ["What does he do there?", "What is he do there?", "Where does he do there?", "What he does there?"],
+        correctIndex: 0,
+        explanation: "「何を〜しますか」は疑問詞 What + 助動詞 does + 主語 he + 動詞原形 do + 副詞 there の順です。"
+      },
+      {
+        id: "u5_15",
+        unit: "unit5",
+        type: "reorder",
+        jp: "彼は友達と一緒に泳いだりサーフィンをしたりします。",
+        words: ["He", "swims", "and", "surfs", "with", "his", "friends."],
+        correct: "He swims and surfs with his friends.",
+        explanation: "主語 He に対して swims と surfs の両方の動詞に三単現の -s を付けます。"
+      },
+      {
+        id: "u5_16",
+        unit: "unit5",
+        type: "fill",
+        jp: "彼はハワイでの生活をとても楽しんでいます。",
+        sentence: "He really enjoys {blank} in Hawaii.",
+        correct: "life",
+        options: ["life", "live", "living", "lives"],
+        explanation: "「ハワイでの生活」は名詞 life を用いて life in Hawaii と表します。"
+      },
+      {
+        id: "u5_17",
+        unit: "unit5",
+        type: "choice",
+        jp: "そのレストランにはウェブサイトがありません。",
+        question: "空欄に入る正しい表現を選びなさい。\nThe restaurant (     ) a website.",
+        options: ["does not have", "do not have", "is not have", "has not"],
+        correctIndex: 0,
+        explanation: "The restaurant は3人称単数なので does not + 動詞の原形 have となります。"
+      },
+      {
+        id: "u5_18",
+        unit: "unit5",
+        type: "fill",
+        jp: "マリアはそのレストランのオーナー（所有者）です。",
+        sentence: "Maria is the {blank} of the restaurant.",
+        correct: "owner",
+        options: ["owner", "cook", "customer", "server"],
+        explanation: "所有者・オーナーは英語で owner といいます。"
+      },
+      {
+        id: "u5_19",
+        unit: "unit5",
+        type: "reorder",
+        jp: "彼女は日本語を話しません。",
+        words: ["She", "does", "not", "speak", "Japanese."],
+        correct: "She does not speak Japanese.",
+        explanation: "主語 She の否定文は does not + 動詞の原形 speak となります。"
+      },
+      {
+        id: "u5_20",
+        unit: "unit5",
+        type: "fill",
+        jp: "彼女は日本について知りません。",
+        sentence: "She doesn't know {blank} Japan.",
+        correct: "about",
+        options: ["about", "for", "with", "to"],
+        explanation: "「〜について知る」は know about 〜 です。"
+      },
+      {
+        id: "u5_21",
+        unit: "unit5",
+        type: "choice",
+        jp: "彼女は親切でフレンドリーです。",
+        question: "She is (     ) and friendly.",
+        options: ["kind", "kindly", "kinds", "kinder"],
+        correctIndex: 0,
+        explanation: "be動詞の後ろで補語となる形容詞 kind（親切な）が入ります。"
+      },
+      {
+        id: "u5_22",
+        unit: "unit5",
+        type: "reorder",
+        jp: "彼は何の曲が好きですか？",
+        words: ["What", "song", "does", "he", "like?"],
+        correct: "What song does he like?",
+        explanation: "疑問詞句〈What song〉を文頭に置き、その後ろに疑問文の語順〈does he like〉を続けます。"
+      },
+      {
+        id: "u5_23",
+        unit: "unit5",
+        type: "fill",
+        jp: "彼はミセス・グリーンアップルの歌が好きです。",
+        sentence: "He likes Mrs. Green Apple's {blank}.",
+        correct: "songs",
+        options: ["songs", "sings", "singing", "songing"],
+        explanation: "歌（名詞の複数形）は songs です。"
+      },
+      {
+        id: "u5_24",
+        unit: "unit5",
+        type: "choice",
+        jp: "彼女は何部（何のクラブ）に入っていますか？",
+        question: "最も自然な英文を選びなさい。",
+        options: ["What club is she in?", "Which club does she in?", "What club does she?", "Where club is she?"],
+        correctIndex: 0,
+        explanation: "「〜に所属している」は be in 〜 で表現するため、What club is she in? となります。"
+      },
+      {
+        id: "u5_25",
+        unit: "unit5",
+        type: "reorder",
+        jp: "彼女はテニス部に入っています。",
+        words: ["She", "is", "in", "the", "tennis", "club."],
+        correct: "She is in the tennis club.",
+        explanation: "〈be in the ... club〉で「…部に所属している」を表します。"
+      },
+      {
+        id: "u5_26",
+        unit: "unit5",
+        type: "fill",
+        jp: "彼女はいつ練習しますか？",
+        sentence: "{blank} does she practice?",
+        correct: "When",
+        options: ["When", "Where", "What", "How"],
+        explanation: "時（いつ）を尋ねる疑問詞は When です。"
+      },
+      {
+        id: "u5_27",
+        unit: "unit5",
+        type: "choice",
+        jp: "「放課後です。」を英語で表現しなさい。",
+        question: "When does she practice? — (     )",
+        options: ["After school.", "Behind school.", "Late school.", "Before school."],
+        correctIndex: 0,
+        explanation: "「放課後」は after school と言います。"
+      },
+      {
+        id: "u5_28",
+        unit: "unit5",
+        type: "fill",
+        jp: "平日に練習します。",
+        sentence: "She practices {blank} weekdays.",
+        correct: "on",
+        options: ["on", "at", "in", "by"],
+        explanation: "平日には前置詞 on を用いて on weekdays と表します。"
+      },
+      {
+        id: "u5_29",
+        unit: "unit5",
+        type: "fill",
+        jp: "彼女はどこで練習しますか？",
+        sentence: "{blank} does she practice?",
+        correct: "Where",
+        options: ["Where", "When", "Which", "Who"],
+        explanation: "場所（どこで）を尋ねる疑問詞は Where です。"
+      },
+      {
+        id: "u5_30",
+        unit: "unit5",
+        type: "choice",
+        jp: "「学校で練習します。」「松山で練習します。」の前置詞の組み合わせとして適切なものを選びなさい。",
+        question: "(     ) school. / (     ) Matsuyama.",
+        options: ["At / In", "In / At", "On / To", "To / By"],
+        correctIndex: 0,
+        explanation: "地点・学校では at school、都市などの広い場所では in Matsuyama を用います。"
+      },
+      {
+        id: "u5_31",
+        unit: "unit5",
+        type: "choice",
+        jp: "「彼はハワイに住んでいます。」の否定文（住んでいません）を選びなさい。",
+        question: "He lives in Hawaii. の否定文として正しいものはどれですか？",
+        options: ["He doesn't live in Hawaii.", "He don't live in Hawaii.", "He isn't live in Hawaii.", "He doesn't lives in Hawaii."],
+        correctIndex: 0,
+        explanation: "主語が He の否定文は doesn't + 原形動詞 (live) にします。"
+      },
+      {
+        id: "u5_32",
+        unit: "unit5",
+        type: "reorder",
+        jp: "はい、彼は行きます。（Does he go to the beach? に対する返答）",
+        words: ["Yes,", "he", "does."],
+        correct: "Yes, he does.",
+        explanation: "Does he ... ? の問いには Yes, he does. と答えます。"
+      },
+      {
+        id: "u5_33",
+        unit: "unit5",
+        type: "fill",
+        jp: "彼女は日本語を話します。（肯定文）",
+        sentence: "She {blank} Japanese.",
+        correct: "speaks",
+        options: ["speaks", "speak", "is speaking", "speaking"],
+        explanation: "主語 She に対して一般動詞 speak に三単現の -s を付けて speaks とします。"
+      },
+      {
+        id: "u5_34",
+        unit: "unit5",
+        type: "choice",
+        jp: "ハワイについてたくさんのことを学ぶことについての表現です。",
+        question: "「たくさん」を意味する副詞表現として適するものはどれですか？\nKen studies (     ) about Hawaii.",
+        options: ["a lot", "a lot of", "many", "lots"],
+        correctIndex: 0,
+        explanation: "動詞を修飾して単独で「たくさん」を表す副詞句は a lot です。a lot of は後ろに名詞を伴います。"
+      },
+      {
+        id: "u5_35",
+        unit: "unit5",
+        type: "reorder",
+        jp: "彼にはたくさんの質問がありますか？",
+        words: ["Does", "he", "have", "many", "questions?"],
+        correct: "Does he have many questions?",
+        explanation: "3人称単数の疑問文は Does + 主語 + 動詞の原形 (have) の語順です。"
+      },
+
+      /* Unit 6 (36 ~ 70) */
+      {
+        id: "u6_01",
+        unit: "unit6",
+        type: "choice",
+        jp: "あなたは彼を知っていますか？",
+        question: "Do you know (     )?",
+        options: ["him", "he", "his", "himself"],
+        correctIndex: 0,
+        explanation: "動詞 know の目的語となるので目的格の him を選びます。"
+      },
+      {
+        id: "u6_02",
+        unit: "unit6",
+        type: "reorder",
+        jp: "彼は2年2組です。",
+        words: ["He's", "in", "Class", "2-2."],
+        correct: "He's in Class 2-2.",
+        explanation: "クラスに属していることを表す前置詞は in です。He is の短縮形は He's です。"
+      },
+      {
+        id: "u6_03",
+        unit: "unit6",
+        type: "fill",
+        jp: "彼に声をかけてみよう（挨拶しよう）。",
+        sentence: "Let's {blank} hi to him.",
+        correct: "say",
+        options: ["say", "speak", "talk", "tell"],
+        explanation: "〈say hi to 〜〉で「〜に挨拶する・声をかける」という決まり文句です。"
+      },
+      {
+        id: "u6_04",
+        unit: "unit6",
+        type: "reorder",
+        jp: "調子はどうですか？",
+        words: ["How", "is", "everything?"],
+        correct: "How is everything?",
+        explanation: "How is everything? は「調子はどう？順調？」と尋ねる日常会話の頻出表現です。"
+      },
+      {
+        id: "u6_05",
+        unit: "unit6",
+        type: "fill",
+        jp: "万事順調（ばっちり）です。",
+        sentence: "Everything {blank} fine.",
+        correct: "is",
+        options: ["is", "are", "be", "am"],
+        explanation: "everything は文法上「単数扱い」になるため、be動詞は is を用います。"
+      },
+      {
+        id: "u6_06",
+        unit: "unit6",
+        type: "choice",
+        jp: "彼は誰ですか？",
+        question: "適切な英語を選びなさい。",
+        options: ["Who is he?", "Whose is he?", "What is he?", "Which is he?"],
+        correctIndex: 0,
+        explanation: "人を尋ねる疑問詞は Who です。"
+      },
+      {
+        id: "u6_07",
+        unit: "unit6",
+        type: "fill",
+        jp: "彼は美容師です。",
+        sentence: "He's a {blank}.",
+        correct: "hairdresser",
+        options: ["hairdresser", "dressmaker", "teacher", "doctor"],
+        explanation: "「美容師・理容師」は hairdresser と言います。"
+      },
+      {
+        id: "u6_08",
+        unit: "unit6",
+        type: "reorder",
+        jp: "私は彼に会いたいです。",
+        words: ["I", "want", "to", "see", "him."],
+        correct: "I want to see him.",
+        explanation: "〈want to + 動詞の原形〉で「〜したい」という不定詞の希望表現です。"
+      },
+      {
+        id: "u6_09",
+        unit: "unit6",
+        type: "choice",
+        jp: "一緒に行きませんか？（提案）",
+        question: "(     ) don't we go together?",
+        options: ["Why", "How", "What", "When"],
+        correctIndex: 0,
+        explanation: "〈Why don't we + 動詞の原形?〉で「一緒に〜しませんか？」と誘う定番の表現です。"
+      },
+      {
+        id: "u6_10",
+        unit: "unit6",
+        type: "fill",
+        jp: "ショーがあと5分で始まります。",
+        sentence: "The show starts {blank} five minutes.",
+        correct: "in",
+        options: ["in", "at", "after", "on"],
+        explanation: "時間の経過を表し、「今から〜（分／時間）後に」と言うときは前置詞 in を使います。"
+      },
+      {
+        id: "u6_11",
+        unit: "unit6",
+        type: "reorder",
+        jp: "待ちきれません！（とても楽しみです）",
+        words: ["I", "can't", "wait."],
+        correct: "I can't wait.",
+        explanation: "I can't wait. は楽しみに待つ気持ちを表す定番フレーズです。"
+      },
+      {
+        id: "u6_12",
+        unit: "unit6",
+        type: "choice",
+        jp: "これは誰の本（チケット）ですか？",
+        question: "(     ) book is this?",
+        options: ["Whose", "Who", "Who's", "Which"],
+        correctIndex: 0,
+        explanation: "「誰の〜」と所有を尋ねる疑問詞は Whose です。Who's は Who is の短縮形なので不可。"
+      },
+      {
+        id: "u6_13",
+        unit: "unit6",
+        type: "fill",
+        jp: "それは坪井先生のものです。",
+        sentence: "It's Mr. {blank}.",
+        correct: "Tsuboi's",
+        options: ["Tsuboi's", "Tsuboi", "Tsubois", "Tsuboi of"],
+        explanation: "「坪井先生のもの」と所有を表すにはアポストロフィs（'s）を付けます。"
+      },
+      {
+        id: "u6_14",
+        unit: "unit6",
+        type: "choice",
+        jp: "「それは私のものです。」「それはあなたのものです。」の組み合わせとして適切なものを選びなさい。",
+        question: "It's (     ). / It's (     ).",
+        options: ["mine / yours", "my / your", "me / you", "mine / your"],
+        correctIndex: 0,
+        explanation: "所有代名詞（〜のもの）は、私のもの＝mine、あなたのもの＝yours です。"
+      },
+      {
+        id: "u6_15",
+        unit: "unit6",
+        type: "fill",
+        jp: "それは彼女のものです。",
+        sentence: "It's {blank}.",
+        correct: "hers",
+        options: ["hers", "her", "she", "him"],
+        explanation: "「彼女のもの」を表す所有代名詞は hers です。"
+      },
+      {
+        id: "u6_16",
+        unit: "unit6",
+        type: "reorder",
+        jp: "それの扱いに気を付けてね。",
+        words: ["Be", "careful", "with", "that."],
+        correct: "Be careful with that.",
+        explanation: "〈Be careful with 〜〉で「〜の扱いに気をつける・注意する」という命令文です。"
+      },
+      {
+        id: "u6_17",
+        unit: "unit6",
+        type: "fill",
+        jp: "ここはとても混んでいます。",
+        sentence: "It's very {blank} here.",
+        correct: "crowded",
+        options: ["crowded", "crowd", "crowding", "crowds"],
+        explanation: "「混雑している・混んでいる」という形容詞は crowded です。"
+      },
+      {
+        id: "u6_18",
+        unit: "unit6",
+        type: "reorder",
+        jp: "落語には長い歴史があります。",
+        words: ["Rakugo", "has", "a", "long", "history."],
+        correct: "Rakugo has a long history.",
+        explanation: "主語 Rakugo に対する動詞は has、目的語は a long history です。"
+      },
+      {
+        id: "u6_19",
+        unit: "unit6",
+        type: "choice",
+        jp: "それは今でも人気があります。",
+        question: "It is (     ) popular today.",
+        options: ["still", "yet", "already", "soon"],
+        correctIndex: 0,
+        explanation: "「今でも・依然として」を表す副詞は still です。"
+      },
+      {
+        id: "u6_20",
+        unit: "unit6",
+        type: "reorder",
+        jp: "落語はどのくらい昔からあるのですか？",
+        words: ["How", "old", "is", "rakugo?"],
+        correct: "How old is rakugo?",
+        explanation: "歴史や古さを尋ねる表現は〈How old is 〜?〉です。"
+      },
+      {
+        id: "u6_21",
+        unit: "unit6",
+        type: "fill",
+        jp: "それは400年以上前のものです（400年以上の歴史があります）。",
+        sentence: "It's {blank} 400 years old.",
+        correct: "over",
+        options: ["over", "more", "under", "about"],
+        explanation: "「〜を超えて、〜以上」を表す前置詞は over です。"
+      },
+      {
+        id: "u6_22",
+        unit: "unit6",
+        type: "choice",
+        jp: "落語とはどのようなもの（何）ですか？",
+        question: "適切な英語を選びなさい。",
+        options: ["What is rakugo?", "How is rakugo?", "Where is rakugo?", "Who is rakugo?"],
+        correctIndex: 0,
+        explanation: "それが何であるかを直接尋ねる疑問文は What is 〜? です。"
+      },
+      {
+        id: "u6_23",
+        unit: "unit6",
+        type: "reorder",
+        jp: "それは日本の伝統的な話芸（滑稽話）です。",
+        words: ["It's", "Japanese", "comic", "storytelling."],
+        correct: "It's Japanese comic storytelling.",
+        explanation: "Japanese (日本の) + comic (滑稽な) + storytelling (話芸) の順に並びます。"
+      },
+      {
+        id: "u6_24",
+        unit: "unit6",
+        type: "fill",
+        jp: "座布団の上に座った演者が様々な役を演じます。",
+        sentence: "A performer on a cushion plays different {blank}.",
+        correct: "roles",
+        options: ["roles", "rules", "rolls", "parts"],
+        explanation: "（劇などの）「役・役割」を表す名詞は role(s) です。"
+      },
+      {
+        id: "u6_25",
+        unit: "unit6",
+        type: "choice",
+        jp: "演者はたった2つの小道具だけを使います。",
+        question: "The performer uses only two (     ).",
+        options: ["props", "tools", "items", "goods"],
+        correctIndex: 0,
+        explanation: "（舞台演劇や落語の）「小道具」は props と言います。"
+      },
+      {
+        id: "u6_26",
+        unit: "unit6",
+        type: "reorder",
+        jp: "うどんとラーメン、あなたはどちらが好きですか？",
+        words: ["Which", "do", "you", "like,", "udon", "or", "ramen?"],
+        correct: "Which do you like, udon or ramen?",
+        explanation: "選択疑問文は〈Which do you like, A or B?〉の形をとります。"
+      },
+      {
+        id: "u6_27",
+        unit: "unit6",
+        type: "fill",
+        jp: "私はふだん普段着を着ています。",
+        sentence: "I usually wear {blank} clothes.",
+        correct: "casual",
+        options: ["casual", "form", "clean", "old"],
+        explanation: "「普段着・気軽な服」は casual clothes と表します。"
+      },
+      {
+        id: "u6_28",
+        unit: "unit6",
+        type: "choice",
+        jp: "私はたくさんの着物のコレクションを持っています。",
+        question: "I have a (     ) kimono collection.",
+        options: ["large", "high", "many", "lot"],
+        correctIndex: 0,
+        explanation: "コレクションの規模が大きいことを表す時は a large collection という表現を用います。"
+      },
+      {
+        id: "u6_29",
+        unit: "unit6",
+        type: "reorder",
+        jp: "座布団の上の演者",
+        words: ["a", "performer", "on", "a", "cushion"],
+        correct: "a performer on a cushion",
+        explanation: "前置詞句 on a cushion が前の a performer を修飾しています。"
+      },
+      {
+        id: "u6_30",
+        unit: "unit6",
+        type: "fill",
+        jp: "それは彼のものです。（所有代名詞）",
+        sentence: "It's {blank}.",
+        correct: "his",
+        options: ["his", "him", "he", "he's"],
+        explanation: "he の所有代名詞（彼のもの）は所有格と同形の his です。"
+      },
+      {
+        id: "u6_31",
+        unit: "unit6",
+        type: "choice",
+        jp: "「彼女を知っていますか？」を英語で言う時の適切な形を選びなさい。",
+        question: "Do you know (     )?",
+        options: ["her", "she", "hers", "herself"],
+        correctIndex: 0,
+        explanation: "know の目的語には目的格 her を用います。"
+      },
+      {
+        id: "u6_32",
+        unit: "unit6",
+        type: "fill",
+        jp: "私はラーメンが好きです。",
+        sentence: "I {blank} ramen.",
+        correct: "like",
+        options: ["like", "likes", "am like", "liking"],
+        explanation: "主語が I の現在形なので動詞は原形 like です。"
+      },
+      {
+        id: "u6_33",
+        unit: "unit6",
+        type: "reorder",
+        jp: "演者はたった2つの小道具だけを使います。",
+        words: ["The", "performer", "uses", "only", "two", "props."],
+        correct: "The performer uses only two props.",
+        explanation: "主語 The performer（単数）に三単現の uses、only two props（たった2つの小道具）と続きます。"
+      },
+      {
+        id: "u6_34",
+        unit: "unit6",
+        type: "choice",
+        jp: "「Let's」のあとに続く動詞の形として正しいものを選びなさい。",
+        question: "Let's (     ) hi to him.",
+        options: ["say", "says", "saying", "to say"],
+        correctIndex: 0,
+        explanation: "Let's の後ろには必ず「動詞の原形」が続きます。"
+      },
+      {
+        id: "u6_35",
+        unit: "unit6",
+        type: "fill",
+        jp: "それは誰のものですか？",
+        sentence: "{blank} is this?",
+        correct: "Whose",
+        options: ["Whose", "Who", "Where", "When"],
+        explanation: "単独で「誰のもの」と尋ねる代名詞としても Whose が使われます。"
+      },
+
+      /* My Hero Chat (71 ~ 105) */
+      {
+        id: "mh_01",
+        unit: "myhero",
+        type: "reorder",
+        jp: "いいえ、知りません。もっと教えてください。",
+        words: ["No,", "I", "don't.", "Tell", "me", "more."],
+        correct: "No, I don't. Tell me more.",
+        explanation: "〈Tell me more.〉は「もっと詳しく教えて」という会話の重要表現です。"
+      },
+      {
+        id: "mh_02",
+        unit: "myhero",
+        type: "choice",
+        jp: "彼女は週末に何をしますか？",
+        question: "What (     ) she do on weekends?",
+        options: ["does", "do", "is", "has"],
+        correctIndex: 0,
+        explanation: "主語が she の一般動詞疑問文なので助動詞 does を置きます。"
+      },
+      {
+        id: "mh_03",
+        unit: "myhero",
+        type: "fill",
+        jp: "彼は週末に歌の練習をします。",
+        sentence: "He practices {blank} on weekends.",
+        correct: "singing",
+        options: ["singing", "sing", "to sing", "sang"],
+        explanation: "動詞 practice の後ろには動名詞(-ing)を置き、「歌うことの練習をする」となります。"
+      },
+      {
+        id: "mh_04",
+        unit: "myhero",
+        type: "reorder",
+        jp: "彼（彼女）は何の食べ物が好きですか？",
+        words: ["What", "food", "does", "he", "like?"],
+        correct: "What food does he like?",
+        explanation: "What food（何の食べ物）が疑問詞のまとまりとなり、does he like と続きます。"
+      },
+      {
+        id: "mh_05",
+        unit: "myhero",
+        type: "fill",
+        jp: "彼女はどんなラーメンが好きですか？",
+        sentence: "{blank} ramen does she like?",
+        correct: "What",
+        options: ["What", "How", "Where", "Which of"],
+        explanation: "「どんなラーメン」と種類を尋ねる時も What ramen を用いることができます。"
+      },
+      {
+        id: "mh_06",
+        unit: "myhero",
+        type: "choice",
+        jp: "彼女は味噌ラーメンが好きです。",
+        question: "She (     ) miso ramen.",
+        options: ["likes", "like", "is like", "liking"],
+        correctIndex: 0,
+        explanation: "主語 She（3人称単数）なので likes と三単現の -s が必要です。"
+      },
+      {
+        id: "mh_07",
+        unit: "myhero",
+        type: "reorder",
+        jp: "彼女の誕生日はいつですか？",
+        words: ["When", "is", "her", "birthday?"],
+        correct: "When is her birthday?",
+        explanation: "時を尋ねる When + be動詞 is + 所有格+名詞 her birthday の語順です。"
+      },
+      {
+        id: "mh_08",
+        unit: "myhero",
+        type: "fill",
+        jp: "彼女の誕生日は11月3日です。",
+        sentence: "Her birthday is November {blank}.",
+        correct: "3rd",
+        options: ["3rd", "3th", "three", "thirdth"],
+        explanation: "日付を表す日は序数（third）を使うため、略記は 3rd と書きます。"
+      },
+      {
+        id: "mh_09",
+        unit: "myhero",
+        type: "choice",
+        jp: "彼はどこに住んでいますか？",
+        question: "Where (     ) he live?",
+        options: ["does", "do", "is", "are"],
+        correctIndex: 0,
+        explanation: "一般動詞 live に対する3人称単数の疑問文は does を使います。"
+      },
+      {
+        id: "mh_10",
+        unit: "myhero",
+        type: "fill",
+        jp: "彼はアメリカに住んでいます。",
+        sentence: "He lives {blank} America.",
+        correct: "in",
+        options: ["in", "at", "on", "to"],
+        explanation: "国や広い地域に住んでいることを表す前置詞は in です。"
+      },
+      {
+        id: "mh_11",
+        unit: "myhero",
+        type: "reorder",
+        jp: "なぜあなたは彼が好きなのですか？",
+        words: ["Why", "do", "you", "like", "him?"],
+        correct: "Why do you like him?",
+        explanation: "理由を尋ねる Why + 疑問文 do you like him? の語順です。"
+      },
+      {
+        id: "mh_12",
+        unit: "myhero",
+        type: "choice",
+        jp: "「なぜなら彼は努力家だからです。」",
+        question: "(     ) he is a hard worker.",
+        options: ["Because", "So", "Why", "And"],
+        correctIndex: 0,
+        explanation: "Why で尋ねられた理由を答える文頭には Because（なぜなら）を用います。"
+      },
+      {
+        id: "mh_13",
+        unit: "myhero",
+        type: "reorder",
+        jp: "サッカーと野球、あなたはどちらが好きですか？",
+        words: ["Which", "do", "you", "like,", "soccer", "or", "baseball?"],
+        correct: "Which do you like, soccer or baseball?",
+        explanation: "選択疑問文の定型です。カンマを入れて soccer or baseball を後ろに並べます。"
+      },
+      {
+        id: "mh_14",
+        unit: "myhero",
+        type: "fill",
+        jp: "彼（彼女）は何が得意ですか？",
+        sentence: "What is he good {blank}?",
+        correct: "at",
+        options: ["at", "in", "for", "with"],
+        explanation: "「〜が得意だ」という熟語は〈be good at 〜〉です。"
+      },
+      {
+        id: "mh_15",
+        unit: "myhero",
+        type: "choice",
+        jp: "彼はドリブルをすることが得意です。",
+        question: "He is good at (     ).",
+        options: ["dribbling", "dribble", "to dribble", "dribbled"],
+        correctIndex: 0,
+        explanation: "前置詞 at の後ろには名詞または動名詞(-ing)が置かれます。子音字を重ねて dribbling とします。"
+      },
+      {
+        id: "mh_16",
+        unit: "myhero",
+        type: "fill",
+        jp: "彼（彼女）の職業は何ですか？（何をしている人ですか？）",
+        sentence: "What {blank} he do?",
+        correct: "does",
+        options: ["does", "is", "do", "are"],
+        explanation: "〈What does someone do?〉で「その人の職業は何ですか」を意味します。"
+      },
+      {
+        id: "mh_17",
+        unit: "myhero",
+        type: "reorder",
+        jp: "彼は学校に通っています（学生です）。",
+        words: ["He", "goes", "to", "school."],
+        correct: "He goes to school.",
+        explanation: "「通学している・学生である」は無冠詞で go to school と言います。三単現で goes です。"
+      },
+      {
+        id: "mh_18",
+        unit: "myhero",
+        type: "fill",
+        jp: "彼女は看護師として働いています。",
+        sentence: "She works {blank} a nurse.",
+        correct: "as",
+        options: ["as", "for", "by", "with"],
+        explanation: "「〜として働く」は〈work as + 職業〉です。"
+      },
+      {
+        id: "mh_19",
+        unit: "myhero",
+        type: "choice",
+        jp: "あなたのスピーチは素晴らしかったです。（過去形）",
+        question: "Your speech (     ) great.",
+        options: ["was", "is", "were", "are"],
+        correctIndex: 0,
+        explanation: "Your speech は単数で、過去の感想なので was を選びます。"
+      },
+      {
+        id: "mh_20",
+        unit: "myhero",
+        type: "reorder",
+        jp: "アイコンタクトが取れていて良かったですよ。",
+        words: ["You", "made", "good", "eye", "contact."],
+        correct: "You made good eye contact.",
+        explanation: "〈make eye contact〉で「視線を合わせる、アイコンタクトをとる」です。過去形は made。"
+      },
+      {
+        id: "mh_21",
+        unit: "myhero",
+        type: "fill",
+        jp: "あなたははっきりと話していましたね。",
+        sentence: "You spoke {blank}.",
+        correct: "clearly",
+        options: ["clearly", "clear", "clearing", "clearness"],
+        explanation: "動詞 spoke（話した）を修飾する副詞 clearly（明瞭に、はっきりと）が入ります。"
+      },
+      {
+        id: "mh_22",
+        unit: "myhero",
+        type: "choice",
+        jp: "聞き取れなかった時に「もう一度言ってくれませんか？」と頼む表現を選びなさい。",
+        question: "適切なフレーズを選びなさい。",
+        options: ["One more time, please?", "Once time, please?", "Another time, please?", "Again one, please?"],
+        correctIndex: 0,
+        explanation: "相手の発言をもう一度お願いする時の定型フレーズは One more time, please? です。"
+      },
+      {
+        id: "mh_23",
+        unit: "myhero",
+        type: "fill",
+        jp: "あなたの発音は素晴らしいです。",
+        sentence: "Your {blank} is great.",
+        correct: "pronunciation",
+        options: ["pronunciation", "pronounce", "voice", "accent"],
+        explanation: "「発音」を意味する名詞は pronunciation です。"
+      },
+      {
+        id: "mh_24",
+        unit: "myhero",
+        type: "reorder",
+        jp: "ええと…そうですね…（考えるときのつなぎ言葉）",
+        words: ["Let", "me", "see..."],
+        correct: "Let me see...",
+        explanation: "会話で考える時間を取るときの「ええと、そうですね」は Let me see... と言います。"
+      },
+      {
+        id: "mh_25",
+        unit: "myhero",
+        type: "fill",
+        jp: "それは良い質問ですね！",
+        sentence: "That's a {blank} question.",
+        correct: "good",
+        options: ["good", "well", "fine", "better"],
+        explanation: "「良い質問」は名詞 question を修飾する形容詞 good を用います。"
+      },
+      {
+        id: "mh_26",
+        unit: "myhero",
+        type: "choice",
+        jp: "「彼は努力家です。」の英語を選びなさい。",
+        question: "He is a (     ).",
+        options: ["hard worker", "hardly worker", "work hard", "worker hard"],
+        correctIndex: 0,
+        explanation: "形容詞 hard（熱心な）+ 名詞 worker（取り組む人）で「努力家」を意味します。"
+      },
+      {
+        id: "mh_27",
+        unit: "myhero",
+        type: "fill",
+        jp: "彼女は何歳ですか？",
+        sentence: "{blank} old is she?",
+        correct: "How",
+        options: ["How", "What", "When", "Which"],
+        explanation: "年齢を尋ねる表現は How old です。"
+      },
+      {
+        id: "mh_28",
+        unit: "myhero",
+        type: "reorder",
+        jp: "彼女は24歳です。",
+        words: ["She", "is", "twenty-four", "years", "old."],
+        correct: "She is twenty-four years old.",
+        explanation: "〈主語 + is + 年齢 + years old〉の基本語順です。"
+      },
+      {
+        id: "mh_29",
+        unit: "myhero",
+        type: "choice",
+        jp: "「私の誕生日は11月3日です。」の「〜に」と特定の日付を指す前置詞はどれですか？",
+        question: "My birthday is (     ) November 3rd.",
+        options: ["on", "in", "at", "to"],
+        correctIndex: 0,
+        explanation: "日付（特定の日）の前には前置詞 on を使います。"
+      },
+      {
+        id: "mh_30",
+        unit: "myhero",
+        type: "reorder",
+        jp: "彼はドリブルをすることが得意です。",
+        words: ["He", "is", "good", "at", "dribbling."],
+        correct: "He is good at dribbling.",
+        explanation: "〈be good at + ~ing〉の重要表現です。"
+      },
+      {
+        id: "mh_31",
+        unit: "myhero",
+        type: "fill",
+        jp: "話す動詞 speak の過去形を答えなさい。",
+        sentence: "You {blank} clearly yesterday.",
+        correct: "spoke",
+        options: ["spoke", "speaked", "spoken", "speaking"],
+        explanation: "speak の過去形は不規則変化で spoke になります。"
+      },
+      {
+        id: "mh_32",
+        unit: "myhero",
+        type: "choice",
+        jp: "「あなたは野球が好きですか、それともサッカーですか？」に対する「私は野球が好きです」の返答。",
+        question: "Which do you like, baseball or soccer? — (     )",
+        options: ["I like baseball.", "Yes, I do.", "No, I don't.", "I am baseball."],
+        correctIndex: 0,
+        explanation: "Which 疑問文には Yes/No では答えず、どちらが好きかを具体的に答えます。"
+      },
+      {
+        id: "mh_33",
+        unit: "myhero",
+        type: "reorder",
+        jp: "あなたの発音は素晴らしいです。",
+        words: ["Your", "pronunciation", "is", "great."],
+        correct: "Your pronunciation is great.",
+        explanation: "Your pronunciation（主語）+ is（動詞）+ great（補語）の第2文型です。"
+      },
+      {
+        id: "mh_34",
+        unit: "myhero",
+        type: "choice",
+        jp: "「もっと教えてください。」という依頼表現で正しいものを選びなさい。",
+        question: "(     ) me more.",
+        options: ["Tell", "Say", "Speak", "Talk"],
+        correctIndex: 0,
+        explanation: "〈tell + 人 + 情報〉の形で人に情報を伝える・教える意味になります。"
+      },
+      {
+        id: "mh_35",
+        unit: "myhero",
+        type: "fill",
+        jp: "看護師として働く彼女についての文です。",
+        sentence: "She {blank} as a nurse.",
+        correct: "works",
+        options: ["works", "work", "is work", "working"],
+        explanation: "主語 She は3人称単数なので動詞に -s を付けて works とします。"
+      }
+    ];
+
+    /* ========================================================
+       状態管理＆トラブルシューティング済みのロジック
+       ======================================================== */
+    let currentFilteredQuestions = [];
+    let currentPage = 1;
+    const pageSize = 10;
+    const userAnswers = {}; // id -> { userAns, isCorrect }
+    let wrongAnswerIds = new Set();
+
+    // ゲーム要素の状態
+    let currentStreak = 0;
+    let maxStreak = 0;
+    let currentLevel = 1;
+
+    // 並べ替えの一時的選択状態
+    // qId -> [ { poolIdx: number, word: string } ]
+    const reorderSelection = {};
+
+    // 各問題のシャッフルされた単語プールを固定保存（並べ替え中に再シャッフルされないように保持）
+    const questionWordPools = {};
+
+    // 選択問題・空欄補充問題の選択肢プールを保存（ランダム順を保持）
+    const questionOptionPools = {};
+
+    function initWordPool(q) {
+      if (!questionWordPools[q.id]) {
+        // 元の配列からコピーしてシャッフル
+        const pool = [...q.words];
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        questionWordPools[q.id] = pool;
+      }
+      return questionWordPools[q.id];
+    }
+
+    // 選択肢をランダムにシャッフルして保持する関数
+    function initOptionPool(q) {
+      if (!questionOptionPools[q.id]) {
+        if (q.type === 'fill') {
+          // 空欄補充の選択肢をシャッフル
+          const opts = [...q.options];
+          for (let i = opts.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [opts[i], opts[j]] = [opts[j], opts[i]];
+          }
+          questionOptionPools[q.id] = opts;
+        } else if (q.type === 'choice') {
+          // 4択問題：元の正解テキストを特定しつつシャッフル
+          const correctText = q.options[q.correctIndex];
+          const mapped = q.options.map((opt) => ({
+            text: opt,
+            isCorrect: (opt === correctText)
+          }));
+          for (let i = mapped.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [mapped[i], mapped[j]] = [mapped[j], mapped[i]];
+          }
+          questionOptionPools[q.id] = mapped;
+        }
+      }
+      return questionOptionPools[q.id];
+    }
+
+    // DOM要素参照
+    const unitSelect = document.getElementById('unit-select');
+    const typeSelect = document.getElementById('type-select');
+    const modeSelect = document.getElementById('mode-select');
+    const totalCountEl = document.getElementById('total-count');
+    const answeredCountEl = document.getElementById('answered-count');
+    const accuracyRateEl = document.getElementById('accuracy-rate');
+    const progressBarFill = document.getElementById('progress-bar-fill');
+    const quizContainer = document.getElementById('quiz-container');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const pageIndicator = document.getElementById('page-indicator');
+    const resetProgressBtn = document.getElementById('reset-progress-btn');
+    const modal = document.getElementById('modal');
+    const modalConfirmBtn = document.getElementById('modal-confirm-btn');
+    const modalCancelBtn = document.getElementById('modal-cancel-btn');
+
+    // ゲームUI要素
+    const animalAvatar = document.getElementById('animal-avatar');
+    const animalLevelBadge = document.getElementById('animal-level-badge');
+    const trophicStage = document.getElementById('trophic-stage');
+    const animalName = document.getElementById('animal-name');
+    const animalDesc = document.getElementById('animal-desc');
+    const currentStreakEl = document.getElementById('current-streak');
+    const maxStreakEl = document.getElementById('max-streak');
+    const streakBadgeContainer = document.getElementById('streak-badge-container');
+    const streakCountHeader = document.getElementById('streak-count-header');
+    const nextEvolutionTarget = document.getElementById('next-evolution-target');
+    const evoPointsDisplay = document.getElementById('evo-points-display');
+    const evoProgressFill = document.getElementById('evo-progress-fill');
+    const togglePyramidBtn = document.getElementById('toggle-pyramid-btn');
+    const pyramidOverview = document.getElementById('pyramid-overview');
+
+    /* ========================================================
+       進化ポイント・計算ロジック
+       進化ポイント = 正解数 * 10 + 連続正解ボーナス + 正答率ボーナス
+       ======================================================== */
+    function calculateEvolutionStats() {
+      let correctCount = 0;
+      let totalAnswered = 0;
+
+      for (let qId in userAnswers) {
+        totalAnswered++;
+        if (userAnswers[qId].isCorrect) {
+          correctCount++;
+        }
+      }
+
+      const accuracy = totalAnswered > 0 ? (correctCount / totalAnswered) : 0;
+      // 基本点: 正解1問につき10pt
+      // コンボ最高点ボーナス: maxStreak * 8pt
+      // 正答率ボーナス: 正解率80%以上でボーナス追加
+      const accuracyBonus = totalAnswered >= 5 ? Math.round(accuracy * 100) : 0;
+      const totalPoints = (correctCount * 10) + (maxStreak * 8) + accuracyBonus;
+
+      // レベル判定（10段階）
+      let newLevel = 1;
+      for (let i = EVOLUTION_STAGES.length - 1; i >= 0; i--) {
+        if (totalPoints >= EVOLUTION_STAGES[i].requiredPts) {
+          newLevel = EVOLUTION_STAGES[i].level;
+          break;
+        }
+      }
+
+      return {
+        totalPoints,
+        level: newLevel,
+        correctCount,
+        totalAnswered,
+        accuracy: Math.round(accuracy * 100)
+      };
+    }
+
+    // ゲームUIの描画更新
+    function updateGameUI(prevLevel = null) {
+      const stats = calculateEvolutionStats();
+      const stage = EVOLUTION_STAGES[stats.level - 1];
+      const isMaxLevel = (stats.level === 10);
+
+      // レベル変化の検知＆演出
+      if (prevLevel !== null && stats.level > prevLevel) {
+        animalAvatar.classList.remove('level-up-anim');
+        void animalAvatar.offsetWidth; // リフロー
+        animalAvatar.classList.add('level-up-anim');
+      }
+
+      animalAvatar.textContent = stage.icon;
+      animalLevelBadge.textContent = `Lv.${stage.level}`;
+      trophicStage.textContent = stage.trophic;
+      animalName.textContent = stage.name;
+      animalDesc.textContent = stage.desc;
+
+      // ストリーク更新
+      currentStreakEl.textContent = currentStreak;
+      maxStreakEl.textContent = maxStreak;
+      streakCountHeader.textContent = currentStreak;
+      if (currentStreak >= 2) {
+        streakBadgeContainer.classList.remove('hidden');
+        streakBadgeContainer.classList.add('flex', 'combo-pop');
+      } else {
+        streakBadgeContainer.classList.add('hidden');
+        streakBadgeContainer.classList.remove('flex');
+      }
+
+      // 進化ゲージの更新
+      if (isMaxLevel) {
+        nextEvolutionTarget.textContent = "最高位に到達！";
+        evoPointsDisplay.textContent = `${stats.totalPoints} pt (MAX)`;
+        evoProgressFill.style.width = "100%";
+      } else {
+        const nextStage = EVOLUTION_STAGES[stats.level];
+        const prevRequired = stage.requiredPts;
+        const targetPts = nextStage.requiredPts;
+        const currentInLevel = Math.max(0, stats.totalPoints - prevRequired);
+        const span = targetPts - prevRequired;
+        const remaining = Math.max(0, targetPts - stats.totalPoints);
+
+        const pct = Math.min(100, Math.max(0, (currentInLevel / span) * 100));
+        nextEvolutionTarget.textContent = `あと ${remaining} pt`;
+        evoPointsDisplay.textContent = `${stats.totalPoints} / ${targetPts} pt`;
+        evoProgressFill.style.width = `${pct}%`;
+      }
+
+      renderPyramidOverview(stats.level);
+    }
+
+    // 食物連鎖ピラミッド10段階一覧の描画
+    function renderPyramidOverview(currentActiveLevel) {
+      pyramidOverview.innerHTML = EVOLUTION_STAGES.map(st => {
+        const isCurrent = st.level === currentActiveLevel;
+        const isUnlocked = st.level <= currentActiveLevel;
+        return `
+          <div class="p-2 rounded-xl border text-center transition ${isCurrent ? 'bg-amber-500/20 border-amber-400 text-amber-200 ring-2 ring-amber-400' : (isUnlocked ? 'bg-slate-700/60 border-slate-600 text-slate-200' : 'bg-slate-800/40 border-slate-800 text-slate-600 opacity-60')}">
+            <div class="text-2xl mb-1">${st.icon}</div>
+            <div class="font-extrabold text-[11px] truncate">Lv.${st.level} ${st.name.split('・')[0]}</div>
+            <div class="text-[9px] text-slate-400">${st.requiredPts}pt~</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // フィルタリング
+    function filterQuestions() {
+      const selectedUnit = unitSelect.value;
+      const selectedType = typeSelect.value;
+      const selectedMode = modeSelect.value;
+
+      let list = [...rawQuestions];
+
+      if (selectedUnit !== 'all') {
+        list = list.filter(q => q.unit === selectedUnit);
+      }
+      if (selectedType !== 'all') {
+        list = list.filter(q => q.type === selectedType);
+      }
+      if (selectedMode === 'wrong') {
+        list = list.filter(q => wrongAnswerIds.has(q.id));
+      } else if (selectedMode === 'random') {
+        list = [...list].sort(() => Math.random() - 0.5).slice(0, 10);
+      }
+
+      currentFilteredQuestions = list;
+      currentPage = 1;
+      renderQuiz();
+      updateStats();
+    }
+
+    // 統計更新
+    function updateStats() {
+      const total = currentFilteredQuestions.length;
+      totalCountEl.textContent = total;
+
+      let answered = 0;
+      let correctCount = 0;
+
+      currentFilteredQuestions.forEach(q => {
+        if (userAnswers[q.id]) {
+          answered++;
+          if (userAnswers[q.id].isCorrect) {
+            correctCount++;
+          }
+        }
+      });
+
+      answeredCountEl.textContent = answered;
+      const rate = answered > 0 ? Math.round((correctCount / answered) * 100) : 0;
+      accuracyRateEl.textContent = `${rate}%`;
+
+      const progressPercent = total > 0 ? (answered / total) * 100 : 0;
+      progressBarFill.style.width = `${progressPercent}%`;
+
+      updateGameUI();
+    }
+
+    // クイズ描画
+    function renderQuiz() {
+      quizContainer.innerHTML = '';
+
+      if (currentFilteredQuestions.length === 0) {
+        quizContainer.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center text-slate-500 border border-slate-200">
+            <i class="fa-solid fa-circle-info text-3xl text-indigo-400 mb-2"></i>
+            <p class="font-bold">該当する問題が見つかりませんでした。</p>
+            <p class="text-xs mt-1">条件を変更するか、学習モードを「全問学習」に切り替えてください。</p>
+          </div>
+        `;
+        pageIndicator.textContent = "0 / 0";
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+        return;
+      }
+
+      const totalPages = Math.ceil(currentFilteredQuestions.length / pageSize);
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const startIndex = (currentPage - 1) * pageSize;
+      const pageQuestions = currentFilteredQuestions.slice(startIndex, startIndex + pageSize);
+
+      pageIndicator.textContent = `${currentPage} / ${totalPages}`;
+      prevBtn.disabled = (currentPage === 1);
+      nextBtn.disabled = (currentPage === totalPages);
+
+      pageQuestions.forEach((q, idx) => {
+        const globalIdx = startIndex + idx + 1;
+        const card = createQuestionCard(q, globalIdx);
+        quizContainer.appendChild(card);
+      });
+    }
+
+    // カード生成
+    function createQuestionCard(q, number) {
+      const card = document.createElement('div');
+      card.className = "bg-white rounded-2xl p-5 shadow-sm border border-slate-200 transition fade-in";
+      card.id = `card-${q.id}`;
+
+      const unitLabels = {
+        unit5: { name: "Unit 5", color: "bg-blue-100 text-blue-700" },
+        unit6: { name: "Unit 6", color: "bg-emerald-100 text-emerald-700" },
+        myhero: { name: "My Hero", color: "bg-purple-100 text-purple-700" }
+      };
+
+      const typeLabels = {
+        fill: { name: "空欄補充", color: "bg-amber-100 text-amber-800" },
+        reorder: { name: "並べ替え", color: "bg-rose-100 text-rose-800" },
+        choice: { name: "4択選択", color: "bg-sky-100 text-sky-800" }
+      };
+
+      const answered = userAnswers[q.id];
+      let interactiveHTML = '';
+
+      /* 1. 空欄補充 */
+      if (q.type === 'fill') {
+        const displayWord = answered ? answered.userAns : '（ ？ ）';
+        const sentenceWithSlot = q.sentence.replace('{blank}', `<span class="inline-block px-3 py-1 border-b-2 border-indigo-500 font-bold text-indigo-600 bg-indigo-50 rounded min-w-[70px] text-center">${displayWord}</span>`);
+        const optionsList = initOptionPool(q);
+
+        interactiveHTML = `
+          <div class="text-base font-medium mb-3 text-slate-800 tracking-wide">${sentenceWithSlot}</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
+            ${optionsList.map((opt) => `
+              <button data-qid="${q.id}" data-opt="${opt}" class="fill-choice-btn py-2.5 px-3 text-sm font-semibold rounded-xl border border-slate-300 hover:bg-indigo-50 transition active:scale-95 ${answered && answered.userAns === opt ? 'ring-2 ring-indigo-500 bg-indigo-50 font-bold text-indigo-700' : 'bg-white'}" ${answered ? 'disabled' : ''}>
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      /* 2. 並べ替え (安全なインデックス参照方式) */
+      else if (q.type === 'reorder') {
+        const pool = initWordPool(q);
+        const selected = reorderSelection[q.id] || [];
+        const usedPoolIndices = new Set(selected.map(item => item.poolIdx));
+
+        // 解答済みの場合はユーザーの確定文を表示
+        let currentArr = [];
+        if (answered) {
+          currentArr = answered.userAns.split(" ");
+        }
+
+        interactiveHTML = `
+          <div class="mb-3">
+            <div class="flex justify-between items-center mb-1.5">
+              <span class="text-xs font-bold text-slate-500">並べ替えた文:</span>
+              ${!answered && selected.length > 0 ? `<span class="text-[11px] text-indigo-600 font-medium">※上の単語をタップすると戻せます</span>` : ''}
+            </div>
+            <div id="target-zone-${q.id}" class="min-h-[50px] p-2.5 rounded-xl border-2 border-dashed ${answered ? 'border-indigo-300 bg-indigo-50/40' : 'border-slate-300 bg-slate-50'} flex flex-wrap gap-2 items-center">
+              ${answered ? currentArr.map(w => `<span class="bg-indigo-600 text-white text-sm font-bold px-3 py-1.5 rounded-lg shadow-sm">${w}</span>`).join('') : (
+                selected.length === 0 ? '<span class="text-slate-400 text-xs italic">下の単語をタップして正しい順番に並べてください</span>' :
+                selected.map((item, sIdx) => `
+                  <button data-qid="${q.id}" data-selected-idx="${sIdx}" class="reorder-remove-btn bg-indigo-600 hover:bg-rose-500 text-white text-sm font-bold px-3 py-1.5 rounded-lg shadow-sm transition active:scale-95 flex items-center group">
+                    <span>${item.word}</span>
+                    <i class="fa-solid fa-xmark text-xs ml-1.5 opacity-60 group-hover:opacity-100"></i>
+                  </button>
+                `).join('')
+              )}
+            </div>
+          </div>
+
+          ${!answered ? `
+            <div class="mt-3">
+              <div class="text-xs font-bold text-slate-500 mb-1.5">単語リスト（タップして選択）:</div>
+              <div class="flex flex-wrap gap-2">
+                ${pool.map((w, pIdx) => {
+                  const isUsed = usedPoolIndices.has(pIdx);
+                  return `
+                    <button data-qid="${q.id}" data-pool-idx="${pIdx}" class="reorder-add-btn word-chip px-3.5 py-2 rounded-xl text-sm font-bold border transition shadow-sm ${isUsed ? 'bg-slate-200 text-slate-400 border-slate-200 cursor-not-allowed opacity-40' : 'bg-slate-100 hover:bg-indigo-50 hover:border-indigo-300 text-slate-800 border-slate-300 active:scale-95'}" ${isUsed ? 'disabled' : ''}>
+                      ${w}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+              <div class="flex justify-end space-x-2 mt-4 pt-2 border-t border-slate-100">
+                <button data-qid="${q.id}" class="reorder-clear-btn text-xs text-slate-600 hover:text-rose-600 font-bold px-3 py-2 rounded-lg hover:bg-slate-100 transition flex items-center">
+                  <i class="fa-solid fa-arrow-rotate-left mr-1.5"></i>やり直す
+                </button>
+                <button data-qid="${q.id}" class="reorder-submit-btn text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-5 py-2 rounded-xl shadow-md transition disabled:opacity-40 disabled:cursor-not-allowed" ${selected.length === 0 ? 'disabled' : ''}>
+                  解答を確定する
+                </button>
+              </div>
+            </div>
+          ` : ''}
+        `;
+      }
+
+      /* 3. 4択選択 */
+      else if (q.type === 'choice') {
+        const optionsList = initOptionPool(q);
+        interactiveHTML = `
+          <div class="text-base font-medium mb-3 text-slate-800 whitespace-pre-line leading-relaxed">${q.question}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-2">
+            ${optionsList.map((item, oIdx) => `
+              <button data-qid="${q.id}" data-opt-idx="${oIdx}" class="choice-option-btn text-left py-3 px-3.5 text-sm font-semibold rounded-xl border border-slate-300 hover:bg-indigo-50 hover:border-indigo-300 transition flex items-center active:scale-98 ${answered && answered.userAns === item.text ? 'ring-2 ring-indigo-500 bg-indigo-50 font-bold' : 'bg-white'}" ${answered ? 'disabled' : ''}>
+                <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-600 text-xs flex items-center justify-center font-bold mr-2.5 shrink-0">${oIdx + 1}</span>
+                <span class="truncate">${item.text}</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      // 解答結果と解説
+      let resultHTML = '';
+      if (answered) {
+        const correctDisplay = q.type === 'choice' ? q.options[q.correctIndex] : q.correct;
+        resultHTML = `
+          <div class="mt-4 pt-3.5 border-t border-slate-100 fade-in">
+            <div class="flex items-center mb-2.5">
+              <span class="inline-flex items-center justify-center px-3 py-1 rounded-lg text-xs font-bold mr-2.5 ${answered.isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                <i class="fa-solid ${answered.isCorrect ? 'fa-check' : 'fa-xmark'} mr-1.5"></i>${answered.isCorrect ? '正解！' : '不正解'}
+              </span>
+              ${!answered.isCorrect ? `<span class="text-xs text-slate-700 font-bold">正解: <span class="text-indigo-600 underline underline-offset-2">${correctDisplay}</span></span>` : ''}
+            </div>
+            <div class="p-3.5 bg-amber-50 rounded-xl text-xs text-amber-950 border border-amber-200">
+              <div class="font-bold flex items-center mb-1 text-amber-900">
+                <i class="fa-regular fa-lightbulb mr-1.5 text-amber-600"></i>解説・重要ポイント
+              </div>
+              <p class="leading-relaxed font-medium">${q.explanation}</p>
+            </div>
+          </div>
+        `;
+      }
+
+      card.innerHTML = `
+        <div class="flex justify-between items-center mb-2">
+          <div class="flex items-center space-x-2">
+            <span class="text-xs font-bold text-slate-400">#${number}</span>
+            <span class="text-xs font-bold px-2 py-0.5 rounded ${unitLabels[q.unit].color}">${unitLabels[q.unit].name}</span>
+            <span class="text-xs font-bold px-2 py-0.5 rounded ${typeLabels[q.type].color}">${typeLabels[q.type].name}</span>
+          </div>
+          <span class="text-xs font-bold ${answered ? (answered.isCorrect ? 'text-emerald-600' : 'text-rose-500') : 'text-slate-400'}">
+            ${answered ? (answered.isCorrect ? '✅ 完了' : '❌ 要復習') : '未解答'}
+          </span>
+        </div>
+        <div class="text-xs font-bold text-indigo-700 bg-indigo-50 inline-block px-2.5 py-1 rounded-lg mb-2.5 border border-indigo-100">
+          ${q.jp}
+        </div>
+        ${interactiveHTML}
+        ${resultHTML}
+      `;
+
+      return card;
+    }
+
+    // 回答記録とストリーク・レベル更新
+    function recordAnswer(id, userAns, isCorrect) {
+      const statsBefore = calculateEvolutionStats();
+      const prevLevel = statsBefore.level;
+
+      userAnswers[id] = { userAns, isCorrect };
+
+      if (isCorrect) {
+        currentStreak++;
+        if (currentStreak > maxStreak) {
+          maxStreak = currentStreak;
+        }
+        wrongAnswerIds.delete(id);
+      } else {
+        currentStreak = 0;
+        wrongAnswerIds.add(id);
+      }
+
+      updateStats();
+      updateGameUI(prevLevel);
+    }
+
+    // 単一カードの再描画
+    function refreshCard(id) {
+      const oldCard = document.getElementById(`card-${id}`);
+      if (!oldCard) return;
+      const q = rawQuestions.find(item => item.id === id);
+      const indexInCurrent = currentFilteredQuestions.findIndex(item => item.id === id);
+      const globalIndex = ((currentPage - 1) * pageSize) + (indexInCurrent % pageSize) + 1;
+      const newCard = createQuestionCard(q, globalIndex);
+      oldCard.replaceWith(newCard);
+    }
+
+    /* ========================================================
+       イベントリスナー：デリゲーションで完全防御
+       インライン onclick を全廃し、どんな記号・タッチでも確実に動作
+       ======================================================== */
+    quizContainer.addEventListener('click', (e) => {
+      // 1. 並べ替え：単語リストから追加タップ
+      const addBtn = e.target.closest('.reorder-add-btn');
+      if (addBtn && !addBtn.disabled) {
+        const qid = addBtn.dataset.qid;
+        const poolIdx = parseInt(addBtn.dataset.poolIdx, 10);
+        const pool = questionWordPools[qid];
+        const word = pool[poolIdx];
+
+        if (!reorderSelection[qid]) reorderSelection[qid] = [];
+        reorderSelection[qid].push({ poolIdx, word });
+        refreshCard(qid);
+        return;
+      }
+
+      // 2. 並べ替え：作成中の文から単語タップで戻す
+      const removeBtn = e.target.closest('.reorder-remove-btn');
+      if (removeBtn) {
+        const qid = removeBtn.dataset.qid;
+        const selectedIdx = parseInt(removeBtn.dataset.selectedIdx, 10);
+        if (reorderSelection[qid]) {
+          reorderSelection[qid].splice(selectedIdx, 1);
+          refreshCard(qid);
+        }
+        return;
+      }
+
+      // 3. 並べ替え：やり直しボタン
+      const clearBtn = e.target.closest('.reorder-clear-btn');
+      if (clearBtn) {
+        const qid = clearBtn.dataset.qid;
+        reorderSelection[qid] = [];
+        refreshCard(qid);
+        return;
+      }
+
+      // 4. 並べ替え：解答確定ボタン
+      const submitBtn = e.target.closest('.reorder-submit-btn');
+      if (submitBtn && !submitBtn.disabled) {
+        const qid = submitBtn.dataset.qid;
+        const q = rawQuestions.find(item => item.id === qid);
+        const selected = reorderSelection[qid] || [];
+        if (selected.length === 0) return;
+
+        const userSentence = selected.map(item => item.word).join(" ");
+        // 正解判定（前後の余分な空白を除去して完全一致判定）
+        const isCorrect = (userSentence.trim() === q.correct.trim());
+
+        recordAnswer(qid, userSentence, isCorrect);
+        delete reorderSelection[qid];
+        refreshCard(qid);
+        return;
+      }
+
+      // 5. 空欄補充ボタン
+      const fillBtn = e.target.closest('.fill-choice-btn');
+      if (fillBtn && !fillBtn.disabled) {
+        const qid = fillBtn.dataset.qid;
+        const opt = fillBtn.dataset.opt;
+        const q = rawQuestions.find(item => item.id === qid);
+        const isCorrect = (opt.trim() === q.correct.trim());
+        recordAnswer(qid, opt, isCorrect);
+        refreshCard(qid);
+        return;
+      }
+
+      // 6. 4択選択ボタン
+      const choiceBtn = e.target.closest('.choice-option-btn');
+      if (choiceBtn && !choiceBtn.disabled) {
+        const qid = choiceBtn.dataset.qid;
+        const optIdx = parseInt(choiceBtn.dataset.optIdx, 10);
+        const optionsList = questionOptionPools[qid];
+        const selectedItem = optionsList[optIdx];
+        const isCorrect = selectedItem.isCorrect;
+        recordAnswer(qid, selectedItem.text, isCorrect);
+        refreshCard(qid);
+        return;
+      }
+    });
+
+    // フィルター変更
+    unitSelect.addEventListener('change', filterQuestions);
+    typeSelect.addEventListener('change', filterQuestions);
+    modeSelect.addEventListener('change', filterQuestions);
+
+    // ページネーション
+    prevBtn.addEventListener('click', () => {
+      if (currentPage > 1) {
+        currentPage--;
+        renderQuiz();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+
+    nextBtn.addEventListener('click', () => {
+      const totalPages = Math.ceil(currentFilteredQuestions.length / pageSize);
+      if (currentPage < totalPages) {
+        currentPage++;
+        renderQuiz();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+
+    // リセット用モーダル表示
+    resetProgressBtn.addEventListener('click', () => {
+      modal.classList.remove('hidden');
+    });
+    modalCancelBtn.addEventListener('click', () => {
+      modal.classList.add('hidden');
+    });
+    modalConfirmBtn.addEventListener('click', () => {
+      for (let key in userAnswers) delete userAnswers[key];
+      for (let key in reorderSelection) delete reorderSelection[key];
+      for (let key in questionWordPools) delete questionWordPools[key];
+      for (let key in questionOptionPools) delete questionOptionPools[key];
+      wrongAnswerIds.clear();
+      currentStreak = 0;
+      maxStreak = 0;
+      modal.classList.add('hidden');
+      filterQuestions();
+      updateGameUI();
+    });
+
+    // 食物連鎖ピラミッド一覧のトグル
+    togglePyramidBtn.addEventListener('click', () => {
+      pyramidOverview.classList.toggle('hidden');
+      togglePyramidBtn.textContent = pyramidOverview.classList.contains('hidden') ? 'ピラミッド10段階一覧' : '一覧を閉じる';
+    });
+
+    // 初回起動
+    filterQuestions();
+    updateGameUI();
+  </script>
+</body>
+</html>

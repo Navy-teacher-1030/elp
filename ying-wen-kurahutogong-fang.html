@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>英文クラフト工房</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      * { box-sizing: border-box; }
+      :root{
+        --bg:#f4f1ea; --panel:#fffdf8; --panel2:#efe9db; --ink:#2b2620; --ink-soft:#6b6154;
+        --line:#ddd3bf; --accent:#e4572e; --gold:#d97706; --gold-soft:#fdf0d5; --card:#ffffff; --slot:#f7f2e7; --danger:#b3261e;
+        --shadow:0 2px 0 rgba(43,38,32,.14);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#1d1a16; --panel:#2a251f; --panel2:#332c24; --ink:#f3ead9; --ink-soft:#b8ab94;
+          --line:#4a4136; --accent:#f0703f; --accent-dark:#f0703f; --teal:#2dd4bf; --teal-soft:#123c38;
+          --gold:#f5b942; --gold-soft:#453310; --card:#2f2a23; --slot:#262019; --danger:#f28b82;
+          --shadow:0 2px 0 rgba(0,0,0,.4);
+        }
+      }
+      html{ -webkit-text-size-adjust:100%; }
+      body{
+        margin:0; background:var(--bg); color:var(--ink);
+        font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif;
+        line-height:1.55;
+      }
+      .en{ font-family:"Baloo 2","M PLUS Rounded 1c",system-ui,sans-serif; letter-spacing:.01em; }
+      .wrap{ max-width:740px; margin:0 auto; padding:14px 14px 40px; }
+      h1{ font-size:1.55rem; margin:0; font-weight:800; }
+      .hidden{ display:none !important; }
+
+      /* ---------- HUD ---------- */
+      .hud{
+        display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; margin-bottom:12px;
+      }
+      .hud .stat{
+        flex:1 1 140px; background:var(--panel); border:2px solid var(--line); border-radius:12px;
+        padding:7px 12px; box-shadow:var(--shadow);
+      }
+      .hud .stat .k{ font-size:.72rem; color:var(--ink-soft); font-weight:700; letter-spacing:.06em; }
+      .hud .stat .v{ font-size:1.25rem; font-weight:800; }
+      .hud .stat .v small{ font-size:.85rem; color:var(--ink-soft); font-weight:700; }
+      .hud .stat.review-on{ border-color:var(--gold); background:var(--gold-soft); }
+      .progress{ height:10px; background:var(--panel2); border-radius:99px; overflow:hidden; border:1px solid var(--line); margin-bottom:14px; }
+      .progress > div{ height:100%; width:0%; background:var(--teal); border-radius:99px; transition:width .4s ease; }
+
+      /* ---------- Start ---------- */
+      .hero{
+        background:var(--panel); border:2px solid var(--line); border-radius:18px; padding:22px 18px;
+        box-shadow:var(--shadow); text-align:left;
+      }
+      .hero .tools{ font-size:2rem; letter-spacing:.2em; }
+      .hero p{ color:var(--ink-soft); margin:.5em 0; }
+      .recipes{ display:grid; gap:8px; margin:14px 0; }
+      .recipes .r{
+        display:flex; gap:10px; align-items:center; background:var(--panel2); border:1.5px dashed var(--line);
+        border-radius:12px; padding:8px 12px; font-size:.92rem;
+      }
+      .recipes .r b{ white-space:nowrap; }
+      .recipes .r .pat{ color:var(--ink-soft); font-size:.85rem; }
+      .recipes .r .rare{ margin-left:auto; color:var(--gold); font-weight:800; white-space:nowrap; font-size:.8rem; }
+      .btn{
+        appearance:none; border:none; cursor:pointer; font-family:inherit; font-weight:800;
+        border-radius:12px; padding:12px 20px; font-size:1.05rem; min-height:52px;
+        background:var(--accent); color:#fff; box-shadow:0 3px 0 var(--accent-dark);
+        transition:transform .06s ease, box-shadow .06s ease, opacity .2s;
+      }
+      .btn:active{ transform:translateY(2px); box-shadow:0 1px 0 var(--accent-dark); }
+      .btn:disabled{ opacity:.38; cursor:not-allowed; box-shadow:none; }
+      .btn.sub{ background:var(--panel); color:var(--ink); border:2px solid var(--line); box-shadow:var(--shadow); }
+      .btn.teal{ background:var(--teal); color:#fff; box-shadow:0 3px 0 rgba(0,0,0,.25); }
+      .btn.big{ width:100%; font-size:1.15rem; }
+      .howto{ font-size:.9rem; color:var(--ink-soft); margin-top:12px; }
+      .howto li{ margin:.25em 0; }
+
+      /* ---------- Game ---------- */
+      .banner{
+        background:var(--gold-soft); border:2px solid var(--gold); color:var(--ink);
+        border-radius:12px; padding:8px 14px; font-weight:800; margin-bottom:10px; font-size:.95rem;
+      }
+      .recipe-card{
+        background:var(--panel); border:2px solid var(--line); border-radius:16px; padding:14px;
+        box-shadow:var(--shadow); margin-bottom:12px;
+      }
+      .recipe-head{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:8px; }
+      .recipe-name{ font-weight:800; font-size:1.02rem; }
+      .badge{
+        font-size:.75rem; font-weight:800; border-radius:99px; padding:3px 10px; white-space:nowrap;
+      }
+      .badge.review{ background:var(--gold); color:#3a2a00; }
+      .badge.rare{ background:var(--gold-soft); color:var(--gold); border:1.5px solid var(--gold); }
+      .badge.stage{ background:var(--panel2); color:var(--ink-soft); border:1.5px solid var(--line); }
+      .pattern{ display:flex; flex-wrap:wrap; gap:5px; align-items:center; font-size:.85rem; color:var(--ink-soft); font-weight:700; }
+      .pattern .p{ background:var(--panel2); border-radius:8px; padding:2px 9px; }
+      .pattern .plus{ color:var(--accent); font-weight:800; }
+      .goal{
+        margin-top:10px; font-size:1.12rem; font-weight:700;
+      }
+      .goal .lbl{ font-size:.75rem; color:var(--accent); font-weight:800; letter-spacing:.08em; display:block; }
+
+      .bench{
+        background:var(--panel); border:2px solid var(--line); border-radius:16px; padding:14px;
+        box-shadow:var(--shadow); margin-bottom:12px;
+      }
+      .bench .lbl, .tray .lbl{ font-size:.75rem; font-weight:800; letter-spacing:.08em; color:var(--ink-soft); margin-bottom:8px; }
+      .slots{ display:flex; flex-wrap:wrap; gap:8px; }
+      .slot{
+        min-width:86px; flex:0 1 auto; border-radius:12px; padding:6px 8px 8px; text-align:center;
+        border:2px dashed var(--line); background:var(--slot); position:relative;
+      }
+      .slot .part{ font-size:.68rem; font-weight:800; color:var(--ink-soft); letter-spacing:.05em; }
+      .slot .word{ font-size:1.12rem; font-weight:700; min-height:1.5em; }
+      .slot .word:empty::before{ content:"？"; color:var(--line); }
+      .slot.filled{ border-style:solid; border-color:var(--teal); background:var(--card); cursor:pointer; }
+      .slot.filled .word{ color:var(--ink); }
+      .slot.extra{ border-color:var(--gold); }
+      .slot.extra .part{ color:var(--gold); }
+      .bench.shake{ animation:shake .4s ease; }
+      @keyframes shake{ 0%,100%{transform:translateX(0)} 20%{transform:translateX(-7px)} 40%{transform:translateX(7px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)} }
+
+      .tray{
+        background:var(--panel2); border:2px solid var(--line); border-radius:16px; padding:14px; margin-bottom:12px;
+      }
+      .chips{ display:flex; flex-wrap:wrap; gap:9px; }
+      .chip{
+        appearance:none; cursor:pointer; font-family:"Baloo 2","M PLUS Rounded 1c",sans-serif;
+        font-size:1.08rem; font-weight:700; color:var(--ink);
+        background:var(--card); border:2px solid var(--ink-soft); border-bottom-width:4px; border-radius:12px;
+        padding:9px 15px; min-height:48px; transition:transform .08s ease, opacity .15s;
+      }
+      .chip:hover{ transform:translateY(-2px); }
+      .chip:active{ transform:translateY(1px); }
+      .chip.used{ opacity:.22; pointer-events:none; transform:scale(.94); }
+      .actions{ display:flex; gap:9px; flex-wrap:wrap; }
+      .actions .btn{ flex:1 1 150px; }
+
+      .feedback{
+        border-radius:16px; padding:16px; margin-bottom:12px; border:2px solid var(--line);
+        background:var(--panel); box-shadow:var(--shadow);
+      }
+      .feedback.ok{ border-color:var(--teal); }
+      .feedback.ng{ border-color:var(--danger); }
+      .feedback .ttl{ font-size:1.25rem; font-weight:800; margin-bottom:4px; }
+      .feedback.ok .ttl{ color:var(--teal); }
+      .feedback.ng .ttl{ color:var(--danger); }
+      .feedback .sentence{ font-size:1.45rem; font-weight:700; line-height:1.35; margin:6px 0 2px; }
+      .feedback .jp{ color:var(--ink-soft); font-weight:700; }
+      .feedback .point{ margin-top:8px; font-size:.93rem; background:var(--panel2); border-radius:10px; padding:8px 12px; }
+      .feedback .point b{ color:var(--accent); }
+      .sparkle{ display:inline-block; animation:pop .5s ease; }
+      @keyframes pop{ 0%{transform:scale(.4) rotate(-14deg)} 60%{transform:scale(1.35) rotate(6deg)} 100%{transform:scale(1)} }
+      @media (prefers-reduced-motion: reduce){
+        .bench.shake, .sparkle{ animation:none; }
+        .chip, .progress > div{ transition:none; }
+      }
+
+      /* ---------- Result ---------- */
+      .result-hero{ text-align:center; padding:24px 16px; }
+      .result-hero .big{ font-size:2rem; font-weight:800; margin:4px 0; }
+      .result-stats{ display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+      .result-stats .stat{ flex:1 1 100px; background:var(--panel2); border-radius:12px; padding:10px; text-align:center; }
+      .result-stats .stat .v{ font-size:1.5rem; font-weight:800; }
+      .result-stats .stat .k{ font-size:.75rem; color:var(--ink-soft); font-weight:700; }
+      .collection{ display:grid; gap:8px; margin:10px 0 16px; }
+      .collection .item{
+        background:var(--panel); border:2px solid var(--line); border-radius:12px; padding:9px 13px;
+      }
+      .collection .item .s{ font-size:1.08rem; font-weight:700; }
+      .collection .item .j{ font-size:.85rem; color:var(--ink-soft); }
+      .collection .item.rare{ border-color:var(--gold); background:var(--gold-soft); }
+      .collection .item .star{ color:var(--gold); font-weight:800; font-size:.8rem; }
+      .sec-ttl{ font-weight:800; font-size:1.05rem; margin:16px 0 6px; }
+      footer{ text-align:center; color:var(--ink-soft); font-size:.8rem; margin-top:22px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- HUD -->
+      <div class="hud" id="hud">
+        <div class="stat"><div class="k">マスター</div><div class="v"><span id="hudMaster">0</span><small> ／ <span id="hudTotal">20</span>問</small></div></div>
+        <div class="stat" id="hudReviewBox"><div class="k">復習待ち</div><div class="v"><span id="hudReview">0</span><small> 問</small></div></div>
+        <div class="stat"><div class="k">レア文</div><div class="v">★ <span id="hudRare">0</span></div></div>
+      </div>
+      <div class="progress"><div id="progBar"></div></div>
+
+      <!-- START -->
+      <section id="startScreen">
+        <div class="hero">
+          <div class="tools" aria-hidden="true">🔨 🧩 ✂️</div>
+          <h1>英文クラフト工房</h1>
+          <p>単語カードは「素材」。レシピ（文の型）に沿って素材を並べて合成すると、英文が完成します。はじめは「主語＋動詞＋目的語」の基本レシピから。形容詞・場所・時の素材が増えるほど、大きくて立派な「レア文」が作れます。</p>
+          <div class="recipes" id="recipeList"></div>
+          <button class="btn big" id="startBtn">工房ではたらく（スタート）</button>
+          <ul class="howto">
+            <li>素材カードをタップすると、左のスロットから順に入ります。入れたカードを取り消すときは、スロットをタップ。</li>
+            <li>スロットが全部うまったら「合成する！」ボタンで完成チェック。</li>
+            <li>まちがえた問題は、3問後に「↻ 復習問題」としてもう一度出ます。正解するまでくり返し出題されます。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- GAME -->
+      <section id="gameScreen" class="hidden">
+        <div class="banner hidden" id="unlockBanner"></div>
+
+        <div class="recipe-card">
+          <div class="recipe-head">
+            <span class="recipe-name" id="recipeName"></span>
+            <span class="badge stage" id="stageBadge"></span>
+            <span class="badge review hidden" id="reviewBadge">↻ 復習問題</span>
+            <span class="badge rare hidden" id="rareBadge">★ レア文レシピ</span>
+          </div>
+          <div class="pattern" id="patternRow"></div>
+          <div class="goal"><span class="lbl">作る文（日本語）</span><span id="goalJp"></span></div>
+        </div>
+
+        <div class="bench" id="bench">
+          <div class="lbl">作業台（スロット）</div>
+          <div class="slots" id="slots"></div>
+        </div>
+
+        <div class="tray">
+          <div class="lbl">素材トレイ（タップして並べよう）</div>
+          <div class="chips" id="chips"></div>
+        </div>
+
+        <div class="feedback hidden" id="feedback"></div>
+
+        <div class="actions" id="actionRow">
+          <button class="btn sub" id="undoBtn">↩ 1つもどす</button>
+          <button class="btn" id="craftBtn" disabled>🔨 合成する！</button>
+        </div>
+        <div class="actions hidden" id="nextRow">
+          <button class="btn teal big" id="nextBtn">つぎの素材へ →</button>
+        </div>
+      </section>
+
+      <!-- RESULT -->
+      <section id="resultScreen" class="hidden">
+        <div class="hero result-hero">
+          <div class="tools" aria-hidden="true">🏆</div>
+          <div class="big">工房マスター！</div>
+          <p>全ての文をクラフトできました。完成した文のコレクションです。</p>
+          <div class="result-stats">
+            <div class="stat"><div class="v"><span id="resMaster">0</span>／<span id="resTotal">20</span></div><div class="k">マスター</div></div>
+            <div class="stat"><div class="v"><span id="resFirst">0</span>問</div><div class="k">初回正解</div></div>
+            <div class="stat"><div class="v">★ <span id="resRare">0</span></div><div class="k">レア文</div></div>
+          </div>
+          <div class="actions">
+            <button class="btn sub hidden" id="retryWrongBtn">まちがえた問題だけもう一度</button>
+            <button class="btn" id="restartBtn">最初からもう一度</button>
+          </div>
+        </div>
+        <div class="sec-ttl">📦 完成した文コレクション</div>
+        <div class="collection" id="collection"></div>
+      </section>
+
+      <footer>英文クラフト工房｜NEW HORIZON 1 Unit 0〜7 の範囲で作れます</footer>
+    </div>
+
+    <script>
+      "use strict";
+      /* ================= Data =================
+         slots: [{part: スロット名, w: 正解カード, extra: 任意ではなく「広がり」スロット表示用}]
+         レシピ4以降・形容詞/場所/時スロットは金色表示。5スロット以上でレア文。 */
+      var RECIPES = [
+        { name:"基本レシピ", pat:["主語","動詞","目的語"] },
+        { name:"形容詞レシピ", pat:["主語","動詞","形容詞","目的語"] },
+        { name:"場所レシピ", pat:["主語","動詞","目的語","場所"] },
+        { name:"時レシピ", pat:["主語","動詞","目的語","時"] },
+        { name:"フルレシピ", pat:["主語","動詞","形容詞","目的語","場所・時"] }
+      ];
+      var QUESTIONS = [
+        /* --- レシピ1：基本 SVO --- */
+        { r:0, jp:"私はサッカーが好きです。",
+          slots:[{p:"主語",w:"I"},{p:"動詞",w:"like"},{p:"目的語",w:"soccer"}],
+          dis:["likes","plays"],
+          point:"主語が I のとき、動詞はそのままの形 <b>like</b>。likes は He / She のときの形です。" },
+        { r:0, jp:"彼女は本を読みます。",
+          slots:[{p:"主語",w:"She"},{p:"動詞",w:"reads"},{p:"目的語",w:"books"}],
+          dis:["read","book"],
+          point:"主語が She（三人称単数）のとき、動詞に <b>-s</b> がついて <b>reads</b> になります。" },
+        { r:0, jp:"私たちは英語を話します。",
+          slots:[{p:"主語",w:"We"},{p:"動詞",w:"speak"},{p:"目的語",w:"English"}],
+          dis:["speaks","Japanese"],
+          point:"主語が We のときは動詞に -s はつきません。<b>speak English</b> で「英語を話す」。" },
+        { r:0, jp:"ケンは犬を飼っています。",
+          slots:[{p:"主語",w:"Ken"},{p:"動詞",w:"has"},{p:"目的語",w:"a dog"}],
+          dis:["have","dogs"],
+          point:"have の三単現は特別な形 <b>has</b>。Ken は三人称単数なので has を使います。" },
+
+        /* --- レシピ2：形容詞 --- */
+        { r:1, jp:"私は大きな犬が好きです。",
+          slots:[{p:"主語",w:"I"},{p:"動詞",w:"like"},{p:"形容詞",w:"big",x:1},{p:"目的語",w:"dogs"}],
+          dis:["small","dog"],
+          point:"形容詞は名詞の<b>前</b>に置きます。big dogs で「大きな犬（たち）」。" },
+        { r:1, jp:"彼女はおいしいクッキーを作ります。",
+          slots:[{p:"主語",w:"She"},{p:"動詞",w:"makes"},{p:"形容詞",w:"delicious",x:1},{p:"目的語",w:"cookies"}],
+          dis:["make","cookie"],
+          point:"She なので動詞は <b>makes</b>。delicious は cookies の前に置いて「おいしいクッキー」。" },
+        { r:1, jp:"彼は面白い本を読みます。",
+          slots:[{p:"主語",w:"He"},{p:"動詞",w:"reads"},{p:"形容詞",w:"interesting",x:1},{p:"目的語",w:"books"}],
+          dis:["read","book"],
+          point:"interesting books で「面白い本」。形容詞は1語でも名詞の前に置くのが英語のルールです。" },
+        { r:1, jp:"私たちは美しい歌を歌います。",
+          slots:[{p:"主語",w:"We"},{p:"動詞",w:"sing"},{p:"形容詞",w:"beautiful",x:1},{p:"目的語",w:"songs"}],
+          dis:["sings","song"],
+          point:"We なので sing はそのまま。beautiful songs で「美しい歌」になります。" },
+
+        /* --- レシピ3：場所 --- */
+        { r:2, jp:"彼らは公園でサッカーをします。",
+          slots:[{p:"主語",w:"They"},{p:"動詞",w:"play"},{p:"目的語",w:"soccer"},{p:"場所",w:"in the park",x:1}],
+          dis:["plays","in the sea"],
+          point:"場所の句は文の<b>最後</b>に足します。in the park で「公園で」。" },
+        { r:2, jp:"私は図書館で本を読みます。",
+          slots:[{p:"主語",w:"I"},{p:"動詞",w:"read"},{p:"目的語",w:"books"},{p:"場所",w:"in the library",x:1}],
+          dis:["reads","in the park"],
+          point:"in the library で「図書館で」。場所は目的語の後ろに付け足すだけです。" },
+        { r:2, jp:"彼女は学校で英語を勉強します。",
+          slots:[{p:"主語",w:"She"},{p:"動詞",w:"studies"},{p:"目的語",w:"English"},{p:"場所",w:"at school",x:1}],
+          dis:["study","at home"],
+          point:"study の三単現は y を i に変えて <b>studies</b>。at school で「学校で」。" },
+        { r:2, jp:"彼は店でパンを買います。",
+          slots:[{p:"主語",w:"He"},{p:"動詞",w:"buys"},{p:"目的語",w:"bread"},{p:"場所",w:"at the store",x:1}],
+          dis:["buy","in the park"],
+          point:"He なので buys。at the store で「店で」。場所の句はいつも最後です。" },
+
+        /* --- レシピ4：時 --- */
+        { r:3, jp:"私は毎日テニスをします。",
+          slots:[{p:"主語",w:"I"},{p:"動詞",w:"play"},{p:"目的語",w:"tennis"},{p:"時",w:"every day",x:1}],
+          dis:["plays","every days"],
+          point:"every day で「毎日」。day は単数のままです。時の句も文の最後に足します。" },
+        { r:3, jp:"彼女は日曜日にピアノを弾きます。",
+          slots:[{p:"主語",w:"She"},{p:"動詞",w:"plays"},{p:"目的語",w:"the piano"},{p:"時",w:"on Sundays",x:1}],
+          dis:["play","in Sundays"],
+          point:"曜日の前は <b>on</b>。on Sundays で「日曜日には（いつも）」。楽器には the がつきます。" },
+        { r:3, jp:"私たちは放課後バスケットボールをします。",
+          slots:[{p:"主語",w:"We"},{p:"動詞",w:"play"},{p:"目的語",w:"basketball"},{p:"時",w:"after school",x:1}],
+          dis:["plays","after the school"],
+          point:"after school で「放課後」。決まった言い方なので the は入りません。" },
+        { r:3, jp:"彼は朝、新聞を読みます。",
+          slots:[{p:"主語",w:"He"},{p:"動詞",w:"reads"},{p:"目的語",w:"the newspaper"},{p:"時",w:"in the morning",x:1}],
+          dis:["read","at the morning"],
+          point:"in the morning で「朝に」。morning / afternoon / evening の前は in です。" },
+
+        /* --- レシピ5：フル（レア文） --- */
+        { r:4, jp:"私は公園で面白い本を読みます。",
+          slots:[{p:"主語",w:"I"},{p:"動詞",w:"read"},{p:"形容詞",w:"interesting",x:1},{p:"目的語",w:"books"},{p:"場所",w:"in the park",x:1}],
+          dis:["reads","boring"],
+          point:"形容詞は名詞の前、場所は文の最後。2つの「広がり素材」を両方使ったレア文です。" },
+        { r:4, jp:"彼女は毎日おいしいサンドイッチを作ります。",
+          slots:[{p:"主語",w:"She"},{p:"動詞",w:"makes"},{p:"形容詞",w:"delicious",x:1},{p:"目的語",w:"sandwiches"},{p:"時",w:"every day",x:1}],
+          dis:["make","sandwich"],
+          point:"makes delicious sandwiches every day. 形容詞→名詞→時の順に広げます。" },
+        { r:4, jp:"彼らは放課後、公園で楽しいゲームをします。",
+          slots:[{p:"主語",w:"They"},{p:"動詞",w:"play"},{p:"形容詞",w:"fun",x:1},{p:"目的語",w:"games"},{p:"場所",w:"in the park",x:1},{p:"時",w:"after school",x:1}],
+          dis:["plays","game"],
+          point:"6つの素材を使った特大レア文！ 場所（in the park）→時（after school）の順が基本です。" },
+        { r:4, jp:"ケンは日曜日に家で美しい歌を歌います。",
+          slots:[{p:"主語",w:"Ken"},{p:"動詞",w:"sings"},{p:"形容詞",w:"beautiful",x:1},{p:"目的語",w:"songs"},{p:"場所",w:"at home",x:1},{p:"時",w:"on Sundays",x:1}],
+          dis:["sing","song"],
+          point:"Ken は三人称単数なので sings。at home（家で）→ on Sundays（日曜日に）の順に付け足します。" }
+      ];
+      var TOTAL = QUESTIONS.length;
+
+      /* ================= State ================= */
+      var queue = [];        // [{q:問題番号, review:bool}]
+      var ptr = 0;
+      var total = TOTAL;
+      var attempted = {};    // 初回挑戦済み
+      var mastered = {};     // 正解済み
+      var reviewWaiting = {};// 復習待ち
+      var wrongEver = {};    // 一度でも間違えた
+      var firstTry = 0;
+      var rareCount = 0;
+      var placed = [];       // 現在スロットに入っているチップ {word, chipEl}
+      var lastRecipe = -1;
+      var audioCtx = null;
+
+      /* ================= DOM ================= */
+      function $(id){ return document.getElementById(id); }
+      var hudMaster=$("hudMaster"), hudTotal=$("hudTotal"), hudReview=$("hudReview"),
+          hudReviewBox=$("hudReviewBox"), hudRare=$("hudRare"), progBar=$("progBar");
+
+      /* ================= Sound ================= */
+      function ac(){
+        if(!audioCtx){ try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+        if(audioCtx && audioCtx.state==="suspended"){ audioCtx.resume(); }
+        return audioCtx;
+      }
+      function tone(freq, t, dur, type){
+        var c=ac(); if(!c) return;
+        var o=c.createOscillator(), g=c.createGain();
+        o.type=type||"sine"; o.frequency.value=freq;
+        g.gain.setValueAtTime(.0001, c.currentTime+t);
+        g.gain.exponentialRampToValueAtTime(.18, c.currentTime+t+.02);
+        g.gain.exponentialRampToValueAtTime(.0001, c.currentTime+t+dur);
+        o.connect(g); g.connect(c.destination);
+        o.start(c.currentTime+t); o.stop(c.currentTime+t+dur+.05);
+      }
+      function sndPlace(){ tone(660,0,.08,"triangle"); }
+      function sndOk(){ tone(523,0,.12); tone(659,.09,.12); tone(784,.18,.2); }
+      function sndRare(){ tone(523,0,.12); tone(659,.09,.12); tone(784,.18,.12); tone(1047,.27,.28); }
+      function sndNg(){ tone(196,0,.18,"sawtooth"); tone(147,.05,.22,"sawtooth"); }
+
+      /* ================= Helpers ================= */
+      function shuffle(a){
+        for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+        return a;
+      }
+      function sentenceOf(q){ return q.slots.map(function(s){return s.w;}).join(" ") + "."; }
+      function isRare(q){ return q.slots.length>=5; }
+      function updateHUD(){
+        var m=Object.keys(mastered).length, r=Object.keys(reviewWaiting).length;
+        hudMaster.textContent=m; hudTotal.textContent=total;
+        hudReview.textContent=r; hudRare.textContent=rareCount;
+        hudReviewBox.classList.toggle("review-on", r>0);
+        progBar.style.width = (total? (m/total*100):0) + "%";
+      }
+
+      /* ================= Flow ================= */
+      function buildQueue(list){
+        queue = list.map(function(qi){ return {q:qi, review:false}; });
+        ptr=0; attempted={}; mastered={}; reviewWaiting={}; wrongEver={};
+        firstTry=0; rareCount=0; lastRecipe=-1; total=list.length;
+        updateHUD();
+      }
+      function startGame(list){
+        buildQueue(list || QUESTIONS.map(function(_,i){return i;}));
+        $("startScreen").classList.add("hidden");
+        $("resultScreen").classList.add("hidden");
+        $("gameScreen").classList.remove("hidden");
+        showQuestion();
+      }
+
+      function showQuestion(){
+        var item = queue[ptr];
+        var q = QUESTIONS[item.q];
+        placed = [];
+        $("feedback").classList.add("hidden");
+        $("actionRow").classList.remove("hidden");
+        $("nextRow").classList.add("hidden");
+
+        /* レシピ解放バナー */
+        var banner = $("unlockBanner");
+        if(q.r !== lastRecipe && !item.review){
+          banner.textContent = (lastRecipe===-1)
+            ? "📜 最初のレシピ：「" + RECIPES[q.r].name + "」から始めよう！"
+            : "📜 新しいレシピ解放！「" + RECIPES[q.r].name + "」が使えるようになった！";
+          banner.classList.remove("hidden");
+          lastRecipe = q.r;
+        } else {
+          banner.classList.add("hidden");
+        }
+
+        $("recipeName").textContent = RECIPES[q.r].name;
+        $("stageBadge").textContent = "あと " + (queue.length - ptr) + " 問";
+        $("reviewBadge").classList.toggle("hidden", !item.review);
+        $("rareBadge").classList.toggle("hidden", !isRare(q));
+
+        var pat = $("patternRow"); pat.innerHTML="";
+        RECIPES[q.r].pat.forEach(function(p,i){
+          if(i>0){ var pl=document.createElement("span"); pl.className="plus"; pl.textContent="＋"; pat.appendChild(pl); }
+          var s=document.createElement("span"); s.className="p"; s.textContent=p; pat.appendChild(s);
+        });
+        $("goalJp").textContent = q.jp;
+
+        /* スロット */
+        var slotsEl = $("slots"); slotsEl.innerHTML="";
+        q.slots.forEach(function(s,i){
+          var d=document.createElement("div");
+          d.className="slot" + (s.x?" extra":"");
+          d.setAttribute("role","button");
+          d.setAttribute("aria-label", s.p + "のスロット");
+          d.innerHTML = '<div class="part">'+s.p+'</div><div class="word en"></div>';
+          d.addEventListener("click", function(){ removeFromSlot(i); });
+          slotsEl.appendChild(d);
+        });
+
+        /* 素材チップ */
+        var words = q.slots.map(function(s){return s.w;}).concat(q.dis);
+        shuffle(words);
+        var chipsEl = $("chips"); chipsEl.innerHTML="";
+        words.forEach(function(w){
+          var b=document.createElement("button");
+          b.className="chip en"; b.textContent=w; b.type="button";
+          b.addEventListener("click", function(){ placeChip(w, b); });
+          chipsEl.appendChild(b);
+        });
+        refreshBench();
+        window.scrollTo({top:0, behavior:"smooth"});
+      }
+
+      function refreshBench(){
+        var q = QUESTIONS[queue[ptr].q];
+        var slotEls = $("slots").children;
+        for(var i=0;i<q.slots.length;i++){
+          var wordEl = slotEls[i].querySelector(".word");
+          if(placed[i]){ wordEl.textContent = placed[i].word; slotEls[i].classList.add("filled"); }
+          else { wordEl.textContent=""; slotEls[i].classList.remove("filled"); }
+        }
+        $("craftBtn").disabled = placed.filter(Boolean).length !== q.slots.length;
+        $("undoBtn").disabled = placed.filter(Boolean).length === 0;
+      }
+      function placeChip(word, chipEl){
+        var q = QUESTIONS[queue[ptr].q];
+        for(var i=0;i<q.slots.length;i++){
+          if(!placed[i]){ placed[i]={word:word, chipEl:chipEl}; break; }
+        }
+        chipEl.classList.add("used");
+        sndPlace();
+        refreshBench();
+      }
+      function removeFromSlot(i){
+        if(!placed[i]) return;
+        placed[i].chipEl.classList.remove("used");
+        placed[i]=null;
+        refreshBench();
+      }
+      function undo(){
+        for(var i=placed.length-1;i>=0;i--){ if(placed[i]){ removeFromSlot(i); return; } }
+      }
+
+      function craft(){
+        var item = queue[ptr];
+        var q = QUESTIONS[item.q];
+        var answer = placed.map(function(p){return p.word;}).join(" ");
+        var correct = answer === q.slots.map(function(s){return s.w;}).join(" ");
+        var fb = $("feedback");
+        fb.classList.remove("hidden","ok","ng");
+
+        if(!attempted[item.q]){ attempted[item.q]=true; if(correct) firstTry++; }
+
+        if(correct){
+          mastered[item.q]=true;
+          delete reviewWaiting[item.q];
+          if(isRare(q)) rareCount++;
+          if(isRare(q)) sndRare(); else sndOk();
+          fb.classList.add("ok");
+          fb.innerHTML =
+            '<div class="ttl">' + (isRare(q)
+              ? '<span class="sparkle">🌟</span> レア文完成！！'
+              : '<span class="sparkle">✨</span> 完成！') + '</div>' +
+            '<div class="sentence en">' + sentenceOf(q) + '</div>' +
+            '<div class="jp">' + q.jp + '</div>' +
+            '<div class="point"><b>ポイント：</b>' + q.point + '</div>';
+        } else {
+          sndNg();
+          wrongEver[item.q]=true;
+          reviewWaiting[item.q]=true;
+          var bench=$("bench"); bench.classList.remove("shake"); void bench.offsetWidth; bench.classList.add("shake");
+          /* 3問後に再出題（残りが少ない場合は最後） */
+          var insertAt = Math.min(ptr + 4, queue.length);
+          queue.splice(insertAt, 0, {q:item.q, review:true});
+          fb.classList.add("ng");
+          fb.innerHTML =
+            '<div class="ttl">うまく合成できなかった…</div>' +
+            '<div class="jp">正しい並びはこちら。この問題は3問後に「↻ 復習問題」としてもう一度出ます。</div>' +
+            '<div class="sentence en">' + sentenceOf(q) + '</div>' +
+            '<div class="jp">' + q.jp + '</div>' +
+            '<div class="point"><b>ポイント：</b>' + q.point + '</div>';
+        }
+        updateHUD();
+        $("actionRow").classList.add("hidden");
+        $("nextRow").classList.remove("hidden");
+        /* 使用済みチップ操作を止める */
+        Array.prototype.forEach.call($("chips").children, function(c){ c.classList.add("used"); });
+        fb.scrollIntoView({behavior:"smooth", block:"nearest"});
+      }
+
+      function next(){
+        ptr++;
+        if(ptr >= queue.length){ showResult(); }
+        else showQuestion();
+      }
+
+      function showResult(){
+        $("gameScreen").classList.add("hidden");
+        $("resultScreen").classList.remove("hidden");
+        $("resMaster").textContent = Object.keys(mastered).length;
+        $("resTotal").textContent = total;
+        $("resFirst").textContent = firstTry;
+        $("resRare").textContent = rareCount;
+        var col = $("collection"); col.innerHTML="";
+        QUESTIONS.forEach(function(q,i){
+          if(!mastered[i]) return;
+          var d=document.createElement("div");
+          d.className="item" + (isRare(q)?" rare":"");
+          d.innerHTML = (isRare(q)?'<span class="star">★ レア文</span> ':'') +
+            '<span class="s en">' + sentenceOf(q) + '</span><div class="j">' + q.jp + '</div>';
+          col.appendChild(d);
+        });
+        var wrongList = Object.keys(wrongEver).map(Number);
+        $("retryWrongBtn").classList.toggle("hidden", wrongList.length===0);
+        window.scrollTo({top:0});
+      }
+
+      /* ================= Init ================= */
+      var rl = $("recipeList");
+      RECIPES.forEach(function(r,i){
+        var d=document.createElement("div"); d.className="r";
+        d.innerHTML = "<b>レシピ"+(i+1)+"「"+r.name+"」</b><span class='pat'>"+r.pat.join(" ＋ ")+"</span>" +
+          (i===RECIPES.length-1 ? "<span class='rare'>★ レア文が作れる</span>" : "");
+        rl.appendChild(d);
+      });
+      $("startBtn").addEventListener("click", function(){ ac(); startGame(); });
+      $("craftBtn").addEventListener("click", craft);
+      $("undoBtn").addEventListener("click", undo);
+      $("nextBtn").addEventListener("click", next);
+      $("restartBtn").addEventListener("click", function(){ startGame(); });
+      $("retryWrongBtn").addEventListener("click", function(){
+        startGame(Object.keys(wrongEver).map(Number).sort(function(a,b){return a-b;}));
+      });
+      updateHUD();
+    </script>
+  </body>
+</html>

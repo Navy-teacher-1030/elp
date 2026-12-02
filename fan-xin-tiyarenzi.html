@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>返信チャレンジ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #dcebe4;
+        --panel: #ffffff;
+        --ink: #1d2b26;
+        --ink-soft: #5a6f66;
+        --line: #c3d8cd;
+        --alt-bubble: #ffffff;
+        --me-bubble: #8fe388;
+        --me-ink: #12300f;
+        --accent: #0e9f6e;
+        --accent-dark: #0b7a55;
+        --warn: #e4572e;
+        --gold: #f5a623;
+        --chip: #ffffff;
+        --chip-line: #9db8ab;
+        --shadow: 0 2px 8px rgba(20, 50, 38, .14);
+        --timer-track: #bcd4c7;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #14201b;
+          --panel: #1e2d26;
+          --ink: #e6f2ec;
+          --ink-soft: #9db8ab;
+          --line: #33473d;
+          --alt-bubble: #26382f;
+          --me-bubble: #2f7d32;
+          --me-ink: #eaffea;
+          --accent: #2fbf8f;
+          --accent-dark: #25a478;
+          --warn: #ff7a52;
+          --gold: #ffb84d;
+          --chip: #26382f;
+          --chip-line: #476354;
+          --shadow: 0 2px 8px rgba(0, 0, 0, .4);
+          --timer-track: #2c4238;
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      button { font-family: inherit; cursor: pointer; }
+
+      /* ===== top bar ===== */
+      .topbar {
+        display: flex; align-items: center; gap: 10px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--line);
+        padding: 8px 12px;
+        flex: 0 0 auto;
+      }
+      .avatar {
+        width: 42px; height: 42px; border-radius: 50%;
+        background: var(--accent); color: #fff;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 900; font-size: 20px; flex: 0 0 auto;
+        box-shadow: var(--shadow);
+      }
+      .who { line-height: 1.25; min-width: 0; }
+      .who .name { font-weight: 900; font-size: 16px; }
+      .who .status { font-size: 12px; color: var(--accent-dark); font-weight: 700; }
+      .score-chip {
+        margin-left: auto; flex: 0 0 auto;
+        background: var(--gold); color: #4a2f00;
+        font-weight: 900; font-size: 14px;
+        border-radius: 999px; padding: 6px 12px;
+      }
+
+      /* ===== counters ===== */
+      .counters {
+        flex: 0 0 auto;
+        background: var(--panel);
+        border-bottom: 1px solid var(--line);
+        padding: 7px 12px 9px;
+      }
+      .counters .row {
+        display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+        font-size: 13px; font-weight: 700;
+      }
+      .pill {
+        border: 1.5px solid var(--line); border-radius: 999px;
+        padding: 3px 10px; background: var(--bg);
+      }
+      .pill.review { border-color: var(--warn); color: var(--warn); }
+      .pill.review.zero { border-color: var(--line); color: var(--ink-soft); }
+      .bar {
+        margin-top: 7px; height: 9px; border-radius: 999px;
+        background: var(--timer-track); overflow: hidden;
+      }
+      .bar > div {
+        height: 100%; width: 0%;
+        background: var(--accent); border-radius: 999px;
+        transition: width .4s ease;
+      }
+
+      /* ===== timer ===== */
+      .timerwrap {
+        flex: 0 0 auto; height: 8px; background: var(--timer-track);
+        display: none;
+      }
+      .timerwrap.on { display: block; }
+      .timerwrap > div {
+        height: 100%; width: 100%;
+        background: var(--accent);
+      }
+      .timerwrap > div.low { background: var(--warn); }
+
+      /* ===== chat ===== */
+      #chat {
+        flex: 1 1 auto; overflow-y: auto;
+        padding: 14px 12px 10px;
+        display: flex; flex-direction: column; gap: 10px;
+        max-width: 640px; width: 100%; margin: 0 auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .msg { display: flex; gap: 8px; align-items: flex-end; max-width: 100%; }
+      .msg .mini-avatar {
+        width: 30px; height: 30px; border-radius: 50%;
+        background: var(--accent); color: #fff; flex: 0 0 auto;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 900; font-size: 14px;
+      }
+      .bubble {
+        position: relative;
+        padding: 9px 12px; border-radius: 16px;
+        font-size: 16.5px; line-height: 1.45; font-weight: 700;
+        max-width: 78%; overflow-wrap: break-word;
+        box-shadow: var(--shadow);
+        animation: pop .25s ease;
+      }
+      .msg.alt .bubble { background: var(--alt-bubble); border-bottom-left-radius: 4px; }
+      .msg.me { justify-content: flex-end; }
+      .msg.me .bubble { background: var(--me-bubble); color: var(--me-ink); border-bottom-right-radius: 4px; }
+      .msg.me .bubble.wrong { background: #f3b8a6; color: #571f0d; }
+      @media (prefers-color-scheme: dark) {
+        .msg.me .bubble.wrong { background: #6e3524; color: #ffd9cc; }
+      }
+      .reaction {
+        position: absolute; right: -8px; bottom: -13px;
+        background: var(--panel); border: 1.5px solid var(--line);
+        border-radius: 999px; font-size: 15px; line-height: 1;
+        padding: 3px 7px; box-shadow: var(--shadow);
+        animation: reactpop .45s cubic-bezier(.2, 2.2, .4, 1);
+      }
+      @keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+      @keyframes reactpop { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+      .note {
+        align-self: center; text-align: center;
+        font-size: 13px; font-weight: 700; color: var(--ink-soft);
+        background: var(--panel); border: 1.5px solid var(--line);
+        border-radius: 999px; padding: 4px 14px;
+        max-width: 92%;
+      }
+      .note.good { color: var(--accent-dark); border-color: var(--accent); }
+      .note.bad { color: var(--warn); border-color: var(--warn); }
+      .note .ans { display: block; font-size: 15px; color: var(--ink); margin-top: 2px; }
+      .note .jp { display: block; font-size: 12.5px; color: var(--ink-soft); }
+      .typing { display: inline-flex; gap: 4px; padding: 12px 14px; }
+      .typing span {
+        width: 8px; height: 8px; border-radius: 50%;
+        background: var(--ink-soft); animation: blink 1s infinite;
+      }
+      .typing span:nth-child(2) { animation-delay: .18s; }
+      .typing span:nth-child(3) { animation-delay: .36s; }
+      @keyframes blink { 0%, 100% { opacity: .25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
+
+      /* ===== composer ===== */
+      #composer {
+        flex: 0 0 auto;
+        background: var(--panel);
+        border-top: 1px solid var(--line);
+        padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      }
+      #composer .inner { max-width: 640px; margin: 0 auto; }
+      #composer.disabled { opacity: .55; pointer-events: none; }
+      .review-badge {
+        display: none;
+        font-size: 13px; font-weight: 900; color: var(--warn);
+        margin-bottom: 6px;
+      }
+      .review-badge.on { display: block; }
+      .task {
+        font-size: 13.5px; font-weight: 700; color: var(--ink-soft);
+        margin-bottom: 6px;
+      }
+      .task b { color: var(--ink); }
+      .built {
+        min-height: 52px;
+        border: 2px dashed var(--chip-line); border-radius: 12px;
+        padding: 7px 9px;
+        display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start;
+        background: var(--bg);
+      }
+      .built.empty-hint::after {
+        content: "単語をタップして返信を作ろう";
+        color: var(--ink-soft); font-size: 13.5px; font-weight: 700;
+        align-self: center; padding: 4px 2px;
+      }
+      .built.shake { animation: shake .4s ease; border-color: var(--warn); }
+      @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        20% { transform: translateX(-7px); } 40% { transform: translateX(7px); }
+        60% { transform: translateX(-5px); } 80% { transform: translateX(5px); }
+      }
+      .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+      .chip {
+        border: 2px solid var(--chip-line); background: var(--chip);
+        color: var(--ink); border-radius: 10px;
+        font-size: 16.5px; font-weight: 700;
+        padding: 8px 13px; min-height: 44px;
+        box-shadow: 0 2px 0 var(--chip-line);
+        transition: transform .08s ease;
+      }
+      .chip:active { transform: translateY(2px); box-shadow: none; }
+      .chip.used { visibility: hidden; }
+      .chip.placed {
+        background: var(--accent); border-color: var(--accent-dark);
+        color: #fff; box-shadow: 0 2px 0 var(--accent-dark);
+      }
+      .controls { display: flex; gap: 8px; margin-top: 10px; }
+      .controls button {
+        border-radius: 999px; font-weight: 900; font-size: 15px;
+        min-height: 46px; padding: 8px 16px;
+        border: 2px solid var(--line); background: var(--bg); color: var(--ink);
+      }
+      #sendBtn {
+        margin-left: auto; flex: 0 0 auto;
+        background: var(--accent); border-color: var(--accent-dark); color: #fff;
+        padding: 8px 26px; font-size: 16.5px;
+      }
+      #sendBtn:disabled { opacity: .45; }
+
+      /* ===== overlays ===== */
+      .overlay {
+        position: fixed; inset: 0; z-index: 20;
+        background: var(--bg);
+        display: flex; align-items: center; justify-content: center;
+        padding: 18px; overflow-y: auto;
+      }
+      .overlay.hidden { display: none; }
+      .card {
+        background: var(--panel); border: 1.5px solid var(--line);
+        border-radius: 20px; box-shadow: var(--shadow);
+        max-width: 520px; width: 100%;
+        padding: 26px 22px; text-align: center;
+      }
+      .card h1 { font-size: 30px; margin: 4px 0 6px; font-weight: 900; }
+      .card h2 { font-size: 24px; margin: 4px 0 10px; font-weight: 900; }
+      .card p { font-size: 15px; line-height: 1.7; margin: 8px 0; }
+      .card .howto {
+        text-align: left; background: var(--bg); border-radius: 12px;
+        padding: 12px 16px; font-size: 14.5px; line-height: 1.8; margin: 14px 0;
+      }
+      .big-btn {
+        background: var(--accent); color: #fff; border: none;
+        border-radius: 999px; font-size: 18px; font-weight: 900;
+        padding: 13px 38px; min-height: 52px; margin-top: 10px;
+        box-shadow: 0 3px 0 var(--accent-dark);
+      }
+      .big-btn:active { transform: translateY(2px); box-shadow: none; }
+      .result-num { font-size: 40px; font-weight: 900; color: var(--accent-dark); }
+      .missed-list { text-align: left; margin: 12px 0; display: flex; flex-direction: column; gap: 8px; }
+      .missed-item {
+        background: var(--bg); border-radius: 10px; padding: 9px 12px;
+        font-size: 14px; line-height: 1.55;
+      }
+      .missed-item .q { color: var(--ink-soft); font-size: 12.5px; font-weight: 700; }
+      .missed-item .a { font-weight: 900; }
+      .plus {
+        position: fixed; z-index: 30; font-weight: 900; font-size: 22px;
+        color: var(--gold); pointer-events: none;
+        animation: floatup 1s ease forwards;
+        text-shadow: 0 1px 3px rgba(0,0,0,.3);
+      }
+      @keyframes floatup { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-46px); } }
+      @media (prefers-reduced-motion: reduce) {
+        .bubble, .reaction, .plus { animation: none; }
+        .built.shake { animation: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="avatar" aria-hidden="true">A</div>
+      <div class="who">
+        <div class="name">Alex先生（ALT）</div>
+        <div class="status" id="statusText">オンライン</div>
+      </div>
+      <div class="score-chip">スコア <span id="scoreVal">0</span></div>
+    </header>
+
+    <div class="counters">
+      <div class="row">
+        <span class="pill">マスター <span id="masterVal">0</span>／<span id="totalVal">24</span></span>
+        <span class="pill review zero" id="reviewPill">復習待ち <span id="reviewVal">0</span>問</span>
+        <span class="pill">残り時間 <span id="timeVal">30</span>秒</span>
+      </div>
+      <div class="bar"><div id="masterBar"></div></div>
+    </div>
+
+    <div class="timerwrap" id="timerWrap"><div id="timerBar"></div></div>
+
+    <main id="chat" aria-live="polite"></main>
+
+    <section id="composer" class="disabled">
+      <div class="inner">
+        <div class="review-badge" id="reviewBadge">↻ 復習問題 — 前にまちがえた問題だよ</div>
+        <div class="task" id="taskText">Alex先生のメッセージに返信しよう</div>
+        <div class="built empty-hint" id="built"></div>
+        <div class="chips" id="chips"></div>
+        <div class="controls">
+          <button type="button" id="undoBtn">← 1つもどす</button>
+          <button type="button" id="clearBtn">クリア</button>
+          <button type="button" id="sendBtn" disabled>送信 ➤</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="overlay" id="startScreen">
+      <div class="card">
+        <div style="font-size:44px" aria-hidden="true">💬</div>
+        <h1>返信チャレンジ</h1>
+        <p>ALTのAlex先生からチャットが届くよ。<br />制限時間内に、単語をタップして返信の英文を組み立てよう。</p>
+        <div class="howto">
+          📩 メッセージを読んで、合う返信を作ろう<br />
+          👆 単語チップをタップすると文ができる（タップで取り消しもできる）<br />
+          ⏱ 1問 <b>30秒</b>。時間切れはミスになるよ<br />
+          ↻ まちがえた問題は <b>3問後</b> に復習でまた出てくる<br />
+          ❤️ 正解するとAlex先生からリアクションが返ってくるよ
+        </div>
+        <p>全24問（NEW HORIZON 1 Unit 0〜7）</p>
+        <button type="button" class="big-btn" id="startBtn">チャットをはじめる</button>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="resultScreen">
+      <div class="card">
+        <div style="font-size:40px" aria-hidden="true">🎉</div>
+        <h2>ぜんぶ返信できた！</h2>
+        <p>初回正解数</p>
+        <div class="result-num"><span id="firstTryVal">0</span> ／ 24問</div>
+        <p>スコア <b id="finalScore">0</b> 点</p>
+        <div id="missedWrap">
+          <p style="font-weight:900; text-align:left;">復習した問題（まちがえた問題）</p>
+          <div class="missed-list" id="missedList"></div>
+        </div>
+        <button type="button" class="big-btn" id="againBtn">もう一度あそぶ</button>
+      </div>
+    </div>
+
+    <script>
+      "use strict";
+
+      /* ============ 問題データ（NEW HORIZON 1 Unit 0〜7） ============ */
+      /* answer: 正解の単語列 / extra: ダミーの単語 */
+      var ITEMS = [
+        { msg: "Hi! I'm Alex, your new ALT. What's your name?",
+          task: "名前を答えよう",
+          answer: ["My", "name", "is", "Yui."], extra: ["I", "am", "your"],
+          jp: "私の名前はユイです。", react: "❤️", follow: "Nice to meet you, Yui!" },
+        { msg: "Do you like English?",
+          task: "はい、と答えよう",
+          answer: ["Yes,", "I", "do."], extra: ["does", "am", "very"],
+          jp: "はい、好きです。", react: "😄", follow: "Great! Let's have fun in class." },
+        { msg: "Are you a member of the soccer club?",
+          task: "いいえ、と答えよう",
+          answer: ["No,", "I'm", "not."], extra: ["Yes,", "is", "do"],
+          jp: "いいえ、ちがいます。", react: "👍", follow: "I see. Thanks for telling me!" },
+        { msg: "What do you do after school?",
+          task: "放課後にすることを答えよう",
+          answer: ["I", "play", "basketball."], extra: ["plays", "soccer", "the"],
+          jp: "私はバスケットボールをします。", react: "🏀", follow: "Cool! Basketball is fun." },
+        { msg: "Where do you live?",
+          task: "住んでいる場所を答えよう",
+          answer: ["I", "live", "in", "Ehime."], extra: ["lives", "at", "Tokyo"],
+          jp: "私は愛媛に住んでいます。", react: "❤️", follow: "Ehime is a nice place!" },
+        { msg: "Can you play the piano?",
+          task: "はい、できますと答えよう",
+          answer: ["Yes,", "I", "can."], extra: ["can't", "do", "piano"],
+          jp: "はい、できます。", react: "🎉", follow: "Wow, that's great!" },
+        { msg: "What time do you get up?",
+          task: "起きる時刻を答えよう",
+          answer: ["I", "get", "up", "at", "six."], extra: ["gets", "seven", "o'clock"],
+          jp: "私は6時に起きます。", react: "😄", follow: "You're an early bird!" },
+        { msg: "Is this your pen?",
+          task: "いいえ、と答えよう",
+          answer: ["No,", "it", "isn't."], extra: ["Yes,", "is", "that"],
+          jp: "いいえ、ちがいます。", react: "👍", follow: "OK, I'll ask Ken." },
+        { msg: "Does your friend like music?",
+          task: "はい、と答えよう",
+          answer: ["Yes,", "he", "does."], extra: ["do", "is", "she"],
+          jp: "はい、好きです。", react: "🎵", follow: "Music is great, isn't it?" },
+        { msg: "What is your favorite subject?",
+          task: "好きな教科を答えよう",
+          answer: ["My", "favorite", "subject", "is", "English."], extra: ["I", "like", "math"],
+          jp: "私の好きな教科は英語です。", react: "❤️", follow: "I'm so happy to hear that!" },
+        { msg: "What are you doing now?",
+          task: "今していることを答えよう（現在進行形）",
+          answer: ["I'm", "studying", "English."], extra: ["study", "am", "watch"],
+          jp: "私は英語を勉強しています。", react: "⭐", follow: "Good job! Keep it up." },
+        { msg: "What is your brother doing?",
+          task: "お兄さんがしていることを答えよう",
+          answer: ["He", "is", "playing", "soccer."], extra: ["plays", "are", "tennis"],
+          jp: "彼はサッカーをしています。", react: "⚽", follow: "He loves soccer!" },
+        { msg: "How many cats do you have?",
+          task: "ねこの数を答えよう",
+          answer: ["I", "have", "two", "cats."], extra: ["has", "cat", "three"],
+          jp: "私はねこを2匹飼っています。", react: "😄", follow: "Two cats! How cute." },
+        { msg: "Who is that girl?",
+          task: "あの女の子が誰か答えよう",
+          answer: ["She", "is", "my", "sister."], extra: ["He", "brother", "friend"],
+          jp: "彼女は私の妹（姉）です。", react: "👍", follow: "Nice to meet her!" },
+        { msg: "When is your birthday?",
+          task: "誕生日を答えよう",
+          answer: ["It's", "in", "May."], extra: ["on", "I", "June"],
+          jp: "5月です。", react: "🎂", follow: "May! I'll remember it." },
+        { msg: "Do you have any brothers?",
+          task: "兄弟がいることを答えよう",
+          answer: ["I", "have", "one", "brother."], extra: ["has", "brothers", "two"],
+          jp: "私は兄（弟）が1人います。", react: "👍", follow: "One brother! Nice." },
+        { msg: "Can your sister swim?",
+          task: "いいえ、できませんと答えよう",
+          answer: ["No,", "she", "can't."], extra: ["can", "he", "isn't"],
+          jp: "いいえ、できません。", react: "😅", follow: "I see. Swimming is hard." },
+        { msg: "What does your father do on Sundays?",
+          task: "お父さんが日曜日にすることを答えよう",
+          answer: ["He", "plays", "tennis."], extra: ["play", "soccer", "is"],
+          jp: "彼はテニスをします。", react: "🎾", follow: "Tennis on Sundays — nice!" },
+        { msg: "Are they running now?",
+          task: "はい、と答えよう（現在進行形）",
+          answer: ["Yes,", "they", "are."], extra: ["is", "do", "we"],
+          jp: "はい、走っています。", react: "🔥", follow: "They're fast!" },
+        { msg: "How is the weather today?",
+          task: "今日の天気を答えよう",
+          answer: ["It's", "sunny", "today."], extra: ["rain", "I", "fine"],
+          jp: "今日は晴れです。", react: "☀️", follow: "A perfect day for a walk!" },
+        { msg: "Let's play badminton after school.",
+          task: "いいよ、と返事しよう",
+          answer: ["That", "sounds", "good."], extra: ["sound", "is", "let's"],
+          jp: "いいですね。", react: "🎉", follow: "Great! See you then." },
+        { msg: "Thank you for your help.",
+          task: "お礼への返事をしよう",
+          answer: ["You're", "welcome."], extra: ["I", "thank", "fine"],
+          jp: "どういたしまして。", react: "❤️", follow: "Anytime!" },
+        { msg: "Excuse me, where is the gym?",
+          task: "体育館の場所を教えよう",
+          answer: ["It's", "over", "there."], extra: ["here", "go", "that"],
+          jp: "あそこです。", react: "👍", follow: "Thank you! I found it." },
+        { msg: "Do you eat breakfast every day?",
+          task: "はい、と答えよう",
+          answer: ["Yes,", "I", "eat", "breakfast", "every", "day."], extra: ["eats", "a", "lunch"],
+          jp: "はい、私は毎日朝ごはんを食べます。", react: "⭐", follow: "Breakfast is important!" }
+      ];
+      var TOTAL = ITEMS.length;
+      var TIME_LIMIT = 30;
+
+      /* ============ 状態 ============ */
+      var queue = [];          // 出題待ちの問題番号
+      var current = -1;        // 現在の問題番号
+      var currentIsReview = false;
+      var attempts = {};       // 問題番号 -> 挑戦回数
+      var missed = {};         // 問題番号 -> true（1回以上ミス）
+      var masteredSet = {};
+      var masteredCount = 0;
+      var firstTryCount = 0;
+      var score = 0;
+      var placed = [];         // 置いたチップ {word, chipEl}
+      var timerId = null;
+      var timeLeft = TIME_LIMIT;
+      var accepting = false;   // 回答受付中か
+      var audioCtx = null;
+
+      /* ============ DOM ============ */
+      var chatEl = document.getElementById("chat");
+      var composerEl = document.getElementById("composer");
+      var builtEl = document.getElementById("built");
+      var chipsEl = document.getElementById("chips");
+      var sendBtn = document.getElementById("sendBtn");
+      var taskText = document.getElementById("taskText");
+      var reviewBadge = document.getElementById("reviewBadge");
+      var timerWrap = document.getElementById("timerWrap");
+      var timerBar = document.getElementById("timerBar");
+      var timeVal = document.getElementById("timeVal");
+      var statusText = document.getElementById("statusText");
+
+      document.getElementById("totalVal").textContent = TOTAL;
+
+      /* ============ 音 ============ */
+      function beep(freq, dur, type, delay) {
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          var t = audioCtx.currentTime + (delay || 0);
+          var o = audioCtx.createOscillator();
+          var g = audioCtx.createGain();
+          o.type = type || "sine";
+          o.frequency.value = freq;
+          g.gain.setValueAtTime(0.12, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(t); o.stop(t + dur);
+        } catch (e) { /* 音が出ない環境では無視 */ }
+      }
+      function soundGood() { beep(660, .12, "sine", 0); beep(880, .18, "sine", .1); }
+      function soundBad() { beep(200, .25, "sawtooth", 0); }
+      function soundPop() { beep(520, .07, "triangle", 0); }
+
+      /* ============ ユーティリティ ============ */
+      function shuffle(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+      function scrollChat() {
+        requestAnimationFrame(function () { chatEl.scrollTop = chatEl.scrollHeight; });
+      }
+      function addAltBubble(text) {
+        var row = document.createElement("div");
+        row.className = "msg alt";
+        var av = document.createElement("div");
+        av.className = "mini-avatar"; av.textContent = "A"; av.setAttribute("aria-hidden", "true");
+        var b = document.createElement("div");
+        b.className = "bubble"; b.textContent = text;
+        row.appendChild(av); row.appendChild(b);
+        chatEl.appendChild(row);
+        scrollChat();
+        return b;
+      }
+      function addMeBubble(text) {
+        var row = document.createElement("div");
+        row.className = "msg me";
+        var b = document.createElement("div");
+        b.className = "bubble"; b.textContent = text;
+        row.appendChild(b);
+        chatEl.appendChild(row);
+        scrollChat();
+        return b;
+      }
+      function addNote(text, cls, ansText, jpText) {
+        var n = document.createElement("div");
+        n.className = "note" + (cls ? " " + cls : "");
+        n.textContent = text;
+        if (ansText) {
+          var a = document.createElement("span");
+          a.className = "ans"; a.textContent = ansText;
+          n.appendChild(a);
+        }
+        if (jpText) {
+          var j = document.createElement("span");
+          j.className = "jp"; j.textContent = jpText;
+          n.appendChild(j);
+        }
+        chatEl.appendChild(n);
+        scrollChat();
+        return n;
+      }
+      function addTyping() {
+        var row = document.createElement("div");
+        row.className = "msg alt"; row.id = "typingRow";
+        var av = document.createElement("div");
+        av.className = "mini-avatar"; av.textContent = "A"; av.setAttribute("aria-hidden", "true");
+        var b = document.createElement("div");
+        b.className = "bubble typing";
+        b.innerHTML = "<span></span><span></span><span></span>";
+        row.appendChild(av); row.appendChild(b);
+        chatEl.appendChild(row);
+        scrollChat();
+      }
+      function removeTyping() {
+        var t = document.getElementById("typingRow");
+        if (t) t.remove();
+      }
+      function showPlus(points, anchorEl) {
+        var p = document.createElement("div");
+        p.className = "plus";
+        p.textContent = "+" + points;
+        var r = anchorEl.getBoundingClientRect();
+        p.style.left = (r.left + r.width / 2 - 20) + "px";
+        p.style.top = (r.top - 8) + "px";
+        document.body.appendChild(p);
+        setTimeout(function () { p.remove(); }, 1000);
+      }
+
+      /* ============ カウンター ============ */
+      function updateCounters() {
+        document.getElementById("masterVal").textContent = masteredCount;
+        document.getElementById("scoreVal").textContent = score;
+        var waiting = 0;
+        for (var k in missed) if (missed[k] && !masteredSet[k]) waiting++;
+        document.getElementById("reviewVal").textContent = waiting;
+        var pill = document.getElementById("reviewPill");
+        pill.classList.toggle("zero", waiting === 0);
+        document.getElementById("masterBar").style.width = (masteredCount / TOTAL * 100) + "%";
+      }
+
+      /* ============ タイマー ============ */
+      function startTimer() {
+        stopTimer();
+        timeLeft = TIME_LIMIT;
+        timerWrap.classList.add("on");
+        timerBar.style.width = "100%";
+        timerBar.classList.remove("low");
+        timeVal.textContent = timeLeft;
+        timerId = setInterval(function () {
+          timeLeft -= 0.1;
+          if (timeLeft <= 0) {
+            timeLeft = 0;
+            timerBar.style.width = "0%";
+            timeVal.textContent = 0;
+            stopTimer();
+            onTimeout();
+            return;
+          }
+          timerBar.style.width = (timeLeft / TIME_LIMIT * 100) + "%";
+          timerBar.classList.toggle("low", timeLeft <= 8);
+          timeVal.textContent = Math.ceil(timeLeft);
+        }, 100);
+      }
+      function stopTimer() {
+        if (timerId) { clearInterval(timerId); timerId = null; }
+        timerWrap.classList.remove("on");
+      }
+
+      /* ============ チップ ============ */
+      function renderBuilt() {
+        builtEl.innerHTML = "";
+        builtEl.classList.toggle("empty-hint", placed.length === 0);
+        placed.forEach(function (p, idx) {
+          var c = document.createElement("button");
+          c.type = "button";
+          c.className = "chip placed";
+          c.textContent = p.word;
+          c.addEventListener("click", function () { removePlaced(idx); });
+          builtEl.appendChild(c);
+        });
+        sendBtn.disabled = placed.length === 0 || !accepting;
+      }
+      function removePlaced(idx) {
+        if (!accepting) return;
+        var p = placed.splice(idx, 1)[0];
+        if (p && p.chipEl) p.chipEl.classList.remove("used");
+        soundPop();
+        renderBuilt();
+      }
+      function buildChips(item) {
+        chipsEl.innerHTML = "";
+        placed = [];
+        var words = shuffle(item.answer.concat(item.extra));
+        words.forEach(function (w) {
+          var c = document.createElement("button");
+          c.type = "button";
+          c.className = "chip";
+          c.textContent = w;
+          c.addEventListener("click", function () {
+            if (!accepting || c.classList.contains("used")) return;
+            c.classList.add("used");
+            placed.push({ word: w, chipEl: c });
+            soundPop();
+            renderBuilt();
+          });
+          chipsEl.appendChild(c);
+        });
+        renderBuilt();
+      }
+
+      /* ============ 出題フロー ============ */
+      function nextQuestion() {
+        if (queue.length === 0) { showResult(); return; }
+        current = queue.shift();
+        currentIsReview = !!missed[current] && !masteredSet[current];
+        attempts[current] = (attempts[current] || 0) + 1;
+        var item = ITEMS[current];
+
+        composerEl.classList.add("disabled");
+        accepting = false;
+        statusText.textContent = "入力中…";
+        addTyping();
+        setTimeout(function () {
+          removeTyping();
+          addAltBubble(item.msg);
+          soundPop();
+          reviewBadge.classList.toggle("on", currentIsReview);
+          taskText.innerHTML = "";
+          var b = document.createElement("b");
+          b.textContent = "返信を作ろう：";
+          taskText.appendChild(b);
+          taskText.appendChild(document.createTextNode(item.task));
+          buildChips(item);
+          composerEl.classList.remove("disabled");
+          accepting = true;
+          renderBuilt();
+          statusText.textContent = "オンライン";
+          startTimer();
+          scrollChat();
+        }, 750);
+      }
+
+      function finishAttempt(correct, timedOut) {
+        accepting = false;
+        stopTimer();
+        composerEl.classList.add("disabled");
+        var item = ITEMS[current];
+        var answerText = item.answer.join(" ");
+        var myText = placed.map(function (p) { return p.word; }).join(" ");
+
+        if (correct) {
+          var bubble = addMeBubble(answerText);
+          var firstTry = attempts[current] === 1;
+          masteredSet[current] = true;
+          masteredCount++;
+          if (firstTry) firstTryCount++;
+          var pts = firstTry ? 100 : 50;
+          score += pts;
+          soundGood();
+          setTimeout(function () {
+            var r = document.createElement("span");
+            r.className = "reaction";
+            r.textContent = item.react;
+            bubble.appendChild(r);
+            scrollChat();
+          }, 350);
+          showPlus(pts, bubble);
+          addNote(firstTry ? "正解！ ⏱ 残り " + Math.ceil(timeLeft) + " 秒" : "正解！ 復習クリア！", "good", answerText, item.jp);
+          updateCounters();
+          setTimeout(function () { addAltBubble(item.follow); soundPop(); }, 900);
+          setTimeout(nextQuestion, 2100);
+        } else {
+          missed[current] = true;
+          soundBad();
+          builtEl.classList.add("shake");
+          if (myText) addMeBubble(myText).classList.add("wrong");
+          /* 3問後に復習として再出題（残りが少ない場合は末尾） */
+          var pos = Math.min(3, queue.length);
+          queue.splice(pos, 0, current);
+          addNote(timedOut ? "時間切れ…！ この問題は3問後に復習で出るよ" : "おしい！ この問題は3問後に復習で出るよ", "bad", "正解： " + answerText, item.jp);
+          updateCounters();
+          setTimeout(function () {
+            builtEl.classList.remove("shake");
+            nextQuestion();
+          }, 2400);
+        }
+      }
+
+      function onTimeout() {
+        if (!accepting) return;
+        finishAttempt(false, true);
+      }
+
+      /* ============ 送信・操作 ============ */
+      sendBtn.addEventListener("click", function () {
+        if (!accepting || placed.length === 0) return;
+        var item = ITEMS[current];
+        var myText = placed.map(function (p) { return p.word; }).join(" ");
+        finishAttempt(myText === item.answer.join(" "), false);
+      });
+      document.getElementById("undoBtn").addEventListener("click", function () {
+        if (placed.length) removePlaced(placed.length - 1);
+      });
+      document.getElementById("clearBtn").addEventListener("click", function () {
+        if (!accepting) return;
+        while (placed.length) {
+          var p = placed.pop();
+          if (p.chipEl) p.chipEl.classList.remove("used");
+        }
+        renderBuilt();
+      });
+
+      /* ============ 結果 ============ */
+      function showResult() {
+        stopTimer();
+        composerEl.classList.add("disabled");
+        statusText.textContent = "オンライン";
+        document.getElementById("firstTryVal").textContent = firstTryCount;
+        document.getElementById("finalScore").textContent = score;
+        var list = document.getElementById("missedList");
+        list.innerHTML = "";
+        var missedIdx = Object.keys(missed).filter(function (k) { return missed[k]; });
+        document.getElementById("missedWrap").style.display = missedIdx.length ? "block" : "none";
+        missedIdx.forEach(function (k) {
+          var it = ITEMS[Number(k)];
+          var d = document.createElement("div");
+          d.className = "missed-item";
+          var q = document.createElement("div");
+          q.className = "q"; q.textContent = "Alex： " + it.msg;
+          var a = document.createElement("div");
+          a.className = "a"; a.textContent = "返信： " + it.answer.join(" ");
+          var j = document.createElement("div");
+          j.textContent = it.jp;
+          d.appendChild(q); d.appendChild(a); d.appendChild(j);
+          list.appendChild(d);
+        });
+        setTimeout(function () {
+          addAltBubble("Great job today! See you in class. 👋");
+          document.getElementById("resultScreen").classList.remove("hidden");
+        }, 600);
+      }
+
+      /* ============ 開始 ============ */
+      function startGame() {
+        queue = shuffle(ITEMS.map(function (_, i) { return i; }));
+        attempts = {}; missed = {}; masteredSet = {};
+        masteredCount = 0; firstTryCount = 0; score = 0;
+        chatEl.innerHTML = "";
+        updateCounters();
+        document.getElementById("startScreen").classList.add("hidden");
+        document.getElementById("resultScreen").classList.add("hidden");
+        addNote("Alex先生とのチャットが始まったよ", "");
+        nextQuestion();
+      }
+      document.getElementById("startBtn").addEventListener("click", function () {
+        if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+        startGame();
+      });
+      document.getElementById("againBtn").addEventListener("click", startGame);
+
+      updateCounters();
+    </script>
+  </body>
+</html>

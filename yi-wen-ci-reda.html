@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>疑問詞レーダー</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+
+      :root {
+        --bg: #e9f2ee;
+        --bg-deep: #dcebe4;
+        --surface: #ffffff;
+        --surface-2: #f2f7f4;
+        --ink: #14313a;
+        --ink-soft: #47636b;
+        --line: #c3d8cf;
+        --accent: #0d7a5f;
+        --accent-strong: #095c47;
+        --accent-soft: #d9efe5;
+        --radar: #12b981;
+        --radar-dim: rgba(18, 185, 129, .14);
+        --amber: #b97a0e;
+        --amber-bg: #fdf0d3;
+        --good: #0d7a5f;
+        --good-bg: #dcf2e7;
+        --bad: #c93a32;
+        --bad-bg: #fbe3e1;
+        --shadow: 0 10px 28px rgba(20, 49, 58, .12);
+        --radius: 18px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #08161c;
+          --bg-deep: #061116;
+          --surface: #10242c;
+          --surface-2: #0c1e25;
+          --ink: #e8f4ef;
+          --ink-soft: #9db8b0;
+          --line: #23424c;
+          --accent: #2fd3a7;
+          --accent-strong: #5fe3c0;
+          --accent-soft: #123c33;
+          --radar: #2fe6a8;
+          --radar-dim: rgba(47, 230, 168, .12);
+          --amber: #f2b544;
+          --amber-bg: #3d2f10;
+          --good: #3ddc97;
+          --good-bg: #10382b;
+          --bad: #ff7a70;
+          --bad-bg: #3d1a17;
+          --shadow: 0 10px 28px rgba(0, 0, 0, .45);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif;
+        background:
+          radial-gradient(circle at 15% -10%, var(--radar-dim), transparent 55%),
+          linear-gradient(180deg, var(--bg), var(--bg-deep));
+        color: var(--ink);
+        min-height: 100vh;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .en { font-family: "Baloo 2", "M PLUS Rounded 1c", sans-serif; }
+
+      .wrap { max-width: 760px; margin: 0 auto; padding: 20px 16px 48px; }
+
+      /* ---------- Radar scope ---------- */
+      .scope {
+        position: relative;
+        border-radius: 50%;
+        border: 2px solid var(--accent);
+        background:
+          repeating-radial-gradient(circle at center, transparent 0 23%, var(--radar-dim) 23% calc(23% + 1px), transparent calc(23% + 1px) 46%),
+          radial-gradient(circle at center, var(--surface-2), var(--surface));
+        overflow: hidden;
+        flex: none;
+      }
+      .scope::before, .scope::after {
+        content: ""; position: absolute; background: var(--radar-dim);
+      }
+      .scope::before { left: 50%; top: 0; width: 1px; height: 100%; }
+      .scope::after { top: 50%; left: 0; height: 1px; width: 100%; }
+      .sweep {
+        position: absolute; inset: 0; border-radius: 50%;
+        background: conic-gradient(from 0deg, rgba(18,185,129,.5), transparent 70deg);
+        animation: sweep 3.6s linear infinite;
+      }
+      .blip {
+        position: absolute; width: 12%; height: 12%; border-radius: 50%;
+        background: var(--radar);
+        box-shadow: 0 0 0 0 rgba(18,185,129,.55);
+        opacity: .9;
+      }
+      .blip.b1 { left: 62%; top: 26%; }
+      .blip.b2 { left: 28%; top: 58%; width: 9%; height: 9%; opacity: .55; }
+      .scope.locked .blip.b1 { animation: ping 0.9s ease-out 2; }
+      @keyframes sweep { to { transform: rotate(360deg); } }
+      @keyframes ping {
+        0% { box-shadow: 0 0 0 0 rgba(18,185,129,.55); }
+        100% { box-shadow: 0 0 0 22px rgba(18,185,129,0); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .sweep { animation: none; }
+        .scope.locked .blip.b1 { animation: none; }
+      }
+
+      /* ---------- Start screen ---------- */
+      .hero { text-align: center; padding: 26px 6px 8px; }
+      .hero .scope { width: 148px; height: 148px; margin: 0 auto 18px; }
+      .hero h1 { font-size: clamp(2rem, 8vw, 3rem); margin: 0 0 6px; letter-spacing: .04em; font-weight: 800; }
+      .hero h1 .en { color: var(--accent); font-size: .52em; display: block; letter-spacing: .22em; margin-bottom: 2px; }
+      .hero p.lead { color: var(--ink-soft); font-size: 1.02rem; line-height: 1.8; margin: 10px auto 0; max-width: 34em; }
+      .howto {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 18px 20px; margin: 22px 0; text-align: left;
+      }
+      .howto h2 { font-size: 1rem; margin: 0 0 10px; color: var(--accent-strong); }
+      .howto ul { margin: 0; padding-left: 1.25em; line-height: 2; color: var(--ink); font-size: .97rem; }
+      .howto .sample {
+        background: var(--surface-2); border-radius: 12px; padding: 12px 14px; margin-top: 12px;
+        font-size: 1.05rem; line-height: 1.7;
+      }
+      .howto .sample u { text-decoration-thickness: 3px; text-underline-offset: 4px; text-decoration-color: var(--accent); font-weight: 700; }
+      .wordchips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+      .wordchips span {
+        font-family: "Baloo 2", sans-serif; font-weight: 700; font-size: .95rem;
+        background: var(--accent-soft); color: var(--accent-strong);
+        border-radius: 999px; padding: 5px 14px;
+      }
+      .btn-start {
+        display: block; width: 100%; max-width: 420px; margin: 8px auto 0;
+        font-family: inherit; font-weight: 800; font-size: 1.25rem;
+        background: var(--accent); color: #fff; border: none; border-radius: 999px;
+        padding: 16px 24px; cursor: pointer; box-shadow: var(--shadow); min-height: 60px;
+      }
+      @media (prefers-color-scheme: dark) { .btn-start { color: #06231b; } }
+      .btn-start:active { transform: scale(.98); }
+      .meta-note { text-align: center; color: var(--ink-soft); font-size: .88rem; margin-top: 14px; }
+
+      /* ---------- Play screen ---------- */
+      .hud {
+        display: flex; align-items: center; gap: 12px; margin-bottom: 14px;
+      }
+      .hud .scope { width: 54px; height: 54px; }
+      .counters { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; }
+      .counter {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+        padding: 7px 14px; font-size: .92rem; font-weight: 700; white-space: nowrap;
+      }
+      .counter b { font-family: "Baloo 2", sans-serif; font-size: 1.08rem; color: var(--accent-strong); }
+      .counter.review b { color: var(--amber); }
+      .progress { height: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; margin-bottom: 18px; }
+      .progress > div { height: 100%; background: var(--accent); width: 0%; transition: width .45s ease; }
+
+      .card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 22px 20px 20px;
+      }
+      .badge-row { display: flex; align-items: center; gap: 8px; min-height: 30px; margin-bottom: 8px; }
+      .qnum { font-size: .85rem; font-weight: 700; color: var(--ink-soft); letter-spacing: .06em; }
+      .badge-review {
+        display: none; background: var(--amber-bg); color: var(--amber);
+        font-weight: 800; font-size: .85rem; border-radius: 999px; padding: 4px 12px;
+      }
+      .badge-review.on { display: inline-block; }
+      .prompt { font-size: .98rem; color: var(--ink-soft); margin: 0 0 6px; line-height: 1.7; }
+      .answer-sentence {
+        font-family: "Baloo 2", sans-serif; font-weight: 700;
+        font-size: clamp(1.55rem, 6.4vw, 2.2rem); line-height: 1.45; margin: 4px 0 2px;
+      }
+      .answer-sentence u {
+        text-decoration-thickness: 4px; text-underline-offset: 6px;
+        text-decoration-color: var(--accent); color: var(--accent-strong);
+      }
+      .sentence-jp { color: var(--ink-soft); font-size: .95rem; margin: 6px 0 18px; }
+      .question-frame {
+        background: var(--surface-2); border: 1.5px dashed var(--line); border-radius: 12px;
+        padding: 12px 16px; font-family: "Baloo 2", sans-serif; font-weight: 700;
+        font-size: clamp(1.15rem, 5vw, 1.45rem); margin-bottom: 20px; line-height: 1.5;
+      }
+      .question-frame .blank {
+        display: inline-block; min-width: 3.2em; text-align: center;
+        border-bottom: 3px solid var(--accent); color: var(--accent-strong); padding: 0 4px;
+      }
+      .question-frame.filled { border-style: solid; border-color: var(--accent); }
+
+      .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      @media (min-width: 560px) { .choices { grid-template-columns: repeat(3, 1fr); } }
+      .choice {
+        font-family: "Baloo 2", sans-serif; font-weight: 700; font-size: 1.22rem;
+        background: var(--surface-2); color: var(--ink);
+        border: 2px solid var(--line); border-radius: 14px;
+        padding: 14px 8px; cursor: pointer; min-height: 58px;
+        transition: border-color .15s, background .15s, transform .1s;
+      }
+      .choice:hover:not(:disabled) { border-color: var(--accent); }
+      .choice:active:not(:disabled) { transform: scale(.97); }
+      .choice:disabled { cursor: default; opacity: .85; }
+      .choice.correct { background: var(--good-bg); border-color: var(--good); color: var(--good); opacity: 1; }
+      .choice.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); opacity: 1; }
+
+      .feedback { display: none; margin-top: 18px; border-radius: 14px; padding: 16px 18px; line-height: 1.8; }
+      .feedback.on { display: block; }
+      .feedback.good { background: var(--good-bg); }
+      .feedback.bad { background: var(--bad-bg); }
+      .feedback .verdict { font-weight: 800; font-size: 1.15rem; margin: 0 0 4px; }
+      .feedback.good .verdict { color: var(--good); }
+      .feedback.bad .verdict { color: var(--bad); }
+      .feedback .full-q { font-family: "Baloo 2", sans-serif; font-weight: 700; font-size: 1.2rem; margin: 2px 0 6px; }
+      .feedback p.exp { margin: 0; font-size: .97rem; }
+      .feedback .retry-note { font-weight: 700; color: var(--amber); font-size: .92rem; margin-top: 6px; }
+      .btn-next {
+        display: none; width: 100%; margin-top: 16px;
+        font-family: inherit; font-weight: 800; font-size: 1.12rem;
+        background: var(--accent); color: #fff; border: none; border-radius: 999px;
+        padding: 14px 20px; cursor: pointer; min-height: 54px;
+      }
+      @media (prefers-color-scheme: dark) { .btn-next { color: #06231b; } }
+      .btn-next.on { display: block; }
+      .btn-next:active { transform: scale(.98); }
+
+      /* ---------- Result screen ---------- */
+      .result { text-align: center; }
+      .result .scope { width: 120px; height: 120px; margin: 8px auto 14px; }
+      .result h2 { font-size: 1.7rem; margin: 0 0 4px; }
+      .result .msg { color: var(--ink-soft); line-height: 1.8; margin: 6px auto 20px; max-width: 32em; }
+      .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 22px; }
+      @media (min-width: 560px) { .stat-grid { grid-template-columns: repeat(3, 1fr); } }
+      .stat {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 16px 10px; box-shadow: var(--shadow);
+      }
+      .stat .num { font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 1.9rem; color: var(--accent-strong); line-height: 1.1; }
+      .stat .num small { font-size: 1rem; color: var(--ink-soft); }
+      .stat .label { font-size: .88rem; font-weight: 700; color: var(--ink-soft); margin-top: 4px; }
+      .stat.hero-stat { grid-column: 1 / -1; }
+      @media (min-width: 560px) { .stat.hero-stat { grid-column: auto; } }
+      .stat.hero-stat .num { font-size: 2.6rem; }
+      .btn-again {
+        font-family: inherit; font-weight: 800; font-size: 1.15rem;
+        background: var(--accent); color: #fff; border: none; border-radius: 999px;
+        padding: 15px 42px; cursor: pointer; min-height: 56px; box-shadow: var(--shadow);
+      }
+      @media (prefers-color-scheme: dark) { .btn-again { color: #06231b; } }
+      .btn-again:active { transform: scale(.98); }
+
+      .hidden { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- ===== Start ===== -->
+      <section id="screen-start">
+        <div class="hero">
+          <div class="scope" aria-hidden="true"><div class="sweep"></div><div class="blip b1"></div><div class="blip b2"></div></div>
+          <h1><span class="en">WH-QUESTION RADAR</span>疑問詞レーダー</h1>
+          <p class="lead">答えの文を見て、「質問するときに使う疑問詞」をレーダーで当てるゲームです。<br />下線の部分が最大のヒント！</p>
+        </div>
+
+        <div class="howto">
+          <h2>あそびかた</h2>
+          <ul>
+            <li>答えの文が表示されます。<u>下線</u>の部分に注目！</li>
+            <li>その部分をたずねる疑問詞を、6つから選ぼう。</li>
+            <li>まちがえた問題は、3問後に「↻ 復習問題」としてもう一度出ます。正解するまでくり返し出題されます。</li>
+            <li>全 <b>24問</b> をマスターすればクリア！（Unit 3〜6 の復習）</li>
+          </ul>
+          <div class="sample">
+            <span class="en">He likes <u>soccer</u>.</span><br />
+            → 質問は <span class="en"><b>What</b> does he like?</span> だから答えは <span class="en"><b>What</b></span>
+          </div>
+          <div class="wordchips">
+            <span>What</span><span>When</span><span>Where</span><span>Who</span><span>How</span><span>What time</span>
+          </div>
+        </div>
+
+        <button class="btn-start" id="btn-start" type="button">レーダー 起動！ ▶</button>
+        <p class="meta-note">中学1年生 ・ NEW HORIZON 1 Unit 3〜6 の復習</p>
+      </section>
+
+      <!-- ===== Play ===== -->
+      <section id="screen-play" class="hidden">
+        <div class="hud">
+          <div class="scope" id="hud-scope" aria-hidden="true"><div class="sweep"></div><div class="blip b1"></div><div class="blip b2"></div></div>
+          <div class="counters">
+            <span class="counter">🏆 マスター <b><span id="c-mastered">0</span>／<span id="c-total">24</span></b></span>
+            <span class="counter review">↻ 復習待ち <b><span id="c-review">0</span>問</b></span>
+          </div>
+        </div>
+        <div class="progress" aria-hidden="true"><div id="progress-bar"></div></div>
+
+        <div class="card">
+          <div class="badge-row">
+            <span class="qnum" id="qnum">第1問</span>
+            <span class="badge-review" id="badge-review">↻ 復習問題</span>
+          </div>
+          <p class="prompt">この文が答えになる質問を作ろう。下線部をたずねる疑問詞はどれ？</p>
+          <p class="answer-sentence en" id="sentence"></p>
+          <p class="sentence-jp" id="sentence-jp"></p>
+          <div class="question-frame en" id="question-frame"></div>
+          <div class="choices" id="choices"></div>
+
+          <div class="feedback" id="feedback" role="status">
+            <p class="verdict" id="verdict"></p>
+            <p class="full-q en" id="full-q"></p>
+            <p class="exp" id="exp"></p>
+            <p class="retry-note" id="retry-note"></p>
+          </div>
+          <button class="btn-next" id="btn-next" type="button">つぎへ ▶</button>
+        </div>
+      </section>
+
+      <!-- ===== Result ===== -->
+      <section id="screen-result" class="hidden">
+        <div class="result">
+          <div class="scope locked" aria-hidden="true"><div class="sweep"></div><div class="blip b1"></div><div class="blip b2"></div></div>
+          <h2>🎉 全問マスター！</h2>
+          <p class="msg" id="result-msg"></p>
+          <div class="stat-grid">
+            <div class="stat hero-stat">
+              <div class="num"><span id="r-first">0</span><small> ／ <span id="r-total">24</span>問</small></div>
+              <div class="label">初回正解数（1回目で正解）</div>
+            </div>
+            <div class="stat">
+              <div class="num"><span id="r-mastered">24</span><small> ／ <span id="r-total2">24</span>問</small></div>
+              <div class="label">マスター</div>
+            </div>
+            <div class="stat">
+              <div class="num" id="r-attempts">0</div>
+              <div class="label">のべ回答数</div>
+            </div>
+          </div>
+          <button class="btn-again" id="btn-again" type="button">もう一度 あそぶ</button>
+        </div>
+      </section>
+
+    </div>
+
+    <script>
+      // ===== Question bank (NEW HORIZON 1, Unit 3-6 review) =====
+      // pre / u(underlined) / post : answer sentence. frame: question with ___ blank.
+      var QUESTIONS = [
+        // ---- What ----
+        { pre: "He likes ", u: "soccer", post: ".", jp: "彼はサッカーが好きです。", frame: "___ does he like?", answer: "What", exp: "soccer は「もの」。ものをたずねるときは What を使います。" },
+        { pre: "She plays ", u: "the piano", post: ".", jp: "彼女はピアノを弾きます。", frame: "___ does she play?", answer: "What", exp: "the piano は「もの」。何を弾くのかをたずねるので What です。" },
+        { pre: "I eat ", u: "sushi", post: " for lunch.", jp: "私は昼食にすしを食べます。", frame: "___ do you eat for lunch?", answer: "What", exp: "sushi は食べもの（もの）。ものをたずねる What を選びます。" },
+        { pre: "They watch ", u: "TV", post: " after dinner.", jp: "彼らは夕食の後にテレビを見ます。", frame: "___ do they watch after dinner?", answer: "What", exp: "TV は「もの」。何を見るのかをたずねるので What です。" },
+        // ---- When ----
+        { pre: "My birthday is ", u: "in May", post: ".", jp: "私の誕生日は5月です。", frame: "___ is your birthday?", answer: "When", exp: "in May は「いつ」。月や曜日など、時をたずねるときは When です。" },
+        { pre: "We have English ", u: "on Tuesday", post: ".", jp: "私たちは火曜日に英語の授業があります。", frame: "___ do you have English?", answer: "When", exp: "on Tuesday は「いつ」。曜日をたずねるので When を使います。" },
+        { pre: "The school festival is ", u: "in October", post: ".", jp: "文化祭（学校祭）は10月です。", frame: "___ is the school festival?", answer: "When", exp: "in October は「いつ」。行事がいつあるかをたずねる When です。" },
+        { pre: "He studies English ", u: "at night", post: ".", jp: "彼は夜に英語を勉強します。", frame: "___ does he study English?", answer: "When", exp: "at night は「いつのことか」を表します。時をたずねる When です。" },
+        // ---- Where ----
+        { pre: "She lives ", u: "in Ehime", post: ".", jp: "彼女は愛媛に住んでいます。", frame: "___ does she live?", answer: "Where", exp: "in Ehime は「場所」。場所をたずねるときは Where を使います。" },
+        { pre: "I play soccer ", u: "in the park", post: ".", jp: "私は公園でサッカーをします。", frame: "___ do you play soccer?", answer: "Where", exp: "in the park は「場所」。どこでするのかをたずねる Where です。" },
+        { pre: "The library is ", u: "near the station", post: ".", jp: "図書館は駅の近くにあります。", frame: "___ is the library?", answer: "Where", exp: "near the station は「場所」。ある場所をたずねるので Where です。" },
+        { pre: "They study ", u: "in the library", post: ".", jp: "彼らは図書館で勉強します。", frame: "___ do they study?", answer: "Where", exp: "in the library は「場所」。勉強する場所をたずねる Where を選びます。" },
+        // ---- Who ----
+        { pre: "", u: "Mr. Tanaka", post: " is our English teacher.", jp: "田中先生が私たちの英語の先生です。", frame: "___ is your English teacher?", answer: "Who", exp: "Mr. Tanaka は「人」。人をたずねるときは Who を使います。" },
+        { pre: "That girl is ", u: "Emma", post: ".", jp: "あの女の子はエマです。", frame: "___ is that girl?", answer: "Who", exp: "Emma は「人」の名前。人をたずねる Who です。" },
+        { pre: "", u: "Ken", post: " plays tennis with me.", jp: "ケンが私と一緒にテニスをします。", frame: "___ plays tennis with you?", answer: "Who", exp: "Ken は「人」。だれがするのかをたずねるので Who を使います。" },
+        { pre: "", u: "My mother", post: " cooks dinner every day.", jp: "私の母が毎日夕食を作ります。", frame: "___ cooks dinner every day?", answer: "Who", exp: "My mother は「人」。作る人をたずねる Who です。" },
+        // ---- How ----
+        { pre: "I go to school ", u: "by bus", post: ".", jp: "私はバスで学校へ行きます。", frame: "___ do you go to school?", answer: "How", exp: "by bus は「方法・手段」。行き方をたずねるときは How を使います。" },
+        { pre: "She is ", u: "fine", post: ".", jp: "彼女は元気です。", frame: "___ is she?", answer: "How", exp: "fine は「様子・調子」。元気かどうかをたずねる How is she? は決まり文句です。" },
+        { pre: "We go to Matsuyama ", u: "by train", post: ".", jp: "私たちは電車で松山へ行きます。", frame: "___ do you go to Matsuyama?", answer: "How", exp: "by train は「方法・手段」。どうやって行くかをたずねる How です。" },
+        { pre: "He speaks English ", u: "very well", post: ".", jp: "彼は英語をとても上手に話します。", frame: "___ does he speak English?", answer: "How", exp: "very well は「話し方の様子」。様子や方法をたずねる How を使います。" },
+        // ---- What time ----
+        { pre: "I get up ", u: "at 6:30", post: ".", jp: "私は6時30分に起きます。", frame: "___ do you get up?", answer: "What time", exp: "at 6:30 は「時刻」。何時かをピンポイントでたずねるときは What time です。" },
+        { pre: "School starts ", u: "at 8:40", post: ".", jp: "学校は8時40分に始まります。", frame: "___ does school start?", answer: "What time", exp: "at 8:40 は「時刻」。始まる時刻をたずねるので What time を選びます。" },
+        { pre: "The movie starts ", u: "at seven", post: ".", jp: "その映画は7時に始まります。", frame: "___ does the movie start?", answer: "What time", exp: "at seven は「時刻」。When よりも細かく「何時」を聞く What time がぴったりです。" },
+        { pre: "He goes to bed ", u: "at ten", post: ".", jp: "彼は10時に寝ます。", frame: "___ does he go to bed?", answer: "What time", exp: "at ten は「時刻」。寝る時刻をたずねる What time です。" }
+      ];
+      var CHOICES = ["What", "When", "Where", "Who", "How", "What time"];
+      var TOTAL = QUESTIONS.length;
+
+      // ===== State =====
+      var queue = [];        // order of question indices to present
+      var pos = 0;           // current position in queue
+      var attempts = {};     // id -> number of times presented/answered
+      var mastered = {};     // id -> true
+      var inReview = {};     // id -> true while waiting for review success
+      var firstTryCorrect = 0;
+      var totalAnswers = 0;
+      var answered = false;  // current question locked?
+      var currentIsReview = false;
+
+      function shuffle(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+      function masteredCount() { return Object.keys(mastered).length; }
+      function reviewCount() { return Object.keys(inReview).length; }
+
+      // ===== Sound (tiny beeps, optional) =====
+      var audioCtx = null;
+      function beep(freq, dur, delay) {
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          var t = audioCtx.currentTime + (delay || 0);
+          var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = "sine"; o.frequency.value = freq;
+          g.gain.setValueAtTime(0.12, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(t); o.stop(t + dur);
+        } catch (e) { /* sound is optional */ }
+      }
+
+      // ===== DOM =====
+      var $ = function (id) { return document.getElementById(id); };
+      var elSentence = $("sentence"), elJp = $("sentence-jp"), elFrame = $("question-frame"),
+          elChoices = $("choices"), elFeedback = $("feedback"), elVerdict = $("verdict"),
+          elFullQ = $("full-q"), elExp = $("exp"), elRetry = $("retry-note"),
+          elBtnNext = $("btn-next"), elBadge = $("badge-review"), elQnum = $("qnum"),
+          elScope = $("hud-scope");
+
+      function showScreen(name) {
+        $("screen-start").classList.toggle("hidden", name !== "start");
+        $("screen-play").classList.toggle("hidden", name !== "play");
+        $("screen-result").classList.toggle("hidden", name !== "result");
+        window.scrollTo(0, 0);
+      }
+
+      function updateCounters() {
+        $("c-mastered").textContent = masteredCount();
+        $("c-total").textContent = TOTAL;
+        $("c-review").textContent = reviewCount();
+        $("progress-bar").style.width = (masteredCount() / TOTAL * 100) + "%";
+      }
+
+      function startGame() {
+        var ids = [];
+        for (var i = 0; i < TOTAL; i++) ids.push(i);
+        queue = shuffle(ids);
+        pos = 0; attempts = {}; mastered = {}; inReview = {};
+        firstTryCorrect = 0; totalAnswers = 0;
+        showScreen("play");
+        renderQuestion();
+      }
+
+      function renderQuestion() {
+        answered = false;
+        var id = queue[pos];
+        var q = QUESTIONS[id];
+        currentIsReview = (attempts[id] || 0) > 0;
+
+        elQnum.textContent = "第" + (totalAnswers + 1) + "問";
+        elBadge.classList.toggle("on", currentIsReview);
+        elScope.classList.remove("locked");
+
+        elSentence.innerHTML = "";
+        elSentence.appendChild(document.createTextNode(q.pre));
+        var u = document.createElement("u");
+        u.textContent = q.u;
+        elSentence.appendChild(u);
+        elSentence.appendChild(document.createTextNode(q.post));
+        elJp.textContent = "（" + q.jp + "）";
+
+        elFrame.classList.remove("filled");
+        elFrame.innerHTML = "";
+        var parts = q.frame.split("___");
+        elFrame.appendChild(document.createTextNode(parts[0]));
+        var blank = document.createElement("span");
+        blank.className = "blank"; blank.id = "frame-blank"; blank.textContent = "？";
+        elFrame.appendChild(blank);
+        elFrame.appendChild(document.createTextNode(parts[1] || ""));
+
+        elChoices.innerHTML = "";
+        shuffle(CHOICES).forEach(function (c) {
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "choice"; b.textContent = c;
+          b.addEventListener("click", function () { answer(id, c, b); });
+          elChoices.appendChild(b);
+        });
+
+        elFeedback.className = "feedback";
+        elBtnNext.classList.remove("on");
+        updateCounters();
+      }
+
+      function answer(id, picked, btn) {
+        if (answered) return;
+        answered = true;
+        totalAnswers++;
+        var q = QUESTIONS[id];
+        var isFirst = !attempts[id];
+        attempts[id] = (attempts[id] || 0) + 1;
+        var correct = picked === q.answer;
+
+        // fill the frame with the correct word
+        var blank = $("frame-blank");
+        if (blank) { blank.textContent = q.answer; }
+        elFrame.classList.add("filled");
+
+        // mark buttons
+        var btns = elChoices.querySelectorAll(".choice");
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].disabled = true;
+          if (btns[i].textContent === q.answer) btns[i].classList.add("correct");
+        }
+        if (!correct) btn.classList.add("wrong");
+
+        elFullQ.textContent = q.frame.replace("___", q.answer);
+        elExp.textContent = q.exp;
+
+        if (correct) {
+          if (isFirst) firstTryCorrect++;
+          mastered[id] = true;
+          if (inReview[id]) delete inReview[id];
+          elFeedback.classList.add("on", "good");
+          elVerdict.textContent = currentIsReview ? "⭕ 復習クリア！ マスターしました" : "⭕ 正解！ レーダー命中！";
+          elRetry.textContent = "";
+          elScope.classList.add("locked");
+          beep(880, 0.15, 0); beep(1318, 0.22, 0.13);
+        } else {
+          // schedule review: re-insert after 3 more questions
+          inReview[id] = true;
+          var insertAt = Math.min(pos + 4, queue.length);
+          queue.splice(insertAt, 0, id);
+          elFeedback.classList.add("on", "bad");
+          elVerdict.textContent = "❌ ざんねん… 正解は " + q.answer;
+          elRetry.textContent = "↻ この問題は3問後に復習問題としてもう一度出ます。";
+          beep(220, 0.25, 0);
+        }
+        elBtnNext.textContent = (pos + 1 >= queue.length) ? "結果を見る ▶" : "つぎへ ▶";
+        elBtnNext.classList.add("on");
+        updateCounters();
+      }
+
+      function next() {
+        pos++;
+        if (pos >= queue.length) { showResult(); return; }
+        renderQuestion();
+      }
+
+      function showResult() {
+        showScreen("result");
+        $("r-first").textContent = firstTryCorrect;
+        $("r-total").textContent = TOTAL;
+        $("r-total2").textContent = TOTAL;
+        $("r-mastered").textContent = masteredCount();
+        $("r-attempts").textContent = totalAnswers;
+        var msg;
+        if (firstTryCorrect === TOTAL) msg = "パーフェクト！ 初回で全問正解です。疑問詞の使い分けはバッチリ。次の Unit でも質問作りに挑戦しよう。";
+        else if (firstTryCorrect >= TOTAL * 0.75) msg = "すごい！ ほとんどの問題を初回で正解できました。まちえた問題も復習で全部マスターしましたね。";
+        else if (firstTryCorrect >= TOTAL * 0.5) msg = "全問マスター達成！ 復習をくり返して、苦手な疑問詞をしっかりつかめました。";
+        else msg = "全問マスター達成！ 復習で何度も挑戦したのが力になっています。下線部が「もの・時・場所・人・方法・時刻」のどれかを考えるのがコツです。";
+        $("result-msg").textContent = msg;
+        beep(880, 0.15, 0); beep(1108, 0.15, 0.14); beep(1318, 0.3, 0.28);
+      }
+
+      $("btn-start").addEventListener("click", startGame);
+      $("btn-again").addEventListener("click", startGame);
+      elBtnNext.addEventListener("click", next);
+    </script>
+  </body>
+</html>

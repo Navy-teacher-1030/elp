@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>動詞ソート工場</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Archivo:wght@600;800&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"] { min-height: 2.25rem; }
+
+      :root {
+        --bg: #dfe6ee;
+        --bg-panel: #ffffff;
+        --ink: #1c2733;
+        --ink-soft: #4c5b6b;
+        --line: #b9c6d4;
+        --belt: #2b3542;
+        --belt-stripe: #39485c;
+        --belt-edge: #1a222d;
+        --card: #fffdf5;
+        --card-ink: #22303f;
+        --be: #0e7c86;
+        --be-dark: #095a62;
+        --be-soft: #dff3f4;
+        --gen: #d96c1e;
+        --gen-dark: #a34e10;
+        --gen-soft: #fdeeda;
+        --accent: #f2b705;
+        --good: #1d9e57;
+        --bad: #d8402e;
+        --review: #7a4fd0;
+        --review-soft: #ece4fb;
+        --shadow: 0 10px 24px rgba(20, 34, 52, .18);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #10161f;
+          --bg-panel: #1b2531;
+          --ink: #eef3f8;
+          --ink-soft: #a7b6c6;
+          --line: #33445a;
+          --belt: #0b0f16;
+          --belt-stripe: #1c2836;
+          --belt-edge: #05080d;
+          --card: #fdf6df;
+          --card-ink: #22303f;
+          --be: #17a2b0;
+          --be-dark: #0d7c87;
+          --be-soft: #12333a;
+          --gen: #e07f2e;
+          --gen-dark: #b25f16;
+          --gen-soft: #3d2a15;
+          --review: #a582e8;
+          --review-soft: #2c2145;
+          --shadow: 0 10px 24px rgba(0, 0, 0, .5);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif;
+        background:
+          radial-gradient(circle at 12% -10%, rgba(242,183,5,.20), transparent 42%),
+          radial-gradient(circle at 95% 0%, rgba(14,124,134,.16), transparent 40%),
+          var(--bg);
+        color: var(--ink);
+        min-height: 100vh;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .num { font-family: "Archivo", "M PLUS Rounded 1c", sans-serif; }
+
+      .wrap { max-width: 880px; margin: 0 auto; padding: 14px 14px 30px; }
+
+      /* ---------- HUD ---------- */
+      .hud { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; margin-bottom: 12px; }
+      .hud .stat {
+        background: var(--bg-panel);
+        border: 2px solid var(--line);
+        border-radius: var(--radius);
+        padding: 7px 14px;
+        display: flex; align-items: center; gap: 8px;
+        font-weight: 700; font-size: 15px;
+        min-height: 44px;
+      }
+      .hud .stat .label { color: var(--ink-soft); font-size: 12.5px; font-weight: 700; letter-spacing: .04em; }
+      .hud .stat .value { font-size: 20px; font-weight: 800; }
+      .hud .stat.review-stat { border-color: var(--review); }
+      .hud .stat.review-stat .value { color: var(--review); }
+      .hud .spacer { flex: 1 1 auto; }
+      .combo-badge {
+        background: linear-gradient(180deg, #ffc21f, #f59e0b);
+        color: #4a2c00;
+        border: 2px solid #b97a06;
+        border-radius: 999px;
+        padding: 7px 16px;
+        font-weight: 800; font-size: 17px;
+        display: none; align-items: center; gap: 6px;
+        min-height: 44px;
+        box-shadow: 0 4px 0 #b97a06;
+      }
+      .combo-badge.on { display: inline-flex; }
+      .combo-badge.pop { animation: pop .28s ease; }
+      @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.18) rotate(-2deg); } 100% { transform: scale(1); } }
+
+      /* ---------- Screens ---------- */
+      .screen { display: none; }
+      .screen.on { display: block; }
+      .panel {
+        background: var(--bg-panel);
+        border: 2px solid var(--line);
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        padding: 26px 22px;
+      }
+
+      /* ---------- Start screen ---------- */
+      .start-hero { text-align: center; padding: 10px 4px 4px; }
+      .start-hero .machine { font-size: 13px; font-weight: 800; letter-spacing: .22em; color: var(--ink-soft); }
+      .start-hero h1 { margin: 6px 0 4px; font-size: clamp(34px, 8vw, 52px); font-weight: 800; line-height: 1.15; }
+      .start-hero h1 .c1 { color: var(--be); }
+      .start-hero h1 .c2 { color: var(--gen); }
+      .start-hero p.lead { margin: 8px auto 0; max-width: 560px; color: var(--ink-soft); font-size: 15.5px; line-height: 1.7; font-weight: 500; }
+      .howto { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 22px 0 6px; }
+      .howto .step { border: 2px dashed var(--line); border-radius: var(--radius); padding: 12px 10px; text-align: center; }
+      .howto .step .n {
+        display: inline-flex; width: 26px; height: 26px; border-radius: 50%;
+        background: var(--accent); color: #4a2c00; font-weight: 800; align-items: center; justify-content: center;
+        font-size: 14px; margin-bottom: 6px;
+      }
+      .howto .step p { margin: 0; font-size: 13.5px; line-height: 1.55; font-weight: 500; }
+      @media (max-width: 560px) { .howto { grid-template-columns: 1fr; } }
+      .lane-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 22px; }
+      .lane-legend .lg { border-radius: var(--radius); padding: 12px 14px; text-align: center; font-weight: 800; }
+      .lane-legend .lg small { display: block; font-weight: 700; margin-top: 3px; font-size: 13px; opacity: .85; }
+      .lane-legend .lg.be { background: var(--be-soft); border: 2px solid var(--be); color: var(--be-dark); }
+      .lane-legend .lg.gen { background: var(--gen-soft); border: 2px solid var(--gen); color: var(--gen-dark); }
+      @media (prefers-color-scheme: dark) {
+        .lane-legend .lg.be { color: #7fd6de; }
+        .lane-legend .lg.gen { color: #f4b183; }
+      }
+      .big-btn {
+        display: block; width: 100%; max-width: 420px; margin: 0 auto;
+        font-family: inherit; font-size: 21px; font-weight: 800;
+        background: linear-gradient(180deg, #ffc21f, #f5a302); color: #422900;
+        border: 2px solid #b97a06; border-radius: 999px;
+        padding: 15px 20px; cursor: pointer;
+        box-shadow: 0 5px 0 #b97a06;
+      }
+      .big-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #b97a06; }
+      .start-note { text-align: center; color: var(--ink-soft); font-size: 13px; margin-top: 14px; font-weight: 500; }
+
+      /* ---------- Belt ---------- */
+      .belt-zone {
+        background: var(--bg-panel);
+        border: 2px solid var(--line);
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        padding: 14px 14px 10px;
+      }
+      .belt-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; min-height: 30px; }
+      .review-tag {
+        display: none;
+        background: var(--review); color: #fff;
+        font-weight: 800; font-size: 14px;
+        border-radius: 999px; padding: 4px 14px;
+      }
+      .review-tag.on { display: inline-block; animation: pop .3s ease; }
+      .belt-head .hint { color: var(--ink-soft); font-size: 13px; font-weight: 700; }
+      .belt-track {
+        position: relative;
+        height: 148px;
+        border-radius: 12px;
+        background: var(--belt);
+        border-bottom: 10px solid var(--belt-edge);
+        overflow: hidden;
+      }
+      .belt-track::before {
+        content: "";
+        position: absolute; inset: 0;
+        background: repeating-linear-gradient(90deg, transparent 0 44px, var(--belt-stripe) 44px 48px);
+        animation: beltflow 1.1s linear infinite;
+      }
+      @keyframes beltflow { from { background-position: 0 0; } to { background-position: 48px 0; } }
+      .belt-track::after {
+        content: "";
+        position: absolute; left: 0; right: 0; bottom: 0; height: 16px;
+        background: repeating-linear-gradient(90deg, #57687e 0 26px, #46566c 26px 30px);
+        opacity: .8;
+      }
+      .danger-zone {
+        position: absolute; top: 0; bottom: 0; right: 0; width: 54px;
+        background: repeating-linear-gradient(45deg, rgba(216,64,46,.85) 0 12px, rgba(30,30,30,.85) 12px 24px);
+        opacity: .55;
+      }
+      .sent-card {
+        position: absolute; top: 16px; left: 0;
+        width: min(74%, 470px);
+        background: var(--card); color: var(--card-ink);
+        border: 3px solid #d8c98f;
+        border-radius: 12px;
+        box-shadow: 0 8px 16px rgba(0,0,0,.35);
+        padding: 14px 16px 12px;
+        will-change: transform;
+      }
+      .sent-card .crate-top {
+        font-size: 10.5px; font-weight: 800; letter-spacing: .18em; color: #a08c4a; margin-bottom: 5px;
+      }
+      .sent-card .sentence {
+        font-family: "Archivo", "M PLUS Rounded 1c", sans-serif;
+        font-size: clamp(21px, 4.6vw, 29px); font-weight: 600; line-height: 1.3;
+      }
+      .sent-card .sentence .verb {
+        font-weight: 800; color: #b3540a;
+        background: linear-gradient(transparent 62%, #ffd94d 62%);
+        padding: 0 2px; border-radius: 2px; white-space: nowrap;
+      }
+      .sent-card.good { border-color: var(--good); animation: stampGood .45s ease; }
+      .sent-card.bad { border-color: var(--bad); animation: shake .4s ease; }
+      @keyframes stampGood { 0% { transform: var(--tx) scale(1); } 40% { transform: var(--tx) scale(1.05); } 100% { transform: var(--tx) scale(1); } }
+      @keyframes shake { 0%,100% { margin-left: 0; } 25% { margin-left: -7px; } 75% { margin-left: 7px; } }
+      .stamp {
+        position: absolute; top: 8px; right: 10px;
+        font-weight: 800; font-size: 19px;
+        border: 3px solid currentColor; border-radius: 8px; padding: 1px 9px;
+        transform: rotate(-10deg); display: none;
+      }
+      .stamp.good { color: var(--good); display: block; }
+      .stamp.bad { color: var(--bad); display: block; }
+
+      .timebar-wrap { height: 12px; background: var(--line); border-radius: 999px; margin-top: 12px; overflow: hidden; }
+      .timebar { height: 100%; width: 100%; background: var(--good); border-radius: 999px; }
+      .timebar.low { background: var(--bad); }
+
+      .feedback {
+        min-height: 58px; margin-top: 10px;
+        display: flex; align-items: center; justify-content: center; text-align: center;
+        font-weight: 800; font-size: 17px; line-height: 1.45; padding: 4px 8px;
+      }
+      .feedback .note { display: block; font-size: 14px; font-weight: 700; color: var(--ink-soft); }
+      .feedback.good { color: var(--good); }
+      .feedback.bad { color: var(--bad); }
+
+      /* ---------- Lane buttons ---------- */
+      .lanes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 6px; }
+      .lane-btn {
+        font-family: inherit; cursor: pointer;
+        border-radius: 18px; padding: 16px 10px 14px;
+        border: 3px solid; text-align: center;
+        min-height: 118px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      }
+      .lane-btn .lane-name { font-size: clamp(21px, 5vw, 28px); font-weight: 800; }
+      .lane-btn .lane-words { font-family: "Archivo", sans-serif; font-size: clamp(14px, 3.4vw, 17px); font-weight: 600; opacity: .9; }
+      .lane-btn .lane-key { font-size: 12px; font-weight: 700; opacity: .65; margin-top: 4px; }
+      .lane-btn.be { background: var(--be-soft); border-color: var(--be); color: var(--be-dark); box-shadow: 0 6px 0 var(--be-dark); }
+      .lane-btn.gen { background: var(--gen-soft); border-color: var(--gen); color: var(--gen-dark); box-shadow: 0 6px 0 var(--gen-dark); }
+      @media (prefers-color-scheme: dark) {
+        .lane-btn.be { color: #8fdbe2; }
+        .lane-btn.gen { color: #f6bd8d; }
+      }
+      .lane-btn:active { transform: translateY(4px); }
+      .lane-btn.be:active { box-shadow: 0 2px 0 var(--be-dark); }
+      .lane-btn.gen:active { box-shadow: 0 2px 0 var(--gen-dark); }
+      .lane-btn:disabled { opacity: .55; cursor: default; }
+
+      /* ---------- Result ---------- */
+      .result-hero { text-align: center; }
+      .result-hero .trophy-label { font-size: 13px; font-weight: 800; letter-spacing: .2em; color: var(--ink-soft); }
+      .result-hero h2 { margin: 6px 0 2px; font-size: clamp(28px, 6.5vw, 40px); font-weight: 800; }
+      .first-try {
+        margin: 18px auto 6px; max-width: 340px;
+        background: var(--be-soft); border: 2px solid var(--be); border-radius: 16px;
+        padding: 14px 10px 10px;
+      }
+      .first-try .ft-label { font-weight: 800; color: var(--be-dark); font-size: 15px; }
+      @media (prefers-color-scheme: dark) { .first-try .ft-label { color: #8fdbe2; } }
+      .first-try .ft-num { font-size: 52px; font-weight: 800; line-height: 1.1; }
+      .first-try .ft-num small { font-size: 22px; color: var(--ink-soft); }
+      .result-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0 4px; }
+      .result-grid .rg { border: 2px solid var(--line); border-radius: var(--radius); padding: 10px 6px; text-align: center; }
+      .result-grid .rg .rg-label { font-size: 12.5px; font-weight: 700; color: var(--ink-soft); }
+      .result-grid .rg .rg-value { font-size: 25px; font-weight: 800; margin-top: 2px; }
+      @media (max-width: 480px) { .result-grid { grid-template-columns: 1fr 1fr 1fr; } .result-grid .rg .rg-value { font-size: 20px; } }
+      .missed-list { margin: 20px 0 24px; text-align: left; }
+      .missed-list h3 { font-size: 16px; margin: 0 0 8px; }
+      .missed-list ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+      .missed-list li {
+        border: 2px solid var(--line); border-radius: 10px; padding: 8px 12px;
+        display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; font-size: 15px;
+      }
+      .missed-list li .s { font-family: "Archivo", sans-serif; font-weight: 600; }
+      .missed-list li .ans { font-weight: 800; font-size: 13px; border-radius: 999px; padding: 2px 10px; }
+      .missed-list li .ans.be { background: var(--be-soft); color: var(--be-dark); border: 1.5px solid var(--be); }
+      .missed-list li .ans.gen { background: var(--gen-soft); color: var(--gen-dark); border: 1.5px solid var(--gen); }
+      .missed-list .none { color: var(--ink-soft); font-weight: 700; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .belt-track::before { animation: none; }
+        .combo-badge.pop, .review-tag.on, .sent-card.good, .sent-card.bad { animation: none; }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="wrap">
+
+      <!-- HUD -->
+      <div class="hud" id="hud" style="visibility:hidden">
+        <div class="stat"><span class="label">マスター</span><span class="value num"><span id="hudMastered">0</span>／<span id="hudTotal">0</span></span></div>
+        <div class="stat review-stat"><span class="label">復習待ち</span><span class="value num"><span id="hudReview">0</span>問</span></div>
+        <div class="stat"><span class="label">スコア</span><span class="value num" id="hudScore">0</span></div>
+        <div class="spacer"></div>
+        <div class="combo-badge" id="comboBadge">コンボ <span class="num" id="comboNum">×0</span></div>
+      </div>
+
+      <!-- START -->
+      <section class="screen on" id="screenStart">
+        <div class="panel">
+          <div class="start-hero">
+            <div class="machine">VERB SORTING FACTORY</div>
+            <h1>動詞<span class="c1">ソート</span><span class="c2">工場</span></h1>
+            <p class="lead">ベルトコンベアで英文が流れてくるよ。文の中の<strong>動詞</strong>を見て、落ちる前に正しいレーンへ仕分けよう！</p>
+          </div>
+          <div class="howto">
+            <div class="step"><span class="n">1</span><p>流れてくる文の<strong>黄色い動詞</strong>に注目！</p></div>
+            <div class="step"><span class="n">2</span><p>右端の赤いゾーンに着く前に、<strong>レーンのボタン</strong>を押して仕分ける</p></div>
+            <div class="step"><span class="n">3</span><p>連続正解で<strong>コンボ</strong>！ 間違えた文は<strong>3問後に復習</strong>で戻ってくる</p></div>
+          </div>
+          <div class="lane-legend">
+            <div class="lg be">be動詞レーン<small>am / is / are</small></div>
+            <div class="lg gen">一般動詞レーン<small>play / plays / likes …</small></div>
+          </div>
+          <button class="big-btn" id="btnStart" type="button">▶ 工場をスタート！</button>
+          <p class="start-note">キーボードの ← キー（be動詞）／ → キー（一般動詞）でも仕分けできます</p>
+        </div>
+      </section>
+
+      <!-- GAME -->
+      <section class="screen" id="screenGame">
+        <div class="belt-zone">
+          <div class="belt-head">
+            <span class="review-tag" id="reviewTag">↻ 復習問題</span>
+            <span class="hint" id="beltHint">動詞を見て、レーンを選ぼう！</span>
+          </div>
+          <div class="belt-track" id="beltTrack">
+            <div class="danger-zone"></div>
+            <div class="sent-card" id="sentCard">
+              <div class="crate-top">ENGLISH CARGO</div>
+              <div class="sentence" id="sentenceEl"></div>
+              <div class="stamp" id="stampEl"></div>
+            </div>
+          </div>
+          <div class="timebar-wrap"><div class="timebar" id="timebar"></div></div>
+          <div class="feedback" id="feedback"></div>
+        </div>
+        <div class="lanes">
+          <button class="lane-btn be" id="btnBe" type="button">
+            <span class="lane-name">be動詞レーン</span>
+            <span class="lane-words">am ・ is ・ are</span>
+            <span class="lane-key">← キー / A キー</span>
+          </button>
+          <button class="lane-btn gen" id="btnGen" type="button">
+            <span class="lane-name">一般動詞レーン</span>
+            <span class="lane-words">play ・ plays ・ likes …</span>
+            <span class="lane-key">→ キー / D キー</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- RESULT -->
+      <section class="screen" id="screenResult">
+        <div class="panel">
+          <div class="result-hero">
+            <div class="trophy-label">FACTORY REPORT</div>
+            <h2 id="resultTitle">全問マスター！</h2>
+            <div class="first-try">
+              <div class="ft-label">初回正解数（一発で正解した問題）</div>
+              <div class="ft-num num"><span id="resFirstTry">0</span><small> ／ <span id="resTotal">0</span>問</small></div>
+            </div>
+          </div>
+          <div class="result-grid">
+            <div class="rg"><div class="rg-label">スコア</div><div class="rg-value num" id="resScore">0</div></div>
+            <div class="rg"><div class="rg-label">最大コンボ</div><div class="rg-value num" id="resCombo">×0</div></div>
+            <div class="rg"><div class="rg-label">かかった時間</div><div class="rg-value num" id="resTime">0:00</div></div>
+          </div>
+          <div class="missed-list">
+            <h3>復習した問題（間違えた文）</h3>
+            <ul id="missedList"></ul>
+          </div>
+          <button class="big-btn" id="btnAgain" type="button">↻ もう一度あそぶ</button>
+        </div>
+      </section>
+
+    </div>
+
+    <script>
+      "use strict";
+
+      /* ================= 問題バンク（NEW HORIZON 1 / Unit 0〜7程度） =================
+         type: "be" = be動詞の文, "gen" = 一般動詞の文
+         a = 動詞の前, v = 動詞（ハイライト）, b = 動詞の後              */
+      var BANK = [
+        /* ---- be動詞 ---- */
+        { a: "I", v: "am", b: "a student.", type: "be", note: "am は be動詞。I と一緒に使うよ。" },
+        { a: "She", v: "is", b: "my sister.", type: "be", note: "is は be動詞。She のあとは is。" },
+        { a: "They", v: "are", b: "good friends.", type: "be", note: "are は be動詞。They のあとは are。" },
+        { a: "This", v: "is", b: "my pen.", type: "be", note: "is は be動詞。" },
+        { a: "", v: "Are", b: "you a soccer fan?", type: "be", note: "Are も be動詞。疑問文でも同じ。" },
+        { a: "He", v: "is", b: "from Ehime.", type: "be", note: "is は be動詞。He のあとは is。" },
+        { a: "We", v: "are", b: "classmates.", type: "be", note: "are は be動詞。We のあとは are。" },
+        { a: "It", v: "is", b: "rainy today.", type: "be", note: "is は be動詞。It のあとは is。" },
+        { a: "You", v: "are", b: "very kind.", type: "be", note: "are は be動詞。You のあとは are。" },
+        { a: "My name", v: "is", b: "Saki.", type: "be", note: "is は be動詞。" },
+        { a: "The dogs", v: "are", b: "cute.", type: "be", note: "are は be動詞。複数（2つ以上）のあとは are。" },
+        { a: "", v: "Is", b: "that your bag?", type: "be", note: "Is も be動詞。疑問文でも同じ。" },
+        { a: "I", v: "am", b: "twelve years old.", type: "be", note: "am は be動詞。年齢を言うときも am。" },
+        { a: "Ken", v: "is", b: "a good singer.", type: "be", note: "is は be動詞。人の名前のあとは is。" },
+        { a: "He", v: "is running", b: "now.", type: "be", note: "is running の is は be動詞（現在進行形）。" },
+        { a: "They", v: "are playing", b: "basketball now.", type: "be", note: "are playing の are は be動詞（現在進行形）。" },
+        { a: "", v: "Are", b: "they students?", type: "be", note: "Are は be動詞。" },
+        { a: "It", v: "is", b: "a nice day.", type: "be", note: "is は be動詞。" },
+        /* ---- 一般動詞 ---- */
+        { a: "I", v: "play", b: "the piano.", type: "gen", note: "play は一般動詞。be動詞ではないよ。" },
+        { a: "He", v: "plays", b: "soccer every day.", type: "gen", note: "plays は一般動詞 play に s がついた形。" },
+        { a: "She", v: "likes", b: "cats.", type: "gen", note: "likes は一般動詞 like に s がついた形。" },
+        { a: "We", v: "study", b: "English.", type: "gen", note: "study は一般動詞。" },
+        { a: "Do you", v: "like", b: "music?", type: "gen", note: "Do で始まっても、動詞は like。一般動詞の文だよ。" },
+        { a: "They", v: "watch", b: "TV at night.", type: "gen", note: "watch は一般動詞。" },
+        { a: "Ken", v: "speaks", b: "English well.", type: "gen", note: "speaks は一般動詞 speak に s がついた形。" },
+        { a: "I", v: "have", b: "two brothers.", type: "gen", note: "have は一般動詞。be動詞とまちがえやすい！" },
+        { a: "She", v: "goes", b: "to school by bike.", type: "gen", note: "goes は一般動詞 go に es がついた形。" },
+        { a: "Does he", v: "play", b: "baseball?", type: "gen", note: "Does の文でも play は一般動詞。s は Does が持っていくよ。" },
+        { a: "He", v: "reads", b: "comic books.", type: "gen", note: "reads は一般動詞 read に s がついた形。" },
+        { a: "We", v: "eat", b: "lunch at school.", type: "gen", note: "eat は一般動詞。" },
+        { a: "My father", v: "cooks", b: "dinner.", type: "gen", note: "cooks は一般動詞 cook に s がついた形。" },
+        { a: "Birds", v: "sing", b: "in the morning.", type: "gen", note: "sing は一般動詞。" },
+        { a: "She", v: "has", b: "a new bike.", type: "gen", note: "has は一般動詞 have の変化形。be動詞ではないよ。" },
+        { a: "You", v: "look", b: "tired.", type: "gen", note: "look は一般動詞。「〜に見える」でも be動詞ではないよ。" },
+        { a: "I", v: "know", b: "that song.", type: "gen", note: "know は一般動詞。" },
+        { a: "Tom", v: "wants", b: "a new game.", type: "gen", note: "wants は一般動詞 want に s がついた形。" },
+        { a: "Do they", v: "run", b: "every morning?", type: "gen", note: "Do で始まっても、動詞は run。一般動詞の文だよ。" },
+        { a: "The baby", v: "cries", b: "a lot.", type: "gen", note: "cries は一般動詞 cry の変化形（y → ies）。" }
+      ];
+
+      var TOTAL = BANK.length;
+      var REVIEW_GAP = 3; /* 間違えた問題は3問後に再出題 */
+
+      /* ================= 状態 ================= */
+      var S = null;
+      function newState() {
+        return {
+          upcoming: [],        /* これから出す問題（オブジェクト参照）の列 */
+          current: null,       /* 出題中の問題 */
+          currentIsReview: false,
+          reviewWaiting: {},   /* id -> true（間違えて未マスターの問題） */
+          mastered: 0,
+          firstTryCorrect: 0,
+          combo: 0,
+          maxCombo: 0,
+          score: 0,
+          missedIds: [],       /* 一度でも間違えた問題の id（結果画面用） */
+          startTime: 0,
+          rafId: null,
+          deadline: 0,
+          duration: 0,
+          answered: false,
+          playing: false
+        };
+      }
+
+      /* ================= DOM ================= */
+      function el(id) { return document.getElementById(id); }
+      var hudEl = el("hud"), hudMastered = el("hudMastered"), hudTotal = el("hudTotal"),
+          hudReview = el("hudReview"), hudScore = el("hudScore"),
+          comboBadge = el("comboBadge"), comboNum = el("comboNum"),
+          screenStart = el("screenStart"), screenGame = el("screenGame"), screenResult = el("screenResult"),
+          reviewTag = el("reviewTag"), beltHint = el("beltHint"),
+          beltTrack = el("beltTrack"), sentCard = el("sentCard"),
+          sentenceEl = el("sentenceEl"), stampEl = el("stampEl"),
+          timebar = el("timebar"), feedback = el("feedback"),
+          btnBe = el("btnBe"), btnGen = el("btnGen");
+
+      function showScreen(name) {
+        screenStart.classList.toggle("on", name === "start");
+        screenGame.classList.toggle("on", name === "game");
+        screenResult.classList.toggle("on", name === "result");
+        hudEl.style.visibility = (name === "start") ? "hidden" : "visible";
+      }
+
+      /* ================= サウンド（WebAudio・簡易） ================= */
+      var audioCtx = null;
+      function ensureAudio() {
+        try {
+          if (!audioCtx) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) audioCtx = new AC();
+          }
+          if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        } catch (e) { /* 音が出なくてもゲームは続行 */ }
+      }
+      function beep(freq, dur, type, delay, vol) {
+        if (!audioCtx) return;
+        try {
+          var t = audioCtx.currentTime + (delay || 0);
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = type || "sine";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(vol || 0.12, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(t); osc.stop(t + dur);
+        } catch (e) {}
+      }
+      function soundGood(combo) {
+        beep(660, 0.12, "sine", 0);
+        beep(880, 0.16, "sine", 0.09);
+        if (combo > 0 && combo % 5 === 0) { beep(1108, 0.14, "sine", 0.2); beep(1318, 0.22, "sine", 0.3); }
+      }
+      function soundBad() { beep(196, 0.22, "square", 0, 0.07); beep(147, 0.3, "square", 0.1, 0.07); }
+
+      /* ================= ユーティリティ ================= */
+      function shuffle(arr) {
+        for (var i = arr.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+        }
+        return arr;
+      }
+      function esc(s) {
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+      function sentenceHTML(q) {
+        var parts = [];
+        if (q.a) parts.push(esc(q.a));
+        parts.push('<span class="verb">' + esc(q.v) + "</span>");
+        if (q.b) parts.push(esc(q.b));
+        return parts.join(" ");
+      }
+      function sentenceText(q) {
+        return [q.a, q.v, q.b].filter(function (x) { return x; }).join(" ");
+      }
+      function fmtTime(ms) {
+        var sec = Math.floor(ms / 1000);
+        var m = Math.floor(sec / 60), s = sec % 60;
+        return m + ":" + (s < 10 ? "0" : "") + s;
+      }
+
+      /* ================= HUD ================= */
+      function updateHUD() {
+        hudMastered.textContent = S.mastered;
+        hudTotal.textContent = TOTAL;
+        hudReview.textContent = Object.keys(S.reviewWaiting).length;
+        hudScore.textContent = S.score;
+        if (S.combo >= 2) {
+          comboBadge.classList.add("on");
+          comboNum.textContent = "×" + S.combo;
+        } else {
+          comboBadge.classList.remove("on");
+        }
+      }
+
+      /* ================= ゲーム進行 ================= */
+      function startGame() {
+        ensureAudio();
+        S = newState();
+        var qs = BANK.map(function (q, i) {
+          return { id: i, a: q.a, v: q.v, b: q.b, type: q.type, note: q.note, attempts: 0 };
+        });
+        S.upcoming = shuffle(qs.slice());
+        S.playing = true;
+        S.startTime = Date.now();
+        showScreen("game");
+        updateHUD();
+        nextQuestion();
+      }
+
+      function beltDuration() {
+        /* マスターが進むほどベルトが速くなる（最速 4.2 秒） */
+        return Math.max(4200, 7800 - S.mastered * 110);
+      }
+
+      function nextQuestion() {
+        if (!S.playing) return;
+        if (S.upcoming.length === 0) { finishGame(); return; }
+        S.current = S.upcoming.shift();
+        S.currentIsReview = !!S.reviewWaiting[S.current.id];
+        S.answered = false;
+
+        reviewTag.classList.toggle("on", S.currentIsReview);
+        beltHint.textContent = S.currentIsReview ? "前に間違えた問題。こんどは仕分けよう！" : "動詞を見て、レーンを選ぼう！";
+        sentenceEl.innerHTML = sentenceHTML(S.current);
+        stampEl.className = "stamp";
+        stampEl.textContent = "";
+        sentCard.classList.remove("good", "bad");
+        sentCard.style.transform = "translateX(0px)";
+        sentCard.style.setProperty("--tx", "translateX(0px)");
+        feedback.className = "feedback";
+        feedback.innerHTML = "";
+        btnBe.disabled = false;
+        btnGen.disabled = false;
+        timebar.classList.remove("low");
+
+        S.duration = beltDuration();
+        S.deadline = performance.now() + S.duration;
+        cancelAnimationFrame(S.rafId);
+        S.rafId = requestAnimationFrame(tick);
+      }
+
+      function tick(now) {
+        if (!S || !S.playing || S.answered) return;
+        var remain = S.deadline - now;
+        var frac = Math.max(0, remain / S.duration);
+        var trackW = beltTrack.clientWidth;
+        var cardW = sentCard.offsetWidth;
+        var travel = Math.max(0, trackW - cardW - 6);
+        var x = Math.round(travel * (1 - frac));
+        var tx = "translateX(" + x + "px)";
+        sentCard.style.transform = tx;
+        sentCard.style.setProperty("--tx", tx);
+        timebar.style.width = (frac * 100) + "%";
+        timebar.classList.toggle("low", frac < 0.3);
+        if (remain <= 0) { onTimeout(); return; }
+        S.rafId = requestAnimationFrame(tick);
+      }
+
+      function scheduleReview(q) {
+        /* 3問後（キューが短ければ最後尾）に差し込む */
+        var pos = Math.min(REVIEW_GAP, S.upcoming.length);
+        S.upcoming.splice(pos, 0, q);
+      }
+
+      function judge(choice) {
+        if (!S || !S.playing || S.answered || !S.current) return;
+        S.answered = true;
+        cancelAnimationFrame(S.rafId);
+        btnBe.disabled = true;
+        btnGen.disabled = true;
+        var q = S.current;
+        var isFirstAttempt = (q.attempts === 0);
+        q.attempts++;
+        var remainFrac = Math.max(0, (S.deadline - performance.now()) / S.duration);
+        var correct = (choice === q.type);
+
+        if (correct) {
+          S.combo++;
+          if (S.combo > S.maxCombo) S.maxCombo = S.combo;
+          var speedBonus = Math.round(remainFrac * 50);
+          var comboBonus = Math.min(S.combo - 1, 10) * 10;
+          var gained = 100 + speedBonus + comboBonus;
+          S.score += gained;
+          if (isFirstAttempt) S.firstTryCorrect++;
+          if (S.reviewWaiting[q.id]) delete S.reviewWaiting[q.id];
+          S.mastered++;
+          sentCard.classList.add("good");
+          stampEl.textContent = "合格";
+          stampEl.className = "stamp good";
+          comboBadge.classList.remove("pop");
+          void comboBadge.offsetWidth;
+          if (S.combo >= 2) comboBadge.classList.add("pop");
+          soundGood(S.combo);
+          feedback.className = "feedback good";
+          feedback.innerHTML = "◎ 正解！ +" + gained + "点" +
+            '<span class="note">' + esc(q.note) + "</span>";
+        } else {
+          handleMiss(q, isFirstAttempt, false);
+        }
+        updateHUD();
+        setTimeout(nextQuestion, correct ? 1150 : 1750);
+      }
+
+      function onTimeout() {
+        if (!S || !S.playing || S.answered || !S.current) return;
+        S.answered = true;
+        btnBe.disabled = true;
+        btnGen.disabled = true;
+        var q = S.current;
+        var isFirstAttempt = (q.attempts === 0);
+        q.attempts++;
+        handleMiss(q, isFirstAttempt, true);
+        updateHUD();
+        setTimeout(nextQuestion, 1900);
+      }
+
+      function handleMiss(q, isFirstAttempt, timedOut) {
+        S.combo = 0;
+        if (!S.reviewWaiting[q.id]) {
+          S.reviewWaiting[q.id] = true;
+          if (S.missedIds.indexOf(q.id) === -1) S.missedIds.push(q.id);
+        }
+        scheduleReview(q);
+        sentCard.classList.add("bad");
+        stampEl.textContent = timedOut ? "時間切れ" : "ちがうよ";
+        stampEl.className = "stamp bad";
+        soundBad();
+        var answerLabel = (q.type === "be") ? "be動詞レーン" : "一般動詞レーン";
+        feedback.className = "feedback bad";
+        feedback.innerHTML = (timedOut ? "⌛ 時間切れ！ 落ちてしまった…" : "✕ ざんねん！") +
+          " 正解は「" + answerLabel + "」" +
+          '<span class="note">' + esc(q.note) + " 3問後に復習で戻ってくるよ。</span>";
+      }
+
+      function finishGame() {
+        S.playing = false;
+        cancelAnimationFrame(S.rafId);
+        el("resFirstTry").textContent = S.firstTryCorrect;
+        el("resTotal").textContent = TOTAL;
+        el("resScore").textContent = S.score;
+        el("resCombo").textContent = "×" + S.maxCombo;
+        el("resTime").textContent = fmtTime(Date.now() - S.startTime);
+        var title = el("resultTitle");
+        if (S.firstTryCorrect === TOTAL) title.textContent = "パーフェクト！ 全問一発マスター！";
+        else if (S.firstTryCorrect >= TOTAL * 0.7) title.textContent = "全問マスター！ すごい！";
+        else title.textContent = "全問マスター！ おつかれさま！";
+
+        var list = el("missedList");
+        list.innerHTML = "";
+        if (S.missedIds.length === 0) {
+          var li0 = document.createElement("li");
+          li0.innerHTML = '<span class="none">間違えた問題はありませんでした。</span>';
+          list.appendChild(li0);
+        } else {
+          S.missedIds.forEach(function (id) {
+            var q = BANK[id];
+            var li = document.createElement("li");
+            var ansCls = (q.type === "be") ? "be" : "gen";
+            var ansTxt = (q.type === "be") ? "be動詞" : "一般動詞";
+            li.innerHTML = '<span class="s">' + esc(sentenceText(q)) + '</span>' +
+              '<span class="ans ' + ansCls + '">' + ansTxt + "</span>";
+            list.appendChild(li);
+          });
+        }
+        showScreen("result");
+        updateHUD();
+      }
+
+      /* ================= イベント ================= */
+      el("btnStart").addEventListener("click", startGame);
+      el("btnAgain").addEventListener("click", startGame);
+      btnBe.addEventListener("click", function () { judge("be"); });
+      btnGen.addEventListener("click", function () { judge("gen"); });
+      document.addEventListener("keydown", function (e) {
+        if (!S || !S.playing) return;
+        if (screenGame.classList.contains("on") !== true) return;
+        var k = e.key;
+        if (k === "ArrowLeft" || k === "a" || k === "A" || k === "f" || k === "F") {
+          e.preventDefault(); judge("be");
+        } else if (k === "ArrowRight" || k === "d" || k === "D" || k === "j" || k === "J") {
+          e.preventDefault(); judge("gen");
+        }
+      });
+    </script>
+  </body>
+</html>

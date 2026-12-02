@@ -1,0 +1,1074 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>動詞キャッチ！</title>
+    <style>
+      :root {
+        --page-bg: #ffe3ae;
+        --app-bg: #fffaf0;
+        --ink: #33302a;
+        --ink-soft: #6f6a5e;
+        --field-bg: #bdeef7;
+        --field-floor: #8ed081;
+        --field-floor-dark: #6fbc5d;
+        --hud-bg: #ffffff;
+        --topic-bg: #ffcf3f;
+        --topic-ink: #4a3200;
+        --accent: #ff6b5e;
+        --accent-dark: #e04a3e;
+        --teal: #0e9594;
+        --card-border: #f0e2c8;
+        --shadow: 0 4px 0 rgba(90, 60, 0, 0.18);
+        --overlay-bg: rgba(51, 44, 20, 0.55);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --page-bg: #1d2733;
+          --app-bg: #232f3d;
+          --ink: #f2ede2;
+          --ink-soft: #b9b2a2;
+          --field-bg: #17394d;
+          --field-floor: #2e6b46;
+          --field-floor-dark: #265a3b;
+          --hud-bg: #2c3a49;
+          --topic-bg: #e8b62a;
+          --topic-ink: #3a2a00;
+          --card-border: #41505f;
+          --shadow: 0 4px 0 rgba(0, 0, 0, 0.4);
+          --overlay-bg: rgba(0, 0, 0, 0.65);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", sans-serif;
+        background: var(--page-bg);
+        color: var(--ink);
+        -webkit-tap-highlight-color: transparent;
+      }
+      button {
+        font-family: inherit;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+
+      .app {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        max-width: 560px;
+        margin: 0 auto;
+        background: var(--app-bg);
+        overflow: hidden;
+        box-shadow: 0 0 32px rgba(0, 0, 0, 0.15);
+      }
+
+      /* ---------- HUD ---------- */
+      .hud {
+        display: flex;
+        align-items: stretch;
+        gap: 8px;
+        padding: 10px 10px 6px;
+        background: var(--app-bg);
+        z-index: 5;
+      }
+      .hud-box {
+        background: var(--hud-bg);
+        border: 2px solid var(--card-border);
+        border-radius: 14px;
+        padding: 4px 10px;
+        min-width: 0;
+        text-align: center;
+      }
+      .hud-box .label {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--ink-soft);
+        letter-spacing: 0.04em;
+        line-height: 1.2;
+      }
+      .hud-box .value {
+        font-size: 22px;
+        font-weight: 800;
+        line-height: 1.15;
+        font-variant-numeric: tabular-nums;
+      }
+      .hud-score { flex: 1.2; }
+      .hud-score .value { color: var(--accent-dark); }
+      @media (prefers-color-scheme: dark) {
+        .hud-score .value { color: #ff9d94; }
+      }
+      .hud-time .value.danger { color: #e03226; animation: pulse 0.5s infinite alternate; }
+      @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.12); } }
+      .hud-counts .value { font-size: 16px; padding-top: 3px; white-space: nowrap; }
+      .hud-counts .ok { color: #1d9e57; }
+      .hud-counts .ng { color: #e03226; }
+      .sound-btn {
+        border: 2px solid var(--card-border);
+        background: var(--hud-bg);
+        border-radius: 14px;
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--ink);
+        padding: 4px 10px;
+        min-width: 64px;
+        min-height: 48px;
+      }
+      .sound-btn.off { color: var(--ink-soft); }
+
+      .mode-line {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 12px 6px;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--ink-soft);
+      }
+      .quit-btn {
+        border: 2px solid var(--card-border);
+        background: var(--hud-bg);
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--ink);
+        padding: 5px 12px;
+        min-height: 34px;
+        white-space: nowrap;
+      }
+      .quit-btn:active { transform: scale(0.95); }
+      .quit-btn:disabled { opacity: 0.45; }
+      .mode-badge {
+        background: var(--teal);
+        color: #fff;
+        border-radius: 999px;
+        padding: 2px 12px;
+        font-size: 13px;
+        font-weight: 800;
+      }
+      .timebar-wrap {
+        height: 8px;
+        background: rgba(0, 0, 0, 0.08);
+        border-radius: 999px;
+        overflow: hidden;
+        flex: 1;
+      }
+      .timebar {
+        height: 100%;
+        width: 100%;
+        background: var(--teal);
+        border-radius: 999px;
+        transition: width 0.2s linear;
+      }
+      .timebar.danger { background: #e03226; }
+
+      /* ---------- Topic ---------- */
+      .topic {
+        margin: 2px 10px 10px;
+        background: var(--topic-bg);
+        color: var(--topic-ink);
+        border-radius: 18px;
+        padding: 10px 14px;
+        text-align: center;
+        box-shadow: var(--shadow);
+        z-index: 5;
+      }
+      .topic .topic-label {
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.15em;
+      }
+      .topic .topic-word {
+        font-size: clamp(34px, 9vw, 46px);
+        font-weight: 800;
+        line-height: 1.2;
+      }
+      .topic.pop { animation: topicPop 0.25s ease; }
+      @keyframes topicPop {
+        0% { transform: scale(0.92); }
+        60% { transform: scale(1.04); }
+        100% { transform: scale(1); }
+      }
+
+      /* ---------- Field ---------- */
+      .field {
+        position: relative;
+        flex: 1;
+        background: var(--field-bg);
+        overflow: hidden;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: manipulation;
+      }
+      .field .sun {
+        position: absolute;
+        top: 18px;
+        right: 22px;
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        background: #ffd94d;
+        box-shadow: 0 0 0 10px rgba(255, 217, 77, 0.3);
+        pointer-events: none;
+      }
+      .field .cloud {
+        position: absolute;
+        background: rgba(255, 255, 255, 0.75);
+        border-radius: 999px;
+        pointer-events: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        .field .cloud { background: rgba(255, 255, 255, 0.12); }
+        .field .sun { background: #e8e4cf; box-shadow: 0 0 0 10px rgba(232, 228, 207, 0.15); }
+      }
+      .cloud.c1 { width: 92px; height: 26px; top: 34px; left: 8%; }
+      .cloud.c2 { width: 64px; height: 20px; top: 84px; left: 58%; }
+      .cloud.c3 { width: 76px; height: 22px; top: 150px; left: 22%; }
+      .floor {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 26px;
+        background: repeating-linear-gradient(
+          -45deg,
+          var(--field-floor) 0 18px,
+          var(--field-floor-dark) 18px 36px
+        );
+        border-top: 3px solid rgba(0, 0, 0, 0.12);
+        pointer-events: none;
+        z-index: 3;
+      }
+      .field.shake { animation: shake 0.3s ease; }
+      @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-6px); }
+        75% { transform: translateX(6px); }
+      }
+
+      .chip {
+        position: absolute;
+        z-index: 2;
+        border: none;
+        border-radius: 999px;
+        padding: 10px 4px;
+        font-size: clamp(16px, 4.6vw, 24px);
+        font-weight: 800;
+        color: #fff;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+        box-shadow: 0 4px 0 rgba(0, 0, 0, 0.22);
+        min-height: 52px;
+        white-space: nowrap;
+        overflow: hidden;
+        will-change: transform;
+      }
+      .chip.c0 { background: #ff6b5e; }
+      .chip.c1 { background: #f59b23; }
+      .chip.c2 { background: #2fb673; }
+      .chip.c3 { background: #3d8fd1; }
+      .chip.c4 { background: #ef6aa5; }
+      .chip.c5 { background: #7a5fd0; }
+      .chip.wrong-flash { animation: wrongFlash 0.25s ease; }
+      @keyframes wrongFlash {
+        0% { filter: brightness(0.55); }
+        100% { filter: brightness(1); }
+      }
+
+      .float-score {
+        position: absolute;
+        z-index: 6;
+        font-size: 26px;
+        font-weight: 800;
+        color: #1d9e57;
+        text-shadow: 0 2px 0 #fff, 0 0 6px #fff;
+        pointer-events: none;
+        transform: translate(-50%, -50%);
+      }
+      .float-score.minus { color: #e03226; }
+      .particle {
+        position: absolute;
+        z-index: 6;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        pointer-events: none;
+      }
+
+      /* ---------- Overlays ---------- */
+      .overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 20;
+        background: var(--overlay-bg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      .overlay.hidden { display: none; }
+      .panel {
+        background: var(--app-bg);
+        border-radius: 24px;
+        padding: 26px 22px 22px;
+        width: 100%;
+        max-width: 440px;
+        max-height: 100%;
+        overflow-y: auto;
+        text-align: center;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+      }
+      .game-title {
+        font-size: clamp(38px, 10vw, 52px);
+        font-weight: 800;
+        margin: 0 0 4px;
+        color: var(--accent-dark);
+        letter-spacing: 0.02em;
+      }
+      @media (prefers-color-scheme: dark) {
+        .game-title { color: #ff9d94; }
+      }
+      .game-sub {
+        margin: 0 0 16px;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--ink-soft);
+        line-height: 1.6;
+      }
+      .howto {
+        text-align: left;
+        background: var(--hud-bg);
+        border: 2px solid var(--card-border);
+        border-radius: 16px;
+        padding: 12px 16px;
+        font-size: 14px;
+        line-height: 1.75;
+        margin-bottom: 18px;
+      }
+      .howto p { margin: 0; }
+      .mode-title {
+        font-size: 15px;
+        font-weight: 800;
+        margin: 0 0 10px;
+        color: var(--ink);
+      }
+      .mode-list {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+      .mode-btn {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        border: 3px solid var(--card-border);
+        background: var(--hud-bg);
+        border-radius: 16px;
+        padding: 10px 16px;
+        min-height: 56px;
+        font-size: 18px;
+        font-weight: 800;
+        color: var(--ink);
+        text-align: left;
+        transition: transform 0.08s ease, border-color 0.08s ease;
+      }
+      .mode-btn:active { transform: scale(0.97); }
+      .mode-btn .mode-desc {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--ink-soft);
+        text-align: right;
+      }
+      .mode-btn.m-ve { border-color: #2fb673; }
+      .mode-btn.m-e { border-color: #7bc043; }
+      .mode-btn.m-n { border-color: #f5b921; }
+      .mode-btn.m-h { border-color: #f07f23; }
+      .mode-btn.m-sh { border-color: #e03226; }
+
+      .result-rank {
+        font-size: 64px;
+        font-weight: 800;
+        line-height: 1.1;
+        color: var(--accent-dark);
+      }
+      @media (prefers-color-scheme: dark) {
+        .result-rank { color: #ff9d94; }
+      }
+      .result-rank-label {
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--ink-soft);
+        letter-spacing: 0.2em;
+      }
+      .result-comment {
+        font-size: 17px;
+        font-weight: 800;
+        margin: 6px 0 16px;
+        line-height: 1.5;
+      }
+      .result-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+        font-size: 16px;
+        font-weight: 700;
+      }
+      .result-table td {
+        padding: 9px 8px;
+        border-bottom: 2px solid var(--card-border);
+        text-align: left;
+      }
+      .result-table td.num {
+        text-align: right;
+        font-size: 20px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+      }
+      .big-btn {
+        display: block;
+        width: 100%;
+        border: none;
+        border-radius: 999px;
+        background: var(--accent);
+        color: #fff;
+        font-size: 20px;
+        font-weight: 800;
+        padding: 14px;
+        min-height: 56px;
+        box-shadow: 0 5px 0 var(--accent-dark);
+        margin-bottom: 10px;
+      }
+      .big-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--accent-dark); }
+      .sub-btn {
+        display: block;
+        width: 100%;
+        border: 3px solid var(--card-border);
+        border-radius: 999px;
+        background: var(--hud-bg);
+        color: var(--ink);
+        font-size: 16px;
+        font-weight: 800;
+        padding: 11px;
+        min-height: 52px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .topic.pop, .field.shake, .hud-time .value.danger { animation: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app" id="app">
+      <!-- HUD -->
+      <div class="hud">
+        <div class="hud-box hud-score">
+          <div class="label">スコア</div>
+          <div class="value" id="scoreVal">0</div>
+        </div>
+        <div class="hud-box hud-time">
+          <div class="label">のこり時間</div>
+          <div class="value" id="timeVal">60</div>
+        </div>
+        <div class="hud-box hud-counts">
+          <div class="label">せいかい / ミス</div>
+          <div class="value"><span class="ok" id="okVal">0</span> / <span class="ng" id="ngVal">0</span></div>
+        </div>
+        <button class="sound-btn" id="soundBtn" type="button" aria-label="効果音のオン・オフ切り替え">音 ON</button>
+      </div>
+      <div class="mode-line">
+        <span>モード</span>
+        <span class="mode-badge" id="modeBadge">―</span>
+        <div class="timebar-wrap"><div class="timebar" id="timeBar"></div></div>
+        <button class="quit-btn" id="quitBtn" type="button" disabled>やめる</button>
+      </div>
+
+      <!-- Topic -->
+      <div class="topic" id="topicBox">
+        <div class="topic-label">お題 ― この意味の英単語をタップ！</div>
+        <div class="topic-word" id="topicWord">スタートしてね</div>
+      </div>
+
+      <!-- Field -->
+      <div class="field" id="field">
+        <div class="sun"></div>
+        <div class="cloud c1"></div>
+        <div class="cloud c2"></div>
+        <div class="cloud c3"></div>
+        <div class="floor"></div>
+      </div>
+
+      <!-- Start overlay -->
+      <div class="overlay" id="startOverlay">
+        <div class="panel">
+          <h1 class="game-title">動詞キャッチ！</h1>
+          <p class="game-sub">落ちてくる英単語の中から、<br />お題の意味に合う単語をタップして消そう！</p>
+          <div class="howto">
+            <p>・制限時間は <strong>60秒</strong>。単語はつねに4つ落ちてくるよ。</p>
+            <p>・正解をタップすると得点！ <strong>高い位置でタップするほどボーナス</strong>がつくよ。</p>
+            <p>・まちがった単語をタップしたり、正解を落としてしまうと <strong>−50点</strong>。</p>
+            <p>・正解すると、その単語の<strong>発音</strong>が1回流れるよ。途中でやめたいときは「やめる」ボタンでモード選択に戻れるよ。</p>
+          </div>
+          <p class="mode-title">モードをえらんでスタート！</p>
+          <div class="mode-list" id="modeList"></div>
+        </div>
+      </div>
+
+      <!-- Result overlay -->
+      <div class="overlay hidden" id="resultOverlay">
+        <div class="panel">
+          <div class="result-rank-label">ランク</div>
+          <div class="result-rank" id="rankVal">S</div>
+          <p class="result-comment" id="rankComment"></p>
+          <table class="result-table">
+            <tr><td>最終スコア</td><td class="num" id="finalScore">0</td></tr>
+            <tr><td>正解数</td><td class="num" id="finalOk">0</td></tr>
+            <tr><td>ミス数</td><td class="num" id="finalNg">0</td></tr>
+            <tr><td>モード</td><td class="num" id="finalMode" style="font-size:17px;">Normal</td></tr>
+          </table>
+          <button class="big-btn" id="againBtn" type="button">もう一度あそぶ</button>
+          <button class="sub-btn" id="changeModeBtn" type="button">モードを変える</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      "use strict";
+
+      /* ================= 単語データ（NEW HORIZON 1 の動詞中心・68語） ================= */
+      var WORDS = [
+        { en: "like", ja: "〜が好きである" },
+        { en: "play", ja: "遊ぶ" },
+        { en: "have", ja: "持っている" },
+        { en: "want", ja: "〜がほしい" },
+        { en: "do", ja: "する" },
+        { en: "live", ja: "住む" },
+        { en: "come", ja: "来る" },
+        { en: "go", ja: "行く" },
+        { en: "walk", ja: "歩く" },
+        { en: "run", ja: "走る" },
+        { en: "swim", ja: "泳ぐ" },
+        { en: "sing", ja: "歌う" },
+        { en: "dance", ja: "おどる" },
+        { en: "read", ja: "読む" },
+        { en: "write", ja: "書く" },
+        { en: "draw", ja: "絵をかく" },
+        { en: "eat", ja: "食べる" },
+        { en: "drink", ja: "飲む" },
+        { en: "cook", ja: "料理する" },
+        { en: "speak", ja: "（言語を）話す" },
+        { en: "talk", ja: "おしゃべりする" },
+        { en: "study", ja: "勉強する" },
+        { en: "watch", ja: "じっと見る" },
+        { en: "listen", ja: "聞く" },
+        { en: "enjoy", ja: "楽しむ" },
+        { en: "help", ja: "助ける" },
+        { en: "make", ja: "作る" },
+        { en: "take", ja: "取る" },
+        { en: "see", ja: "見る" },
+        { en: "meet", ja: "会う" },
+        { en: "know", ja: "知っている" },
+        { en: "teach", ja: "教える" },
+        { en: "work", ja: "働く" },
+        { en: "visit", ja: "訪れる" },
+        { en: "stay", ja: "滞在する" },
+        { en: "buy", ja: "買う" },
+        { en: "get", ja: "手に入れる" },
+        { en: "give", ja: "あげる" },
+        { en: "look", ja: "目を向ける" },
+        { en: "wait", ja: "待つ" },
+        { en: "start", ja: "始める" },
+        { en: "practice", ja: "練習する" },
+        { en: "win", ja: "勝つ" },
+        { en: "jump", ja: "跳ぶ" },
+        { en: "climb", ja: "登る" },
+        { en: "ride", ja: "乗る" },
+        { en: "sleep", ja: "眠る" },
+        { en: "open", ja: "開ける" },
+        { en: "close", ja: "閉める" },
+        { en: "sit", ja: "座る" },
+        { en: "stand", ja: "立つ" },
+        { en: "laugh", ja: "笑う" },
+        { en: "cry", ja: "泣く" },
+        { en: "ask", ja: "質問する" },
+        { en: "answer", ja: "答える" },
+        { en: "call", ja: "電話をかける" },
+        { en: "use", ja: "使う" },
+        { en: "try", ja: "やってみる" },
+        { en: "bring", ja: "持ってくる" },
+        { en: "catch", ja: "つかまえる" },
+        { en: "throw", ja: "投げる" },
+        { en: "kick", ja: "ける" },
+        { en: "wash", ja: "洗う" },
+        { en: "clean", ja: "掃除する" },
+        { en: "arrive", ja: "到着する" },
+        { en: "become", ja: "なる" },
+        { en: "love", ja: "愛する" },
+        { en: "smile", ja: "ほほえむ" }
+      ];
+
+      /* ================= モード（落下スピード＝画面の高さに対する割合/秒） ================= */
+      var MODES = [
+        { id: "ve", name: "Very Easy", desc: "とても ゆっくり", speed: 0.105, cls: "m-ve" },
+        { id: "e",  name: "Easy",      desc: "ゆっくり",         speed: 0.155, cls: "m-e" },
+        { id: "n",  name: "Normal",    desc: "ふつう",           speed: 0.225, cls: "m-n" },
+        { id: "h",  name: "Hard",      desc: "速い",             speed: 0.315, cls: "m-h" },
+        { id: "sh", name: "Super Hard", desc: "超高速！",        speed: 0.46,  cls: "m-sh" }
+      ];
+
+      var GAME_TIME = 60;
+      var BASE_POINT = 100;
+      var BONUS_MAX = 100;
+      var PENALTY = 50;
+      var CHIP_COUNT = 4;
+      var LANES = 4;
+
+      /* ================= DOM ================= */
+      var field = document.getElementById("field");
+      var topicBox = document.getElementById("topicBox");
+      var topicWord = document.getElementById("topicWord");
+      var scoreVal = document.getElementById("scoreVal");
+      var timeVal = document.getElementById("timeVal");
+      var timeBar = document.getElementById("timeBar");
+      var okVal = document.getElementById("okVal");
+      var ngVal = document.getElementById("ngVal");
+      var modeBadge = document.getElementById("modeBadge");
+      var soundBtn = document.getElementById("soundBtn");
+      var startOverlay = document.getElementById("startOverlay");
+      var resultOverlay = document.getElementById("resultOverlay");
+      var modeList = document.getElementById("modeList");
+      var quitBtn = document.getElementById("quitBtn");
+
+      /* ================= 効果音（Web Audio API） ================= */
+      var audioCtx = null;
+      var soundOn = true;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      }
+      function tone(freq, start, dur, type, vol, slideTo) {
+        if (!audioCtx || !soundOn) return;
+        var t0 = audioCtx.currentTime + start;
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = type || "sine";
+        osc.frequency.setValueAtTime(freq, t0);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(vol || 0.22, t0 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.05);
+      }
+      function playCorrect() {
+        tone(880, 0, 0.14, "triangle", 0.25);
+        tone(1174.7, 0.07, 0.16, "triangle", 0.25);
+        tone(1568, 0.14, 0.24, "sine", 0.22);
+      }
+      function playWrong() {
+        tone(150, 0, 0.28, "sawtooth", 0.18);
+        tone(140, 0.02, 0.28, "sawtooth", 0.15);
+      }
+      function playDrop() {
+        tone(520, 0, 0.18, "sine", 0.22, 380);
+        tone(380, 0.16, 0.3, "sine", 0.22, 220);
+      }
+      function playFanfare() {
+        var notes = [523.3, 659.3, 784, 1046.5, 784, 1046.5];
+        for (var i = 0; i < notes.length; i++) {
+          tone(notes[i], i * 0.13, i === notes.length - 1 ? 0.5 : 0.16, "triangle", 0.24);
+        }
+      }
+      /* ================= 発音（音声合成） ================= */
+      function speakWord(en) {
+        if (!soundOn) return;
+        if (!("speechSynthesis" in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(en);
+          u.lang = "en-US";
+          u.rate = 0.9;
+          window.speechSynthesis.speak(u);
+        } catch (e) { /* 発音できない環境では無視 */ }
+      }
+
+      soundBtn.addEventListener("click", function () {
+        soundOn = !soundOn;
+        soundBtn.textContent = soundOn ? "音 ON" : "音 OFF";
+        soundBtn.classList.toggle("off", !soundOn);
+        if (soundOn) { ensureAudio(); playCorrect(); }
+      });
+
+      /* ================= ゲーム状態 ================= */
+      var playing = false;
+      var mode = MODES[2];
+      var score = 0, okCount = 0, ngCount = 0;
+      var chips = [];           // {el, word, isAnswer, y(割合), speed, lane}
+      var answerWord = null;    // 現在のお題の正解 WORDS 要素
+      var endTime = 0;
+      var rafId = null;
+      var lastTs = 0;
+      var colorIdx = 0;
+
+      function randWord(excludeEns) {
+        var pool = WORDS.filter(function (w) { return excludeEns.indexOf(w.en) === -1; });
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+      function onScreenEns() {
+        return chips.map(function (c) { return c.word.en; });
+      }
+
+      function pickLane(avoidLane) {
+        // レーンはランダムに選ぶ。
+        // 以前は「空いているレーンを先頭から探す」決め打ちだったため、
+        // 正解チップを消すと空いたそのレーンに次の正解がそのまま再出現し、
+        // 正解が毎回同じ列から落ちてきてしまった。
+        // 上部に余裕のあるレーンを候補にして、その中からランダムに1つ選ぶ。
+        // avoidLane（直前の正解レーン）が候補にあれば、連続を避けて外す。
+        var minYs = [];
+        for (var lane = 0; lane < LANES; lane++) {
+          var minY = Infinity;
+          chips.forEach(function (c) {
+            if (c.lane === lane && c.y < minY) minY = c.y;
+          });
+          minYs.push(minY); // 空レーンは Infinity
+        }
+        var candidates = [];
+        for (var i = 0; i < LANES; i++) {
+          if (minYs[i] === Infinity || minYs[i] > 0.05) candidates.push(i);
+        }
+        if (candidates.length === 0) {
+          // どのレーンも上部が混んでいる場合は、いちばん余裕のあるレーン
+          var best = 0;
+          for (var j = 1; j < LANES; j++) {
+            if (minYs[j] > minYs[best]) best = j;
+          }
+          return best;
+        }
+        if (typeof avoidLane === "number" && candidates.length > 1) {
+          var filtered = candidates.filter(function (l) { return l !== avoidLane; });
+          if (filtered.length > 0) candidates = filtered;
+        }
+        return candidates[Math.floor(Math.random() * candidates.length)];
+      }
+
+      function spawnChip(word, isAnswer, startY, avoidLane) {
+        var el = document.createElement("button");
+        el.type = "button";
+        el.className = "chip c" + (colorIdx % 6);
+        colorIdx++;
+        el.textContent = word.en;
+        var lane = pickLane(avoidLane);
+        var chip = {
+          el: el,
+          word: word,
+          isAnswer: isAnswer,
+          y: (typeof startY === "number") ? startY : -0.16 - Math.random() * 0.06,
+          speed: mode.speed * (0.92 + Math.random() * 0.16),
+          lane: lane
+        };
+        el.addEventListener("click", function () { onChipTap(chip); });
+        field.appendChild(el);
+        chips.push(chip);
+        positionChip(chip);
+        return chip;
+      }
+
+      function positionChip(chip) {
+        var H = field.clientHeight;
+        var laneW = field.clientWidth / LANES;
+        var w = Math.min(laneW * 0.9, 150);
+        chip.el.style.width = w + "px";
+        chip.el.style.left = (chip.lane * laneW + (laneW - w) / 2) + "px";
+        chip.el.style.transform = "translateY(" + (chip.y * H) + "px)";
+        chip.el.style.top = "0px";
+      }
+
+      function removeChip(chip) {
+        var i = chips.indexOf(chip);
+        if (i !== -1) chips.splice(i, 1);
+        if (chip.el.parentNode) chip.el.parentNode.removeChild(chip.el);
+      }
+
+      function setTopic(word) {
+        answerWord = word;
+        topicWord.textContent = word.ja;
+        topicBox.classList.remove("pop");
+        void topicBox.offsetWidth;
+        topicBox.classList.add("pop");
+      }
+
+      function newTopicAndAnswerChip(prevLane) {
+        // 画面上にない単語から新しいお題を選ぶ
+        // 直前の正解レーンは避けて、別の列から出す
+        var w = randWord(onScreenEns());
+        setTopic(w);
+        spawnChip(w, true, undefined, prevLane);
+      }
+
+      function spawnDistractor() {
+        var exclude = onScreenEns();
+        if (answerWord) exclude.push(answerWord.en);
+        spawnChip(randWord(exclude), false);
+      }
+
+      function floatText(x, y, text, isMinus) {
+        var el = document.createElement("div");
+        el.className = "float-score" + (isMinus ? " minus" : "");
+        el.textContent = text;
+        el.style.left = x + "px";
+        el.style.top = y + "px";
+        field.appendChild(el);
+        el.animate(
+          [
+            { transform: "translate(-50%,-50%) scale(0.7)", opacity: 0 },
+            { transform: "translate(-50%,-90%) scale(1.15)", opacity: 1, offset: 0.25 },
+            { transform: "translate(-50%,-190%) scale(1)", opacity: 0 }
+          ],
+          { duration: 850, easing: "ease-out" }
+        ).onfinish = function () { if (el.parentNode) el.parentNode.removeChild(el); };
+      }
+
+      function burst(x, y, colorClass) {
+        var colors = ["#ff6b5e", "#f5b921", "#2fb673", "#3d8fd1", "#ef6aa5", "#ffd94d"];
+        for (var i = 0; i < 10; i++) {
+          var p = document.createElement("div");
+          p.className = "particle";
+          p.style.background = colors[i % colors.length];
+          p.style.left = x + "px";
+          p.style.top = y + "px";
+          field.appendChild(p);
+          var ang = (Math.PI * 2 * i) / 10 + Math.random() * 0.5;
+          var dist = 46 + Math.random() * 42;
+          (function (el, dx, dy) {
+            el.animate(
+              [
+                { transform: "translate(-50%,-50%) scale(1)", opacity: 1 },
+                { transform: "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px)) scale(0.3)", opacity: 0 }
+              ],
+              { duration: 480, easing: "ease-out" }
+            ).onfinish = function () { if (el.parentNode) el.parentNode.removeChild(el); };
+          })(p, Math.cos(ang) * dist, Math.sin(ang) * dist);
+        }
+      }
+
+      function chipCenter(chip) {
+        var H = field.clientHeight;
+        var laneW = field.clientWidth / LANES;
+        return {
+          x: chip.lane * laneW + laneW / 2,
+          y: chip.y * H + 26
+        };
+      }
+
+      function addScore(delta) {
+        score = Math.max(0, score + delta);
+        scoreVal.textContent = score;
+      }
+
+      function onChipTap(chip) {
+        if (!playing) return;
+        ensureAudio();
+        var c = chipCenter(chip);
+        if (chip.isAnswer) {
+          var remaining = Math.max(0, 1 - chip.y);
+          var pts = BASE_POINT + Math.round(BONUS_MAX * remaining);
+          addScore(pts);
+          okCount++;
+          okVal.textContent = okCount;
+          playCorrect();
+          speakWord(chip.word.en);
+          burst(c.x, c.y);
+          floatText(c.x, c.y, "+" + pts + "点", false);
+          var prevLane = chip.lane;
+          removeChip(chip);
+          newTopicAndAnswerChip(prevLane);
+        } else {
+          addScore(-PENALTY);
+          ngCount++;
+          ngVal.textContent = ngCount;
+          playWrong();
+          floatText(c.x, c.y, "-" + PENALTY + "点", true);
+          field.classList.remove("shake");
+          void field.offsetWidth;
+          field.classList.add("shake");
+          removeChip(chip);
+          spawnDistractor();
+        }
+      }
+
+      function onChipFallen(chip) {
+        var c = chipCenter(chip);
+        if (chip.isAnswer) {
+          addScore(-PENALTY);
+          ngCount++;
+          ngVal.textContent = ngCount;
+          playDrop();
+          floatText(Math.min(Math.max(c.x, 50), field.clientWidth - 50), field.clientHeight - 60, "お題を落とした… -" + PENALTY + "点", true);
+          var prevLane = chip.lane;
+          removeChip(chip);
+          newTopicAndAnswerChip(prevLane);
+        } else {
+          removeChip(chip);
+          spawnDistractor();
+        }
+      }
+
+      /* ================= メインループ ================= */
+      function loop(ts) {
+        if (!playing) return;
+        if (!lastTs) lastTs = ts;
+        var dt = Math.min((ts - lastTs) / 1000, 0.05);
+        lastTs = ts;
+
+        var remain = (endTime - performance.now()) / 1000;
+        if (remain <= 0) {
+          timeVal.textContent = "0";
+          timeBar.style.width = "0%";
+          finishGame();
+          return;
+        }
+        var remainInt = Math.ceil(remain);
+        timeVal.textContent = remainInt;
+        timeVal.classList.toggle("danger", remain <= 10);
+        timeBar.style.width = (remain / GAME_TIME * 100) + "%";
+        timeBar.classList.toggle("danger", remain <= 10);
+
+        var H = field.clientHeight;
+        var snapshot = chips.slice();
+        for (var i = 0; i < snapshot.length; i++) {
+          var chip = snapshot[i];
+          chip.y += chip.speed * dt;
+          positionChip(chip);
+          var chipH = chip.el.offsetHeight || 52;
+          if (chip.y * H + chipH >= H - 24) { // 床（26px）に着いたら落下扱い
+            onChipFallen(chip);
+          }
+        }
+        rafId = requestAnimationFrame(loop);
+      }
+
+      /* ================= ゲーム開始・終了 ================= */
+      function startGame(selectedMode) {
+        ensureAudio();
+        mode = selectedMode;
+        score = 0; okCount = 0; ngCount = 0;
+        scoreVal.textContent = "0";
+        okVal.textContent = "0";
+        ngVal.textContent = "0";
+        timeVal.textContent = String(GAME_TIME);
+        timeVal.classList.remove("danger");
+        timeBar.style.width = "100%";
+        timeBar.classList.remove("danger");
+        modeBadge.textContent = mode.name;
+
+        chips.slice().forEach(removeChip);
+        document.querySelectorAll(".float-score, .particle").forEach(function (el) { el.remove(); });
+
+        startOverlay.classList.add("hidden");
+        resultOverlay.classList.add("hidden");
+        quitBtn.disabled = false;
+
+        // 最初のお題と4つのチップ（ずらして出現）
+        var first = randWord([]);
+        setTopic(first);
+        var order = [0, 1, 2, 3];
+        var answerPos = Math.floor(Math.random() * 4);
+        var placed = 0;
+        order.forEach(function () {
+          var isAns = placed === answerPos;
+          var w = isAns ? first : randWord(onScreenEns().concat([first.en]));
+          spawnChip(w, isAns, -0.18 - placed * 0.34);
+          placed++;
+        });
+
+        playing = true;
+        lastTs = 0;
+        endTime = performance.now() + GAME_TIME * 1000;
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(loop);
+      }
+
+      function rankFor(s) {
+        if (s >= 2600) return { rank: "S", comment: "動詞マスター！速さも正確さもバッチリだね！" };
+        if (s >= 2000) return { rank: "A", comment: "すごい！たくさんの動詞をキャッチできたね！" };
+        if (s >= 1400) return { rank: "B", comment: "よくがんばった！もっと高い位置でタップするとボーナスアップ！" };
+        if (s >= 800)  return { rank: "C", comment: "いい調子！お題をよく見て、落ち着いてタップしよう。" };
+        return { rank: "D", comment: "まずは Very Easy から練習してみよう。きっと上手くなるよ！" };
+      }
+
+      function finishGame() {
+        playing = false;
+        quitBtn.disabled = true;
+        if (rafId) cancelAnimationFrame(rafId);
+        playFanfare();
+        var r = rankFor(score);
+        document.getElementById("rankVal").textContent = r.rank;
+        document.getElementById("rankComment").textContent = r.comment;
+        document.getElementById("finalScore").textContent = score;
+        document.getElementById("finalOk").textContent = okCount;
+        document.getElementById("finalNg").textContent = ngCount;
+        document.getElementById("finalMode").textContent = mode.name;
+        resultOverlay.classList.remove("hidden");
+      }
+
+      /* ================= スタート画面のモードボタン ================= */
+      MODES.forEach(function (m) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "mode-btn " + m.cls;
+        b.innerHTML = "";
+        var nameSpan = document.createElement("span");
+        nameSpan.textContent = m.name;
+        var descSpan = document.createElement("span");
+        descSpan.className = "mode-desc";
+        descSpan.textContent = m.desc;
+        b.appendChild(nameSpan);
+        b.appendChild(descSpan);
+        b.addEventListener("click", function () { startGame(m); });
+        modeList.appendChild(b);
+      });
+
+      /* ゲームを止めてモード選択（スタート画面）に戻る */
+      function backToStart() {
+        playing = false;
+        if (rafId) cancelAnimationFrame(rafId);
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        chips.slice().forEach(removeChip);
+        document.querySelectorAll(".float-score, .particle").forEach(function (el) { el.remove(); });
+        score = 0; okCount = 0; ngCount = 0;
+        scoreVal.textContent = "0";
+        okVal.textContent = "0";
+        ngVal.textContent = "0";
+        timeVal.textContent = String(GAME_TIME);
+        timeVal.classList.remove("danger");
+        timeBar.style.width = "100%";
+        timeBar.classList.remove("danger");
+        topicWord.textContent = "スタートしてね";
+        modeBadge.textContent = "―";
+        quitBtn.disabled = true;
+        resultOverlay.classList.add("hidden");
+        startOverlay.classList.remove("hidden");
+      }
+
+      quitBtn.addEventListener("click", function () { backToStart(); });
+      document.getElementById("againBtn").addEventListener("click", function () { startGame(mode); });
+      document.getElementById("changeModeBtn").addEventListener("click", function () { backToStart(); });
+
+      window.addEventListener("resize", function () {
+        chips.forEach(positionChip);
+      });
+    </script>
+  </body>
+</html>

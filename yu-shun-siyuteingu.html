@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>語順シューティング</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #fdf6e9;
+        --panel: #ffffff;
+        --ink: #22304a;
+        --ink-soft: #5a6a86;
+        --line: #e7dcc4;
+        --accent: #e8590c;
+        --accent-ink: #ffffff;
+        --teal: #0b7285;
+        --teal-soft: #e3f4f6;
+        --amber: #f59f00;
+        --red: #e03131;
+        --red-soft: #fdecec;
+        --sky-top: #16233f;
+        --sky-bottom: #274b73;
+        --ground: #3f6212;
+        --ground-top: #65a30d;
+        --chip-bg: #fff8e6;
+        --chip-line: #e8b93e;
+        --shadow: 0 10px 24px rgba(34, 48, 74, .14);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #141a26;
+          --panel: #1e2739;
+          --ink: #eef2f8;
+          --ink-soft: #a7b4c9;
+          --line: #33405a;
+          --accent: #ff922b;
+          --accent-ink: #231303;
+          --teal: #3bc9db;
+          --teal-soft: #17303a;
+          --amber: #ffd43b;
+          --red: #ff8787;
+          --red-soft: #3d1f24;
+          --chip-bg: #2b2110;
+          --chip-line: #a97b12;
+          --shadow: 0 10px 24px rgba(0, 0, 0, .45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        -webkit-tap-highlight-color: transparent;
+      }
+      button { font-family: inherit; cursor: pointer; }
+      button, [role="button"] { min-height: 2.25rem; }
+      .wrap { max-width: 880px; margin: 0 auto; padding: 14px 14px 40px; }
+
+      /* ---------- HUD ---------- */
+      .hud {
+        display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch;
+        margin-bottom: 12px;
+      }
+      .hud-chip {
+        background: var(--panel); border: 2px solid var(--line); border-radius: 14px;
+        padding: 7px 14px; font-weight: 800; font-size: .98rem;
+        display: flex; align-items: center; gap: 7px; box-shadow: var(--shadow);
+      }
+      .hud-chip .label { font-size: .78rem; color: var(--ink-soft); font-weight: 700; }
+      .hud-chip.master { border-color: var(--teal); }
+      .hud-chip.master .num { color: var(--teal); font-family: "Baloo 2", sans-serif; font-size: 1.25rem; }
+      .hud-chip.review { border-color: var(--amber); }
+      .hud-chip.review .num { color: var(--accent); font-family: "Baloo 2", sans-serif; font-size: 1.25rem; }
+      .hud-chip .num { font-family: "Baloo 2", sans-serif; font-size: 1.2rem; }
+      .hud-spacer { flex: 1; }
+      .icon-btn {
+        background: var(--panel); border: 2px solid var(--line); border-radius: 14px;
+        padding: 7px 14px; font-weight: 800; font-size: .92rem; color: var(--ink);
+      }
+      .icon-btn:hover { border-color: var(--ink-soft); }
+
+      /* ---------- Screens ---------- */
+      .screen { display: none; }
+      .screen.active { display: block; }
+
+      .card {
+        background: var(--panel); border: 2px solid var(--line); border-radius: 22px;
+        box-shadow: var(--shadow); padding: 26px 24px;
+      }
+      h1.game-title {
+        font-size: clamp(1.9rem, 6vw, 3rem); margin: 0 0 4px; line-height: 1.15;
+        letter-spacing: .02em;
+      }
+      h1.game-title .en { font-family: "Baloo 2", sans-serif; color: var(--accent); }
+      .lead { font-size: 1.05rem; line-height: 1.75; margin: 10px 0 0; }
+      .howto {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 12px; margin: 20px 0 6px;
+      }
+      .howto-item {
+        background: var(--teal-soft); border-radius: 16px; padding: 14px 16px;
+        font-size: .95rem; line-height: 1.6;
+      }
+      .howto-item b { display: block; font-size: 1.02rem; margin-bottom: 4px; color: var(--teal); }
+      .howto-item.warn { background: var(--red-soft); }
+      .howto-item.warn b { color: var(--red); }
+      .howto-item.review { background: color-mix(in srgb, var(--amber) 16%, var(--panel)); }
+      .howto-item.review b { color: var(--accent); }
+      .start-btn {
+        margin-top: 22px; width: 100%;
+        background: var(--accent); color: var(--accent-ink); border: none;
+        border-radius: 999px; padding: 16px 20px;
+        font-size: 1.3rem; font-weight: 800; letter-spacing: .04em;
+        box-shadow: 0 6px 0 color-mix(in srgb, var(--accent) 55%, #000);
+      }
+      .start-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 color-mix(in srgb, var(--accent) 55%, #000); }
+      .meta-note { text-align: center; color: var(--ink-soft); font-size: .88rem; margin-top: 14px; line-height: 1.6; }
+
+      /* ---------- Prompt ---------- */
+      .prompt-bar {
+        display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+        background: var(--panel); border: 2px solid var(--line); border-radius: 18px;
+        padding: 12px 16px; box-shadow: var(--shadow); margin-bottom: 12px;
+      }
+      .prompt-jp { font-size: clamp(1.15rem, 4.4vw, 1.5rem); font-weight: 800; }
+      .prompt-sub { color: var(--ink-soft); font-size: .86rem; font-weight: 700; width: 100%; }
+      .q-count { margin-left: auto; font-weight: 800; color: var(--ink-soft); font-size: .92rem; white-space: nowrap; }
+      .review-badge {
+        display: none; background: var(--amber); color: #3a2703;
+        font-weight: 800; font-size: .9rem; border-radius: 999px; padding: 5px 13px;
+        animation: badge-pulse 1s ease-in-out infinite;
+      }
+      .review-badge.on { display: inline-block; }
+      @keyframes badge-pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+
+      /* ---------- Field ---------- */
+      .field {
+        position: relative; border-radius: 22px; overflow: hidden;
+        height: clamp(340px, 52vh, 520px);
+        background: linear-gradient(180deg, var(--sky-top), var(--sky-bottom));
+        box-shadow: var(--shadow);
+        touch-action: manipulation; user-select: none;
+      }
+      .star {
+        position: absolute; border-radius: 50%; background: #ffe9a8; opacity: .85;
+        pointer-events: none;
+      }
+      .fall-layer {
+        position: absolute; left: 50%; transform: translateX(-50%);
+        width: min(94%, 640px);
+        display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+        padding: 4px; z-index: 3;
+      }
+      .word-btn {
+        position: relative;
+        font-family: "Baloo 2", "M PLUS Rounded 1c", sans-serif;
+        font-size: clamp(1.15rem, 4.6vw, 1.55rem); font-weight: 700;
+        background: var(--chip-bg); color: #22304a;
+        border: 3px solid var(--chip-line); border-radius: 16px;
+        padding: 10px 18px 12px; min-height: 3.4rem; min-width: 4.2rem;
+        box-shadow: 0 5px 0 rgba(0,0,0,.28);
+      }
+      @media (prefers-color-scheme: dark) { .word-btn { color: #ffe9a8; } }
+      .word-btn .key-hint {
+        position: absolute; top: -9px; left: -9px;
+        background: var(--teal); color: #fff; border-radius: 50%;
+        width: 22px; height: 22px; font-size: .78rem; font-weight: 800;
+        display: flex; align-items: center; justify-content: center;
+        font-family: "Baloo 2", sans-serif;
+      }
+      .word-btn:hover:not(:disabled) { filter: brightness(1.05); }
+      .word-btn.placed {
+        opacity: 0; transform: scale(.4); pointer-events: none;
+        transition: opacity .18s, transform .18s;
+      }
+      .word-btn.shake { animation: shake .38s; border-color: var(--red); background: var(--red-soft); }
+      @keyframes shake {
+        0%,100% { transform: translateX(0); }
+        20% { transform: translateX(-8px); } 40% { transform: translateX(8px); }
+        60% { transform: translateX(-6px); } 80% { transform: translateX(6px); }
+      }
+      .ground {
+        position: absolute; left: 0; right: 0; bottom: 0; height: 46px; z-index: 2;
+        background: linear-gradient(180deg, var(--ground-top), var(--ground));
+        border-top: 4px dashed rgba(255,255,255,.55);
+        display: flex; align-items: center; justify-content: center;
+        color: #fff; font-weight: 800; font-size: .85rem; letter-spacing: .3em;
+      }
+      .field.danger .ground { background: linear-gradient(180deg, #fa5252, #c92a2a); animation: danger-flash .5s steps(2) infinite; }
+      @keyframes danger-flash { 50% { filter: brightness(1.35); } }
+      .field.shake-field { animation: shake .4s; }
+      .burst-text {
+        position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%) scale(.5);
+        font-family: "Baloo 2", sans-serif; font-weight: 800; z-index: 6;
+        font-size: clamp(2rem, 9vw, 3.4rem); color: #ffd43b;
+        text-shadow: 0 3px 0 #b45309, 0 6px 18px rgba(0,0,0,.5);
+        opacity: 0; pointer-events: none; white-space: nowrap;
+      }
+      .burst-text.pop { animation: burst-pop 1.15s ease-out forwards; }
+      @keyframes burst-pop {
+        0% { opacity: 0; transform: translate(-50%,-50%) scale(.4) rotate(-6deg); }
+        18% { opacity: 1; transform: translate(-50%,-50%) scale(1.15) rotate(2deg); }
+        35% { transform: translate(-50%,-50%) scale(1); }
+        78% { opacity: 1; }
+        100% { opacity: 0; transform: translate(-50%,-62%) scale(1.02); }
+      }
+      .particle {
+        position: absolute; width: 11px; height: 11px; border-radius: 3px; z-index: 5;
+        pointer-events: none;
+      }
+      .pause-overlay {
+        position: absolute; inset: 0; z-index: 8; display: none;
+        background: rgba(10, 16, 30, .72); color: #fff;
+        align-items: center; justify-content: center; flex-direction: column; gap: 14px;
+        font-size: 1.4rem; font-weight: 800;
+      }
+      .pause-overlay.on { display: flex; }
+      .pause-overlay button {
+        background: var(--amber); color: #3a2703; border: none; border-radius: 999px;
+        padding: 12px 30px; font-size: 1.05rem; font-weight: 800;
+      }
+
+      /* ---------- Answer tray ---------- */
+      .answer-zone { margin-top: 12px; }
+      .answer-label { font-size: .85rem; font-weight: 800; color: var(--ink-soft); margin-bottom: 6px; }
+      .answer-tray {
+        min-height: 64px; background: var(--panel); border: 2px dashed var(--line);
+        border-radius: 16px; padding: 10px 12px;
+        display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      }
+      .answer-tray.done { border-style: solid; border-color: var(--teal); background: var(--teal-soft); }
+      .ans-chip {
+        font-family: "Baloo 2", sans-serif; font-weight: 700; font-size: 1.2rem;
+        background: var(--teal); color: #fff; border-radius: 12px; padding: 7px 14px;
+        animation: chip-in .18s ease-out;
+      }
+      @keyframes chip-in { from { transform: translateY(-14px) scale(.7); opacity: 0; } }
+      .ans-empty { color: var(--ink-soft); font-size: .92rem; }
+      .feedback {
+        margin-top: 10px; min-height: 1.7em; font-weight: 800; font-size: 1.05rem;
+        text-align: center;
+      }
+      .feedback.good { color: var(--teal); }
+      .feedback.bad { color: var(--red); }
+      .feedback .correct-sentence { font-family: "Baloo 2", sans-serif; }
+
+      /* ---------- Result ---------- */
+      .result-big {
+        text-align: center; font-size: clamp(1.5rem, 5.4vw, 2.1rem); font-weight: 800; margin: 4px 0 2px;
+      }
+      .result-first {
+        text-align: center; margin: 14px auto 4px; max-width: 420px;
+        background: var(--teal-soft); border-radius: 18px; padding: 16px;
+      }
+      .result-first .num { font-family: "Baloo 2", sans-serif; font-size: 2.6rem; color: var(--teal); line-height: 1; }
+      .result-first .cap { font-weight: 800; margin-top: 6px; }
+      .result-grid {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 10px; margin-top: 16px;
+      }
+      .result-cell { background: var(--bg); border-radius: 14px; padding: 12px; text-align: center; }
+      .result-cell .v { font-family: "Baloo 2", sans-serif; font-size: 1.5rem; font-weight: 800; }
+      .result-cell .k { font-size: .8rem; color: var(--ink-soft); font-weight: 700; margin-top: 2px; }
+      .again-btn {
+        margin-top: 22px; width: 100%;
+        background: var(--teal); color: #fff; border: none; border-radius: 999px;
+        padding: 15px 20px; font-size: 1.2rem; font-weight: 800;
+        box-shadow: 0 6px 0 color-mix(in srgb, var(--teal) 55%, #000);
+      }
+      .again-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 color-mix(in srgb, var(--teal) 55%, #000); }
+
+      @media (prefers-reduced-motion: reduce) {
+        .review-badge, .field.danger .ground { animation: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- HUD -->
+      <div class="hud" aria-label="進みぐあい">
+        <div class="hud-chip master"><span class="label">マスター</span><span class="num" id="hudMaster">0／28</span></div>
+        <div class="hud-chip review"><span class="label">復習待ち</span><span class="num" id="hudReview">0問</span></div>
+        <div class="hud-chip"><span class="label">スコア</span><span class="num" id="hudScore">0</span></div>
+        <div class="hud-chip"><span class="label">コンボ</span><span class="num" id="hudCombo">0</span></div>
+        <div class="hud-spacer"></div>
+        <button class="icon-btn" id="pauseBtn" type="button" hidden>⏸ 一時停止</button>
+        <button class="icon-btn" id="soundBtn" type="button" aria-label="音のオン・オフ">🔊 音ON</button>
+      </div>
+
+      <!-- START -->
+      <section class="screen active" id="startScreen">
+        <div class="card">
+          <h1 class="game-title">語順シューティング<br /><span class="en">Word Order Shooting</span></h1>
+          <p class="lead">
+            英単語が空からバラバラに落ちてくるよ。日本語に合うように、<b>正しい語順でタップ</b>して文を完成させよう。
+            文が完成すると撃ち落とせるけど、<b>地面に着く前に完成させないとミス</b>になるよ。
+            とくに <b>What does he like?</b> のような疑問詞の文の語順をマスターしよう！
+          </p>
+          <div class="howto">
+            <div class="howto-item"><b>🎯 あそび方</b>落ちてくる単語を、正しい順番にタップ（キーボードの数字キーでもOK）。全部そろうと文が完成して撃墜！</div>
+            <div class="howto-item warn"><b>⚠ 地面に注意</b>単語が地面に着くまでに完成できないとミス。正解の文が表示されるので、よく見て覚えよう。</div>
+            <div class="howto-item review"><b>↻ 復習システム</b>まちがえた問題は、3問後に「↻ 復習問題」としてもう一度出てくるよ。ノーミスで正解するまでくり返し出題される。</div>
+          </div>
+          <button class="start-btn" id="startBtn" type="button">▶ スタート（全28問）</button>
+          <p class="meta-note">対象：中学1年生（NEW HORIZON 1 Unit 0〜7の既習範囲）／ 疑問詞・does・can・現在進行形を中心に出題</p>
+        </div>
+      </section>
+
+      <!-- GAME -->
+      <section class="screen" id="gameScreen">
+        <div class="prompt-bar">
+          <span class="review-badge" id="reviewBadge">↻ 復習問題</span>
+          <span class="prompt-jp" id="promptJp">彼は何が好きですか。</span>
+          <span class="q-count" id="qCount"></span>
+          <span class="prompt-sub">この日本語になるように、落ちてくる単語を正しい順にタップしよう</span>
+        </div>
+
+        <div class="field" id="field">
+          <div class="fall-layer" id="fallLayer"></div>
+          <div class="burst-text" id="burstText">撃墜！</div>
+          <div class="ground">GROUND</div>
+          <div class="pause-overlay" id="pauseOverlay">
+            <div>一時停止中</div>
+            <button type="button" id="resumeBtn">▶ つづける</button>
+          </div>
+        </div>
+
+        <div class="answer-zone">
+          <div class="answer-label">できあがった文</div>
+          <div class="answer-tray" id="answerTray"><span class="ans-empty">タップした単語がここに並ぶよ</span></div>
+          <div class="feedback" id="feedback" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- RESULT -->
+      <section class="screen" id="resultScreen">
+        <div class="card">
+          <div class="result-big">🎉 全問マスター！おつかれさま！</div>
+          <div class="result-first">
+            <div class="num"><span id="resFirst">0</span> <span style="font-size:1.3rem;">／ 28問</span></div>
+            <div class="cap">初回正解数（一度もまちがえずに正解した問題）</div>
+          </div>
+          <div class="result-grid">
+            <div class="result-cell"><div class="v" id="resScore">0</div><div class="k">スコア</div></div>
+            <div class="result-cell"><div class="v" id="resAttempts">0</div><div class="k">出題された回数</div></div>
+            <div class="result-cell"><div class="v" id="resWrong">0</div><div class="k">まちがえたタップ</div></div>
+            <div class="result-cell"><div class="v" id="resCombo">0</div><div class="k">最大コンボ</div></div>
+          </div>
+          <button class="again-btn" id="againBtn" type="button">↻ もう一度プレイ</button>
+          <p class="meta-note">疑問詞の文は「疑問詞 ＋ does/do ＋ 主語 ＋ 動詞の原形」が合言葉。<br />What does he like? の形を声に出して覚えよう。</p>
+        </div>
+      </section>
+
+    </div>
+
+    <script>
+      "use strict";
+      /* ================= 問題データ（NEW HORIZON 1 Unit 0〜7） ================= */
+      var QUESTIONS = [
+        { jp: "彼は何が好きですか。",            words: ["What", "does", "he", "like?"] },
+        { jp: "彼女は何がほしいですか。",        words: ["What", "does", "she", "want?"] },
+        { jp: "あなたはどんなスポーツをしますか。", words: ["What", "sport", "do", "you", "play?"] },
+        { jp: "彼はどこに住んでいますか。",      words: ["Where", "does", "he", "live?"] },
+        { jp: "彼女はいつ宿題をしますか。",      words: ["When", "does", "she", "do", "her", "homework?"] },
+        { jp: "あの少年は誰ですか。",            words: ["Who", "is", "that", "boy?"] },
+        { jp: "これは何ですか。",                words: ["What", "is", "this?"] },
+        { jp: "あなたは犬を何匹飼っていますか。", words: ["How", "many", "dogs", "do", "you", "have?"] },
+        { jp: "あなたは何時に起きますか。",      words: ["What", "time", "do", "you", "get", "up?"] },
+        { jp: "あなたのお父さんは何をしますか。", words: ["What", "does", "your", "father", "do?"] },
+        { jp: "あなたの誕生日はいつですか。",    words: ["When", "is", "your", "birthday?"] },
+        { jp: "私のペンはどこですか。",          words: ["Where", "is", "my", "pen?"] },
+        { jp: "あなたは何歳ですか。",            words: ["How", "old", "are", "you?"] },
+        { jp: "あなたの名前は何ですか。",        words: ["What", "is", "your", "name?"] },
+        { jp: "あなたは音楽が好きですか。",      words: ["Do", "you", "like", "music?"] },
+        { jp: "彼はサッカーをしますか。",        words: ["Does", "he", "play", "soccer?"] },
+        { jp: "あなたは上手に泳げますか。",      words: ["Can", "you", "swim", "well?"] },
+        { jp: "彼女はあなたの友達ですか。",      words: ["Is", "she", "your", "friend?"] },
+        { jp: "あなたは今、何をしていますか。",  words: ["What", "are", "you", "doing", "now?"] },
+        { jp: "彼らは今、サッカーをしていますか。", words: ["Are", "they", "playing", "soccer", "now?"] },
+        { jp: "私は日本出身です。",              words: ["I", "am", "from", "Japan."] },
+        { jp: "彼女は英語が大好きです。",        words: ["She", "likes", "English", "very", "much."] },
+        { jp: "彼は毎日テニスをします。",        words: ["He", "plays", "tennis", "every", "day."] },
+        { jp: "彼らは仲の良い友達です。",        words: ["They", "are", "good", "friends."] },
+        { jp: "私の姉は上手に歌うことができます。", words: ["My", "sister", "can", "sing", "well."] },
+        { jp: "彼は公園で走っています。",        words: ["He", "is", "running", "in", "the", "park."] },
+        { jp: "彼女は今、本を読んでいます。",    words: ["She", "is", "reading", "a", "book", "now."] },
+        { jp: "私には兄弟が3人います。",         words: ["I", "have", "three", "brothers."] }
+      ];
+      var TOTAL = QUESTIONS.length;
+
+      /* ================= 状態 ================= */
+      var S = null;
+      function newState() {
+        return {
+          order: shuffle(QUESTIONS.map(function (_, i) { return i; })),
+          orderPos: 0,
+          reviewQueue: [],           // {idx, due}
+          attempts: {},              // idx -> 出題回数
+          everWrong: {},             // idx -> 一度でもまちがえたか
+          mastered: {},              // idx -> true
+          masteredCount: 0,
+          firstCorrect: 0,
+          totalPresented: 0,
+          wrongTaps: 0,
+          groundMisses: 0,
+          score: 0,
+          combo: 0,
+          maxCombo: 0,
+          current: null,
+          paused: false,
+          sound: true,
+          finished: false
+        };
+      }
+
+      /* ================= DOM ================= */
+      function $(id) { return document.getElementById(id); }
+      var els = {
+        hudMaster: $("hudMaster"), hudReview: $("hudReview"),
+        hudScore: $("hudScore"), hudCombo: $("hudCombo"),
+        startScreen: $("startScreen"), gameScreen: $("gameScreen"), resultScreen: $("resultScreen"),
+        promptJp: $("promptJp"), qCount: $("qCount"), reviewBadge: $("reviewBadge"),
+        field: $("field"), fallLayer: $("fallLayer"), burstText: $("burstText"),
+        answerTray: $("answerTray"), feedback: $("feedback"),
+        pauseBtn: $("pauseBtn"), pauseOverlay: $("pauseOverlay"), soundBtn: $("soundBtn")
+      };
+
+      /* 星空 */
+      (function makeStars() {
+        for (var i = 0; i < 42; i++) {
+          var st = document.createElement("span");
+          st.className = "star";
+          var s = 2 + Math.random() * 3;
+          st.style.width = s + "px"; st.style.height = s + "px";
+          st.style.left = (Math.random() * 98) + "%";
+          st.style.top = (Math.random() * 82) + "%";
+          st.style.opacity = (0.35 + Math.random() * 0.6).toFixed(2);
+          els.field.insertBefore(st, els.fallLayer);
+        }
+      })();
+
+      /* ================= 音（Web Audio） ================= */
+      var audioCtx = null;
+      function ac() {
+        if (!audioCtx) {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      }
+      function tone(freq, dur, type, vol, when) {
+        if (!S || !S.sound) return;
+        var ctx = ac(); if (!ctx) return;
+        var t = ctx.currentTime + (when || 0);
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = type || "sine"; o.frequency.value = freq;
+        g.gain.setValueAtTime(vol || 0.15, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t); o.stop(t + dur);
+      }
+      function sndTap()   { tone(660, 0.12, "sine", 0.16); tone(990, 0.1, "sine", 0.1, 0.03); }
+      function sndWrong() { tone(160, 0.22, "sawtooth", 0.1); }
+      function sndClear() { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, 0.16, "triangle", 0.16, i * 0.07); }); }
+      function sndCrash() { tone(110, 0.4, "sawtooth", 0.16); tone(70, 0.5, "square", 0.12, 0.05); }
+      function sndReviewClear() { [659, 784, 988, 1319].forEach(function (f, i) { tone(f, 0.15, "triangle", 0.15, i * 0.06); }); }
+
+      /* ================= ユーティリティ ================= */
+      function shuffle(a) {
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+      function scrambledOrder(n) {
+        var idx = [];
+        for (var i = 0; i < n; i++) idx.push(i);
+        if (n < 2) return idx;
+        do { shuffle(idx); }
+        while (idx.every(function (v, i) { return v === i; }));
+        return idx;
+      }
+      function showScreen(name) {
+        [els.startScreen, els.gameScreen, els.resultScreen].forEach(function (s) { s.classList.remove("active"); });
+        els[name].classList.add("active");
+        els.pauseBtn.hidden = name !== "gameScreen";
+      }
+      function updateHUD() {
+        els.hudMaster.textContent = S.masteredCount + "／" + TOTAL;
+        els.hudReview.textContent = S.reviewQueue.length + "問";
+        els.hudScore.textContent = S.score;
+        els.hudCombo.textContent = S.combo;
+      }
+      function setFeedback(html, cls) {
+        els.feedback.className = "feedback" + (cls ? " " + cls : "");
+        els.feedback.innerHTML = html;
+      }
+
+      /* ================= 出題ロジック ================= */
+      function pickNext() {
+        var nextNo = S.totalPresented + 1;
+        // 期限が来た復習を最優先
+        for (var i = 0; i < S.reviewQueue.length; i++) {
+          if (S.reviewQueue[i].due <= nextNo) {
+            return { idx: S.reviewQueue.splice(i, 1)[0].idx, isReview: true };
+          }
+        }
+        // 新規問題
+        while (S.orderPos < S.order.length) {
+          var cand = S.order[S.orderPos++];
+          if (!S.mastered[cand]) return { idx: cand, isReview: false };
+        }
+        // 新規が尽きたら、期限前でも復習を出す
+        if (S.reviewQueue.length) {
+          S.reviewQueue.sort(function (a, b) { return a.due - b.due; });
+          return { idx: S.reviewQueue.shift().idx, isReview: true };
+        }
+        return null;
+      }
+      function scheduleReview(idx) {
+        for (var i = 0; i < S.reviewQueue.length; i++) {
+          if (S.reviewQueue[i].idx === idx) return; // 二重登録しない
+        }
+        S.reviewQueue.push({ idx: idx, due: S.totalPresented + 3 });
+      }
+
+      /* ================= 落下アニメーション ================= */
+      var rafId = null, fallStart = 0, fallDuration = 0, pausedAt = 0;
+      var GROUND_H = 46;
+
+      function startFalling() {
+        cancelAnimationFrame(rafId);
+        var layerH = els.fallLayer.offsetHeight;
+        var fieldH = els.field.clientHeight;
+        var maxTop = fieldH - GROUND_H - layerH - 4;
+        if (maxTop < 30) maxTop = 30;
+        var words = S.current.q.words.length;
+        var speedFactor = Math.max(0.7, 1 - S.masteredCount * 0.012);
+        fallDuration = (5600 + words * 2500) * speedFactor;
+        fallStart = performance.now();
+        els.fallLayer.style.top = "2px";
+        els.field.classList.remove("danger");
+
+        function step(now) {
+          if (S.paused) { rafId = requestAnimationFrame(step); return; }
+          var p = (now - fallStart) / fallDuration;
+          if (p >= 1) {
+            els.fallLayer.style.top = maxTop + "px";
+            onGroundHit();
+            return;
+          }
+          els.fallLayer.style.top = (2 + (maxTop - 2) * p) + "px";
+          if (p > 0.78) els.field.classList.add("danger");
+          rafId = requestAnimationFrame(step);
+        }
+        rafId = requestAnimationFrame(step);
+      }
+      function stopFalling() { cancelAnimationFrame(rafId); rafId = null; }
+
+      /* ================= 問題表示 ================= */
+      function presentQuestion() {
+        var pick = pickNext();
+        if (!pick) { finishGame(); return; }
+        var q = QUESTIONS[pick.idx];
+        S.totalPresented++;
+        S.attempts[pick.idx] = (S.attempts[pick.idx] || 0) + 1;
+        S.current = {
+          idx: pick.idx, q: q, isReview: pick.isReview,
+          placed: 0, wrongThisTry: 0, locked: false
+        };
+        S.paused = false;
+        els.pauseOverlay.classList.remove("on");
+        els.pauseBtn.textContent = "⏸ 一時停止";
+
+        els.promptJp.textContent = q.jp;
+        els.reviewBadge.classList.toggle("on", pick.isReview);
+        els.qCount.textContent = "第" + S.totalPresented + "問 ・ マスター " + S.masteredCount + "／" + TOTAL;
+        setFeedback(pick.isReview ? "↻ 復習問題！今度こそノーミスで撃ち落とそう" : "", "");
+
+        // 回答トレイをリセット
+        els.answerTray.classList.remove("done");
+        els.answerTray.innerHTML = '<span class="ans-empty">タップした単語がここに並ぶよ</span>';
+
+        // 落ちてくる単語（バラバラ順）
+        els.fallLayer.innerHTML = "";
+        var order = scrambledOrder(q.words.length);
+        order.forEach(function (correctPos, displayIdx) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "word-btn";
+          btn.dataset.pos = correctPos;
+          btn.innerHTML = '<span class="key-hint">' + (displayIdx + 1) + "</span>" + q.words[correctPos];
+          btn.addEventListener("click", function () { onWordTap(btn, correctPos); });
+          els.fallLayer.appendChild(btn);
+        });
+        updateHUD();
+        // レイアウト確定後に落下開始
+        requestAnimationFrame(function () { requestAnimationFrame(startFalling); });
+      }
+
+      /* ================= タップ処理 ================= */
+      function onWordTap(btn, correctPos) {
+        var cur = S.current;
+        if (!cur || cur.locked || S.paused || btn.disabled) return;
+        if (correctPos === cur.placed) {
+          // 正解の順番
+          btn.disabled = true;
+          btn.classList.add("placed");
+          sndTap();
+          var empty = els.answerTray.querySelector(".ans-empty");
+          if (empty) empty.remove();
+          var chip = document.createElement("span");
+          chip.className = "ans-chip";
+          chip.textContent = cur.q.words[correctPos];
+          els.answerTray.appendChild(chip);
+          cur.placed++;
+          if (cur.placed === cur.q.words.length) onSentenceComplete();
+        } else {
+          // 語順まちがい
+          cur.wrongThisTry++;
+          S.wrongTaps++;
+          S.everWrong[cur.idx] = true;
+          sndWrong();
+          btn.classList.remove("shake");
+          void btn.offsetWidth;
+          btn.classList.add("shake");
+          setFeedback("ちがう順番だよ。文の最初から順に考えてみよう", "bad");
+        }
+      }
+
+      function sentenceText(q) { return q.words.join(" "); }
+
+      function burst() {
+        els.burstText.classList.remove("pop");
+        void els.burstText.offsetWidth;
+        els.burstText.classList.add("pop");
+        var colors = ["#ffd43b", "#ff922b", "#3bc9db", "#ff8787", "#b2f2bb"];
+        var cx = els.field.clientWidth / 2, cy = els.field.clientHeight * 0.42;
+        for (var i = 0; i < 16; i++) {
+          var p = document.createElement("span");
+          p.className = "particle";
+          p.style.background = colors[i % colors.length];
+          p.style.left = cx + "px"; p.style.top = cy + "px";
+          els.field.appendChild(p);
+          var ang = (Math.PI * 2 * i) / 16 + Math.random() * 0.4;
+          var dist = 60 + Math.random() * 110;
+          var dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist - 20;
+          p.animate(
+            [
+              { transform: "translate(0,0) rotate(0deg)", opacity: 1 },
+              { transform: "translate(" + dx + "px," + (dy + 70) + "px) rotate(" + (Math.random() * 260 - 130) + "deg)", opacity: 0 }
+            ],
+            { duration: 750 + Math.random() * 350, easing: "cubic-bezier(.17,.67,.35,1)" }
+          ).onfinish = (function (el) { return function () { el.remove(); }; })(p);
+        }
+      }
+
+      function onSentenceComplete() {
+        var cur = S.current;
+        cur.locked = true;
+        stopFalling();
+        els.answerTray.classList.add("done");
+        var isFirstTry = S.attempts[cur.idx] === 1;
+
+        if (cur.wrongThisTry === 0) {
+          // ノーミス正解 → マスター
+          S.mastered[cur.idx] = true;
+          S.masteredCount++;
+          if (isFirstTry && !S.everWrong[cur.idx]) S.firstCorrect++;
+          S.combo++;
+          S.maxCombo = Math.max(S.maxCombo, S.combo);
+          var bonus = 100 + S.combo * 10;
+          S.score += bonus;
+          burst();
+          if (cur.isReview) sndReviewClear(); else sndClear();
+          els.burstText.textContent = cur.isReview ? "復習クリア！" : "撃墜！";
+          setFeedback(
+            (cur.isReview ? "↻ 復習クリア！ " : "やったね！ ") +
+            '<span class="correct-sentence">' + sentenceText(cur.q) + "</span>（+" + bonus + "点）",
+            "good"
+          );
+        } else {
+          // 完成したがミスあり → 3問後に復習
+          S.combo = 0;
+          scheduleReview(cur.idx);
+          burst();
+          sndClear();
+          els.burstText.textContent = "完成！";
+          setFeedback(
+            '文は完成！でも途中でまちがえたから、3問後に復習で出るよ。<span class="correct-sentence">' + sentenceText(cur.q) + "</span>",
+            ""
+          );
+        }
+        updateHUD();
+        setTimeout(function () {
+          if (S.masteredCount >= TOTAL) finishGame();
+          else presentQuestion();
+        }, 1500);
+      }
+
+      function onGroundHit() {
+        var cur = S.current;
+        if (!cur || cur.locked) return;
+        cur.locked = true;
+        stopFalling();
+        S.combo = 0;
+        S.groundMisses++;
+        S.everWrong[cur.idx] = true;
+        scheduleReview(cur.idx);
+        sndCrash();
+        els.field.classList.remove("danger");
+        els.field.classList.remove("shake-field");
+        void els.field.offsetWidth;
+        els.field.classList.add("shake-field");
+        setFeedback(
+          '地面に着いちゃった…！正解は <span class="correct-sentence">' + sentenceText(cur.q) + "</span> ― 3問後に復習で出るよ",
+          "bad"
+        );
+        updateHUD();
+        setTimeout(function () {
+          if (S.masteredCount >= TOTAL) finishGame();
+          else presentQuestion();
+        }, 2400);
+      }
+
+      /* ================= 終了 ================= */
+      function finishGame() {
+        S.finished = true;
+        stopFalling();
+        $("resFirst").textContent = S.firstCorrect;
+        $("resScore").textContent = S.score;
+        $("resAttempts").textContent = S.totalPresented;
+        $("resWrong").textContent = S.wrongTaps;
+        $("resCombo").textContent = S.maxCombo;
+        showScreen("resultScreen");
+        updateHUD();
+      }
+
+      /* ================= 操作 ================= */
+      function startGame() {
+        S = newState();
+        ac();
+        showScreen("gameScreen");
+        updateHUD();
+        presentQuestion();
+      }
+      $("startBtn").addEventListener("click", startGame);
+      $("againBtn").addEventListener("click", startGame);
+
+      var lastToggleAt = 0;
+      function togglePause(force) {
+        if (!S || S.finished || !S.current || S.current.locked) return;
+        var nowMs = performance.now();
+        if (nowMs - lastToggleAt < 350) return; // 二重発火ガード
+        var toPause = typeof force === "boolean" ? force : !S.paused;
+        if (toPause === S.paused) return;
+        lastToggleAt = nowMs;
+        if (toPause) {
+          S.paused = true;
+          pausedAt = performance.now();
+          els.pauseOverlay.classList.add("on");
+          els.pauseBtn.textContent = "▶ つづける";
+        } else {
+          S.paused = false;
+          fallStart += performance.now() - pausedAt; // 落下タイマーを補正
+          els.pauseOverlay.classList.remove("on");
+          els.pauseBtn.textContent = "⏸ 一時停止";
+        }
+      }
+      els.pauseBtn.addEventListener("click", function () { togglePause(); });
+      $("resumeBtn").addEventListener("click", function () { togglePause(false); });
+
+      els.soundBtn.addEventListener("click", function () {
+        if (!S) S = newState();
+        S.sound = !S.sound;
+        els.soundBtn.textContent = S.sound ? "🔊 音ON" : "🔇 音OFF";
+        if (S.sound) { ac(); sndTap(); }
+      });
+
+      // キーボード（Chromebook対応）：数字キーで表示順の単語を選ぶ
+      document.addEventListener("keydown", function (e) {
+        if (!S || S.finished || !S.current || S.paused) return;
+        if (e.key === " " && els.gameScreen.classList.contains("active")) { /* スクロール防止のみ */ }
+        var n = parseInt(e.key, 10);
+        if (n >= 1 && n <= 9) {
+          var btns = els.fallLayer.querySelectorAll(".word-btn");
+          if (btns[n - 1] && !btns[n - 1].disabled) btns[n - 1].click();
+        }
+      });
+
+      // 初期状態（HUD表示用）
+      S = newState();
+      updateHUD();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>聞き取りキャッチャー</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --page: #fdf6e9;
+        --ink: #22303c;
+        --ink-soft: #5a6b78;
+        --card: #ffffff;
+        --line: #e4d9c3;
+        --stage: #aee1f5;
+        --stage-deep: #7ec8ec;
+        --ground: #8ed081;
+        --accent: #ff7a45;
+        --accent-dark: #e85d26;
+        --good: #2fa84f;
+        --good-bg: #e2f6e7;
+        --bad: #e0483e;
+        --bad-bg: #fdecea;
+        --chip: #ffffff;
+        --chip-ink: #22303c;
+        --review: #8a5cf6;
+        --btn: #22303c;
+        --btn-ink: #ffffff;
+        --shadow: 0 4px 0 rgba(34, 48, 60, .18);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --page: #101c26;
+          --ink: #eef5f9;
+          --ink-soft: #a9bcc9;
+          --card: #1b2c3a;
+          --line: #33485c;
+          --stage: #17384f;
+          --stage-deep: #1f4a68;
+          --ground: #2e5d3a;
+          --chip: #f4f9fc;
+          --chip-ink: #1d2c38;
+          --good-bg: #173d24;
+          --bad-bg: #47201d;
+          --shadow: 0 4px 0 rgba(0, 0, 0, .45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+        background: var(--page);
+        color: var(--ink);
+        -webkit-tap-highlight-color: transparent;
+      }
+      button { font-family: inherit; cursor: pointer; }
+      .wrap { max-width: 760px; margin: 0 auto; padding: 14px 14px 30px; }
+
+      /* ---------- header counters ---------- */
+      .hud {
+        display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+        margin-bottom: 10px;
+      }
+      .pill {
+        background: var(--card); border: 2px solid var(--line); border-radius: 999px;
+        padding: 6px 14px; font-weight: 800; font-size: 15px; line-height: 1.3;
+      }
+      .pill b { font-size: 19px; }
+      .pill.review-pill { border-color: var(--review); color: var(--review); }
+      .pill.score-pill { margin-left: auto; }
+      .pill .unit { font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+
+      /* ---------- stage ---------- */
+      .stage-frame {
+        border-radius: 18px; overflow: hidden; border: 3px solid var(--stage-deep);
+        box-shadow: var(--shadow); background: var(--stage);
+      }
+      .stage-top {
+        display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+        background: var(--stage-deep);
+      }
+      .listen-btn {
+        display: inline-flex; align-items: center; gap: 8px;
+        background: var(--accent); color: #fff; border: none; border-radius: 999px;
+        font-size: 18px; font-weight: 800; padding: 10px 20px; min-height: 48px;
+        box-shadow: 0 3px 0 var(--accent-dark);
+      }
+      .listen-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--accent-dark); }
+      .listen-btn svg { width: 24px; height: 24px; flex: none; }
+      .q-count { font-weight: 800; color: #10394f; font-size: 15px; }
+      @media (prefers-color-scheme: dark) { .q-count { color: #dff2ff; } }
+      .review-badge {
+        display: none; margin-left: auto; background: var(--review); color: #fff;
+        font-weight: 800; font-size: 14px; border-radius: 999px; padding: 6px 12px;
+      }
+      .review-badge.on { display: inline-block; }
+      .stage {
+        position: relative; height: min(56vh, 500px); min-height: 320px;
+        overflow: hidden; touch-action: manipulation;
+        background:
+          radial-gradient(circle at 12% 16%, rgba(255,255,255,.85) 0 26px, transparent 27px),
+          radial-gradient(circle at 22% 13%, rgba(255,255,255,.85) 0 20px, transparent 21px),
+          radial-gradient(circle at 84% 10%, rgba(255,255,255,.7) 0 22px, transparent 23px),
+          var(--stage);
+      }
+      @media (prefers-color-scheme: dark) {
+        .stage { background: var(--stage); }
+      }
+      .ground {
+        position: absolute; left: 0; right: 0; bottom: 0; height: 26px;
+        background: var(--ground);
+        border-top: 4px dashed rgba(0,0,0,.18);
+      }
+      .basket {
+        position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%);
+        font-size: 15px; font-weight: 800; color: var(--ink);
+        background: rgba(255,255,255,.85); border-radius: 999px; padding: 4px 14px;
+        pointer-events: none; white-space: nowrap;
+      }
+      @media (prefers-color-scheme: dark) { .basket { background: rgba(16,28,38,.8); } }
+      .chip {
+        position: absolute; top: 0; left: 0;
+        min-height: 48px; max-width: 31%;
+        display: flex; align-items: center; justify-content: center; text-align: center;
+        background: var(--chip); color: var(--chip-ink);
+        border: 3px solid var(--stage-deep); border-radius: 999px;
+        font-size: clamp(16px, 4.6vw, 23px); font-weight: 800; line-height: 1.25;
+        padding: 10px 12px; box-shadow: var(--shadow);
+        user-select: none; -webkit-user-select: none; cursor: pointer;
+        will-change: transform;
+      }
+      .chip.sentence { border-radius: 18px; font-size: clamp(14px, 3.9vw, 20px); }
+      .chip.caught { background: var(--good); border-color: var(--good); color: #fff; }
+      .chip.wrong-pick { background: var(--bad); border-color: var(--bad); color: #fff; }
+      .chip.missed { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+      .stage-msg {
+        position: absolute; inset: 0; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 8px; text-align: center;
+        padding: 20px; pointer-events: none;
+      }
+      .stage-msg .big { font-size: clamp(22px, 6vw, 32px); font-weight: 800; }
+      .stage-msg .small { font-size: 15px; font-weight: 700; color: var(--ink-soft); }
+
+      /* ---------- feedback ---------- */
+      .feedback {
+        display: none; margin-top: 12px; border-radius: 16px; padding: 14px 16px;
+        border: 3px solid var(--line); background: var(--card);
+      }
+      .feedback.on { display: block; }
+      .feedback.good { background: var(--good-bg); border-color: var(--good); }
+      .feedback.bad { background: var(--bad-bg); border-color: var(--bad); }
+      .fb-head { font-size: 22px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+      .feedback.good .fb-head { color: var(--good); }
+      .feedback.bad .fb-head { color: var(--bad); }
+      .fb-answer { font-size: clamp(20px, 5.4vw, 28px); font-weight: 800; margin: 6px 0 2px; }
+      .fb-note { font-size: 15px; font-weight: 700; color: var(--ink-soft); line-height: 1.6; }
+      .next-btn {
+        margin-top: 12px; width: 100%; min-height: 52px;
+        background: var(--btn); color: var(--btn-ink); border: none; border-radius: 14px;
+        font-size: 19px; font-weight: 800; box-shadow: var(--shadow);
+      }
+      .next-btn:active { transform: translateY(2px); }
+
+      /* ---------- screens ---------- */
+      .screen { display: none; }
+      .screen.on { display: block; }
+      .title-block { text-align: center; padding: 18px 6px 4px; }
+      .title-block h1 { font-size: clamp(30px, 8vw, 44px); margin: 0 0 6px; font-weight: 800; letter-spacing: .02em; }
+      .title-block p { margin: 0; font-size: 16px; font-weight: 700; color: var(--ink-soft); line-height: 1.7; }
+      .panel {
+        background: var(--card); border: 2px solid var(--line); border-radius: 18px;
+        padding: 18px; margin-top: 16px; box-shadow: var(--shadow);
+      }
+      .panel h2 { margin: 0 0 10px; font-size: 17px; font-weight: 800; }
+      .howto { margin: 0; padding-left: 1.2em; font-size: 15px; font-weight: 700; line-height: 1.9; color: var(--ink); }
+      .opt-row { display: flex; flex-wrap: wrap; gap: 8px; }
+      .opt {
+        flex: 1 1 30%; min-height: 52px; border-radius: 14px; border: 3px solid var(--line);
+        background: var(--card); color: var(--ink); font-size: 17px; font-weight: 800; padding: 8px 6px;
+      }
+      .opt small { display: block; font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+      .opt.sel { border-color: var(--accent); background: #fff1e8; color: var(--accent-dark); }
+      @media (prefers-color-scheme: dark) { .opt.sel { background: #3d2417; color: #ffb894; } }
+      .start-btn {
+        margin-top: 18px; width: 100%; min-height: 60px; border: none; border-radius: 16px;
+        background: var(--accent); color: #fff; font-size: 23px; font-weight: 800;
+        box-shadow: 0 5px 0 var(--accent-dark);
+      }
+      .start-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--accent-dark); }
+      .test-btn {
+        margin-top: 10px; width: 100%; min-height: 48px; border-radius: 14px;
+        border: 3px solid var(--line); background: var(--card); color: var(--ink);
+        font-size: 16px; font-weight: 800;
+      }
+      .warn {
+        display: none; margin-top: 12px; background: var(--bad-bg); border: 2px solid var(--bad);
+        color: var(--bad); border-radius: 12px; padding: 10px 14px; font-weight: 800; font-size: 14px;
+      }
+      .warn.on { display: block; }
+
+      /* ---------- result ---------- */
+      .result-hero { text-align: center; padding: 10px 0 2px; }
+      .result-hero .trophy { width: 74px; height: 74px; }
+      .result-hero h2 { font-size: clamp(26px, 7vw, 36px); margin: 6px 0 2px; font-weight: 800; }
+      .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+      .stat {
+        background: var(--card); border: 2px solid var(--line); border-radius: 16px;
+        padding: 14px 10px; text-align: center;
+      }
+      .stat .num { font-size: 32px; font-weight: 800; }
+      .stat .lbl { font-size: 13px; font-weight: 800; color: var(--ink-soft); margin-top: 2px; }
+      .miss-list { margin: 8px 0 0; padding: 0; list-style: none; }
+      .miss-list li {
+        border-top: 2px dashed var(--line); padding: 10px 2px;
+        font-size: 16px; font-weight: 800;
+      }
+      .miss-list li:first-child { border-top: none; }
+      .miss-list .note { display: block; font-size: 13px; font-weight: 700; color: var(--ink-soft); margin-top: 2px; line-height: 1.6; }
+      .again-btn {
+        margin-top: 18px; width: 100%; min-height: 58px; border: none; border-radius: 16px;
+        background: var(--accent); color: #fff; font-size: 21px; font-weight: 800;
+        box-shadow: 0 5px 0 var(--accent-dark);
+      }
+      .again-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--accent-dark); }
+      .foot { text-align: center; margin-top: 18px; font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- ======== START ======== -->
+      <section id="screen-start" class="screen on">
+        <div class="title-block">
+          <h1>聞き取りキャッチャー</h1>
+          <p>音声で流れる英語を聞いて、正しいつづりの選択肢を<br />落ちてくる前にタップしてキャッチしよう！</p>
+        </div>
+
+        <div class="panel">
+          <h2>あそび方</h2>
+          <ul class="howto">
+            <li>「聞く」ボタンで音声が流れます（何回でも聞けます）</li>
+            <li>3つの選択肢が上から落ちてきます。正しいものをタップ！</li>
+            <li>地面に落ちる前にキャッチしないとミスになります</li>
+            <li>まちがえた問題は、3問後に「↻ 復習問題」として もう一度出ます</li>
+            <li>plays と play のような、音とつづりのちがいに注目！</li>
+          </ul>
+        </div>
+
+        <div class="panel">
+          <h2>スピード（落ちる速さ）</h2>
+          <div class="opt-row" id="speed-row">
+            <button type="button" class="opt" data-speed="slow">ゆっくり<small>じっくり聞ける</small></button>
+            <button type="button" class="opt sel" data-speed="normal">ふつう<small>おすすめ</small></button>
+            <button type="button" class="opt" data-speed="fast">はやい<small>上級者向け</small></button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>問題数</h2>
+          <div class="opt-row" id="count-row">
+            <button type="button" class="opt" data-count="10">10問</button>
+            <button type="button" class="opt sel" data-count="20">20問</button>
+            <button type="button" class="opt" data-count="all">ぜんぶ（36問）</button>
+          </div>
+        </div>
+
+        <button type="button" class="test-btn" id="test-voice">🔊 音声テスト（"Hello!" と流れます）</button>
+        <div class="warn" id="tts-warn">このブラウザでは音声読み上げが使えません。Chrome での利用をおすすめします。</div>
+        <button type="button" class="start-btn" id="start-btn">スタート ▶</button>
+        <p class="foot">対象：中学1年（NEW HORIZON 1 Unit 0〜7）／ 音量を上げてから始めましょう</p>
+      </section>
+
+      <!-- ======== GAME ======== -->
+      <section id="screen-game" class="screen">
+        <div class="hud">
+          <span class="pill">マスター <b id="hud-master">0</b><span class="unit"> ／ 全</span><b id="hud-total">0</b><span class="unit">問</span></span>
+          <span class="pill review-pill">復習待ち <b id="hud-review">0</b><span class="unit">問</span></span>
+          <span class="pill score-pill">スコア <b id="hud-score">0</b></span>
+        </div>
+
+        <div class="stage-frame">
+          <div class="stage-top">
+            <button type="button" class="listen-btn" id="listen-btn" aria-label="もう一度聞く">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              聞く
+            </button>
+            <span class="q-count" id="q-count"></span>
+            <span class="review-badge" id="review-badge">↻ 復習問題</span>
+          </div>
+          <div class="stage" id="stage">
+            <div class="stage-msg" id="stage-msg">
+              <div class="big">よく聞いて…</div>
+              <div class="small">正しいつづりをキャッチしよう</div>
+            </div>
+            <div class="ground"></div>
+            <div class="basket">＼ キャッチ！ ／</div>
+          </div>
+        </div>
+
+        <div class="feedback" id="feedback" role="status">
+          <div class="fb-head" id="fb-head"></div>
+          <div class="fb-answer" id="fb-answer"></div>
+          <div class="fb-note" id="fb-note"></div>
+          <button type="button" class="next-btn" id="next-btn">つぎへ ▶</button>
+        </div>
+      </section>
+
+      <!-- ======== RESULT ======== -->
+      <section id="screen-result" class="screen">
+        <div class="result-hero">
+          <svg class="trophy" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z" fill="#f5b301"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4" stroke="#f5b301" stroke-width="2" stroke-linecap="round"/><path d="M12 14v3M8 20h8M10 17h4l.7 3H9.3L10 17z" fill="#f5b301"/></svg>
+          <h2>全問マスター！</h2>
+          <p style="margin:0;font-weight:700;color:var(--ink-soft)">おつかれさま！結果を見てみよう。</p>
+        </div>
+        <div class="stat-grid">
+          <div class="stat"><div class="num"><span id="res-first">0</span><span style="font-size:18px"> ／ </span><span id="res-total">0</span></div><div class="lbl">初回正解数（1回目で正解）</div></div>
+          <div class="stat"><div class="num" id="res-score">0</div><div class="lbl">スコア</div></div>
+          <div class="stat"><div class="num" id="res-master">0</div><div class="lbl">マスターした問題</div></div>
+          <div class="stat"><div class="num" id="res-review-count">0</div><div class="lbl">復習で正解した問題</div></div>
+        </div>
+        <div class="panel" id="miss-panel">
+          <h2>まちがえた問題（復習しよう）</h2>
+          <ul class="miss-list" id="miss-list"></ul>
+        </div>
+        <div class="panel" id="perfect-panel" style="display:none">
+          <h2>まちがえた問題</h2>
+          <p style="margin:0;font-weight:800">なし！ パーフェクトです 🎉</p>
+        </div>
+        <button type="button" class="again-btn" id="again-btn">もう一度あそぶ</button>
+        <button type="button" class="test-btn" id="back-btn">設定にもどる</button>
+      </section>
+
+    </div>
+
+    <script>
+      "use strict";
+
+      /* ================= Question bank (NEW HORIZON 1, Unit 0–7) =================
+         say     : text spoken by speechSynthesis AND the correct choice text
+         choices : 3 options (correct one equals `say`)
+         note    : Japanese explanation shown in feedback                     */
+      var QUESTIONS = [
+        // --- verb -s (word level) ---
+        { say: "plays",    choices: ["play", "plays", "playing"],   note: "plays は play に -s がついた形。he / she が主語のとき使います。" },
+        { say: "likes",    choices: ["like", "likes", "liking"],    note: "likes は like の -s の形。「〜が好きだ」の主語が he / she のとき。" },
+        { say: "watches",  choices: ["watch", "watchs", "watches"], note: "watch の -s の形は watches。ch で終わる動詞は -es になります。" },
+        { say: "studies",  choices: ["study", "studys", "studies"], note: "study の -s の形は studies。y を i に変えて -es！" },
+        { say: "has",      choices: ["have", "has", "haves"],       note: "have の -s の形は has（have → has と丸ごと変わります）。" },
+        { say: "goes",     choices: ["go", "gos", "goes"],          note: "go の -s の形は goes。o で終わる動詞は -es になります。" },
+        { say: "lives",    choices: ["live", "lives", "lifes"],     note: "lives は live の -s の形。「住んでいる」という意味です。" },
+        { say: "reads",    choices: ["read", "reads", "reading"],   note: "reads は read の -s の形。音は「リーズ」と伸ばします。" },
+        { say: "speaks",   choices: ["speak", "speaks", "speaking"],note: "speaks は speak の -s の形。「話す」という意味です。" },
+        { say: "helps",    choices: ["help", "helps", "helping"],   note: "helps は help の -s の形。「手伝う・助ける」という意味です。" },
+        // --- numbers: -teen vs -ty ---
+        { say: "thirteen", choices: ["thirty", "thirteen", "three"], note: "thirteen は 13、thirty は 30。-teen は「〜歳・10台」の音です。" },
+        { say: "fifteen",  choices: ["fifty", "fifteen", "five"],    note: "fifteen は 15、fifty は 50。語尾の -n の音を聞き分けよう。" },
+        { say: "sixteen",  choices: ["sixty", "six", "sixteen"],     note: "sixteen は 16、sixty は 60。-teen は強く長く発音されます。" },
+        // --- -ing spelling (word level) ---
+        { say: "running",  choices: ["run", "runing", "running"],   note: "run の -ing の形は running。最後の文字を重ねます。" },
+        { say: "swimming", choices: ["swim", "swiming", "swimming"],note: "swim の -ing の形は swimming。m を重ねるのがポイント。" },
+        { say: "making",   choices: ["make", "makeing", "making"],  note: "make の -ing の形は making。e を取って -ing をつけます。" },
+        // --- sentences: third-person -s ---
+        { say: "He plays soccer.", choices: ["He play soccer.", "He plays soccer.", "He playing soccer."], note: "主語が He のとき、動詞に -s がつきます → plays。" },
+        { say: "She watches TV after school.", choices: ["She watch TV after school.", "She watches TV after school.", "She watching TV after school."], note: "主語が She なので watch → watches（-es）になります。" },
+        { say: "They play tennis.", choices: ["They plays tennis.", "They play tennis.", "They playing tennis."], note: "主語が They のときは -s をつけません → play。" },
+        { say: "My brother has a dog.", choices: ["My brother have a dog.", "My brother haves a dog.", "My brother has a dog."], note: "主語が My brother（= he）なので have → has。" },
+        { say: "Ms. Brown teaches English.", choices: ["Ms. Brown teach English.", "Ms. Brown teaches English.", "Ms. Brown teaching English."], note: "teach の -s の形は teaches。ch で終わるので -es です。" },
+        { say: "We study English every day.", choices: ["We studies English every day.", "We study English every day.", "We studying English every day."], note: "主語が We のときは -s をつけません → study。" },
+        { say: "Tom goes to school by bus.", choices: ["Tom go to school by bus.", "Tom goes to school by bus.", "Tom going to school by bus."], note: "主語が Tom（= he）なので go → goes（-es）になります。" },
+        { say: "My mother cooks dinner.", choices: ["My mother cook dinner.", "My mother cooks dinner.", "My mother cooking dinner."], note: "主語が My mother（= she）なので cook → cooks。" },
+        // --- sentences: be verb ---
+        { say: "I am a student.", choices: ["I is a student.", "I am a student.", "I are a student."], note: "主語が I のときの be動詞は am です。" },
+        { say: "You are kind.", choices: ["You is kind.", "You am kind.", "You are kind."], note: "主語が You のときの be動詞は are です。" },
+        { say: "He is a good singer.", choices: ["He am a good singer.", "He is a good singer.", "He are a good singer."], note: "主語が He のときの be動詞は is です。" },
+        { say: "It is sunny today.", choices: ["It are sunny today.", "It am sunny today.", "It is sunny today."], note: "主語が It のときの be動詞は is です。" },
+        { say: "Are you a soccer fan?", choices: ["Is you a soccer fan?", "Are you a soccer fan?", "Am you a soccer fan?"], note: "You の文の be動詞は are。疑問文では Are you 〜? と前に出ます。" },
+        // --- sentences: does questions ---
+        { say: "Does he like music?", choices: ["Do he like music?", "Does he like music?", "Does he likes music?"], note: "主語が he の疑問文は Does で始めます。like は原形のまま！" },
+        { say: "What does she want?", choices: ["What do she want?", "What does she wants?", "What does she want?"], note: "she の文は does を使います。want に -s はつけません。" },
+        // --- sentences: can / can't ---
+        { say: "I can swim.", choices: ["I can swim.", "I can't swim.", "I can swimming."], note: "can の後ろは動詞の原形。「泳げる」は I can swim. です。" },
+        { say: "She can't play the piano.", choices: ["She can play the piano.", "She can't play the piano.", "She cans play the piano."], note: "「〜できない」は can't。can に -s はつきません。can't の t の音に注目！" },
+        // --- sentences: present progressive (Unit 7) ---
+        { say: "He is running now.", choices: ["He is run now.", "He is running now.", "He running now."], note: "「今〜している」は be動詞 + -ing。run → running です。" },
+        { say: "They are playing soccer.", choices: ["They is playing soccer.", "They are playing soccer.", "They are play soccer."], note: "主語が They のとき be動詞は are。play → playing です。" },
+        { say: "Look! The cat is sleeping.", choices: ["Look! The cat is sleep.", "Look! The cat are sleeping.", "Look! The cat is sleeping."], note: "The cat（= it）の be動詞は is。sleep → sleeping です。" }
+      ];
+
+      var SPEEDS = { slow: 11000, normal: 8000, fast: 5500 }; // fall duration ms
+
+      /* ================= State ================= */
+      var els = {};
+      ["screen-start","screen-game","screen-result","hud-master","hud-total","hud-review","hud-score",
+       "stage","stage-msg","listen-btn","q-count","review-badge","feedback","fb-head","fb-answer","fb-note",
+       "next-btn","res-first","res-total","res-score","res-master","res-review-count","miss-panel",
+       "perfect-panel","miss-list","tts-warn"].forEach(function (id) { els[id] = document.getElementById(id); });
+
+      var selSpeed = "normal";
+      var selCount = "20";
+      var session = null;   // { ids:[], total, queue:[], state:{}, firstTry:{}, everWrong:{}, score, presented, reviewCleared }
+      var current = null;   // { id, isReview, chips:[], raf, startTs, resolved }
+      var audioCtx = null;
+
+      /* ================= Speech ================= */
+      var enVoice = null;
+      function pickVoice() {
+        if (!("speechSynthesis" in window)) return;
+        var voices = window.speechSynthesis.getVoices();
+        enVoice = null;
+        for (var i = 0; i < voices.length; i++) {
+          if (/^en[-_]US/i.test(voices[i].lang)) { enVoice = voices[i]; break; }
+        }
+        if (!enVoice) {
+          for (var j = 0; j < voices.length; j++) {
+            if (/^en/i.test(voices[j].lang)) { enVoice = voices[j]; break; }
+          }
+        }
+      }
+      if ("speechSynthesis" in window) {
+        pickVoice();
+        window.speechSynthesis.onvoiceschanged = pickVoice;
+      } else {
+        els["tts-warn"].classList.add("on");
+      }
+      function speak(text) {
+        if (!("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = "en-US";
+        if (enVoice) u.voice = enVoice;
+        u.rate = text.length <= 8 ? 0.78 : 0.92;
+        window.speechSynthesis.speak(u);
+      }
+
+      /* ================= Sound effects ================= */
+      function beep(freq, dur, type, vol, when) {
+        if (!audioCtx) return;
+        var t = audioCtx.currentTime + (when || 0);
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = type || "sine"; o.frequency.value = freq;
+        g.gain.setValueAtTime(vol || 0.15, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(t); o.stop(t + dur);
+      }
+      function sfxGood() { beep(660, .12, "sine", .16, 0); beep(880, .18, "sine", .16, .09); }
+      function sfxBad()  { beep(180, .25, "square", .08, 0); }
+      function sfxPop()  { beep(1200, .06, "triangle", .12, 0); }
+
+      /* ================= Helpers ================= */
+      function shuffle(a) {
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+      function showScreen(name) {
+        ["screen-start", "screen-game", "screen-result"].forEach(function (id) {
+          els[id].classList.toggle("on", id === name);
+        });
+      }
+      function updateHud() {
+        var mastered = 0, waiting = 0;
+        session.ids.forEach(function (id) {
+          if (session.state[id] === "mastered") mastered++;
+          else if (session.state[id] === "waiting") waiting++;
+        });
+        els["hud-master"].textContent = mastered;
+        els["hud-total"].textContent = session.total;
+        els["hud-review"].textContent = waiting;
+        els["hud-score"].textContent = session.score;
+      }
+
+      /* ================= Game flow ================= */
+      function startGame() {
+        var ids = shuffle(QUESTIONS.map(function (_, i) { return i; }));
+        if (selCount !== "all") ids = ids.slice(0, parseInt(selCount, 10));
+        session = {
+          ids: ids, total: ids.length,
+          queue: ids.slice(),
+          state: {}, firstTry: {}, everWrong: {},
+          score: 0, presented: 0, reviewCleared: 0
+        };
+        ids.forEach(function (id) { session.state[id] = "new"; });
+        showScreen("screen-game");
+        updateHud();
+        nextQuestion();
+      }
+
+      function nextQuestion() {
+        els.feedback.className = "feedback";
+        if (session.queue.length === 0) { showResult(); return; }
+        var id = session.queue.shift();
+        var isReview = session.state[id] === "waiting";
+        presentQuestion(id, isReview);
+      }
+
+      function presentQuestion(id, isReview) {
+        var q = QUESTIONS[id];
+        session.presented++;
+        els["review-badge"].classList.toggle("on", isReview);
+        els["q-count"].textContent = "Q. " + session.presented;
+        els["stage-msg"].style.display = "flex";
+        els["stage-msg"].querySelector(".big").textContent = isReview ? "復習問題！よく聞いて…" : "よく聞いて…";
+
+        // clear old chips
+        var old = els.stage.querySelectorAll(".chip");
+        for (var k = 0; k < old.length; k++) old[k].remove();
+
+        var choices = shuffle(q.choices.slice());
+        var isSentence = q.say.length > 12;
+        var stageW = els.stage.clientWidth;
+        var laneW = stageW / 3;
+        var chips = choices.map(function (text, i) {
+          var el = document.createElement("div");
+          el.className = "chip" + (isSentence ? " sentence" : "");
+          el.textContent = text;
+          el.setAttribute("role", "button");
+          el.setAttribute("aria-label", text);
+          els.stage.appendChild(el);
+          var w = el.offsetWidth;
+          var x = laneW * i + Math.max(4, (laneW - w) / 2);
+          el.style.left = x + "px";
+          var chip = { el: el, text: text, y: -70 - i * 26, correct: text === q.say };
+          el.addEventListener("pointerdown", function (ev) {
+            ev.preventDefault();
+            pickChip(chip);
+          });
+          return chip;
+        });
+
+        current = { id: id, isReview: isReview, chips: chips, resolved: false, startTs: null, lastTs: null };
+
+        // speak, then start falling
+        setTimeout(function () { if (current && current.id === id && !current.resolved) speak(q.say); }, 350);
+        setTimeout(function () {
+          if (!current || current.id !== id || current.resolved) return;
+          els["stage-msg"].style.display = "none";
+          current.lastTs = performance.now();
+          current.raf = requestAnimationFrame(fallLoop);
+        }, 500);
+      }
+
+      function fallLoop(ts) {
+        if (!current || current.resolved) return;
+        var dt = Math.min(50, ts - current.lastTs);
+        current.lastTs = ts;
+        var stageH = els.stage.clientHeight;
+        var speed = (stageH + 160) / SPEEDS[selSpeed] * 1000; // px per sec
+        var correctChip = null;
+        current.chips.forEach(function (chip) {
+          chip.y += speed * dt / 1000;
+          chip.el.style.transform = "translateY(" + chip.y + "px)";
+          if (chip.correct) correctChip = chip;
+        });
+        if (correctChip && correctChip.y + correctChip.el.offsetHeight >= stageH - 24) {
+          resolveQuestion(false, null); // missed: fell to the ground
+          return;
+        }
+        current.raf = requestAnimationFrame(fallLoop);
+      }
+
+      function pickChip(chip) {
+        if (!current || current.resolved) return;
+        if (chip.correct) { sfxPop(); resolveQuestion(true, chip); }
+        else resolveQuestion(false, chip);
+      }
+
+      function resolveQuestion(correct, pickedChip) {
+        if (!current || current.resolved) return;
+        current.resolved = true;
+        if (current.raf) cancelAnimationFrame(current.raf);
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+
+        var id = current.id, q = QUESTIONS[id];
+        var firstPresentation = session.firstTry[id] === undefined && !session.everWrong[id] && !current.isReview;
+
+        current.chips.forEach(function (chip) {
+          if (chip.correct) chip.el.classList.add(correct ? "caught" : "missed");
+          else if (pickedChip === chip) chip.el.classList.add("wrong-pick");
+          chip.el.style.pointerEvents = "none";
+        });
+
+        if (correct) {
+          sfxGood();
+          if (firstPresentation) session.firstTry[id] = true;
+          if (current.isReview) session.reviewCleared++;
+          session.state[id] = "mastered";
+          session.score += current.isReview ? 50 : 100;
+        } else {
+          sfxBad();
+          session.everWrong[id] = true;
+          if (firstPresentation) session.firstTry[id] = false;
+          session.state[id] = "waiting";
+          // re-insert after 3 more questions (or at the end if fewer remain)
+          var pos = Math.min(3, session.queue.length);
+          session.queue.splice(pos, 0, id);
+        }
+        updateHud();
+        showFeedback(correct, q, pickedChip === null && !correct);
+      }
+
+      function showFeedback(correct, q, timedOut) {
+        els.feedback.className = "feedback on " + (correct ? "good" : "bad");
+        els["fb-head"].textContent = correct ? "⭕ キャッチ成功！" : (timedOut ? "⏰ 落ちちゃった…" : "❌ ざんねん！");
+        els["fb-answer"].textContent = q.say;
+        els["fb-note"].textContent = (correct ? "" : "正解はこれ。音とつづりをくらべよう。") + q.note +
+          (correct ? "" : " この問題は3問後に復習で出ます。");
+        els["next-btn"].textContent = session.queue.length === 0 ? "結果を見る ▶" : "つぎへ ▶";
+        els["next-btn"].focus();
+      }
+
+      /* ================= Result ================= */
+      function showResult() {
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        var first = 0;
+        session.ids.forEach(function (id) { if (session.firstTry[id]) first++; });
+        els["res-first"].textContent = first;
+        els["res-total"].textContent = session.total;
+        els["res-score"].textContent = session.score;
+        els["res-master"].textContent = session.total;
+        els["res-review-count"].textContent = session.reviewCleared;
+
+        var missed = session.ids.filter(function (id) { return session.everWrong[id]; });
+        if (missed.length === 0) {
+          els["miss-panel"].style.display = "none";
+          els["perfect-panel"].style.display = "block";
+        } else {
+          els["miss-panel"].style.display = "block";
+          els["perfect-panel"].style.display = "none";
+          els["miss-list"].innerHTML = "";
+          missed.forEach(function (id) {
+            var li = document.createElement("li");
+            li.textContent = QUESTIONS[id].say;
+            var note = document.createElement("span");
+            note.className = "note";
+            note.textContent = QUESTIONS[id].note;
+            li.appendChild(note);
+            els["miss-list"].appendChild(li);
+          });
+        }
+        showScreen("screen-result");
+      }
+
+      /* ================= Wiring ================= */
+      function bindOptions(rowId, attr, set) {
+        var row = document.getElementById(rowId);
+        row.addEventListener("click", function (e) {
+          var btn = e.target.closest(".opt");
+          if (!btn) return;
+          row.querySelectorAll(".opt").forEach(function (b) { b.classList.remove("sel"); });
+          btn.classList.add("sel");
+          set(btn.getAttribute(attr));
+        });
+      }
+      bindOptions("speed-row", "data-speed", function (v) { selSpeed = v; });
+      bindOptions("count-row", "data-count", function (v) { selCount = v; });
+
+      document.getElementById("test-voice").addEventListener("click", function () {
+        if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+        speak("Hello! Let's start!");
+      });
+      document.getElementById("start-btn").addEventListener("click", function () {
+        if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        startGame();
+      });
+      els["listen-btn"].addEventListener("click", function () {
+        if (current && !current.resolved) speak(QUESTIONS[current.id].say);
+        else if (current) speak(QUESTIONS[current.id].say);
+      });
+      els["next-btn"].addEventListener("click", nextQuestion);
+      document.getElementById("again-btn").addEventListener("click", startGame);
+      document.getElementById("back-btn").addEventListener("click", function () { showScreen("screen-start"); });
+
+      document.addEventListener("keydown", function (e) {
+        if (!session || !current || current.resolved) return;
+        if (!els["screen-game"].classList.contains("on")) return;
+        var idx = ["1", "2", "3"].indexOf(e.key);
+        if (idx >= 0) {
+          // lanes are left-to-right in DOM order of chips array
+          var sorted = current.chips.slice().sort(function (a, b) {
+            return parseFloat(a.el.style.left) - parseFloat(b.el.style.left);
+          });
+          if (sorted[idx]) pickChip(sorted[idx]);
+        }
+      });
+    </script>
+  </body>
+</html>

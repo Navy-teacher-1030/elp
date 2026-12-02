@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>ストーリーパズル</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      * { box-sizing: border-box; }
+      :root {
+        --bg: #eef4f1;
+        --surface: #ffffff;
+        --surface-2: #f2f7f4;
+        --ink: #20302b;
+        --ink-soft: #55665e;
+        --line: #cfded6;
+        --accent: #0e7c7b;
+        --accent-ink: #ffffff;
+        --pop: #e4572e;
+        --pop-soft: #fdeee8;
+        --gold: #f2a007;
+        --gold-soft: #fdf3da;
+        --good: #1d9e62;
+        --good-soft: #e2f5ea;
+        --bad: #d64545;
+        --bad-soft: #fdeaea;
+        --slot: #e8f0ec;
+        --shadow: 0 2px 10px rgba(23, 54, 44, .10);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #101613;
+          --surface: #1b2420;
+          --surface-2: #232e29;
+          --ink: #e9f2ec;
+          --ink-soft: #a7bab0;
+          --line: #35443c;
+          --accent: #2ba8a4;
+          --accent-ink: #0c1a18;
+          --pop: #ff8a66;
+          --pop-soft: #3a271f;
+          --gold: #f5b93f;
+          --gold-soft: #38300f;
+          --good: #43c984;
+          --good-soft: #173528;
+          --bad: #ff7a7a;
+          --bad-soft: #3a1f1f;
+          --slot: #27332d;
+          --shadow: 0 2px 10px rgba(0, 0, 0, .4);
+        }
+      }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
+        -webkit-text-size-adjust: 100%;
+      }
+      .wrap { max-width: 760px; margin: 0 auto; padding: 14px 14px 40px; }
+      .en { font-family: "Baloo 2", "M PLUS Rounded 1c", sans-serif; letter-spacing: .01em; }
+
+      /* ---------- header counters ---------- */
+      .hud {
+        display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; margin-bottom: 12px;
+      }
+      .hud .pill {
+        flex: 1 1 140px;
+        background: var(--surface);
+        border: 2px solid var(--line);
+        border-radius: var(--radius);
+        padding: 8px 12px;
+        box-shadow: var(--shadow);
+        display: flex; align-items: center; gap: 10px;
+      }
+      .hud .pill .ic { font-size: 22px; line-height: 1; }
+      .hud .pill .lab { font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+      .hud .pill .val { font-size: 20px; font-weight: 800; line-height: 1.1; }
+      .hud .pill .val small { font-size: 13px; color: var(--ink-soft); font-weight: 700; }
+      .hud .pill.review.waiting { border-color: var(--gold); background: var(--gold-soft); }
+      .bar {
+        height: 10px; border-radius: 99px; background: var(--slot);
+        overflow: hidden; margin-bottom: 14px; border: 1px solid var(--line);
+      }
+      .bar > div { height: 100%; width: 0%; background: var(--accent); border-radius: 99px; transition: width .5s ease; }
+
+      /* ---------- screens ---------- */
+      .screen { display: none; }
+      .screen.active { display: block; }
+      .card {
+        background: var(--surface); border: 2px solid var(--line); border-radius: 18px;
+        box-shadow: var(--shadow); padding: 18px 16px;
+      }
+
+      /* ---------- start screen ---------- */
+      .hero-icon { font-size: 64px; text-align: center; line-height: 1.2; }
+      h1.title { text-align: center; font-size: 30px; margin: 4px 0 2px; font-weight: 800; }
+      .subtitle { text-align: center; color: var(--ink-soft); font-weight: 700; margin: 0 0 16px; font-size: 14px; }
+      .howto { background: var(--surface-2); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 16px; }
+      .howto p { margin: 6px 0; font-size: 14.5px; line-height: 1.65; }
+      .howto b.hl { color: var(--accent); }
+      .howto b.pop { color: var(--pop); }
+
+      .btn {
+        appearance: none; border: none; cursor: pointer;
+        font-family: inherit; font-weight: 800; border-radius: 99px;
+        padding: 12px 26px; font-size: 17px; min-height: 48px;
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        transition: transform .08s ease, opacity .15s ease;
+      }
+      .btn:active { transform: scale(.97); }
+      .btn.primary { background: var(--accent); color: var(--accent-ink); }
+      .btn.pop { background: var(--pop); color: #fff; }
+      @media (prefers-color-scheme: dark) { .btn.pop { color: #1c100b; } }
+      .btn.ghost { background: var(--surface-2); color: var(--ink); border: 2px solid var(--line); }
+      .btn:disabled { opacity: .38; cursor: not-allowed; }
+      .btn-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px; }
+      .center { text-align: center; }
+
+      /* ---------- question screen ---------- */
+      .q-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+      .q-head .story-icon { font-size: 34px; line-height: 1; }
+      .q-head h2 { font-size: 21px; margin: 0; font-weight: 800; }
+      .badge-review {
+        display: none; background: var(--gold); color: #3a2a00; font-weight: 800; font-size: 13px;
+        border-radius: 99px; padding: 4px 12px; min-height: 28px; align-items: center;
+      }
+      .badge-review.show { display: inline-flex; }
+      @media (prefers-color-scheme: dark) { .badge-review { color: #201800; } }
+      .q-count { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+      .q-lead { font-size: 14.5px; color: var(--ink-soft); font-weight: 700; margin: 6px 0 12px; line-height: 1.6; }
+
+      .slots { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+      .slot {
+        display: flex; align-items: center; gap: 10px;
+        border: 2px dashed var(--line); border-radius: var(--radius);
+        background: var(--slot); padding: 8px 10px; min-height: 52px;
+        width: 100%; text-align: left; font-family: inherit; color: var(--ink);
+      }
+      .slot .num {
+        flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%;
+        background: var(--surface); border: 2px solid var(--line);
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 800; font-size: 14px; color: var(--ink-soft);
+      }
+      .slot .txt { font-size: 16.5px; font-weight: 700; line-height: 1.45; }
+      .slot .txt.en { font-weight: 700; }
+      .slot.filled { border-style: solid; border-color: var(--accent); background: var(--surface); cursor: pointer; box-shadow: var(--shadow); }
+      .slot.filled .num { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .slot.empty .txt { color: var(--ink-soft); font-size: 13.5px; font-weight: 700; }
+      .slot.right { border-color: var(--good); background: var(--good-soft); }
+      .slot.right .num { background: var(--good); border-color: var(--good); color: #fff; }
+      .slot.wrongpos { border-color: var(--bad); background: var(--bad-soft); }
+      .slot.wrongpos .num { background: var(--bad); border-color: var(--bad); color: #fff; }
+
+      .pool-label { font-size: 13px; font-weight: 800; color: var(--ink-soft); margin: 0 0 8px; }
+      .pool { display: flex; flex-direction: column; gap: 8px; }
+      .piece {
+        display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+        background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius);
+        padding: 10px 12px; cursor: pointer; font-family: inherit; color: var(--ink);
+        box-shadow: var(--shadow); min-height: 52px;
+      }
+      .piece .grip { color: var(--ink-soft); font-size: 15px; flex: 0 0 auto; }
+      .piece .txt { font-size: 16.5px; font-weight: 700; line-height: 1.45; }
+      .piece:active { transform: scale(.99); }
+      .piece.used { display: none; }
+
+      .hint-box {
+        display: none; margin-top: 14px; background: var(--gold-soft);
+        border: 2px solid var(--gold); border-radius: var(--radius); padding: 10px 14px;
+        font-size: 14.5px; line-height: 1.7; font-weight: 700;
+      }
+      .hint-box.show { display: block; }
+
+      /* ---------- feedback / story player ---------- */
+      .verdict { text-align: center; font-size: 22px; font-weight: 800; margin: 2px 0 4px; }
+      .verdict.good { color: var(--good); }
+      .verdict.bad { color: var(--bad); }
+      .verdict-sub { text-align: center; font-size: 14.5px; font-weight: 700; color: var(--ink-soft); margin: 0 0 12px; line-height: 1.6; }
+      .stage {
+        background: var(--surface-2); border: 2px solid var(--line); border-radius: 18px;
+        padding: 18px 12px 14px; text-align: center; overflow: hidden; margin-bottom: 12px;
+      }
+      .stage .scene { font-size: 62px; line-height: 1.25; min-height: 78px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+      .stage .scene.pop-in { animation: popIn .45s ease; }
+      @keyframes popIn {
+        0% { transform: scale(.6) translateY(10px); opacity: 0; }
+        60% { transform: scale(1.08) translateY(-3px); opacity: 1; }
+        100% { transform: scale(1) translateY(0); opacity: 1; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .stage .scene.pop-in { animation: none; }
+        .bar > div { transition: none; }
+      }
+      .stage .dots { display: flex; gap: 6px; justify-content: center; margin-top: 8px; }
+      .stage .dots span { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+      .stage .dots span.on { background: var(--pop); }
+      .story-lines { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+      .story-line {
+        border-radius: 10px; padding: 8px 12px; font-size: 16.5px; font-weight: 700; line-height: 1.5;
+        background: var(--surface-2); border: 2px solid transparent; color: var(--ink-soft);
+        transition: background .25s ease, color .25s ease, border-color .25s ease;
+      }
+      .story-line .ja { display: block; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); margin-top: 2px; }
+      .story-line.now { background: var(--gold-soft); border-color: var(--gold); color: var(--ink); }
+      .story-line.done { color: var(--ink); }
+      .explain {
+        background: var(--surface-2); border-radius: var(--radius); padding: 10px 14px;
+        font-size: 14.5px; line-height: 1.7; font-weight: 700; margin-bottom: 4px;
+      }
+      .explain .ttl { color: var(--accent); font-weight: 800; }
+
+      /* ---------- result screen ---------- */
+      .result-hero { text-align: center; }
+      .result-hero .big { font-size: 56px; line-height: 1.2; }
+      .result-hero h2 { font-size: 24px; margin: 4px 0; font-weight: 800; }
+      .score-grid { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0; }
+      .score-box {
+        flex: 1 1 140px; background: var(--surface-2); border: 2px solid var(--line);
+        border-radius: var(--radius); padding: 12px; text-align: center;
+      }
+      .score-box .lab { font-size: 12.5px; font-weight: 800; color: var(--ink-soft); }
+      .score-box .num { font-size: 30px; font-weight: 800; }
+      .score-box .num small { font-size: 15px; color: var(--ink-soft); }
+      .review-list { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 4px; }
+      .review-item {
+        display: flex; align-items: center; gap: 10px; background: var(--surface-2);
+        border-radius: 10px; padding: 8px 12px; font-size: 14.5px; font-weight: 700;
+      }
+      .review-item .mark { font-size: 17px; flex: 0 0 auto; }
+      .review-item .st { margin-left: auto; font-size: 12px; color: var(--ink-soft); font-weight: 800; white-space: nowrap; }
+      .result-note { font-size: 13.5px; color: var(--ink-soft); font-weight: 700; text-align: center; line-height: 1.7; }
+      .small-note { font-size: 12.5px; color: var(--ink-soft); font-weight: 700; text-align: center; margin-top: 14px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <!-- HUD -->
+      <div class="hud" aria-label="進み具合">
+        <div class="pill">
+          <span class="ic" aria-hidden="true">🏆</span>
+          <span>
+            <span class="lab">マスター</span><br />
+            <span class="val"><span id="hudMaster">0</span><small> ／ <span id="hudTotal">13</span> ストーリー</small></span>
+          </span>
+        </div>
+        <div class="pill review" id="hudReviewPill">
+          <span class="ic" aria-hidden="true">↻</span>
+          <span>
+            <span class="lab">復習待ち</span><br />
+            <span class="val"><span id="hudReview">0</span><small> 問</small></span>
+          </span>
+        </div>
+      </div>
+      <div class="bar" aria-hidden="true"><div id="hudBar"></div></div>
+
+      <!-- START -->
+      <section class="screen active" id="scrStart">
+        <div class="card">
+          <div class="hero-icon" aria-hidden="true">🧩📖</div>
+          <h1 class="title">ストーリーパズル</h1>
+          <p class="subtitle">バラバラの文を ならべかえて、物語を完成させよう！</p>
+          <div class="howto">
+            <p>📜 物語の文が <b class="hl">4〜5文</b> バラバラに出てきます。下の文をタップして、正しい順序に並べましょう。</p>
+            <p>🔍 ヒントは <b class="pop">代名詞（he / she / it）</b> がだれ・何をさすかと、<b class="pop">接続詞（then / but / so）</b> のつながりです。</p>
+            <p>🎬 正しく並べると、物語がアニメーションで再生されます。</p>
+            <p>↻ まちがえた問題は <b class="hl">3問後に「復習問題」</b> としてもう一度出てきます。正解するまでくり返し出題されます。</p>
+          </div>
+          <div class="btn-row">
+            <button class="btn pop" id="btnStart" type="button">▶ スタート（全13ストーリー）</button>
+          </div>
+          <p class="small-note">NEW HORIZON 1（Unit 0〜7）の文法で作られています。</p>
+        </div>
+      </section>
+
+      <!-- QUESTION -->
+      <section class="screen" id="scrQuiz">
+        <div class="card">
+          <div class="q-head">
+            <span class="story-icon" id="qIcon" aria-hidden="true">📖</span>
+            <h2 id="qTitle">タイトル</h2>
+            <span class="badge-review" id="qReviewBadge">↻ 復習問題</span>
+            <span class="q-count" id="qCount"></span>
+          </div>
+          <p class="q-lead">文をタップして、物語の正しい順序に並べましょう。並べた文をタップすると、下にもどせます。</p>
+          <div class="slots" id="slots"></div>
+          <p class="pool-label">▼ 文のピース（タップで上に置く）</p>
+          <div class="pool" id="pool"></div>
+          <div class="hint-box" id="hintBox"></div>
+          <div class="btn-row">
+            <button class="btn ghost" id="btnHint" type="button">💡 ヒント</button>
+            <button class="btn ghost" id="btnReset" type="button">↺ リセット</button>
+            <button class="btn primary" id="btnCheck" type="button" disabled>✔ チェック</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- FEEDBACK / PLAYER -->
+      <section class="screen" id="scrPlay">
+        <div class="card">
+          <div class="q-head">
+            <span class="story-icon" id="pIcon" aria-hidden="true">📖</span>
+            <h2 id="pTitle">タイトル</h2>
+            <span class="badge-review" id="pReviewBadge">↻ 復習問題</span>
+          </div>
+          <p class="verdict" id="verdict"></p>
+          <p class="verdict-sub" id="verdictSub"></p>
+          <div class="stage">
+            <div class="scene" id="stageScene">🎬</div>
+            <div class="dots" id="stageDots"></div>
+          </div>
+          <div class="story-lines" id="storyLines"></div>
+          <div class="explain" id="explainBox"></div>
+          <div class="btn-row">
+            <button class="btn ghost" id="btnReplay" type="button">🎬 もう一度 再生</button>
+            <button class="btn ghost" id="btnSpeak" type="button">🔊 音声で聞く</button>
+            <button class="btn primary" id="btnNext" type="button">つぎへ ▶</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RESULT -->
+      <section class="screen" id="scrResult">
+        <div class="card">
+          <div class="result-hero">
+            <div class="big" aria-hidden="true">🎉</div>
+            <h2>全ストーリー完成！</h2>
+            <p class="verdict-sub" style="margin-bottom:0;">13の物語をすべて正しい順序に並べることができました。</p>
+          </div>
+          <div class="score-grid">
+            <div class="score-box">
+              <div class="lab">初回正解数（一度で正解）</div>
+              <div class="num"><span id="resFirst">0</span><small> ／ <span id="resTotal">13</span></small></div>
+            </div>
+            <div class="score-box">
+              <div class="lab">マスター</div>
+              <div class="num"><span id="resMaster">0</span><small> ／ <span id="resTotal2">13</span></small></div>
+            </div>
+            <div class="score-box">
+              <div class="lab">挑戦した回数（合計）</div>
+              <div class="num"><span id="resTries">0</span><small> 回</small></div>
+            </div>
+          </div>
+          <p class="pool-label">ストーリー別の結果（◎＝初回正解 ／ ○＝復習で正解）</p>
+          <div class="review-list" id="resList"></div>
+          <p class="result-note" id="resNote"></p>
+          <div class="btn-row">
+            <button class="btn pop" id="btnAgain" type="button">🔁 もう一度 あそぶ</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+<script>
+"use strict";
+
+/* ================= Story data (NEW HORIZON 1, Unit 0-7 level) ================= */
+var STORIES = [
+{
+id: "key", title: "The Lost Key", jp: "なくした鍵", icon: "🔑",
+hint: "ヒント：he は Ken、it は key（鍵）のことです。then（すると）の前が「探す」、後が「見つける」文になります。",
+explain: "<span class='ttl'>つながりの解説：</span>he = Ken、it = the key です。<b>But</b>（でも）の後は困った内容、<b>Then</b>（すると）の後は出来事が進む内容が来ます。",
+sentences: [
+{ en: "Ken has a soccer game today.", ja: "ケンは今日、サッカーの試合があります。", scene: "🧑⚽"},
+{ en: "But he cannot find his key.", ja: "でも、彼は鍵が見つかりません。", scene: "😟🔑❓"},
+{ en: "He looks in his bag and in his desk.", ja: "彼はかばんの中と、机の中を探します。", scene: "🎒🔍"},
+{ en: "Then his sister says, \"Look! It is in your pocket.\"", ja: "すると妹が言います。「見て！ポケットの中だよ。」", scene: "👧💬🔑"},
+{ en: "Ken smiles and runs to school.", ja: "ケンは笑顔で学校へ走ります。", scene: "😄🏃💨"}
+]
+},
+{
+id: "rain", title: "A Rainy Day", jp: "雨の日の猫", icon: "🌧️",
+hint: "ヒント：she は Yumi、it は the cat（猫）のことです。so（だから）の前が理由、後が結果になります。",
+explain: "<span class='ttl'>つながりの解説：</span>she = Yumi、it = the small cat です。<b>so</b>（だから）は「理由 → 結果」をつなぐ言葉。濡れている（理由）→ 傘に入れる（結果）の順です。",
+sentences: [
+{ en: "It is rainy this morning.", ja: "今朝は雨です。", scene: "🌧️🏠"},
+{ en: "Yumi takes her umbrella and goes to school.", ja: "ユミは傘を持って学校へ行きます。", scene: "👧☂️"},
+{ en: "On the way, she sees a small cat under a tree.", ja: "途中、彼女は木の下に小さな猫を見ます。", scene: "🌳🐱"},
+{ en: "The cat is wet, so she shares her umbrella with it.", ja: "猫は濡れているので、彼女は傘を一緒に入れてあげます。", scene: "☂️🐱💧"},
+{ en: "The cat follows her to the school gate.", ja: "猫は学校の門まで彼女についてきます。", scene: "🐱👧🏫"}
+]
+},
+{
+id: "bird", title: "The Little Bird", jp: "小さな鳥", icon: "🐦",
+hint: "ヒント：it はずっと the small bird（小さな鳥）のことです。The next day（次の日）は最後の方に来ます。",
+explain: "<span class='ttl'>つながりの解説：</span>it = the small bird です。「飛べない → 家に連れて行く → 水を飲んで休む → 次の日、飛ぶ」と、鳥の様子がだんだん良くなっていきます。",
+sentences: [
+{ en: "One morning, Sora finds a small bird in the park.", ja: "ある朝、ソラは公園で小さな鳥を見つけます。", scene: "🌅🐦"},
+{ en: "It cannot fly.", ja: "それは飛ぶことができません。", scene: "🐦💦"},
+{ en: "She takes it home and gives it some water.", ja: "彼女はそれを家に連れて帰り、水をあげます。", scene: "🏠🥤🐦"},
+{ en: "The bird drinks the water and rests in a warm box.", ja: "鳥は水を飲み、暖かい箱の中で休みます。", scene: "📦🐦💤"},
+{ en: "The next day, it flies to the sky happily.", ja: "次の日、それは元気に空へ飛んでいきます。", scene: "🐦🌤️✨"}
+]
+},
+{
+id: "picnic", title: "A Picnic", jp: "ピクニック", icon: "🧺",
+hint: "ヒント：We は「私の家族」のことです。After lunch（昼食の後）という言葉が順序のカギになります。",
+explain: "<span class='ttl'>つながりの解説：</span>We = my family です。<b>After lunch</b>（昼食の後）がある文は、「食べる」文の後ろに来ます。",
+sentences: [
+{ en: "It is Sunday today.", ja: "今日は日曜日です。", scene: "📅☀️"},
+{ en: "My family goes to a big park by bus.", ja: "私の家族はバスで大きな公園へ行きます。", scene: "🚌🌳"},
+{ en: "We eat sandwiches and fruit under a tree.", ja: "私たちは木の下でサンドイッチと果物を食べます。", scene: "🥪🍎🌳"},
+{ en: "After lunch, my brother and I play catch.", ja: "昼食の後、兄と私はキャッチボールをします。", scene: "⚾🧢"},
+{ en: "We have a very good time.", ja: "私たちはとても楽しい時間を過ごします。", scene: "😊🌈"}
+]
+},
+{
+id: "soccer", title: "The Big Game", jp: "サッカーの試合", icon: "⚽",
+hint: "ヒント：first half（前半）と second half（後半）の順序に注目。But（でも）の後には、あきらめない気持ちが来ます。最後の文の two to one（2対1）が答え合わせになります。",
+explain: "<span class='ttl'>つながりの解説：</span>first half（前半）→ second half（後半）の時間の流れがカギです。前半1点取られても <b>But</b> we do not give up. 後半2点取って、two to one で勝ちます。",
+sentences: [
+{ en: "Our soccer team has a big game today.", ja: "私たちのサッカーチームは今日、大事な試合があります。", scene: "⚽🏟️"},
+{ en: "In the first half, the other team gets a goal.", ja: "前半、相手チームが1点取ります。", scene: "🥅😱"},
+{ en: "But we do not give up.", ja: "でも、私たちはあきらめません。", scene: "💪🔥"},
+{ en: "In the second half, Ren and Yuto get two goals.", ja: "後半、レンとユウトが2点取ります。", scene: "⚽⚽🎉"},
+{ en: "We win the game, two to one.", ja: "私たちは2対1で試合に勝ちます。", scene: "🏆😆"}
+]
+},
+{
+id: "friend", title: "A New Friend", jp: "新しい友達", icon: "👋",
+hint: "ヒント：she / her は Anna のことです。名前が出てくる文が、自己紹介の文より先に来ます。",
+explain: "<span class='ttl'>つながりの解説：</span>she / her = Anna です。「新しい生徒が来る → 名前と出身 → できること → 昼休みに話す → 友達になる」と、関係が深くなっていきます。",
+sentences: [
+{ en: "A new student comes to our class today.", ja: "今日、新しい生徒が私たちのクラスに来ます。", scene: "🏫👋"},
+{ en: "Her name is Anna, and she is from Canada.", ja: "彼女の名前はアンナで、カナダ出身です。", scene: "👧🇨🇦"},
+{ en: "She can speak English and French.", ja: "彼女は英語とフランス語が話せます。", scene: "🗣️✨"},
+{ en: "At lunch, I talk with her about Canada.", ja: "昼休み、私は彼女とカナダについて話します。", scene: "🍱💬"},
+{ en: "She is my new friend now.", ja: "彼女は今、私の新しい友達です。", scene: "🤝😊"}
+]
+},
+{
+id: "library", title: "Mei and the Space Book", jp: "メイと宇宙の本", icon: "📚",
+hint: "ヒント：she は Mei、it は the book（宇宙の本）のことです。One day（ある日）は「いつもの習慣」の文の後に来ます。",
+explain: "<span class='ttl'>つながりの解説：</span>she = Mei、it = the interesting book です。「本が好き → 毎週土曜日に図書館 → ある日、本を見つける → 毎晩読む → 宇宙飛行士になりたい」と夢につながります。",
+sentences: [
+{ en: "Mei likes reading books.", ja: "メイは本を読むのが好きです。", scene: "👧📖"},
+{ en: "She goes to the library every Saturday.", ja: "彼女は毎週土曜日、図書館へ行きます。", scene: "📚🚶‍♀️"},
+{ en: "One day, she finds an interesting book about space.", ja: "ある日、彼女は宇宙についての面白い本を見つけます。", scene: "🚀📕✨"},
+{ en: "She reads it at home every night.", ja: "彼女は毎晩、家でそれを読みます。", scene: "🌙📖"},
+{ en: "Now she wants to be an astronaut.", ja: "今、彼女は宇宙飛行士になりたいと思っています。", scene: "👩‍🚀🌟"}
+]
+},
+{
+id: "pochi", title: "My Dog Pochi", jp: "愛犬ポチ", icon: "🐶",
+hint: "ヒント：he は Pochi のことです。But（でも）の前と後で、反対の内容（小さい ↔ 速い）が来ます。",
+explain: "<span class='ttl'>つながりの解説：</span>he = Pochi です。<b>But</b> は反対の内容をつなぎます。「とても小さい」の反対は「とても速く走れる」です。When I come home（私が帰ると）も時間のヒントです。",
+sentences: [
+{ en: "My dog Pochi is very small.", ja: "私の犬のポチはとても小さいです。", scene: "🐶💕"},
+{ en: "But he can run very fast.", ja: "でも、彼はとても速く走ることができます。", scene: "🐶💨"},
+{ en: "Every morning, he waits for me at the door.", ja: "毎朝、彼はドアの前で私を待ちます。", scene: "🚪🐶"},
+{ en: "When I come home, he jumps and plays with me.", ja: "私が帰ってくると、彼は跳ねて私と遊びます。", scene: "🏠🐶🎾"},
+{ en: "He is an important member of my family.", ja: "彼は私の家族の大切な一員です。", scene: "👨‍👩‍👧🐶❤️"}
+]
+},
+{
+id: "garden", title: "Grandma's Garden", jp: "おばあちゃんの庭", icon: "🌷",
+hint: "ヒント：she / her は grandmother（祖母）のことです。「ありがとう」の文は、手伝った後の文になります。",
+explain: "<span class='ttl'>つながりの解説：</span>she / her = my grandmother です。「近くに住んでいる → 庭に花がある → 手伝う → 一緒に水やり → ありがとう」と、行動の流れで並びます。",
+sentences: [
+{ en: "My grandmother lives near my house.", ja: "私の祖母は、私の家の近くに住んでいます。", scene: "👵🏠"},
+{ en: "She has many flowers in her garden.", ja: "彼女の庭には、たくさんの花があります。", scene: "🌷🌻🌹"},
+{ en: "On Sunday, I help her in the garden.", ja: "日曜日、私は庭で彼女の手伝いをします。", scene: "🧤🌱"},
+{ en: "We water the flowers together.", ja: "私たちは一緒に花に水をやります。", scene: "🚿🌷"},
+{ en: "She says, \"Thank you. You are very kind.\"", ja: "彼女は「ありがとう。とても優しいね。」と言います。", scene: "👵💬😊"}
+]
+},
+{
+id: "curry", title: "Cooking Day", jp: "調理実習", icon: "🍛",
+hint: "ヒント：First（まず）の次は Then（それから）です。them は the vegetables（野菜）のことです。",
+explain: "<span class='ttl'>つながりの解説：</span><b>First</b>（まず）→ <b>Then</b>（それから）の順序がカギです。them = the vegetables。「野菜を切る」が先、「鍋で煮る」が後になります。",
+sentences: [
+{ en: "Today is a cooking day at school.", ja: "今日は学校で調理実習の日です。", scene: "🏫🍳"},
+{ en: "Our group makes curry and rice.", ja: "私たちのグループはカレーライスを作ります。", scene: "🍛👨‍🍳"},
+{ en: "First, we cut the vegetables.", ja: "まず、私たちは野菜を切ります。", scene: "🥕🔪🧅"},
+{ en: "Then we cook them in a big pot.", ja: "それから、大きな鍋でそれらを煮ます。", scene: "🍲🔥"},
+{ en: "The curry is very good, and everyone is happy.", ja: "カレーはとてもおいしくて、みんな嬉しそうです。", scene: "🍛😋🎉"}
+]
+},
+{
+id: "present", title: "A Birthday Present", jp: "誕生日のプレゼント", icon: "🎁",
+hint: "ヒント：her は mother（母）、it は the card（カード）のことです。Tomorrow（明日）が最初の文のカギです。",
+explain: "<span class='ttl'>つながりの解説：</span>her = my mother、it = the card です。「明日が誕生日 → プレゼントをあげたい → カードを作る → メッセージを書く → 箱に入れて隠す」と、準備の順序で並びます。",
+sentences: [
+{ en: "Tomorrow is my mother's birthday.", ja: "明日は私の母の誕生日です。", scene: "📅🎂"},
+{ en: "I want to give her a present.", ja: "私は彼女にプレゼントをあげたいです。", scene: "🎁💭"},
+{ en: "I make a card with my sister.", ja: "私は妹と一緒にカードを作ります。", scene: "✂️💌"},
+{ en: "We write \"Thank you for everything\" on it.", ja: "私たちはそれに「いつもありがとう」と書きます。", scene: "✏️💌"},
+{ en: "I put it in a box and hide it in my room.", ja: "私はそれを箱に入れて、部屋に隠します。", scene: "📦🤫"}
+]
+},
+{
+id: "run", title: "The Morning Run", jp: "朝のランニング", icon: "🏃",
+hint: "ヒント：he は Taro のことです。At first（最初は）と But now（でも今は）が、時間の変化を表します。",
+explain: "<span class='ttl'>つながりの解説：</span>he = Taro です。<b>At first</b>（最初は）→ <b>But now</b>（でも今は）で、できない→できるへの変化を表します。最後は将来の夢です。",
+sentences: [
+{ en: "Taro gets up at six every morning.", ja: "タロウは毎朝6時に起きます。", scene: "⏰🌅"},
+{ en: "He runs in the park with his father.", ja: "彼はお父さんと公園を走ります。", scene: "🏃👨‍👦"},
+{ en: "At first, he is very tired.", ja: "最初は、彼はとても疲れてしまいます。", scene: "😫💦"},
+{ en: "But now he can run five kilometers.", ja: "でも今は、5キロメートル走ることができます。", scene: "🏃💪✨"},
+{ en: "He wants to join the ekiden team next year.", ja: "彼は来年、駅伝チームに入りたいと思っています。", scene: "🎽🌟"}
+]
+},
+{
+id: "parknow", title: "At the Park Now", jp: "今、公園では", icon: "🌳",
+hint: "ヒント：今〜している（現在進行形）の文が続きます。him は the boy（自転車の男の子）のことです。Everyone（みんな）の文はまとめとして最後に来ます。",
+explain: "<span class='ttl'>つながりの解説：</span>him = the boy on the bicycle です。「写真を見る → 男の子 → 近くの女の子たち → おじいさん → みんな」という、写真の説明の順序です。Everyone の文が全体のまとめになります。",
+sentences: [
+{ en: "Look at this picture of the park.", ja: "この公園の写真を見てください。", scene: "🖼️🌳"},
+{ en: "A boy is riding a bicycle.", ja: "男の子が自転車に乗っています。", scene: "🚴💨"},
+{ en: "Two girls are playing tennis near him.", ja: "2人の女の子が、彼の近くでテニスをしています。", scene: "🎾👧👧"},
+{ en: "An old man is reading a book on a bench.", ja: "おじいさんがベンチで本を読んでいます。", scene: "👴📖"},
+{ en: "Everyone is enjoying the sunny day.", ja: "みんな、晴れた日を楽しんでいます。", scene: "☀️😊🌳"}
+]
+}
+];
+
+var TOTAL = STORIES.length;
+
+/* ================= State ================= */
+var queue = []; // story indices in play order (review items get inserted)
+var qPos = 0; // position in queue
+var mastered = {}; // id -> true
+var masteredCount = 0;
+var firstTry = {}; // id -> true/false (decided on first attempt)
+var attempted = {}; // id -> true once presented at least once
+var pendingReview = {}; // id -> true while waiting to be mastered after a miss
+var totalTries = 0;
+var current = null; // { story, order:[shuffled sentence idx], placed:[sentence idx...], isReview}
+var playTimer = null;
+
+/* ================= Helpers ================= */
+function $(id) { return document.getElementById(id);}
+function shuffle(a) {
+var arr = a.slice();
+for (var i = arr.length - 1; i > 0; i--) {
+var j = Math.floor(Math.random() * (i + 1));
+var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+}
+return arr;
+}
+function showScreen(id) {
+var screens = ["scrStart", "scrQuiz", "scrPlay", "scrResult"];
+for (var i = 0; i < screens.length; i++) {
+$(screens[i]).classList.toggle("active", screens[i] === id);
+}
+window.scrollTo(0, 0);
+}
+function updateHUD() {
+$("hudMaster").textContent = masteredCount;
+$("hudTotal").textContent = TOTAL;
+var waiting = Object.keys(pendingReview).length;
+$("hudReview").textContent = waiting;
+$("hudReviewPill").classList.toggle("waiting", waiting > 0);
+$("hudBar").style.width = (masteredCount / TOTAL * 100) + "%";
+}
+
+/* ---- tiny sound effects (WebAudio) ---- */
+var audioCtx = null;
+function beep(freq, dur, delay, type) {
+try {
+if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+if (audioCtx.state === "suspended") audioCtx.resume();
+var t = audioCtx.currentTime + (delay || 0);
+var o = audioCtx.createOscillator();
+var g = audioCtx.createGain();
+o.type = type || "sine";
+o.frequency.value = freq;
+g.gain.setValueAtTime(0.0001, t);
+g.gain.exponentialRampToValueAtTime(0.18, t + 0.02);
+g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+o.connect(g); g.connect(audioCtx.destination);
+o.start(t); o.stop(t + dur + 0.05);
+} catch (e) { /* sound is optional */}
+}
+function sndGood() { beep(660, 0.14, 0); beep(880, 0.14, 0.12); beep(1320, 0.22, 0.24);}
+function sndBad() { beep(220, 0.2, 0, "square"); beep(165, 0.28, 0.16, "square");}
+function sndTap() { beep(520, 0.06, 0);}
+
+/* ================= Game flow ================= */
+function startGame() {
+queue = shuffle(STORIES.map(function (_, i) { return i;}));
+qPos = 0;
+mastered = {}; masteredCount = 0;
+firstTry = {}; attempted = {}; pendingReview = {};
+totalTries = 0;
+updateHUD();
+nextQuestion();
+}
+
+function nextQuestion() {
+stopPlayer();
+if (window.speechSynthesis) speechSynthesis.cancel();
+if (qPos >= queue.length) { showResult(); return;}
+var story = STORIES[queue[qPos]];
+var n = story.sentences.length;
+var order;
+do {
+order = shuffle(story.sentences.map(function (_, i) { return i;}));
+} while (order.every(function (v, i) { return v === i;}));
+current = {
+story: story,
+order: order,
+placed: [],
+isReview:!!pendingReview[story.id]
+};
+renderQuestion();
+showScreen("scrQuiz");
+}
+
+function renderQuestion() {
+var story = current.story;
+$("qIcon").textContent = story.icon;
+$("qTitle").textContent = story.title + "（" + story.jp + "）";
+$("qReviewBadge").classList.toggle("show", current.isReview);
+$("qCount").textContent = "マスター " + masteredCount + " / " + TOTAL;
+$("hintBox").classList.remove("show");
+$("hintBox").textContent = story.hint;
+renderSlots();
+renderPool();
+updateCheckBtn();
+}
+
+function renderSlots() {
+var story = current.story;
+var box = $("slots");
+box.innerHTML = "";
+for (var i = 0; i < story.sentences.length; i++) {
+(function (pos) {
+var btn = document.createElement("button");
+btn.type = "button";
+var num = document.createElement("span");
+num.className = "num"; num.textContent = pos + 1;
+var txt = document.createElement("span");
+if (pos < current.placed.length) {
+btn.className = "slot filled";
+txt.className = "txt en";
+txt.textContent = story.sentences[current.placed[pos]].en;
+btn.setAttribute("aria-label", "置いた文 " + (pos + 1) + "。タップで下にもどす");
+btn.addEventListener("click", function () { unplace(pos);});
+} else {
+btn.className = "slot empty";
+txt.className = "txt";
+txt.textContent = pos === current.placed.length? "ここに次の文を置こう": "（あとで置く場所）";
+btn.disabled = true;
+}
+btn.appendChild(num); btn.appendChild(txt);
+box.appendChild(btn);
+})(i);
+}
+}
+
+function renderPool() {
+var story = current.story;
+var box = $("pool");
+box.innerHTML = "";
+current.order.forEach(function (sIdx) {
+var btn = document.createElement("button");
+btn.type = "button";
+btn.className = "piece" + (current.placed.indexOf(sIdx) >= 0? " used": "");
+var grip = document.createElement("span");
+grip.className = "grip"; grip.textContent = "⠿"; grip.setAttribute("aria-hidden", "true");
+var txt = document.createElement("span");
+txt.className = "txt en"; txt.textContent = story.sentences[sIdx].en;
+btn.appendChild(grip); btn.appendChild(txt);
+btn.addEventListener("click", function () { place(sIdx);});
+box.appendChild(btn);
+});
+}
+
+function updateCheckBtn() {
+$("btnCheck").disabled = current.placed.length!== current.story.sentences.length;
+}
+function place(sIdx) {
+if (current.placed.indexOf(sIdx) >= 0) return;
+if (current.placed.length >= current.story.sentences.length) return;
+current.placed.push(sIdx);
+sndTap();
+renderSlots(); renderPool(); updateCheckBtn();
+}
+function unplace(pos) {
+current.placed.splice(pos, 1);
+sndTap();
+renderSlots(); renderPool(); updateCheckBtn();
+}
+function resetPlacement() {
+current.placed = [];
+renderSlots(); renderPool(); updateCheckBtn();
+}
+
+function checkAnswer() {
+var story = current.story;
+var correct = current.placed.every(function (v, i) { return v === i;});
+totalTries++;
+if (!(story.id in firstTry)) firstTry[story.id] = correct;
+attempted[story.id] = true;
+
+if (correct) {
+if (!mastered[story.id]) { mastered[story.id] = true; masteredCount++;}
+delete pendingReview[story.id];
+sndGood();
+} else {
+sndBad();
+if (!mastered[story.id]) {
+pendingReview[story.id] = true;
+/* re-insert 3 questions later (after the current position) */
+var insertAt = Math.min(qPos + 4, queue.length);
+queue.splice(insertAt, 0, queue[qPos]);
+}
+}
+updateHUD();
+showFeedback(correct);
+}
+
+/* ================= Story player ================= */
+function showFeedback(correct) {
+var story = current.story;
+$("pIcon").textContent = story.icon;
+$("pTitle").textContent = story.title + "（" + story.jp + "）";
+$("pReviewBadge").classList.toggle("show", current.isReview);
+var v = $("verdict");
+if (correct) {
+v.textContent = current.isReview? "⭕ 復習クリア！マスターしました！": "🎉 せいかい！物語が完成しました！";
+v.className = "verdict good";
+$("verdictSub").textContent = "アニメーションで物語を再生します。音声ボタンで英語を聞くこともできます。";
+} else {
+v.textContent = "💦 ざんねん、順序がちがいました";
+v.className = "verdict bad";
+var rightCount = current.placed.filter(function (val, i) { return val === i;}).length;
+$("verdictSub").textContent = "正しい場所にあった文は " + rightCount + " 文でした。下が正しい順序です。この問題はに ↻ 復習問題としてもう一度出てきます。";
+}
+$("explainBox").innerHTML = story.explain;
+
+/* mark right/wrong positions in the story lines when wrong */
+var lines = $("storyLines");
+lines.innerHTML = "";
+story.sentences.forEach(function (s, i) {
+var div = document.createElement("div");
+div.className = "story-line";
+div.id = "line-" + i;
+var en = document.createElement("span");
+en.className = "en"; en.textContent = (i + 1) + ". " + s.en;
+var ja = document.createElement("span");
+ja.className = "ja"; ja.textContent = s.ja;
+div.appendChild(en); div.appendChild(ja);
+lines.appendChild(div);
+});
+var dots = $("stageDots");
+dots.innerHTML = "";
+story.sentences.forEach(function () {
+var d = document.createElement("span");
+dots.appendChild(d);
+});
+showScreen("scrPlay");
+playStory();
+}
+
+function stopPlayer() {
+if (playTimer) { clearTimeout(playTimer); playTimer = null;}
+}
+function playStory() {
+stopPlayer();
+var story = current.story;
+var idx = 0;
+var sceneEl = $("stageScene");
+var dotEls = $("stageDots").children;
+function step() {
+for (var i = 0; i < story.sentences.length; i++) {
+var line = $("line-" + i);
+if (line) {
+line.classList.toggle("now", i === idx);
+line.classList.toggle("done", i < idx);
+}
+if (dotEls[i]) dotEls[i].classList.toggle("on", i <= idx);
+}
+if (idx >= story.sentences.length) {
+sceneEl.textContent = "🎉📖✨";
+sceneEl.classList.remove("pop-in"); void sceneEl.offsetWidth; sceneEl.classList.add("pop-in");
+playTimer = null;
+return;
+}
+sceneEl.textContent = story.sentences[idx].scene;
+sceneEl.classList.remove("pop-in"); void sceneEl.offsetWidth; sceneEl.classList.add("pop-in");
+idx++;
+playTimer = setTimeout(step, 2100);
+}
+step();
+}
+
+function speakStory() {
+if (!window.speechSynthesis) return;
+speechSynthesis.cancel();
+var story = current.story;
+story.sentences.forEach(function (s) {
+var u = new SpeechSynthesisUtterance(s.en);
+u.lang = "en-US";
+u.rate = 0.92;
+speechSynthesis.speak(u);
+});
+}
+
+/* ================= Result ================= */
+function showResult() {
+stopPlayer();
+var firstCount = STORIES.filter(function (s) { return firstTry[s.id];}).length;
+$("resFirst").textContent = firstCount;
+$("resTotal").textContent = TOTAL;
+$("resMaster").textContent = masteredCount;
+$("resTotal2").textContent = TOTAL;
+$("resTries").textContent = totalTries;
+var list = $("resList");
+list.innerHTML = "";
+STORIES.forEach(function (s) {
+var row = document.createElement("div");
+row.className = "review-item";
+var mark = document.createElement("span");
+mark.className = "mark";
+mark.textContent = firstTry[s.id]? "◎": "○";
+var name = document.createElement("span");
+name.textContent = s.icon + " " + s.title + "（" + s.jp + "）";
+var st = document.createElement("span");
+st.className = "st";
+st.textContent = firstTry[s.id]? "初回正解": "復習で正解";
+row.appendChild(mark); row.appendChild(name); row.appendChild(st);
+list.appendChild(row);
+});
+var note;
+if (firstCount === TOTAL) note = "すごい！全問 初回正解です。代名詞と接続詞のつながりをしっかり読めていますね。";
+else if (firstCount >= TOTAL * 0.7) note = "よくがんばりました！まちがえた物語も復習で全てマスターできました。";
+else note = "全ストーリーをマスターしました。復習をくり返すことで、文と文のつながりが読めるようになってきましたね。";
+$("resNote").textContent = note;
+showScreen("scrResult");
+sndGood();
+}
+
+/* ================= Wire up ================= */
+$("btnStart").addEventListener("click", startGame);
+$("btnAgain").addEventListener("click", startGame);
+$("btnCheck").addEventListener("click", checkAnswer);
+$("btnReset").addEventListener("click", resetPlacement);
+$("btnHint").addEventListener("click", function () { $("hintBox").classList.toggle("show");});
+$("btnNext").addEventListener("click", function () { qPos++; nextQuestion();});
+$("btnReplay").addEventListener("click", playStory);
+$("btnSpeak").addEventListener("click", speakStory);
+updateHUD();
+</script>
+</body>
+</html>

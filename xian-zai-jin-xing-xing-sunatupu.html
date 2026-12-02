@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>現在進行形スナップ｜NEW HORIZON 1 Unit 7</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Archivo:wght@600;800&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#f6f1e7;
+        --surface:#fffdf8;
+        --surface2:#efe7d7;
+        --ink:#23201b;
+        --ink-soft:#5c5546;
+        --line:#ddd2bd;
+        --accent:#e4572e;       /* shutter vermillion */
+        --accent-dark:#c7431f;
+        --teal:#0f766e;
+        --teal-bg:#d9f2ec;
+        --red:#c22f2f;
+        --red-bg:#fbe3e0;
+        --gold:#b97f10;
+        --gold-bg:#fdf0cd;
+        --finder:#1d2126;       /* viewfinder interior */
+        --finder-ink:#f5f2ea;
+        --shadow:0 10px 28px rgba(60,45,20,.14);
+        --radius:18px;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#17181c;
+          --surface:#22242a;
+          --surface2:#2b2e36;
+          --ink:#f2efe8;
+          --ink-soft:#b9b4a6;
+          --line:#3d4048;
+          --accent:#ff6b3d;
+          --accent-dark:#e4572e;
+          --teal:#2dd4bf;
+          --teal-bg:#123c38;
+          --red:#ff8a80;
+          --red-bg:#472322;
+          --gold:#fbbf24;
+          --gold-bg:#453a12;
+          --finder:#0c0e11;
+          --finder-ink:#f5f2ea;
+          --shadow:0 10px 28px rgba(0,0,0,.45);
+        }
+      }
+      *{box-sizing:border-box;}
+      html,body{margin:0;padding:0;}
+      body{
+        background:var(--bg);
+        color:var(--ink);
+        font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;
+        -webkit-font-smoothing:antialiased;
+        min-height:100vh;
+      }
+      button{font-family:inherit;cursor:pointer;min-height:44px;}
+      .wrap{max-width:880px;margin:0 auto;padding:18px 16px 48px;}
+
+      /* ---------- header strip ---------- */
+      .topbar{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap;}
+      .cam-badge{
+        width:46px;height:46px;border-radius:13px;background:var(--finder);
+        display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+        box-shadow:var(--shadow);
+      }
+      .topbar h1{font-size:clamp(22px,4.6vw,32px);margin:0;font-weight:800;letter-spacing:.02em;}
+      .topbar .sub{color:var(--ink-soft);font-size:13px;font-weight:700;margin-top:2px;}
+      .topbar .spacer{flex:1;}
+      .sound-btn{
+        border:2px solid var(--line);background:var(--surface);color:var(--ink);
+        border-radius:999px;padding:8px 14px;font-weight:800;font-size:13px;min-height:40px;
+      }
+
+      /* ---------- generic card ---------- */
+      .card{
+        background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+        box-shadow:var(--shadow);padding:22px;
+      }
+      .hidden{display:none !important;}
+
+      /* ---------- start screen ---------- */
+      .howto{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 20px;}
+      .howto .step{
+        flex:1 1 180px;background:var(--surface2);border-radius:14px;padding:12px 14px;
+        font-size:14px;font-weight:700;line-height:1.55;
+      }
+      .howto .step b{display:block;font-size:15px;margin-bottom:2px;}
+      .howto .num{
+        display:inline-flex;align-items:center;justify-content:center;
+        width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;
+        font-family:"Archivo",sans-serif;font-size:13px;margin-right:6px;vertical-align:2px;
+      }
+      .field-label{font-weight:800;font-size:15px;margin:18px 0 8px;}
+      .seg{display:flex;gap:8px;flex-wrap:wrap;}
+      .seg button{
+        flex:1 1 120px;border:2px solid var(--line);background:var(--surface);color:var(--ink);
+        border-radius:14px;padding:12px 10px;font-size:16px;font-weight:800;line-height:1.3;
+      }
+      .seg button small{display:block;font-size:12px;font-weight:700;color:var(--ink-soft);margin-top:2px;}
+      .seg button[aria-pressed="true"]{border-color:var(--accent);background:var(--gold-bg);color:var(--ink);}
+      .seg.time button{flex:1 1 80px;font-family:"Archivo","M PLUS Rounded 1c",sans-serif;}
+      .rule-note{
+        margin-top:16px;background:var(--teal-bg);border-radius:14px;padding:12px 14px;
+        font-size:14px;font-weight:700;line-height:1.6;
+      }
+      .start-btn{
+        margin-top:22px;width:100%;border:none;border-radius:999px;
+        background:var(--accent);color:#fff;font-size:20px;font-weight:800;
+        padding:16px;box-shadow:0 6px 0 var(--accent-dark);
+      }
+      .start-btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--accent-dark);}
+
+      /* ---------- HUD ---------- */
+      .hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px;}
+      .hud .cell{
+        background:var(--surface);border:1px solid var(--line);border-radius:14px;
+        padding:8px 6px;text-align:center;box-shadow:var(--shadow);
+      }
+      .hud .k{font-size:11px;font-weight:800;color:var(--ink-soft);letter-spacing:.04em;}
+      .hud .v{font-family:"Archivo","M PLUS Rounded 1c",sans-serif;font-size:22px;font-weight:800;line-height:1.15;}
+      .hud .v small{font-size:13px;font-weight:800;}
+      .hud .cell.alert .v{color:var(--red);}
+      .timerbar{height:10px;border-radius:99px;background:var(--surface2);overflow:hidden;margin-bottom:14px;border:1px solid var(--line);}
+      .timerbar > div{height:100%;background:var(--teal);width:100%;transition:width .12s linear;}
+      .timerbar.low > div{background:var(--red);}
+
+      /* ---------- viewfinder ---------- */
+      .finder{
+        position:relative;background:var(--finder);color:var(--finder-ink);
+        border-radius:22px;padding:26px 18px 20px;text-align:center;overflow:hidden;
+        box-shadow:var(--shadow);
+      }
+      .corner{position:absolute;width:30px;height:30px;border:4px solid rgba(245,242,234,.75);pointer-events:none;}
+      .corner.tl{top:12px;left:12px;border-right:none;border-bottom:none;border-radius:10px 0 0 0;}
+      .corner.tr{top:12px;right:12px;border-left:none;border-bottom:none;border-radius:0 10px 0 0;}
+      .corner.bl{bottom:12px;left:12px;border-right:none;border-top:none;border-radius:0 0 0 10px;}
+      .corner.br{bottom:12px;right:12px;border-left:none;border-top:none;border-radius:0 0 10px 0;}
+      .rec{
+        position:absolute;top:16px;right:52px;font-family:"Archivo",sans-serif;font-weight:800;
+        font-size:12px;letter-spacing:.12em;color:#ff5a4d;display:flex;align-items:center;gap:6px;
+      }
+      .rec::before{content:"";width:10px;height:10px;border-radius:50%;background:#ff5a4d;animation:blink 1.2s infinite;}
+      @keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+      .mode-tag{
+        position:absolute;top:14px;left:52px;font-size:12px;font-weight:800;letter-spacing:.06em;
+        background:rgba(245,242,234,.14);border:1px solid rgba(245,242,234,.35);
+        padding:4px 10px;border-radius:999px;color:var(--finder-ink);
+      }
+      .review-tag{
+        display:none;margin:0 auto 8px;width:fit-content;background:var(--gold);color:#231a00;
+        font-weight:800;font-size:14px;padding:5px 14px;border-radius:999px;
+      }
+      .review-tag.on{display:block;animation:pop .25s ease;}
+      @keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+      .scene{font-size:clamp(64px,14vw,96px);line-height:1.15;margin:10px 0 4px;letter-spacing:.04em;}
+      .jp{font-size:clamp(16px,3.6vw,20px);font-weight:800;margin:0 0 14px;}
+      .sentence{
+        font-family:"Archivo","M PLUS Rounded 1c",sans-serif;font-weight:800;
+        font-size:clamp(21px,5vw,30px);line-height:1.5;min-height:2.2em;
+        display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.28em;padding:0 6px;
+      }
+      .blank{
+        display:inline-block;min-width:3.2em;border-bottom:4px solid var(--gold);
+        color:var(--gold);padding:0 .15em;
+      }
+      .blank.filled{color:#7ee8d8;border-bottom-color:#7ee8d8;}
+      .blank.good{color:#4ade80;border-bottom-color:#4ade80;}
+      .blank.bad{color:#ff8a80;border-bottom-color:#ff8a80;}
+      .flash{
+        position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;
+      }
+      .flash.go{animation:flashA .35s ease-out;}
+      @keyframes flashA{0%{opacity:.95}100%{opacity:0}}
+      .verdict{
+        position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+        font-size:110px;font-weight:800;pointer-events:none;
+      }
+      .verdict.on{display:flex;animation:pop .2s ease;}
+      .verdict.ok{color:#4ade80;text-shadow:0 4px 24px rgba(0,0,0,.5);}
+      .verdict.ng{color:#ff6b5e;text-shadow:0 4px 24px rgba(0,0,0,.5);}
+      .finder.shake{animation:shake .4s ease;}
+      @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+
+      /* ---------- choices & shutter ---------- */
+      .choices{display:grid;gap:10px;margin-top:16px;}
+      @media (min-width:640px){.choices{grid-template-columns:repeat(3,1fr);}}
+      .choice{
+        border:3px solid var(--line);background:var(--surface);color:var(--ink);
+        border-radius:16px;padding:16px 10px;font-size:clamp(17px,3.8vw,21px);font-weight:800;
+        font-family:"Archivo","M PLUS Rounded 1c",sans-serif;box-shadow:var(--shadow);
+        display:flex;align-items:center;justify-content:center;gap:8px;
+      }
+      .choice .key{
+        font-size:12px;background:var(--surface2);border:1px solid var(--line);color:var(--ink-soft);
+        border-radius:6px;padding:2px 7px;font-weight:800;flex:0 0 auto;
+      }
+      .choice[aria-pressed="true"]{border-color:var(--gold);background:var(--gold-bg);}
+      .choice.correct{border-color:var(--teal);background:var(--teal-bg);}
+      .choice.wrong{border-color:var(--red);background:var(--red-bg);}
+      .choice:disabled{cursor:default;opacity:.92;}
+      .feedback{
+        min-height:30px;text-align:center;font-weight:800;font-size:16px;margin-top:12px;line-height:1.5;
+      }
+      .feedback .ok{color:var(--teal);}
+      .feedback .ng{color:var(--red);}
+      .shutter-row{display:flex;justify-content:center;margin-top:6px;}
+      .shutter{
+        width:118px;height:118px;border-radius:50%;border:6px solid var(--surface);
+        background:var(--accent);color:#fff;font-weight:800;font-size:17px;line-height:1.25;
+        box-shadow:0 0 0 3px var(--line),0 10px 24px rgba(0,0,0,.25);
+        display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+      }
+      .shutter svg{width:34px;height:34px;}
+      .shutter:disabled{background:var(--surface2);color:var(--ink-soft);box-shadow:0 0 0 3px var(--line);}
+      .shutter.ready{animation:pulse 1s infinite;}
+      @keyframes pulse{
+        0%,100%{box-shadow:0 0 0 3px var(--line),0 10px 24px rgba(0,0,0,.25),0 0 0 0 rgba(228,87,46,.45);}
+        50%{box-shadow:0 0 0 3px var(--line),0 10px 24px rgba(0,0,0,.25),0 0 0 14px rgba(228,87,46,0);}
+      }
+      .shutter:active{transform:scale(.94);}
+      .kbd-hint{text-align:center;color:var(--ink-soft);font-size:12px;font-weight:700;margin-top:10px;}
+
+      /* ---------- film strip ---------- */
+      .film-wrap{margin-top:18px;}
+      .film-label{font-weight:800;font-size:13px;color:var(--ink-soft);margin-bottom:6px;}
+      .film{
+        background:var(--finder);border-radius:12px;padding:10px;display:flex;gap:8px;
+        overflow-x:auto;min-height:64px;align-items:center;
+      }
+      .film:empty::after{content:"まだ写真がありません。シャッターを切って撮ろう！";color:rgba(245,242,234,.55);font-size:13px;font-weight:700;padding-left:6px;}
+      .film .ph{
+        flex:0 0 auto;width:58px;height:54px;background:#fff;border-radius:6px;
+        display:flex;align-items:center;justify-content:center;font-size:30px;
+        animation:pop .3s ease;position:relative;
+      }
+      .film .ph::after{
+        content:"✓";position:absolute;right:-4px;bottom:-4px;width:18px;height:18px;border-radius:50%;
+        background:var(--teal);color:#fff;font-size:11px;font-weight:800;
+        display:flex;align-items:center;justify-content:center;
+      }
+      .film .ph.review::after{background:var(--gold);color:#231a00;content:"↻";}
+
+      /* ---------- result ---------- */
+      .result-hero{text-align:center;padding:8px 0 4px;}
+      .rank{
+        font-family:"Archivo",sans-serif;font-size:84px;font-weight:800;line-height:1;color:var(--accent);
+      }
+      .rank-msg{font-size:19px;font-weight:800;margin-top:6px;}
+      .stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px;}
+      @media (min-width:640px){.stat-grid{grid-template-columns:repeat(4,1fr);}}
+      .stat{background:var(--surface2);border-radius:14px;padding:14px 8px;text-align:center;}
+      .stat .k{font-size:12px;font-weight:800;color:var(--ink-soft);}
+      .stat .v{font-family:"Archivo","M PLUS Rounded 1c",sans-serif;font-size:30px;font-weight:800;line-height:1.2;}
+      .stat .v small{font-size:15px;}
+      .stat.star{background:var(--gold-bg);}
+      .result-film{margin-top:18px;}
+      .result-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;}
+      .result-btns button{flex:1 1 180px;border-radius:999px;font-size:17px;font-weight:800;padding:14px;}
+      .btn-main{background:var(--accent);color:#fff;border:none;box-shadow:0 5px 0 var(--accent-dark);}
+      .btn-main:active{transform:translateY(3px);box-shadow:0 2px 0 var(--accent-dark);}
+      .btn-sub{background:var(--surface);color:var(--ink);border:2px solid var(--line);}
+      .miss-list{margin-top:16px;font-size:14px;font-weight:700;line-height:1.7;}
+      .miss-list h3{font-size:15px;margin:0 0 6px;}
+      .miss-list li{margin-bottom:2px;}
+
+      .finder-top-space{height:24px;}
+      /* Compact game layout on phones: keep the shutter in reach without scrolling */
+      @media (max-width:640px){
+        .wrap{padding:12px 12px 36px;}
+        .finder{padding:18px 12px 14px;}
+        .finder-top-space{height:8px;}
+        .scene{font-size:clamp(50px,13vw,96px);margin:4px 0 2px;}
+        .jp{margin-bottom:8px;}
+        .sentence{min-height:1.9em;}
+        .choices{gap:8px;margin-top:12px;}
+        .choice{padding:12px 10px;}
+        .feedback{min-height:26px;margin-top:8px;font-size:15px;}
+        .shutter{width:100px;height:100px;}
+        .hud .v{font-size:19px;}
+        .film-wrap{margin-top:12px;}
+      }
+      @media (prefers-reduced-motion: reduce){
+        .rec::before,.shutter.ready,.review-tag.on,.film .ph,.verdict.on{animation:none;}
+        .finder.shake{animation:none;}
+        .flash.go{animation-duration:.01s;}
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="topbar">
+        <div class="cam-badge" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f5f2ea" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </div>
+        <div>
+          <h1>現在進行形スナップ</h1>
+          <div class="sub">NEW HORIZON 1 ・ Unit 7 「今〜している」を撮ろう</div>
+        </div>
+        <div class="spacer"></div>
+        <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true">🔊 音 ON</button>
+      </div>
+
+      <!-- ============ START ============ -->
+      <section class="card" id="startScreen">
+        <div style="font-size:17px;font-weight:800;line-height:1.6;">
+          場面を見て、正しい「be動詞＋〜ing」を選んでシャッターを切ろう。<br />
+          制限時間内に、写真を何枚撮れるかな？
+        </div>
+        <div class="howto">
+          <div class="step"><b><span class="num">1</span>場面を見る</b>ファインダーの中の人や動物が、今なにをしているか見よう。</div>
+          <div class="step"><b><span class="num">2</span>形を選ぶ</b><span style="font-family:'Archivo',sans-serif;">is running / are running / is run</span> などから正しい形を選ぼう。</div>
+          <div class="step"><b><span class="num">3</span>シャッター！</b>赤いボタンを押すと写真が撮れる。まちがえた問題は、あとで「↻ 復習問題」としてもう一度出てくるよ。</div>
+        </div>
+
+        <div class="field-label">ドリルの種類</div>
+        <div class="seg" id="modeSeg" role="group" aria-label="ドリルの種類">
+          <button type="button" data-mode="aff" aria-pressed="true">肯定文<small>〜しています</small></button>
+          <button type="button" data-mode="neg" aria-pressed="false">否定文<small>〜していません</small></button>
+          <button type="button" data-mode="que" aria-pressed="false">疑問文<small>〜していますか</small></button>
+          <button type="button" data-mode="mix" aria-pressed="false">ミックス<small>全部から出題</small></button>
+        </div>
+
+        <div class="field-label">制限時間</div>
+        <div class="seg time" id="timeSeg" role="group" aria-label="制限時間">
+          <button type="button" data-time="60" aria-pressed="true">60秒</button>
+          <button type="button" data-time="90" aria-pressed="false">90秒</button>
+          <button type="button" data-time="120" aria-pressed="false">120秒</button>
+        </div>
+
+        <div class="rule-note">
+          📌 ルール：まちがえた問題は <b>3問あと</b> に「↻ 復習問題」として再出題されます。正解するまでくり返し出てくるので、最後には全部マスターしよう！
+        </div>
+
+        <button class="start-btn" id="startBtn" type="button">📸 スタート！</button>
+      </section>
+
+      <!-- ============ GAME ============ -->
+      <section id="gameScreen" class="hidden">
+        <div class="hud" role="status" aria-label="進み具合">
+          <div class="cell" id="timeCell"><div class="k">のこり時間</div><div class="v"><span id="hudTime">60</span><small>秒</small></div></div>
+          <div class="cell"><div class="k">撮れた写真</div><div class="v">📸 <span id="hudPhotos">0</span><small>枚</small></div></div>
+          <div class="cell"><div class="k">マスター</div><div class="v"><span id="hudMaster">0</span><small>／<span id="hudTotal">0</span>問</small></div></div>
+          <div class="cell" id="reviewCell"><div class="k">復習待ち</div><div class="v"><span id="hudReview">0</span><small>問</small></div></div>
+        </div>
+        <div class="timerbar" id="timerbar"><div id="timerFill"></div></div>
+
+        <div class="finder" id="finder">
+          <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+          <span class="mode-tag" id="modeTag">肯定文</span>
+          <span class="rec">REC</span>
+          <div class="flash" id="flash"></div>
+          <div class="verdict" id="verdict"></div>
+          <div class="finder-top-space"></div>
+          <div class="review-tag" id="reviewTag">↻ 復習問題</div>
+          <div class="scene" id="scene" aria-hidden="true">🏃</div>
+          <p class="jp" id="jpText"></p>
+          <div class="sentence" id="sentence" aria-live="polite"></div>
+        </div>
+
+        <div class="choices" id="choices"></div>
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+
+        <div class="shutter-row">
+          <button class="shutter" id="shutterBtn" type="button" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span>シャッター</span>
+          </button>
+        </div>
+        <div class="kbd-hint">キーボード：1・2・3 で選択 → Enter でシャッター（選んだ答えをもう一度押してもOK）</div>
+
+        <div class="film-wrap">
+          <div class="film-label">🎞 撮れた写真（フィルム）</div>
+          <div class="film" id="film"></div>
+        </div>
+      </section>
+
+      <!-- ============ RESULT ============ -->
+      <section class="card hidden" id="resultScreen">
+        <div class="result-hero">
+          <div style="font-weight:800;color:var(--ink-soft);font-size:14px;">📷 撮影結果</div>
+          <div class="rank" id="rankLetter">S</div>
+          <div class="rank-msg" id="rankMsg"></div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat"><div class="k">撮れた写真</div><div class="v"><span id="resPhotos">0</span><small>枚</small></div></div>
+          <div class="stat"><div class="k">マスター</div><div class="v"><span id="resMaster">0</span><small>／<span id="resTotal">0</span>問</small></div></div>
+          <div class="stat star"><div class="k">★ 初回正解</div><div class="v"><span id="resFirst">0</span><small>問</small></div></div>
+          <div class="stat"><div class="k">復習でマスター</div><div class="v"><span id="resReviewWin">0</span><small>問</small></div></div>
+        </div>
+        <div class="miss-list" id="missWrap">
+          <h3 id="missTitle"></h3>
+          <ul id="missList" style="margin:0;padding-left:20px;"></ul>
+        </div>
+        <div class="result-film">
+          <div class="film-label">🎞 今日のフィルム</div>
+          <div class="film" id="resultFilm"></div>
+        </div>
+        <div class="result-btns">
+          <button class="btn-main" id="retryBtn" type="button">📸 もう一度撮る</button>
+          <button class="btn-sub" id="backBtn" type="button">モードを変える</button>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      "use strict";
+      /* ================= Question bank =================
+         text: ＿ = blank (疑問文は2つ: be動詞と〜ing)
+         choices for 疑問文 use "Is – running" pair format. */
+      var BANK = [
+        /* ---- 肯定文 ---- */
+        {m:"aff", scene:"🏃‍♂️💨", jp:"ケンは今、走っています。", text:"Ken ＿ now.", choices:["is running","are running","is run"], a:0},
+        {m:"aff", scene:"🏊‍♀️🌊", jp:"彼女は今、泳いでいます。", text:"She ＿ now.", choices:["is swimming","am swimming","is swiming"], a:0},
+        {m:"aff", scene:"⚽🏃🏃", jp:"彼らは今、サッカーをしています。", text:"They ＿ soccer now.", choices:["are playing","is playing","are play"], a:0},
+        {m:"aff", scene:"📖👧", jp:"私は今、本を読んでいます。", text:"I ＿ a book now.", choices:["am reading","is reading","are reading"], a:0},
+        {m:"aff", scene:"🎤🎵", jp:"メグは今、歌を歌っています。", text:"Meg ＿ a song now.", choices:["is singing","are singing","is sing"], a:0},
+        {m:"aff", scene:"🍳👩", jp:"私の母は今、料理をしています。", text:"My mother ＿ now.", choices:["is cooking","are cooking","is cook"], a:0},
+        {m:"aff", scene:"✏️📚", jp:"あなたは今、英語を勉強しています。", text:"You ＿ English now.", choices:["are studying","is studying","are study"], a:0},
+        {m:"aff", scene:"🐱💤", jp:"そのネコは今、寝ています。", text:"The cat ＿ now.", choices:["is sleeping","are sleeping","is sleep"], a:0},
+        {m:"aff", scene:"🎹🎶", jp:"私たちは今、ピアノを弾いています。", text:"We ＿ the piano now.", choices:["are playing","is playing","am playing"], a:0},
+        {m:"aff", scene:"💃✨", jp:"彼女は今、踊っています。", text:"She ＿ now.", choices:["is dancing","is danceing","are dancing"], a:0},
+        {m:"aff", scene:"🏀⛹️⛹️", jp:"健太と翔は今、バスケットボールをしています。", text:"Kenta and Sho ＿ basketball now.", choices:["are playing","is playing","are plays"], a:0},
+        {m:"aff", scene:"✉️✍️", jp:"彼は今、手紙を書いています。", text:"He ＿ a letter now.", choices:["is writing","is writeing","are writing"], a:0},
+        {m:"aff", scene:"🚶‍♂️🌳", jp:"私の父は今、歩いています。", text:"My father ＿ now.", choices:["is walking","are walking","is walk"], a:0},
+        {m:"aff", scene:"📺👀", jp:"私たちは今、テレビを見ています。", text:"We ＿ TV now.", choices:["are watching","is watching","am watching"], a:0},
+        /* ---- 否定文 ---- */
+        {m:"neg", scene:"🙅‍♂️📚", jp:"彼は今、英語を勉強していません。", text:"He ＿ English now.", choices:["isn't studying","aren't studying","isn't study"], a:0},
+        {m:"neg", scene:"🚶‍♀️🚫🏃‍♀️", jp:"彼女は今、走っていません。", text:"She ＿ now.", choices:["isn't running","aren't running","not running"], a:0},
+        {m:"neg", scene:"🙅🎮", jp:"彼らは今、ゲームをしていません。", text:"They ＿ games now.", choices:["aren't playing","isn't playing","aren't play"], a:0},
+        {m:"neg", scene:"🐶👀", jp:"その犬は今、寝ていません。", text:"The dog ＿ now.", choices:["isn't sleeping","aren't sleeping","isn't sleep"], a:0},
+        {m:"neg", scene:"🙅‍♀️📖", jp:"私は今、本を読んでいません。", text:"I ＿ a book now.", choices:["am not reading","isn't reading","am not read"], a:0},
+        {m:"neg", scene:"🤫🎤", jp:"私たちは今、歌っていません。", text:"We ＿ now.", choices:["aren't singing","isn't singing","aren't sing"], a:0},
+        {m:"neg", scene:"🍽️❌", jp:"ケンは今、朝ごはんを食べていません。", text:"Ken ＿ breakfast now.", choices:["isn't eating","aren't eating","is not eat"], a:0},
+        {m:"neg", scene:"🏊‍♂️❌", jp:"あなたは今、泳いでいません。", text:"You ＿ now.", choices:["aren't swimming","isn't swimming","aren't swiming"], a:0},
+        {m:"neg", scene:"✉️❌", jp:"メグは今、手紙を書いていません。", text:"Meg ＿ a letter now.", choices:["isn't writing","aren't writing","isn't writeing"], a:0},
+        {m:"neg", scene:"⚽❌", jp:"トムは今、サッカーをしていません。", text:"Tom ＿ soccer now.", choices:["isn't playing","aren't playing","not playing"], a:0},
+        {m:"neg", scene:"🧹❌", jp:"彼女は今、掃除をしていません。", text:"She ＿ now.", choices:["isn't cleaning","aren't cleaning","isn't clean"], a:0},
+        {m:"neg", scene:"📞❌", jp:"彼らは今、電話で話していません。", text:"They ＿ on the phone now.", choices:["aren't talking","isn't talking","aren't talk"], a:0},
+        /* ---- 疑問文 ---- */
+        {m:"que", scene:"🏃‍♂️❓", jp:"ケンは今、走っていますか。", text:"＿ Ken ＿ now?", choices:["Is – running","Are – running","Is – run"], a:0},
+        {m:"que", scene:"📖❓", jp:"彼女は今、本を読んでいますか。", text:"＿ she ＿ a book now?", choices:["Is – reading","Are – reading","Is – read"], a:0},
+        {m:"que", scene:"⚽❓", jp:"彼らは今、サッカーをしていますか。", text:"＿ they ＿ soccer now?", choices:["Are – playing","Is – playing","Are – play"], a:0},
+        {m:"que", scene:"🎹❓", jp:"あなたは今、ピアノを弾いていますか。", text:"＿ you ＿ the piano now?", choices:["Are – playing","Is – playing","Am – playing"], a:0},
+        {m:"que", scene:"🐱❓", jp:"そのネコは今、寝ていますか。", text:"＿ the cat ＿ now?", choices:["Is – sleeping","Are – sleeping","Is – sleep"], a:0},
+        {m:"que", scene:"✏️❓", jp:"メグは今、勉強していますか。", text:"＿ Meg ＿ now?", choices:["Is – studying","Are – studying","Is – study"], a:0},
+        {m:"que", scene:"🏊‍♂️❓", jp:"彼は今、泳いでいますか。", text:"＿ he ＿ now?", choices:["Is – swimming","Is – swiming","Are – swimming"], a:0},
+        {m:"que", scene:"🍳❓", jp:"あなたのお母さんは今、料理をしていますか。", text:"＿ your mother ＿ now?", choices:["Is – cooking","Are – cooking","Is – cook"], a:0},
+        {m:"que", scene:"💃❓", jp:"彼らは今、踊っていますか。", text:"＿ they ＿ now?", choices:["Are – dancing","Is – dancing","Are – danceing"], a:0},
+        {m:"que", scene:"📺❓", jp:"私たちは今、テレビを見ていますか。", text:"＿ we ＿ TV now?", choices:["Are – watching","Is – watching","Are – watch"], a:0},
+        {m:"que", scene:"🎤❓", jp:"健太は今、歌を歌っていますか。", text:"＿ Kenta ＿ a song now?", choices:["Is – singing","Are – singing","Is – sing"], a:0},
+        {m:"que", scene:"🚶‍♂️❓", jp:"あなたの弟は今、歩いていますか。", text:"＿ your brother ＿ now?", choices:["Is – walking","Are – walking","Is – walk"], a:0}
+      ];
+      BANK.forEach(function(q, i){ q.id = i; });
+
+      var MODE_LABEL = {aff:"肯定文", neg:"否定文", que:"疑問文", mix:"ミックス"};
+
+      /* ================= State ================= */
+      var selMode = "aff", selTime = 60;
+      var newQueue = [], reviewQueue = []; // reviewQueue: {q, delay}
+      var current = null, currentIsReview = false, selected = -1, locked = false;
+      var totalQ = 0, photos = 0;
+      var mastered = {}, attempts = {}, firstTry = {}, firstSeenOrder = [];
+      var missedEver = {}; // id -> true if ever wrong (for result list)
+      var timeLeft = 0, totalTime = 60, timerId = null, playing = false;
+      var soundOn = true, audioCtx = null;
+
+      /* ================= DOM ================= */
+      function $(id){ return document.getElementById(id); }
+      var startScreen=$("startScreen"), gameScreen=$("gameScreen"), resultScreen=$("resultScreen");
+
+      /* ================= Sound (WebAudio, synthesized) ================= */
+      function ac(){
+        if(!audioCtx){ try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+        if(audioCtx && audioCtx.state === "suspended"){ audioCtx.resume(); }
+        return audioCtx;
+      }
+      function tone(freq, t0, dur, type, vol){
+        if(!soundOn) return; var c = ac(); if(!c) return;
+        var o = c.createOscillator(), g = c.createGain();
+        o.type = type||"sine"; o.frequency.value = freq;
+        var s = c.currentTime + t0;
+        g.gain.setValueAtTime(0.0001, s);
+        g.gain.exponentialRampToValueAtTime(vol||0.15, s+0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, s+dur);
+        o.connect(g); g.connect(c.destination); o.start(s); o.stop(s+dur+0.05);
+      }
+      function sndShutter(){ // click-click
+        if(!soundOn) return; var c = ac(); if(!c) return;
+        [0, 0.07].forEach(function(t){
+          var b = c.createBuffer(1, c.sampleRate*0.03, c.sampleRate), d = b.getChannelData(0);
+          for(var i=0;i<d.length;i++){ d[i] = (Math.random()*2-1) * (1 - i/d.length); }
+          var src = c.createBufferSource(); src.buffer = b;
+          var f = c.createBiquadFilter(); f.type="highpass"; f.frequency.value = 1200;
+          var g = c.createGain(); g.gain.value = 0.5;
+          src.connect(f); f.connect(g); g.connect(c.destination); src.start(c.currentTime + t);
+        });
+      }
+      function sndGood(){ tone(880,0,0.12,"sine",0.16); tone(1318,0.09,0.2,"sine",0.16); }
+      function sndBad(){ tone(220,0,0.18,"square",0.07); tone(185,0.1,0.24,"square",0.07); }
+      function sndFinish(){ [523,659,784,1046].forEach(function(f,i){ tone(f, i*0.11, 0.22, "sine", 0.15); }); }
+
+      $("soundBtn").addEventListener("click", function(){
+        soundOn = !soundOn;
+        this.textContent = soundOn ? "🔊 音 ON" : "🔇 音 OFF";
+        this.setAttribute("aria-pressed", soundOn ? "true" : "false");
+        if(soundOn) ac();
+      });
+
+      /* ================= Start screen controls ================= */
+      function segWire(id, attr, cb){
+        var seg = $(id);
+        seg.addEventListener("click", function(e){
+          var b = e.target.closest("button"); if(!b) return;
+          seg.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+          b.setAttribute("aria-pressed","true"); cb(b.dataset[attr]);
+        });
+      }
+      segWire("modeSeg","mode",function(v){ selMode = v; });
+      segWire("timeSeg","time",function(v){ selTime = parseInt(v,10); });
+
+      function shuffle(arr){
+        var a = arr.slice();
+        for(var i=a.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+        return a;
+      }
+      function shuffledChoices(q){
+        var idx = shuffle(q.choices.map(function(_,i){ return i; }));
+        return { order: idx, correctPos: idx.indexOf(q.a) };
+      }
+      function fullSentence(q, choiceStr){
+        var parts = choiceStr ? choiceStr.split(" – ") : [];
+        var n = 0;
+        return q.text.replace(/＿/g, function(){
+          var p = parts[n] !== undefined ? parts[n] : (parts[0]||"");
+          n++; return p;
+        });
+      }
+
+      /* ================= Game flow ================= */
+      function buildPool(){
+        if(selMode === "mix"){
+          var pool = [];
+          ["aff","neg","que"].forEach(function(m){
+            pool = pool.concat(shuffle(BANK.filter(function(q){ return q.m===m; })).slice(0,6));
+          });
+          return shuffle(pool);
+        }
+        return shuffle(BANK.filter(function(q){ return q.m===selMode; }));
+      }
+
+      function startGame(){
+        var pool = buildPool();
+        totalQ = pool.length;
+        newQueue = pool.slice();
+        reviewQueue = [];
+        current = null; selected = -1; locked = false;
+        photos = 0; mastered = {}; attempts = {}; firstTry = {}; firstSeenOrder = []; missedEver = {};
+        totalTime = selTime; timeLeft = selTime;
+        playing = true;
+        $("film").innerHTML = "";
+        $("modeTag").textContent = MODE_LABEL[selMode];
+        startScreen.classList.add("hidden");
+        resultScreen.classList.add("hidden");
+        gameScreen.classList.remove("hidden");
+        updateHUD();
+        clearInterval(timerId);
+        timerId = setInterval(tick, 100);
+        nextQuestion();
+        window.scrollTo({top:0, behavior:"smooth"});
+      }
+
+      function tick(){
+        if(!playing) return;
+        timeLeft = Math.max(0, timeLeft - 0.1);
+        updateTimerUI();
+        if(timeLeft <= 0){ finishGame(false); }
+      }
+      function updateTimerUI(){
+        $("hudTime").textContent = Math.ceil(timeLeft);
+        $("timerFill").style.width = (totalTime ? (timeLeft/totalTime*100) : 0) + "%";
+        $("timerbar").classList.toggle("low", timeLeft <= 10);
+        $("timeCell").classList.toggle("alert", timeLeft <= 10);
+      }
+      function masteredCount(){ return Object.keys(mastered).length; }
+      function firstCount(){ return Object.keys(firstTry).length; }
+      function updateHUD(){
+        updateTimerUI();
+        $("hudPhotos").textContent = photos;
+        $("hudMaster").textContent = masteredCount();
+        $("hudTotal").textContent = totalQ;
+        $("hudReview").textContent = reviewQueue.length;
+        $("reviewCell").classList.toggle("alert", reviewQueue.length > 0);
+      }
+
+      function pickNext(){
+        // A review whose delay has run out comes first.
+        for(var i=0;i<reviewQueue.length;i++){
+          if(reviewQueue[i].delay <= 0){
+            var item = reviewQueue.splice(i,1)[0];
+            return { q: item.q, isReview: true };
+          }
+        }
+        if(newQueue.length){
+          var q = newQueue.shift();
+          // One question served -> waiting reviews get one step closer.
+          reviewQueue.forEach(function(r){ r.delay--; });
+          return { q: q, isReview: false };
+        }
+        if(reviewQueue.length){
+          var item2 = reviewQueue.shift();
+          return { q: item2.q, isReview: true };
+        }
+        return null;
+      }
+
+      function nextQuestion(){
+        var nxt = pickNext();
+        if(!nxt){ finishGame(true); return; }
+        current = nxt.q; currentIsReview = nxt.isReview;
+        selected = -1; locked = false;
+        if(firstSeenOrder.indexOf(current.id) === -1) firstSeenOrder.push(current.id);
+        renderQuestion();
+        updateHUD();
+      }
+
+      function renderQuestion(){
+        var q = current;
+        $("reviewTag").classList.toggle("on", currentIsReview);
+        $("scene").textContent = q.scene;
+        $("jpText").textContent = q.jp;
+        $("feedback").innerHTML = currentIsReview
+          ? "<span style='color:var(--gold);'>↻ もう一度チャレンジ！正解してマスターしよう。</span>"
+          : "";
+        var sc = shuffledChoices(q);
+        current._order = sc.order; current._correctPos = sc.correctPos;
+        renderSentence(-1, null);
+        var box = $("choices"); box.innerHTML = "";
+        sc.order.forEach(function(origIdx, pos){
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "choice";
+          b.setAttribute("aria-pressed","false");
+          b.innerHTML = "<span class='key'>" + (pos+1) + "</span><span></span>";
+          b.querySelector("span:last-child").textContent = q.choices[origIdx];
+          b.addEventListener("click", function(){ selectChoice(pos); });
+          box.appendChild(b);
+        });
+        var sh = $("shutterBtn");
+        sh.disabled = true; sh.classList.remove("ready");
+      }
+
+      function renderSentence(selectedPos, state){
+        // state: null | "good" | "bad"
+        var q = current;
+        var el = $("sentence"); el.innerHTML = "";
+        var parts = q.text.split("＿");
+        var choiceStr = null, segs = [];
+        if(selectedPos >= 0){
+          choiceStr = q.choices[q._order[selectedPos]];
+          segs = choiceStr.split(" – ");
+        }
+        parts.forEach(function(part, i){
+          if(part){
+            var s = document.createElement("span"); s.textContent = part; el.appendChild(s);
+          }
+          if(i < parts.length - 1){
+            var b = document.createElement("span");
+            b.className = "blank" + (selectedPos>=0 ? " filled" : "") + (state ? " "+state : "");
+            b.textContent = selectedPos>=0 ? (segs[i] !== undefined ? segs[i] : segs[0]) : "＿＿";
+            el.appendChild(b);
+          }
+        });
+      }
+
+      function selectChoice(pos){
+        if(locked || !playing) return;
+        ac();
+        if(selected === pos){ fireShutter(); return; } // tap again = shutter
+        selected = pos;
+        document.querySelectorAll("#choices .choice").forEach(function(b, i){
+          b.setAttribute("aria-pressed", i===pos ? "true" : "false");
+        });
+        renderSentence(pos, null);
+        var sh = $("shutterBtn");
+        sh.disabled = false; sh.classList.add("ready");
+      }
+
+      function fireShutter(){
+        if(locked || selected < 0 || !playing) return;
+        locked = true;
+        sndShutter();
+        var flash = $("flash");
+        flash.classList.remove("go"); void flash.offsetWidth; flash.classList.add("go");
+        var q = current;
+        var isCorrect = (selected === q._correctPos);
+        attempts[q.id] = (attempts[q.id]||0) + 1;
+        var btns = document.querySelectorAll("#choices .choice");
+        btns.forEach(function(b){ b.disabled = true; });
+        btns[q._correctPos].classList.add("correct");
+        var verdict = $("verdict");
+        if(isCorrect){
+          if(attempts[q.id] === 1) firstTry[q.id] = true;
+          mastered[q.id] = true;
+          photos++;
+          renderSentence(selected, "good");
+          verdict.textContent = "○"; verdict.className = "verdict on ok";
+          $("feedback").innerHTML = "<span class='ok'>📸 ナイスショット！ " +
+            escapeHtml(fullSentence(q, q.choices[q.a])) + "</span>";
+          addFilm(q, currentIsReview);
+          setTimeout(function(){ sndGood(); }, 120);
+        } else {
+          missedEver[q.id] = true;
+          btns[selected].classList.add("wrong");
+          renderSentence(q._correctPos, "good");
+          verdict.textContent = "×"; verdict.className = "verdict on ng";
+          $("finder").classList.remove("shake"); void $("finder").offsetWidth; $("finder").classList.add("shake");
+          $("feedback").innerHTML = "<span class='ng'>✕ ざんねん… 正しくは </span><b>" +
+            escapeHtml(fullSentence(q, q.choices[q.a])) + "</b><span class='ng'> 。3問あとに ↻ 復習問題で再出題！</span>";
+          // Schedule the review: comes back after 3 other questions, until mastered.
+          reviewQueue.push({ q: q, delay: 3 });
+          setTimeout(function(){ sndBad(); }, 120);
+        }
+        updateHUD();
+        $("shutterBtn").disabled = true; $("shutterBtn").classList.remove("ready");
+        setTimeout(function(){
+          verdict.className = "verdict";
+          if(!playing) return;
+          if(masteredCount() >= totalQ){ finishGame(true); return; }
+          nextQuestion();
+        }, isCorrect ? 950 : 2100);
+      }
+
+      function escapeHtml(s){
+        return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+      }
+
+      function addFilm(q, isReview){
+        var d = document.createElement("div");
+        d.className = "ph" + (isReview ? " review" : "");
+        d.textContent = q.scene;
+        d.style.fontSize = q.scene.length > 3 ? "14px" : "20px";
+        d.style.lineHeight = "1.05";
+        d.style.textAlign = "center";
+        d.style.padding = "2px";
+        d.style.overflow = "hidden";
+        d.title = fullSentence(q, q.choices[q.a]);
+        $("film").appendChild(d);
+        $("film").scrollLeft = $("film").scrollWidth;
+      }
+
+      /* ================= Finish / result ================= */
+      function finishGame(allMastered){
+        if(!playing) return;
+        playing = false;
+        clearInterval(timerId);
+        sndFinish();
+        var mc = masteredCount(), fc = firstCount();
+        var reviewWin = mc - fc;
+        var ratio = totalQ ? mc/totalQ : 0;
+        var rank, msg;
+        if(ratio >= 1 && fc/totalQ >= 0.8){ rank="S"; msg="パーフェクトカメラマン！現在進行形を完全マスター！"; }
+        else if(ratio >= 1){ rank="A"; msg="全部マスター！復習の力はすごい！"; }
+        else if(ratio >= 0.7){ rank="B"; msg="あと少し！復習問題を全部正解してAをねらおう。"; }
+        else if(ratio >= 0.4){ rank="C"; msg="いい調子！まちえた問題は復習で必ず取り返そう。"; }
+        else { rank="D"; msg="まずは主語を見て am / is / are を決めるのがコツだよ。"; }
+        $("rankLetter").textContent = rank;
+        $("rankMsg").textContent = allMastered ? msg + "（時間内に全問マスター！）" : msg;
+        $("resPhotos").textContent = photos;
+        $("resMaster").textContent = mc;
+        $("resTotal").textContent = totalQ;
+        $("resFirst").textContent = fc;
+        $("resReviewWin").textContent = reviewWin;
+        // Missed-ever list (wrong at least once), with correct sentences.
+        // "Unmastered" here counts only questions that were missed AND never
+        // mastered afterwards, so it always agrees with the counters above.
+        var missedIds = firstSeenOrder.filter(function(id){ return missedEver[id]; });
+        var unmasteredMissed = missedIds.filter(function(id){ return !mastered[id]; });
+        var answeredTotal = Object.keys(attempts).reduce(function(s,k){ return s + attempts[k]; }, 0);
+        if(answeredTotal === 0){
+          $("missTitle").textContent = "⏰ 時間内に1問も撮れませんでした。あわてず、もう一度チャレンジしよう！";
+          $("missList").innerHTML = "";
+        } else if(missedIds.length === 0){
+          $("missTitle").textContent = "🎉 一度もまちがえませんでした！";
+          $("missList").innerHTML = "";
+        } else {
+          $("missTitle").textContent = "📝 まちえた問題（復習で確認しよう）" +
+            (unmasteredMissed.length ? " ― まだマスターできていない問題：" + unmasteredMissed.length + "問" : " ― 全部、復習でマスターできました！");
+          $("missList").innerHTML = missedIds.map(function(id){
+            var q = BANK[id];
+            var tag = mastered[id] ? "（✓ 復習でマスター）" : "（まだマスターできていない）";
+            return "<li>" + escapeHtml(q.jp) + " → <b>" + escapeHtml(fullSentence(q, q.choices[q.a])) + "</b> " + tag + "</li>";
+          }).join("");
+        }
+        $("resultFilm").innerHTML = $("film").innerHTML;
+        gameScreen.classList.add("hidden");
+        resultScreen.classList.remove("hidden");
+        window.scrollTo({top:0, behavior:"smooth"});
+      }
+
+      /* ================= Wiring ================= */
+      $("shutterBtn").addEventListener("click", fireShutter);
+      $("startBtn").addEventListener("click", function(){ ac(); startGame(); });
+      $("retryBtn").addEventListener("click", function(){ ac(); startGame(); });
+      $("backBtn").addEventListener("click", function(){
+        resultScreen.classList.add("hidden");
+        startScreen.classList.remove("hidden");
+        window.scrollTo({top:0, behavior:"smooth"});
+      });
+      document.addEventListener("keydown", function(e){
+        if(gameScreen.classList.contains("hidden") || !playing) return;
+        if(e.key === "1" || e.key === "2" || e.key === "3"){
+          selectChoice(parseInt(e.key,10)-1);
+        } else if(e.key === "Enter" || e.key === " "){
+          if(selected >= 0 && !locked){ e.preventDefault(); fireShutter(); }
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,952 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>現在進行形マスター 50（否定文・疑問文）</title>
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#eef4ef;
+    --surface:#ffffff;
+    --surface-2:#f4f8f4;
+    --ink:#1c2b24;
+    --ink-soft:#4a5d53;
+    --line:#cfddd2;
+    --accent:#0e7c61;
+    --accent-dark:#0a5f4a;
+    --accent-soft:#dff2ea;
+    --amber:#e8862b;
+    --amber-soft:#fdeeda;
+    --good:#0e7c61;
+    --good-bg:#dff5ec;
+    --bad:#c2432b;
+    --bad-bg:#fdeae4;
+    --chip:#ffffff;
+    --shadow:0 10px 28px rgba(20,50,38,.10);
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101714;
+      --surface:#1b2620;
+      --surface-2:#222f28;
+      --ink:#eef6f1;
+      --ink-soft:#a9beb2;
+      --line:#33463b;
+      --accent:#2fbf9a;
+      --accent-dark:#7fe3c6;
+      --accent-soft:#173d31;
+      --amber:#f0a04e;
+      --amber-soft:#3d2c17;
+      --good:#4ade9f;
+      --good-bg:#143527;
+      --bad:#ff9a82;
+      --bad-bg:#40201a;
+      --chip:#24332b;
+      --shadow:0 10px 28px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic",sans-serif;
+    font-size:17px;
+    line-height:1.6;
+  }
+  .en{font-family:"Hiragino Maru Gothic ProN","Arial Rounded MT Bold","Hiragino Sans",sans-serif; letter-spacing:.01em;}
+  button{font-family:inherit; cursor:pointer;}
+  button:focus-visible, input:focus-visible{outline:3px solid var(--amber); outline-offset:2px;}
+
+  /* ---------- top status bar ---------- */
+  .statusbar{
+    position:sticky; top:0; z-index:10;
+    background:var(--surface);
+    border-bottom:2px solid var(--line);
+    padding:10px 14px 12px;
+  }
+  .status-row{
+    max-width:760px; margin:0 auto;
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  }
+  .qcount{font-weight:900; font-size:1.05rem; white-space:nowrap;}
+  .qcount .en{font-size:1.15rem;}
+  .score-pill{
+    background:var(--accent-soft); color:var(--accent-dark);
+    font-weight:900; border-radius:999px; padding:4px 14px; white-space:nowrap;
+  }
+  .spacer{flex:1;}
+  .sound-btn{
+    display:inline-flex; align-items:center; gap:6px;
+    min-height:44px; padding:8px 14px;
+    border:2px solid var(--line); border-radius:999px;
+    background:var(--surface-2); color:var(--ink);
+    font-weight:700; font-size:.95rem;
+  }
+  .sound-btn svg{width:20px; height:20px; flex:none;}
+  .progress-track{
+    max-width:760px; margin:10px auto 0;
+    height:12px; border-radius:999px; background:var(--surface-2);
+    border:1px solid var(--line); overflow:hidden;
+  }
+  .progress-fill{
+    height:100%; width:0%;
+    background:var(--accent); border-radius:999px;
+    transition:width .45s ease;
+  }
+  @media (prefers-reduced-motion: reduce){
+    .progress-fill{transition:none;}
+  }
+
+  main{max-width:760px; margin:0 auto; padding:18px 14px 48px;}
+
+  .intro{
+    background:var(--amber-soft);
+    border:2px dashed var(--amber);
+    border-radius:var(--radius);
+    padding:12px 16px; margin-bottom:16px;
+    font-size:.98rem;
+  }
+  .intro strong{font-weight:900;}
+  .intro .formula{
+    display:inline-block; background:var(--surface); border-radius:8px;
+    padding:2px 10px; margin:4px 2px; font-weight:900;
+  }
+
+  /* ---------- question card ---------- */
+  .card{
+    background:var(--surface);
+    border:2px solid var(--line);
+    border-radius:22px;
+    box-shadow:var(--shadow);
+    padding:22px 18px 20px;
+  }
+  .type-badge{
+    display:inline-block; font-weight:900; font-size:.9rem;
+    color:#fff; background:var(--accent);
+    border-radius:999px; padding:4px 14px; margin-bottom:12px;
+  }
+  .type-badge.t-input{background:var(--amber);}
+  .type-badge.t-choice{background:#2b6cb0;}
+  .type-badge.t-reorder{background:#7c4da0;}
+  @media (prefers-color-scheme: dark){
+    .type-badge.t-choice{background:#3d84c6;}
+    .type-badge.t-reorder{background:#9a6bc4;}
+  }
+  .retry-pill{
+    background:var(--amber-soft); color:var(--ink);
+    font-weight:900; border-radius:999px; padding:4px 14px; white-space:nowrap;
+    border:2px solid var(--amber);
+  }
+  .badge-row{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px;}
+  .badge-row .type-badge{margin-bottom:0;}
+  .retry-badge{
+    display:inline-block; font-weight:900; font-size:.9rem;
+    color:#2a1a05; background:var(--amber);
+    border-radius:999px; padding:4px 14px;
+  }
+  @media (prefers-color-scheme: dark){ .retry-badge{color:#1c1206;} }
+  .retry-banner{
+    background:var(--amber-soft); border:2px solid var(--amber);
+    border-radius:12px; padding:10px 14px; margin:0 0 14px; font-weight:800;
+  }
+  .retry-note{
+    margin:12px 0 0; font-weight:900;
+    background:var(--surface); border:2px dashed var(--amber);
+    border-radius:12px; padding:10px 14px;
+  }
+  .feedback.good .retry-note{border-color:var(--good);}
+  .instruction{font-weight:700; color:var(--ink-soft); margin:0 0 14px; font-size:1rem;}
+  .jp-hint{
+    background:var(--surface-2); border-radius:12px;
+    padding:8px 14px; margin:0 0 16px; font-weight:700;
+  }
+  .sentence{
+    font-size:1.45rem; font-weight:800; line-height:1.7;
+    margin:6px 0 20px; word-break:break-word;
+  }
+  .sentence .blank{
+    display:inline-block; min-width:96px; text-align:center;
+    border-bottom:4px solid var(--amber);
+    color:var(--amber); padding:0 6px; margin:0 2px;
+  }
+  .sentence .blank.filled{color:var(--accent-dark); border-bottom-color:var(--accent);}
+  .hint-word{font-size:1.05rem; color:var(--ink-soft); font-weight:700; margin:-8px 0 16px;}
+  .hint-word .en{color:var(--ink); font-size:1.2rem; font-weight:900;}
+
+  /* options */
+  .options{display:grid; gap:12px; margin-bottom:6px;}
+  @media (min-width:560px){ .options.two-col{grid-template-columns:1fr 1fr;} }
+  .opt-btn{
+    min-height:60px; padding:12px 16px;
+    font-size:1.2rem; font-weight:800;
+    background:var(--chip); color:var(--ink);
+    border:2.5px solid var(--line); border-radius:14px;
+    text-align:left; width:100%;
+  }
+  .opt-btn.sentence-opt{font-size:1.08rem; text-align:left;}
+  .opt-btn.selected{border-color:var(--accent); background:var(--accent-soft);}
+  .opt-btn.locked-correct{border-color:var(--good); background:var(--good-bg);}
+  .opt-btn.locked-wrong{border-color:var(--bad); background:var(--bad-bg);}
+  .opt-btn:disabled{cursor:default; opacity:1;}
+
+  /* input */
+  .text-input{
+    width:100%; min-height:60px;
+    font-size:1.3rem; font-weight:800;
+    padding:10px 16px;
+    border:2.5px solid var(--line); border-radius:14px;
+    background:var(--chip); color:var(--ink);
+    font-family:"Hiragino Maru Gothic ProN","Arial Rounded MT Bold",sans-serif;
+  }
+  .text-input:disabled{opacity:1;}
+
+  /* reorder */
+  .answer-zone{
+    min-height:64px;
+    border:2.5px dashed var(--accent); border-radius:14px;
+    background:var(--accent-soft);
+    padding:10px; margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:8px; align-items:center;
+  }
+  .answer-zone .zone-label{color:var(--ink-soft); font-weight:700; font-size:.95rem; padding:0 4px;}
+  .chip-bank{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:6px;}
+  .chip{
+    min-height:52px; padding:8px 18px;
+    font-size:1.2rem; font-weight:900;
+    background:var(--chip); color:var(--ink);
+    border:2.5px solid var(--line); border-radius:999px;
+    box-shadow:0 3px 0 var(--line);
+  }
+  .chip.in-answer{border-color:var(--accent); background:var(--surface); box-shadow:0 3px 0 var(--accent);}
+  .chip:disabled{opacity:.35; box-shadow:none;}
+  .reorder-note{color:var(--ink-soft); font-size:.92rem; font-weight:700; margin:2px 0 14px;}
+
+  /* actions + feedback */
+  .actions{margin-top:18px; display:grid; gap:12px;}
+  .check-btn,.next-btn{
+    min-height:62px; width:100%;
+    font-size:1.2rem; font-weight:900;
+    border-radius:16px; border:none; color:#fff;
+  }
+  .check-btn{background:var(--accent);}
+  .check-btn:active{background:var(--accent-dark);}
+  .next-btn{background:var(--amber); color:#2a1a05;}
+  @media (prefers-color-scheme: dark){ .next-btn{color:#1c1206;} }
+  .warn{
+    display:none; margin-top:12px; font-weight:700; color:var(--bad);
+    background:var(--bad-bg); border-radius:12px; padding:10px 14px;
+  }
+  .warn.show{display:block;}
+  .feedback{display:none; margin-top:18px; border-radius:16px; padding:16px;}
+  .feedback.show{display:block;}
+  .feedback.good{background:var(--good-bg); border:2.5px solid var(--good);}
+  .feedback.bad{background:var(--bad-bg); border:2.5px solid var(--bad);}
+  .verdict{font-size:1.7rem; font-weight:900; margin:0 0 6px; display:flex; align-items:center; gap:10px;}
+  .feedback.good .verdict{color:var(--good);}
+  .feedback.bad .verdict{color:var(--bad);}
+  .verdict .mark{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:44px; height:44px; border-radius:50%; flex:none;
+    font-size:1.5rem; color:#fff;
+  }
+  .feedback.good .mark{background:var(--good);}
+  .feedback.bad .mark{background:var(--bad);}
+  .correct-answer{font-weight:900; font-size:1.1rem; margin:4px 0 8px;}
+  .correct-answer .en{font-size:1.2rem;}
+  .explanation{margin:0; font-size:1rem;}
+  .explanation .label{font-weight:900;}
+
+  /* ---------- result ---------- */
+  .result-card{
+    background:var(--surface); border:2px solid var(--line);
+    border-radius:22px; box-shadow:var(--shadow);
+    padding:30px 20px 26px; text-align:center;
+  }
+  .result-title{font-size:1.5rem; font-weight:900; margin:0 0 6px;}
+  .result-score{font-size:1.2rem; font-weight:700; color:var(--ink-soft); margin:0;}
+  .result-score .big{
+    display:block; font-size:3.4rem; font-weight:900; color:var(--accent-dark);
+    font-family:"Hiragino Maru Gothic ProN","Arial Rounded MT Bold",sans-serif; line-height:1.15; margin:8px 0 2px;
+  }
+  .result-score .big small{font-size:1.6rem; color:var(--ink-soft);}
+  .stars{font-size:2rem; letter-spacing:.2em; color:var(--amber); margin:10px 0 4px; min-height:2.4rem;}
+  .result-comment{font-size:1.08rem; font-weight:700; margin:10px auto 22px; max-width:30em;}
+  .result-mastered{
+    font-size:1.05rem; font-weight:900; color:var(--accent-dark);
+    background:var(--accent-soft); border-radius:12px;
+    padding:10px 14px; margin:14px auto 4px; max-width:32em;
+  }
+  .retry-btn{
+    min-height:62px; width:100%; max-width:420px;
+    font-size:1.2rem; font-weight:900;
+    border:none; border-radius:16px; color:#fff; background:var(--accent);
+  }
+  .hidden{display:none !important;}
+</style>
+</head>
+<body>
+
+<header class="statusbar" id="statusbar">
+  <div class="status-row">
+    <span class="qcount">第 <span class="en" id="qNow">1</span> 問 ／ 全 <span class="en" id="qTotal">50</span> 問</span>
+    <span class="score-pill">マスター <span class="en" id="scoreNow">0</span> ／ 50 問</span>
+    <span class="score-pill">正解数 <span class="en" id="correctNow">0</span></span>
+    <span class="retry-pill" id="retryPill">復習待ち <span class="en" id="retryNow">0</span> 問</span>
+    <span class="spacer"></span>
+    <button type="button" class="sound-btn" id="soundBtn" aria-pressed="true" aria-label="効果音のオン・オフ">
+      <svg id="soundIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.2 6a9 9 0 0 1 0 12"/></svg>
+      <svg id="soundIconOff" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><line x1="16" y1="9" x2="22" y2="15"/><line x1="22" y1="9" x2="16" y2="15"/></svg>
+      <span id="soundLabel">音 ON</span>
+    </button>
+  </div>
+  <div class="progress-track" role="progressbar" aria-label="進みぐあい" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0" id="progressBar">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+</header>
+
+<main>
+  <div class="intro" id="introBox">
+    <strong>現在進行形の否定文・疑問文</strong>を練習しよう。
+    否定文は <span class="formula en">主語 ＋ am / is / are ＋ not ＋ 動詞のing形</span>
+    疑問文は <span class="formula en">Am / Is / Are ＋ 主語 ＋ 動詞のing形 ～?</span>
+    全50問、4つの形式で練習しよう。
+    <br><strong>復習ルール：</strong>まちがえた問題は<strong>3問後に、もう一度</strong>出題されます。復習でもまちがえたら、さらに3問後に再挑戦。全50問に正解して「マスター」を目指そう。
+  </div>
+
+  <section class="card" id="quizCard" aria-live="polite">
+    <div class="badge-row">
+      <span class="type-badge" id="typeBadge">穴埋め</span>
+      <span class="retry-badge hidden" id="retryBadge">↻ 復習問題</span>
+    </div>
+    <div class="retry-banner hidden" id="retryBanner">前にまちがえた問題です。3問後にふたたび出題されました。解説で確認したポイントを思い出して、今度こそ正解しよう！</div>
+    <p class="instruction" id="instruction"></p>
+    <p class="jp-hint hidden" id="jpHint"></p>
+    <div id="questionArea"></div>
+    <div class="warn" id="warnBox"></div>
+    <div class="feedback" id="feedbackBox">
+      <p class="verdict" id="verdictText"></p>
+      <p class="correct-answer hidden" id="correctAnswerBox"></p>
+      <p class="explanation"><span class="label">解説：</span><span id="explanationText"></span></p>
+      <p class="retry-note hidden" id="retryNote"></p>
+    </div>
+    <div class="actions">
+      <button type="button" class="check-btn" id="checkBtn">答え合わせ</button>
+      <button type="button" class="next-btn hidden" id="nextBtn">次の問題へ →</button>
+    </div>
+  </section>
+
+  <section class="result-card hidden" id="resultCard">
+    <p class="result-title">おつかれさま！ 結果発表</p>
+    <p class="result-score">初めて解いたときの正解は<span class="big"><span id="finalScore">0</span><small> / 50 問</small></span></p>
+    <p class="result-mastered" id="resultMastered"></p>
+    <div class="stars" id="resultStars" aria-hidden="true"></div>
+    <p class="result-comment" id="resultComment"></p>
+    <button type="button" class="retry-btn" id="retryBtn">もう一度 はじめから</button>
+  </section>
+</main>
+
+<script>
+"use strict";
+
+/* ================= 問題データ（全50問：否定文24問・疑問文26問） =================
+   t: fill=穴埋め / input=入力 / choice=選択 / reorder=並べ替え
+   ==================================================== */
+var QUESTIONS = [
+  /* ---- 1 否定文・穴埋め ---- */
+  {t:"fill", before:"He", after:"not playing soccer now.", options:["are","is","am"], ans:1,
+   correctText:"He is not playing soccer now.",
+   exp:"否定文は be動詞のすぐ後に not を入れます。主語 He には is を使うので、He is not 〜ing です。"},
+  /* ---- 2 否定文・入力 ---- */
+  {t:"input", before:"She is not", after:"TV now.", hint:"watch", ans:"watching",
+   exp:"否定文でも ing形は変わりません。watch はそのまま ing を付けて watching です。"},
+  /* ---- 3 否定文・選択 ---- */
+  {t:"choice", prompt:"正しい文を選ぼう。",
+   options:["They is not studying English.","They are not studying English.","They are not study English.","They not are studying English."], ans:1,
+   exp:"主語 They には are を使います。否定文は are の後に not を入れ、動詞は ing形にして are not studying です。"},
+  /* ---- 4 否定文・並べ替え ---- */
+  {t:"reorder", jp:"私は今、宿題をしていません。",
+   words:["doing","I","homework","not","am","my"], ansWords:["I","am","not","doing","my","homework"], end:".",
+   exp:"否定文は「主語＋am＋not＋ing形」の順です。I am not doing 〜 で「私は〜していません」になります。"},
+  /* ---- 5 疑問文・穴埋め ---- */
+  {t:"fill", before:"", after:"she reading a book?", options:["Are","Is","Am"], ans:1,
+   correctText:"Is she reading a book?",
+   exp:"疑問文は be動詞を主語の前に出します。主語 she には is を使うので、文の最初は Is になります。"},
+  /* ---- 6 疑問文・入力 ---- */
+  {t:"input", before:"Is he", after:"fast?", hint:"run", ans:"running",
+   exp:"疑問文でも ing形は同じです。run は「短い母音＋子音」で終わるので、最後の n を重ねて running にします。"},
+  /* ---- 7 疑問文・選択（短い答え） ---- */
+  {t:"choice", prompt:"Is she singing a song? への正しい答えを選ぼう。",
+   options:["Yes, she is.","Yes, she does.","No, she is.","Yes, she isn't."], ans:0,
+   exp:"Is she 〜? と聞かれたら、答えも be動詞で返します。「はい」のときは Yes, she is. です。does は使いません。"},
+  /* ---- 8 疑問文・並べ替え ---- */
+  {t:"reorder", jp:"彼はサッカーをしていますか。",
+   words:["playing","he","Is","soccer"], ansWords:["Is","he","playing","soccer"], end:"?",
+   exp:"疑問文は be動詞を主語の前に出します。「Is＋he＋playing」の順で Is he playing soccer? です。"},
+  /* ---- 9 否定文・穴埋め（短縮形） ---- */
+  {t:"fill", before:"She", after:"watching TV now.", options:["aren't","isn't","not"], ans:1,
+   correctText:"She isn't watching TV now.",
+   exp:"isn't は is not の短縮形です。主語 She には is を使うので、aren't ではなく isn't が正解です。"},
+  /* ---- 10 否定文・入力 ---- */
+  {t:"input", before:"We are not", after:"in the pool.", hint:"swim", ans:"swimming",
+   exp:"否定文でも ing形は同じです。swim は最後の m を重ねて swimming にします。"},
+  /* ---- 11 否定文・選択 ---- */
+  {t:"choice", prompt:"正しい文を選ぼう。",
+   options:["I is not playing the piano.","I am not play the piano.","I am not playing the piano.","I not am playing the piano."], ans:2,
+   exp:"主語 I には am を使います。否定文は am の後に not を入れて I am not playing です。動詞は ing形にします。"},
+  /* ---- 12 否定文・並べ替え ---- */
+  {t:"reorder", jp:"彼らはプールで泳いでいません。",
+   words:["swimming","They","not","pool","are","in","the"], ansWords:["They","are","not","swimming","in","the","pool"], end:".",
+   exp:"否定文は「主語＋are＋not＋ing形」の順です。swim は m を重ねて swimming になります。"},
+  /* ---- 13 疑問文・穴埋め ---- */
+  {t:"fill", before:"", after:"they playing soccer now?", options:["Is","Are","Am"], ans:1,
+   correctText:"Are they playing soccer now?",
+   exp:"疑問文は be動詞を主語の前に出します。主語 they には are を使うので Are they 〜ing? です。"},
+  /* ---- 14 疑問文・入力 ---- */
+  {t:"input", before:"Are you", after:"a book now?", hint:"read", ans:"reading",
+   exp:"疑問文でも ing形は変わりません。read はそのまま ing を付けて reading です。"},
+  /* ---- 15 疑問文・選択 ---- */
+  {t:"choice", prompt:"「彼は昼食を食べていますか。」に合う疑問文を選ぼう。",
+   options:["He is eating lunch.","Does he eating lunch?","Is he eating lunch?","Is he eats lunch?"], ans:2,
+   exp:"疑問文は be動詞を主語の前に出します。he には is なので Is he eating lunch? が正解です。肯定文の語順のままでは疑問文になりません。"},
+  /* ---- 16 疑問文・並べ替え ---- */
+  {t:"reorder", jp:"あなたは英語を勉強していますか。",
+   words:["studying","you","English","Are"], ansWords:["Are","you","studying","English"], end:"?",
+   exp:"疑問文は Are を文の最初に出します。「Are＋you＋studying」の順です。study は y のまま ing を付けます。"},
+  /* ---- 17 否定文・穴埋め ---- */
+  {t:"fill", before:"They", after:"not running in the park.", options:["is","am","are"], ans:2,
+   correctText:"They are not running in the park.",
+   exp:"主語 They には are を使います。否定文は are の後に not を入れて are not 〜ing です。"},
+  /* ---- 18 否定文・入力 ---- */
+  {t:"input", before:"She", after:"a song now.", hint:"sing", ans:"is not singing", alts:["isn't singing"],
+   exp:"主語 She には is を使い、否定文では is の後に not を入れます。sing はそのまま ing を付けて is not singing です。isn't singing と短縮形で書いても正解です。"},
+  /* ---- 19 否定文・選択（短縮形） ---- */
+  {t:"choice", prompt:"正しい文を選ぼう。",
+   options:["It aren't raining now.","It is'nt raining now.","It not is raining now.","It isn't raining now."], ans:3,
+   exp:"is not の短縮形は isn't（i-s-n-'-t）と書きます。aren't は are not の短縮形なので、主語 It には使えません。"},
+  /* ---- 20 否定文・並べ替え ---- */
+  {t:"reorder", jp:"私の母は夕食を作っていません。",
+   words:["cooking","mother","My","not","dinner","is"], ansWords:["My","mother","is","not","cooking","dinner"], end:".",
+   exp:"My mother は1人（単数）なので is を使います。否定文は is の後に not を入れる順です。cook はそのまま ing を付けます。"},
+  /* ---- 21 疑問文・穴埋め（What） ---- */
+  {t:"fill", before:"What", after:"you doing?", options:["is","are","am"], ans:1,
+   correctText:"What are you doing?",
+   exp:"「今何をしているか」をたずねるときは What＋be動詞＋主語＋doing? の形です。主語 you には are を使います。"},
+  /* ---- 22 疑問文・入力（What） ---- */
+  {t:"input", before:"What is she", after:"now?", hint:"cook", ans:"cooking",
+   exp:"What is she 〜ing? で「彼女は今何をしていますか」です。cook はそのまま ing を付けて cooking になります。"},
+  /* ---- 23 疑問文・選択（Whatへの答え） ---- */
+  {t:"choice", prompt:"What are you doing? への答えとして正しいものを選ぼう。",
+   options:["Yes, I am.","I'm reading a book.","I reading a book.","I'm a student."], ans:1,
+   exp:"What are you doing?（今何をしていますか）には、〜ing を使った文で答えます。Yes, I am. は Am / Is / Are で始まる質問への答え方です。"},
+  /* ---- 24 疑問文・並べ替え（What） ---- */
+  {t:"reorder", jp:"彼は今、何をしていますか。",
+   words:["doing","he","What","now","is"], ansWords:["What","is","he","doing","now"], end:"?",
+   exp:"「今何をしていますか」は What＋is＋主語＋doing の順です。now（今）は文の最後に置きます。"},
+  /* ---- 25 否定文・穴埋め ---- */
+  {t:"fill", before:"I", after:"not listening to music.", options:["is","am","are"], ans:1,
+   correctText:"I am not listening to music.",
+   exp:"主語 I には am を使います。否定文は am の後に not を入れて I am not 〜ing です。am not には短縮形がないことも覚えておきましょう。"},
+  /* ---- 26 否定文・入力 ---- */
+  {t:"input", before:"They", after:"TV now.", hint:"watch", ans:"are not watching", alts:["aren't watching"],
+   exp:"主語 They には are を使い、否定文では are の後に not を入れます。watch はそのまま ing を付けます。aren't watching と短縮形で書いても正解です。"},
+  /* ---- 27 否定文・選択 ---- */
+  {t:"choice", prompt:"正しい文を選ぼう。",
+   options:["You are not talk now.","You not are talking now.","You is not talking now.","You are not talking now."], ans:3,
+   exp:"主語 You には are を使います。否定文は are の後に not を入れ、動詞は ing形にして are not talking です。"},
+  /* ---- 28 否定文・並べ替え ---- */
+  {t:"reorder", jp:"その犬は寝ていません。",
+   words:["sleeping","dog","The","not","is"], ansWords:["The","dog","is","not","sleeping"], end:".",
+   exp:"The dog は1匹（単数）なので is を使います。否定文は「主語＋is＋not＋ing形」の順です。sleep はそのまま ing を付けます。"},
+  /* ---- 29 疑問文・穴埋め（短い答え） ---- */
+  {t:"fill", before:"Is he running? — No, he", after:".", options:["is","isn't","aren't"], ans:1,
+   correctText:"No, he isn't.",
+   exp:"Is he 〜? への答えは、主語の代名詞＋be動詞で答えます。「いいえ」のときは No, he isn't.（is not の短縮形）です。"},
+  /* ---- 30 疑問文・入力 ---- */
+  {t:"input", before:"Is Kenta", after:"a picture?", hint:"draw", ans:"drawing",
+   exp:"疑問文でも ing形は同じです。draw はそのまま ing を付けて drawing です。"},
+  /* ---- 31 疑問文・選択（短い答え） ---- */
+  {t:"choice", prompt:"Are they swimming? への正しい答えを選ぼう。",
+   options:["Yes, they do.","Yes, they is.","Yes, they are.","No, they are."], ans:2,
+   exp:"Are they 〜? への答えは be動詞で返します。「はい」なら Yes, they are. です。「いいえ」は No, they aren't. となるので、4つ目も間違いです。"},
+  /* ---- 32 疑問文・並べ替え ---- */
+  {t:"reorder", jp:"彼女は歌を歌っていますか。",
+   words:["singing","she","song","Is","a"], ansWords:["Is","she","singing","a","song"], end:"?",
+   exp:"疑問文は Is を文の最初に出します。「Is＋she＋singing」の順です。sing はそのまま ing を付けます。"},
+  /* ---- 33 否定文・穴埋め ---- */
+  {t:"fill", before:"We", after:"not dancing in the room.", options:["is","are","am"], ans:1,
+   correctText:"We are not dancing in the room.",
+   exp:"主語 We には are を使います。dance は最後の e を取って ing を付け、dancing になります。"},
+  /* ---- 34 否定文・入力 ---- */
+  {t:"input", before:"My brother is not", after:"to music.", hint:"listen", ans:"listening",
+   exp:"否定文でも ing形は変わりません。listen はそのまま ing を付けて listening です。listen to music（音楽を聞く）の形で使います。"},
+  /* ---- 35 否定文・選択 ---- */
+  {t:"choice", prompt:"正しい文を選ぼう。",
+   options:["She is not writeing a letter.","She is not writing a letter.","She is not writting a letter.","She not is writing a letter."], ans:1,
+   exp:"write は最後の e を取って ing を付け、writing になります。t は重ねません。否定文は is の後に not を入れる順です。"},
+  /* ---- 36 否定文・並べ替え（短縮形） ---- */
+  {t:"reorder", jp:"彼は走っていません。",
+   words:["running","He","isn't"], ansWords:["He","isn't","running"], end:".",
+   exp:"isn't は is not の短縮形です。He isn't running で「彼は走っていません」になります。run は n を重ねて running です。"},
+  /* ---- 37 疑問文・穴埋め ---- */
+  {t:"fill", before:"", after:"I singing a song?", options:["Is","Am","Are"], ans:1,
+   correctText:"Am I singing a song?",
+   exp:"主語 I の疑問文は Am I 〜ing? です。be動詞 am を文の最初に出してたずねます。"},
+  /* ---- 38 疑問文・入力 ---- */
+  {t:"input", before:"Are they", after:"dinner?", hint:"eat", ans:"eating",
+   exp:"疑問文でも ing形は同じです。eat はそのまま ing を付けて eating です。"},
+  /* ---- 39 疑問文・選択 ---- */
+  {t:"choice", prompt:"「あなたは今、寝ていますか。」に合う疑問文を選ぼう。",
+   options:["Is you sleeping now?","Do you sleeping now?","You are sleeping now.","Are you sleeping now?"], ans:3,
+   exp:"疑問文は be動詞を主語の前に出します。you には are なので Are you sleeping now? が正解です。肯定文の語順のままでは疑問文になりません。"},
+  /* ---- 40 疑問文・並べ替え（What） ---- */
+  {t:"reorder", jp:"あなたは今、何をしていますか。",
+   words:["doing","you","What","are"], ansWords:["What","are","you","doing"], end:"?",
+   exp:"「今何をしていますか」は What＋are＋you＋doing の順です。主語 you には are を使います。"},
+  /* ---- 41 否定文・穴埋め ---- */
+  {t:"fill", before:"The cat", after:"not sleeping.", options:["are","am","is"], ans:2,
+   correctText:"The cat is not sleeping.",
+   exp:"The cat は1匹（単数）なので be動詞は is です。否定文は is の後に not を入れます。"},
+  /* ---- 42 否定文・入力 ---- */
+  {t:"input", before:"You", after:"studying now.", hint:"study", ans:"are not", alts:["aren't"],
+   exp:"主語 You には are を使い、否定文では be動詞の後に not を入れます。aren't と短縮形で書いても正解です。"},
+  /* ---- 43 疑問文・選択（Whatへの答え） ---- */
+  {t:"choice", prompt:"What is he doing? への答えとして正しいものを選ぼう。",
+   options:["Yes, he is.","He is playing soccer.","No, he isn't.","He is a soccer player."], ans:1,
+   exp:"What is he doing?（彼は今何をしていますか）には、He is 〜ing. の文で答えます。Yes / No で答えるのは、be動詞で始まる質問のときです。"},
+  /* ---- 44 疑問文・並べ替え ---- */
+  {t:"reorder", jp:"健太は絵をかいていますか。",
+   words:["drawing","Kenta","picture","Is","a"], ansWords:["Is","Kenta","drawing","a","picture"], end:"?",
+   exp:"疑問文は Is を文の最初に出します。「Is＋Kenta＋drawing」の順です。draw はそのまま ing を付けます。"},
+  /* ---- 45 疑問文・穴埋め ---- */
+  {t:"fill", before:"", after:"your sister cooking dinner?", options:["Are","Am","Is"], ans:2,
+   correctText:"Is your sister cooking dinner?",
+   exp:"your sister は「彼女」と同じ1人（単数）なので be動詞は is です。疑問文では Is を文の最初に出します。"},
+  /* ---- 46 疑問文・入力 ---- */
+  {t:"input", before:"Is your mother", after:"dinner?", hint:"cook", ans:"cooking",
+   exp:"疑問文でも ing形は変わりません。cook はそのまま ing を付けて cooking です。"},
+  /* ---- 47 否定文・選択 ---- */
+  {t:"choice", prompt:"正しい文を選ぼう。",
+   options:["The students is not listening to the teacher.","The students are not listen to the teacher.","The students not are listening to the teacher.","The students are not listening to the teacher."], ans:3,
+   exp:"The students は複数の人（They と同じ）なので are を使います。否定文は are の後に not を入れ、動詞は ing形にします。"},
+  /* ---- 48 否定文・並べ替え ---- */
+  {t:"reorder", jp:"私たちは歌を歌っていません。",
+   words:["singing","We","not","song","are","a"], ansWords:["We","are","not","singing","a","song"], end:".",
+   exp:"否定文は「主語＋are＋not＋ing形」の順です。sing はそのまま ing を付けます。"},
+  /* ---- 49 疑問文・穴埋め（What） ---- */
+  {t:"fill", before:"What", after:"she doing now?", options:["are","is","am"], ans:1,
+   correctText:"What is she doing now?",
+   exp:"What＋is＋she＋doing? で「彼女は今何をしていますか」です。主語 she には is を使います。"},
+  /* ---- 50 疑問文・入力（What） ---- */
+  {t:"input", before:"What are you", after:"now?", hint:"do", ans:"doing",
+   exp:"What are you doing? は「あなたは今何をしていますか」という決まった聞き方です。do はそのまま ing を付けて doing になります。"}
+];
+
+var TYPE_LABEL = { fill:"穴埋め", input:"入力", choice:"選択", reorder:"並べ替え" };
+var TYPE_INSTRUCTION = {
+  fill:"文の（　）に入る正しいものを選ぼう。",
+  input:"（　）に入る英語をキーボードで入力しよう。半角英字で打ってね。",
+  choice:"正しいものを1つ選ぼう。",
+  reorder:"単語をタップして、正しい順に並べ替えよう。並べた単語をタップすると取り消せます。"
+};
+
+/* ================= 状態 =================
+   復習ルール：まちがえた問題は、3問後にもう一度出題される。
+   復習でまちがえても、さらに3問後に再挑戦し、正解するまで続く。
+   ==================================================== */
+var queue = [];       // 出題順（QUESTIONS の番号の列）。まちがえると3問後に同じ番号が入る
+var pos = 0;          // queue の現在位置
+var idx = 0;          // 現在の問題番号（QUESTIONS の index）
+var firstScore = 0;   // 初めて解いたときの正解数（50問中）
+var totalCorrect = 0; // 正解した回数の合計（復習での正解も含む）
+var mastered = 0;     // 正解してマスターした問題数（全50問が目標）
+var attempts = {};    // 問題番号 -> 挑戦した回数
+var lastRetrySteps = 0; // 直前に予約した復習が何問後か
+function resetQueue(){
+  queue = [];
+  for(var i = 0; i < QUESTIONS.length; i++) queue.push(i);
+  pos = 0; idx = queue[0];
+  firstScore = 0; totalCorrect = 0; mastered = 0; attempts = {}; lastRetrySteps = 0;
+}
+resetQueue();
+var checked = false;  // 答え合わせ済みか
+var soundOn = true;
+var selectedOpt = -1; // fill / choice の選択
+var picked = [];      // reorder: 選んだ単語の bank 上のインデックス列
+var audioCtx = null;
+
+/* ================= DOM ================= */
+function el(id){ return document.getElementById(id); }
+var qNowEl=el("qNow"), qTotalEl=el("qTotal"), scoreEl=el("scoreNow"), correctEl=el("correctNow"), fillEl=el("progressFill"), barEl=el("progressBar");
+var retryPillEl=el("retryPill"), retryNowEl=el("retryNow");
+var badgeEl=el("typeBadge"), retryBadgeEl=el("retryBadge"), retryBannerEl=el("retryBanner");
+var instEl=el("instruction"), jpEl=el("jpHint"), areaEl=el("questionArea");
+var warnEl=el("warnBox"), fbEl=el("feedbackBox"), verdictEl=el("verdictText");
+var correctBoxEl=el("correctAnswerBox"), expEl=el("explanationText"), retryNoteEl=el("retryNote");
+var checkBtn=el("checkBtn"), nextBtn=el("nextBtn");
+
+/* ================= 効果音（Web Audio API） ================= */
+function ensureAudio(){
+  if(!audioCtx){
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(AC) audioCtx = new AC();
+  }
+  if(audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+function playTone(freq, start, dur){
+  var ctx = audioCtx; if(!ctx) return;
+  var osc = ctx.createOscillator();
+  var gain = ctx.createGain();
+  osc.type = "sine";
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(0.28, start + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.start(start); osc.stop(start + dur + 0.05);
+}
+function playCorrectSound(){
+  if(!soundOn) return;
+  var ctx = ensureAudio(); if(!ctx) return;
+  var t = ctx.currentTime;
+  playTone(659.25, t, 0.22);        /* ピン（ミ） */
+  playTone(523.25, t + 0.18, 0.38); /* ポーン（ド） */
+}
+el("soundBtn").addEventListener("click", function(){
+  soundOn = !soundOn;
+  el("soundLabel").textContent = soundOn ? "音 ON" : "音 OFF";
+  el("soundIconOn").classList.toggle("hidden", !soundOn);
+  el("soundIconOff").classList.toggle("hidden", soundOn);
+  this.setAttribute("aria-pressed", soundOn ? "true" : "false");
+  if(soundOn) playCorrectSound();
+});
+
+/* ================= 表示 ================= */
+function updateStatus(){
+  qNowEl.textContent = Math.min(pos + 1, queue.length);
+  qTotalEl.textContent = queue.length;
+  scoreEl.textContent = mastered;
+  correctEl.textContent = totalCorrect;
+  /* 復習待ち = これから出る問題のうち、すでに挑戦した（＝復習の）問題の数 */
+  var pending = 0;
+  for(var k = pos + 1; k < queue.length; k++){
+    if(attempts[queue[k]]) pending++;
+  }
+  retryNowEl.textContent = pending;
+  retryPillEl.classList.remove("hidden");
+  /* 進みぐあいは「マスターした問題数 / 50」で表示（復習が増えても後戻りしない） */
+  fillEl.style.width = (mastered / 50 * 100) + "%";
+  barEl.setAttribute("aria-valuenow", mastered);
+}
+function sentenceHTML(q, filledText){
+  var blank = filledText
+    ? '<span class="blank filled en">' + escapeHTML(filledText) + "</span>"
+    : '<span class="blank">（　）</span>';
+  var b = q.before ? escapeHTML(q.before) + " " : "";
+  var a = q.after ? " " + escapeHTML(q.after) : "";
+  return '<p class="sentence en">' + b + blank + a + "</p>";
+}
+function escapeHTML(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function correctSentence(q){
+  if(q.t === "reorder") return q.ansWords.join(" ") + (q.end || ".");
+  if(q.t === "choice") return q.options[q.ans];
+  if(q.t === "fill") return q.correctText;
+  var b = q.before ? q.before + " " : "";
+  var a = q.after ? " " + q.after : "";
+  return b + q.ans + a; /* input */
+}
+
+function render(){
+  checked = false;
+  selectedOpt = -1;
+  picked = [];
+  idx = queue[pos];
+  var q = QUESTIONS[idx];
+  var isRetry = (attempts[idx] || 0) > 0;
+  retryBadgeEl.classList.toggle("hidden", !isRetry);
+  retryBannerEl.classList.toggle("hidden", !isRetry);
+  retryNoteEl.classList.add("hidden");
+
+  badgeEl.textContent = TYPE_LABEL[q.t] + "問題";
+  badgeEl.className = "type-badge t-" + q.t;
+  instEl.textContent = (q.t === "choice" && q.prompt) ? q.prompt : TYPE_INSTRUCTION[q.t];
+
+  if(q.t === "reorder"){
+    jpEl.textContent = q.jp;
+    jpEl.classList.remove("hidden");
+  } else {
+    jpEl.classList.add("hidden");
+  }
+
+  warnEl.classList.remove("show");
+  fbEl.classList.remove("show","good","bad");
+  correctBoxEl.classList.add("hidden");
+  checkBtn.classList.remove("hidden");
+  nextBtn.classList.add("hidden");
+  nextBtn.textContent = (pos === queue.length - 1) ? "結果を見る →" : "次の問題へ →";
+
+  var html = "";
+  if(q.t === "fill"){
+    html += sentenceHTML(q, null);
+    html += '<div class="options two-col" role="group" aria-label="選択肢">';
+    q.options.forEach(function(opt, i){
+      html += '<button type="button" class="opt-btn en" data-opt="' + i + '">' + escapeHTML(opt) + "</button>";
+    });
+    html += "</div>";
+  } else if(q.t === "choice"){
+    html += '<div class="options" role="group" aria-label="選択肢">';
+    q.options.forEach(function(opt, i){
+      html += '<button type="button" class="opt-btn sentence-opt en" data-opt="' + i + '">' + escapeHTML(opt) + "</button>";
+    });
+    html += "</div>";
+  } else if(q.t === "input"){
+    html += sentenceHTML(q, null);
+    html += '<p class="hint-word">使う動詞： <span class="en">' + escapeHTML(q.hint) + "</span></p>";
+    html += '<input type="text" class="text-input" id="textInput" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="ここに入力" aria-label="答えを入力" />';
+  } else if(q.t === "reorder"){
+    html += '<div class="answer-zone" id="answerZone"><span class="zone-label">ここに文ができます</span></div>';
+    html += '<div class="chip-bank" id="chipBank">';
+    q.words.forEach(function(w, i){
+      html += '<button type="button" class="chip en" data-chip="' + i + '">' + escapeHTML(w) + "</button>";
+    });
+    html += "</div>";
+    html += '<p class="reorder-note">下の単語をタップすると上に並びます。上の単語をタップすると戻せます。</p>';
+  }
+  areaEl.innerHTML = html;
+
+  /* 選択肢ボタン */
+  var opts = areaEl.querySelectorAll("[data-opt]");
+  for(var i = 0; i < opts.length; i++){
+    opts[i].addEventListener("click", function(){
+      if(checked) return;
+      selectedOpt = parseInt(this.getAttribute("data-opt"), 10);
+      var all = areaEl.querySelectorAll("[data-opt]");
+      for(var j = 0; j < all.length; j++) all[j].classList.remove("selected");
+      this.classList.add("selected");
+      var q2 = QUESTIONS[idx];
+      if(q2.t === "fill"){
+        var s = areaEl.querySelector(".sentence");
+        if(s) s.innerHTML = sentenceHTML(q2, q2.options[selectedOpt]).replace(/^<p class="sentence en">/,"").replace(/<\/p>$/,"");
+      }
+      hideWarn();
+    });
+  }
+  /* 入力欄：Enterで答え合わせ */
+  var ti = el("textInput");
+  if(ti){
+    ti.addEventListener("keydown", function(e){
+      if(e.key === "Enter"){ e.preventDefault(); if(!checked) doCheck(); }
+    });
+    ti.addEventListener("input", hideWarn);
+  }
+  /* 並べ替えチップ */
+  if(q.t === "reorder") bindChips();
+
+  updateStatus();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function bindChips(){
+  var bank = el("chipBank");
+  var chips = bank.querySelectorAll("[data-chip]");
+  for(var i = 0; i < chips.length; i++){
+    chips[i].addEventListener("click", function(){
+      if(checked) return;
+      var ci = parseInt(this.getAttribute("data-chip"), 10);
+      if(picked.indexOf(ci) === -1){ picked.push(ci); refreshChips(); hideWarn(); }
+    });
+  }
+}
+function refreshChips(){
+  var q = QUESTIONS[idx];
+  var zone = el("answerZone");
+  var bank = el("chipBank");
+  if(!zone || !bank) return;
+  if(picked.length === 0){
+    zone.innerHTML = '<span class="zone-label">ここに文ができます</span>';
+  } else {
+    zone.innerHTML = "";
+    picked.forEach(function(ci){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip in-answer en";
+      b.textContent = q.words[ci];
+      b.setAttribute("data-picked", ci);
+      b.addEventListener("click", function(){
+        if(checked) return;
+        var v = parseInt(this.getAttribute("data-picked"), 10);
+        picked = picked.filter(function(x){ return x !== v; });
+        refreshChips();
+      });
+      zone.appendChild(b);
+    });
+    var dot = document.createElement("span");
+    dot.className = "en"; dot.style.fontWeight = "900"; dot.style.fontSize = "1.2rem";
+    dot.textContent = (q.end || ".");
+    zone.appendChild(dot);
+  }
+  var chips = bank.querySelectorAll("[data-chip]");
+  for(var i = 0; i < chips.length; i++){
+    var ci = parseInt(chips[i].getAttribute("data-chip"), 10);
+    chips[i].disabled = picked.indexOf(ci) !== -1;
+  }
+}
+
+function hideWarn(){ warnEl.classList.remove("show"); }
+function showWarn(msg){ warnEl.textContent = msg; warnEl.classList.add("show"); }
+
+/* ================= 判定 ================= */
+function normalize(s){
+  return String(s).toLowerCase()
+    .replace(/[’‘]/g, "'")
+    .replace(/'/g, "")
+    .replace(/[.?]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+function doCheck(){
+  var q = QUESTIONS[idx];
+  var ok = false, answered = true;
+
+  if(q.t === "fill" || q.t === "choice"){
+    if(selectedOpt === -1){ answered = false; }
+    else ok = (selectedOpt === q.ans);
+  } else if(q.t === "input"){
+    var v = normalize(el("textInput").value);
+    if(!v){ answered = false; }
+    else {
+      ok = (v === normalize(q.ans));
+      if(!ok && q.alts){
+        for(var ai = 0; ai < q.alts.length; ai++){
+          if(v === normalize(q.alts[ai])){ ok = true; break; }
+        }
+      }
+    }
+  } else if(q.t === "reorder"){
+    if(picked.length !== q.words.length){ answered = false; }
+    else {
+      var built = picked.map(function(ci){ return q.words[ci]; }).join(" ");
+      ok = (built === q.ansWords.join(" "));
+    }
+  }
+
+  if(!answered){
+    if(q.t === "input") showWarn("答えを入力してから「答え合わせ」を押してね。");
+    else if(q.t === "reorder") showWarn("単語を全部並べてから「答え合わせ」を押してね。");
+    else showWarn("答えを選んでから「答え合わせ」を押してね。");
+    return;
+  }
+
+  checked = true;
+  hideWarn();
+  var isFirstAttempt = !attempts[idx];
+  var wasRetry = !isFirstAttempt;
+  attempts[idx] = (attempts[idx] || 0) + 1;
+  if(ok){
+    if(isFirstAttempt) firstScore++;
+    totalCorrect++;
+    mastered++;
+    playCorrectSound();
+  } else {
+    /* まちがえた問題は3問後に再出題（残りが3問未満なら、最後に回す） */
+    var insertPos = Math.min(pos + 3, queue.length);
+    queue.splice(insertPos, 0, idx);
+    lastRetrySteps = insertPos - pos;
+  }
+
+  /* 入力をロックし、正解・不正解を色で示す */
+  if(q.t === "fill" || q.t === "choice"){
+    var all = areaEl.querySelectorAll("[data-opt]");
+    for(var i = 0; i < all.length; i++){
+      all[i].disabled = true;
+      var oi = parseInt(all[i].getAttribute("data-opt"), 10);
+      if(oi === q.ans) all[i].classList.add("locked-correct");
+      else if(oi === selectedOpt) all[i].classList.add("locked-wrong");
+    }
+  } else if(q.t === "input"){
+    el("textInput").disabled = true;
+  } else if(q.t === "reorder"){
+    var chips = areaEl.querySelectorAll(".chip");
+    for(var c = 0; c < chips.length; c++) chips[c].disabled = true;
+  }
+
+  fbEl.classList.add("show", ok ? "good" : "bad");
+  verdictEl.innerHTML = ok
+    ? (wasRetry
+        ? '<span class="mark">○</span> 正解！ 復習クリア！'
+        : '<span class="mark">○</span> 正解！ すごい！')
+    : '<span class="mark">×</span> 残念… もう一度確認しよう';
+  if(!ok){
+    correctBoxEl.innerHTML = '正しい答え： <span class="en">' + escapeHTML(correctSentence(q)) + "</span>";
+    correctBoxEl.classList.remove("hidden");
+    retryNoteEl.textContent = wasRetry
+      ? "まだ定着していないみたい。この問題は " + lastRetrySteps + " 問後に もう一度出題されます。解説をよく読んで、次こそ正解しよう！"
+      : "この問題は " + lastRetrySteps + " 問後に もう一度出題されます。解説をよく読んでおこう！";
+    retryNoteEl.classList.remove("hidden");
+  } else if(wasRetry){
+    retryNoteEl.textContent = "前にまちがえた問題を正解できました。これでこの問題はマスターです！";
+    retryNoteEl.classList.remove("hidden");
+  }
+  expEl.textContent = q.exp;
+
+  checkBtn.classList.add("hidden");
+  nextBtn.classList.remove("hidden");
+  updateStatus();
+  fbEl.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+checkBtn.addEventListener("click", doCheck);
+nextBtn.addEventListener("click", function(){
+  if(pos >= queue.length - 1){ showResult(); return; }
+  pos++;
+  render();
+});
+
+/* ================= 結果 ================= */
+function showResult(){
+  el("quizCard").classList.add("hidden");
+  el("introBox").classList.add("hidden");
+  el("resultCard").classList.remove("hidden");
+  el("finalScore").textContent = firstScore;
+  qNowEl.textContent = queue.length;
+  qTotalEl.textContent = queue.length;
+  retryPillEl.classList.add("hidden");
+  fillEl.style.width = "100%";
+  barEl.setAttribute("aria-valuenow", 50);
+
+  var retryCount = queue.length - 50;
+  el("resultMastered").textContent = retryCount === 0
+    ? "復習問題は 0 問 — 全50問を一度で正解してマスターしました！"
+    : "復習問題に " + retryCount + " 回挑戦して、全50問をマスターしました！（解いた問題は合計 " + queue.length + " 問）";
+
+  var stars = "", comment = "";
+  if(firstScore === 50){ stars = "★★★"; comment = "全問、初めてで正解！ 現在進行形の否定文・疑問文マスターだね。not の位置も、疑問文の語順も、短い答え方もバッチリです。この調子でフリートークでも使ってみよう。"; }
+  else if(firstScore >= 40){ stars = "★★★"; comment = "とてもよくできました！ 初めてではまちがえた問題も、復習で全問正解できました。疑問文では be動詞を主語の前に出すこと、答えは be動詞で返すことをもう一度確認すると、初めてでも解けるようになります。"; }
+  else if(firstScore >= 30){ stars = "★★☆"; comment = "よくがんばりました！ 復習で全50問をマスターできましたね。否定文は「be動詞＋not」、疑問文は「be動詞を前に出す」という2つのポイントを意識すると、初めての正解がもっと増えます。"; }
+  else if(firstScore >= 20){ stars = "★☆☆"; comment = "復習をくり返して、全問マスターまでたどり着きました。ここからが伸びどころです。否定文と疑問文の形を声に出して覚えてから、もう一度挑戦してみよう。"; }
+  else { stars = "★☆☆"; comment = "あきらめずに復習を続けて、全50問をマスターできました。大丈夫、最初はみんなここからスタートです。1問ごとの解説をゆっくり読みながら、もう一度はじめから挑戦してみよう。きっと初めてで解ける問題が増えます。"; }
+  el("resultStars").textContent = stars;
+  el("resultComment").textContent = comment;
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+el("retryBtn").addEventListener("click", function(){
+  resetQueue();
+  el("resultCard").classList.add("hidden");
+  el("quizCard").classList.remove("hidden");
+  el("introBox").classList.remove("hidden");
+  render();
+});
+
+/* 初期表示 */
+render();
+</script>
+</body>
+</html>
