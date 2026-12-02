@@ -777,6 +777,7 @@
             <button type="button" class="chip" data-type="ゲーム" aria-pressed="false">ゲーム</button>
             <button type="button" class="chip" data-type="チャット" aria-pressed="false">チャット</button>
             <button type="button" class="chip" data-type="ライティング支援" aria-pressed="false">ライティング支援</button>
+            <button type="button" class="chip" data-type="語形変化" aria-pressed="false">語形変化</button>
           </div>
         </div>
         <div class="filter-group">
@@ -811,6 +812,10 @@
         更新情報
       </h2>
       <div class="log">
+        <div class="log-item">
+          <span class="log-date">2026.12.02</span>
+          <p><span class="log-tag">NEW</span>その他に「動詞変化マスター」を追加しました。</p>
+        </div>
         <div class="log-item">
           <span class="log-date">2026.12.02</span>
           <p><span class="log-tag">NEW</span>ライティングに「ライティング支援アプリ」を追加しました。</p>
@@ -886,7 +891,7 @@
         教材データ：新しい教材は、この配列に1件追加するだけでカードが増えます。
         grade: "1" | "2" | "3"（複数学年は配列で指定可）
         type:  カードのアイコン用キー（"drill" | "other" など）。
-               TYPEフィルターは typeLabel（ドリル／文法／文法ドリル／語順ドリル／ゲーム／チャット／ライティング支援）で判定します。
+               TYPEフィルターは typeLabel（ドリル／文法／文法ドリル／語順ドリル／ゲーム／チャット／ライティング支援／語形変化）で判定します。
         skill: "listening" | "reading" | "writing" | "speaking" | "other"（技能）
         url:   教材ページ（別Space）のURL。リンク先が変わっても、ここだけ直せばOKです。
       */
@@ -1077,6 +1082,23 @@
             { icon: "user", text: "1人で" }
           ],
           url: "san-dan-xian-s-kiyatuti.html"
+        },
+        {
+          title: "動詞変化マスター",
+          grade: ["1", "2", "3"],
+          gradeLabel: "1年・2年・3年",
+          type: "drill",
+          typeLabel: "語形変化",
+          skill: "other",
+          skillLabel: "その他",
+          isNew: true,
+          desc: "原形・過去形・過去分詞の語形変化を、4択クイズ・タイピング・変化表で楽しく学べる。中1〜中3のレベル別（全122語）。",
+          meta: [
+            { icon: "list", text: "全122語" },
+            { icon: "book", text: "中1〜中3 レベル別" },
+            { icon: "user", text: "1人で" }
+          ],
+          url: "dong-ci-bian-hua-masuta.html"
         },
         {
           title: "読解トレジャーハント",

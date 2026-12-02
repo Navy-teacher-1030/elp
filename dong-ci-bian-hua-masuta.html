@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>動詞変化マスター</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      * { box-sizing: border-box; }
+      :root {
+        --bg: #eaf6ff;
+        --bg2: #fff3d6;
+        --card: #ffffff;
+        --ink: #22314a;
+        --ink-soft: #5a6b85;
+        --line: #d7e6f2;
+        --blue: #1f8fdd;
+        --blue-dark: #146fae;
+        --orange: #ff8a3d;
+        --orange-dark: #e06f1f;
+        --green: #2cb673;
+        --green-dark: #1e9a5c;
+        --pink: #ff5d8f;
+        --yellow: #ffc93d;
+        --good: #1e9a5c;
+        --good-bg: #e2f7ec;
+        --bad: #e0483e;
+        --bad-bg: #fdecea;
+        --shadow: 0 4px 0 rgba(34,49,74,.10), 0 10px 24px rgba(34,49,74,.08);
+        --radius: 18px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #101c2e;
+          --bg2: #1a2a42;
+          --card: #1d2c44;
+          --ink: #eef4fc;
+          --ink-soft: #a9bcd4;
+          --line: #33465f;
+          --good-bg: #14382a;
+          --bad-bg: #40201e;
+          --shadow: 0 4px 0 rgba(0,0,0,.25), 0 10px 24px rgba(0,0,0,.3);
+        }
+      }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 12% 8%, var(--bg2) 0, transparent 34%),
+          var(--bg);
+        min-height: 100vh;
+      }
+      .en { font-family: "Baloo 2", "M PLUS Rounded 1c", sans-serif; letter-spacing: .01em; }
+      .wrap { max-width: 760px; margin: 0 auto; padding: 20px 16px 56px; }
+
+      header.hero { text-align: center; padding: 14px 0 6px; }
+      .hero h1 {
+        margin: 0;
+        font-size: clamp(1.7rem, 6vw, 2.5rem);
+        font-weight: 800;
+        line-height: 1.2;
+      }
+      .hero h1 .accent { color: var(--orange-dark); }
+      .hero p { margin: 8px 0 0; color: var(--ink-soft); font-weight: 700; font-size: .95rem; }
+
+      .panel {
+        background: var(--card);
+        border: 2px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 18px;
+        margin-top: 18px;
+      }
+      .panel h2 { margin: 0 0 12px; font-size: 1.05rem; font-weight: 800; }
+      .panel h2 .step {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 1.6em; height: 1.6em; border-radius: 50%;
+        background: var(--blue); color: #fff; font-size: .85em; margin-right: .45em;
+        vertical-align: -.35em;
+      }
+
+      .level-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .level-btn {
+        border: 3px solid var(--line);
+        background: var(--card);
+        border-radius: 14px;
+        padding: 12px 6px 10px;
+        font: inherit; font-weight: 800; font-size: 1.15rem;
+        color: var(--ink); cursor: pointer;
+        transition: transform .08s ease, border-color .12s ease, background .12s ease;
+      }
+      .level-btn small { display: block; font-size: .72rem; font-weight: 700; color: var(--ink-soft); margin-top: 2px; }
+      .level-btn:active { transform: scale(.97); }
+      .level-btn[aria-pressed="true"] { color: #fff; }
+      .level-btn[data-level="1"][aria-pressed="true"] { background: var(--green); border-color: var(--green-dark); }
+      .level-btn[data-level="2"][aria-pressed="true"] { background: var(--blue); border-color: var(--blue-dark); }
+      .level-btn[data-level="3"][aria-pressed="true"] { background: var(--orange); border-color: var(--orange-dark); }
+      .level-btn[aria-pressed="true"] small { color: rgba(255,255,255,.85); }
+
+      .mode-row { display: grid; grid-template-columns: 1fr; gap: 12px; }
+      @media (min-width: 560px) { .mode-row { grid-template-columns: repeat(3, 1fr); } }
+      .mode-btn {
+        border: 2px solid var(--line);
+        background: var(--card);
+        border-radius: 14px;
+        padding: 16px 12px;
+        font: inherit; cursor: pointer; text-align: center; color: var(--ink);
+        transition: transform .08s ease, border-color .12s ease;
+      }
+      .mode-btn:active { transform: scale(.97); }
+      .mode-btn:hover { border-color: var(--blue); }
+      .mode-btn .mode-icon { display: block; margin: 0 auto 8px; width: 40px; height: 40px; }
+      .mode-btn .mode-name { font-weight: 800; font-size: 1.05rem; display: block; }
+      .mode-btn .mode-desc { font-size: .78rem; font-weight: 700; color: var(--ink-soft); display: block; margin-top: 4px; line-height: 1.5; }
+
+      /* quiz */
+      .quiz-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .quit-btn {
+        border: 2px solid var(--line); background: var(--card); color: var(--ink-soft);
+        border-radius: 999px; font: inherit; font-weight: 800; font-size: .85rem;
+        padding: 6px 14px; cursor: pointer; min-height: 2.25rem;
+      }
+      .progress-track { flex: 1 1 140px; height: 14px; background: var(--line); border-radius: 999px; overflow: hidden; }
+      .progress-fill { height: 100%; width: 0%; background: var(--green); border-radius: 999px; transition: width .3s ease; }
+      .stat-chip {
+        background: var(--bg); border: 2px solid var(--line); border-radius: 999px;
+        font-weight: 800; font-size: .85rem; padding: 4px 12px; white-space: nowrap;
+      }
+      .stat-chip.streak { color: var(--orange-dark); border-color: var(--orange); }
+      .review-badge {
+        display: none; background: var(--pink); color: #fff; font-weight: 800;
+        font-size: .8rem; border-radius: 999px; padding: 4px 12px;
+      }
+      .review-badge.on { display: inline-block; }
+
+      .q-card { text-align: center; padding: 10px 0 2px; }
+      .q-ask { font-weight: 800; color: var(--ink-soft); font-size: .95rem; }
+      .q-ask b { color: var(--orange-dark); font-size: 1.1rem; }
+      .q-verb {
+        font-size: clamp(2.4rem, 9vw, 3.4rem); font-weight: 800; line-height: 1.15; margin: 6px 0 2px;
+        display: flex; align-items: center; justify-content: center; gap: 12px;
+      }
+      .q-meaning { font-weight: 700; color: var(--ink-soft); font-size: 1rem; }
+      .speak-btn {
+        flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%;
+        border: 2px solid var(--line); background: var(--card); cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center; padding: 0;
+      }
+      .speak-btn svg { width: 22px; height: 22px; fill: var(--blue); }
+      .speak-btn:active { transform: scale(.94); }
+      .q-forms { margin-top: 10px; font-size: 1rem; font-weight: 700; color: var(--ink-soft); }
+      .q-forms .en { color: var(--ink); font-size: 1.1rem; }
+      .q-forms .blank { color: var(--orange-dark); border-bottom: 3px dashed var(--orange); padding: 0 .4em; }
+
+      .choices { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 18px; }
+      @media (min-width: 560px) { .choices { grid-template-columns: 1fr 1fr; } }
+      .choice-btn {
+        border: 3px solid var(--line); background: var(--card); color: var(--ink);
+        border-radius: 14px; padding: 14px 10px; cursor: pointer;
+        font-family: "Baloo 2", sans-serif; font-weight: 700; font-size: 1.35rem;
+        transition: transform .08s ease, border-color .12s ease, background .12s ease;
+        min-height: 3.4rem;
+      }
+      .choice-btn:hover:not(:disabled) { border-color: var(--blue); }
+      .choice-btn:active:not(:disabled) { transform: scale(.98); }
+      .choice-btn:disabled { cursor: default; opacity: 1; }
+      .choice-btn.correct { background: var(--good-bg); border-color: var(--good); color: var(--good); }
+      .choice-btn.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+
+      .type-zone { margin-top: 18px; }
+      .type-row { display: flex; gap: 10px; }
+      .type-input {
+        flex: 1 1 auto; min-width: 0;
+        font-family: "Baloo 2", sans-serif; font-size: 1.4rem; font-weight: 700;
+        padding: 10px 14px; border: 3px solid var(--line); border-radius: 14px;
+        background: var(--card); color: var(--ink);
+      }
+      .type-input:focus { outline: none; border-color: var(--blue); }
+      .type-input.good { border-color: var(--good); background: var(--good-bg); }
+      .type-input.bad { border-color: var(--bad); background: var(--bad-bg); }
+      .check-btn {
+        flex: 0 0 auto; border: none; border-radius: 14px; cursor: pointer;
+        background: var(--blue); color: #fff; font: inherit; font-weight: 800; font-size: 1rem;
+        padding: 10px 20px;
+      }
+      .check-btn:active { transform: scale(.97); }
+
+      .feedback {
+        display: none; margin-top: 16px; border-radius: 14px; padding: 14px 16px;
+        font-weight: 700; line-height: 1.6;
+      }
+      .feedback.on { display: block; }
+      .feedback.good { background: var(--good-bg); }
+      .feedback.bad { background: var(--bad-bg); }
+      .feedback .fb-head { font-weight: 800; font-size: 1.1rem; }
+      .feedback.good .fb-head { color: var(--good); }
+      .feedback.bad .fb-head { color: var(--bad); }
+      .feedback .fb-forms { font-size: 1.05rem; margin-top: 4px; }
+      .feedback .fb-note { font-size: .88rem; color: var(--ink-soft); margin-top: 4px; }
+      .next-btn {
+        display: none; width: 100%; margin-top: 14px; border: none; border-radius: 14px;
+        background: var(--orange); color: #fff; font: inherit; font-weight: 800; font-size: 1.1rem;
+        padding: 14px; cursor: pointer; box-shadow: 0 4px 0 var(--orange-dark);
+      }
+      .next-btn.on { display: block; }
+      .next-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--orange-dark); }
+
+      /* result */
+      .result-hero { text-align: center; padding: 8px 0 4px; }
+      .result-score { font-size: clamp(2.6rem, 10vw, 3.6rem); font-weight: 800; line-height: 1.1; }
+      .result-score small { font-size: .45em; color: var(--ink-soft); font-weight: 800; }
+      .result-msg { font-weight: 800; font-size: 1.1rem; margin-top: 4px; }
+      .stars { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
+      .stars svg { width: 38px; height: 38px; fill: var(--line); }
+      .stars svg.lit { fill: var(--yellow); stroke: #d9a400; stroke-width: 1.5; }
+      .retry-list { margin: 14px 0 0; padding: 0; list-style: none; }
+      .retry-list li {
+        display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+        padding: 9px 4px; border-bottom: 2px dashed var(--line); font-weight: 700;
+      }
+      .retry-list .en { font-size: 1.05rem; }
+      .retry-list .miss { color: var(--bad); font-size: .85rem; }
+      .result-btns { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 18px; }
+      @media (min-width: 560px) { .result-btns { grid-template-columns: 1fr 1fr; } }
+      .big-btn {
+        border: none; border-radius: 14px; cursor: pointer; font: inherit; font-weight: 800;
+        font-size: 1.05rem; padding: 14px; color: #fff; background: var(--blue);
+        box-shadow: 0 4px 0 var(--blue-dark);
+      }
+      .big-btn.sub { background: var(--card); color: var(--ink); border: 2px solid var(--line); box-shadow: none; }
+      .big-btn:active { transform: translateY(2px); }
+
+      /* study */
+      .rule-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 6px; }
+      @media (min-width: 560px) { .rule-grid { grid-template-columns: 1fr 1fr; } }
+      .rule-box { border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+      .rule-box h3 { margin: 0 0 6px; font-size: .95rem; font-weight: 800; color: var(--blue-dark); }
+      @media (prefers-color-scheme: dark) { .rule-box h3 { color: var(--yellow); } }
+      .rule-box p { margin: 0; font-size: .9rem; font-weight: 700; line-height: 1.7; color: var(--ink-soft); }
+      .rule-box .en { color: var(--ink); font-size: 1rem; }
+      .verb-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+      .verb-table th, .verb-table td { padding: 9px 4px; text-align: left; border-bottom: 2px solid var(--line); }
+      .verb-table th { font-size: .78rem; color: var(--ink-soft); font-weight: 800; }
+      .verb-table td.en { font-size: 1.02rem; font-weight: 700; }
+      .verb-table td.meaning { font-weight: 700; color: var(--ink-soft); font-size: .84rem; }
+      .verb-table .irr { color: var(--orange-dark); }
+      .tag-irr {
+        display: inline-block; background: var(--orange); color: #fff; font-family: "M PLUS Rounded 1c", sans-serif;
+        font-size: .62rem; font-weight: 800; border-radius: 999px; padding: 1px 7px; vertical-align: .25em; margin-left: 4px;
+      }
+      .table-speak { width: 38px; height: 38px; }
+      .table-speak svg { width: 19px; height: 19px; }
+      .study-count { font-weight: 700; color: var(--ink-soft); font-size: .88rem; margin-top: 4px; }
+
+      .hidden { display: none !important; }
+      footer { text-align: center; color: var(--ink-soft); font-weight: 700; font-size: .8rem; margin-top: 26px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <h1>動詞変化<span class="accent">マスター</span></h1>
+        <p>現在形 → 過去形 → 過去分詞形をマスターしよう！</p>
+      </header>
+
+      <!-- ===== ホーム ===== -->
+      <section id="screen-home">
+        <div class="panel">
+          <h2><span class="step">1</span>学年をえらぼう</h2>
+          <div class="level-row" role="group" aria-label="学年">
+            <button type="button" class="level-btn" data-level="1" aria-pressed="true">中1<small>きほんの動詞</small></button>
+            <button type="button" class="level-btn" data-level="2" aria-pressed="false">中2<small>現在完了で使う形</small></button>
+            <button type="button" class="level-btn" data-level="3" aria-pressed="false">中3<small>受動態で使う形</small></button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2><span class="step">2</span>モードをえらぼう</h2>
+          <div class="mode-row">
+            <button type="button" class="mode-btn" id="btn-quiz">
+              <svg class="mode-icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#1f8fdd"/><text x="24" y="33" text-anchor="middle" font-size="26" font-weight="800" fill="#fff" font-family="Baloo 2, sans-serif">?</text></svg>
+              <span class="mode-name">4択クイズ</span>
+              <span class="mode-desc">過去形・過去分詞形を<br />4つの中からえらぶ（10問）</span>
+            </button>
+            <button type="button" class="mode-btn" id="btn-typing">
+              <svg class="mode-icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="12" width="40" height="26" rx="6" fill="#ff8a3d"/><rect x="9" y="18" width="6" height="5" rx="1.5" fill="#fff"/><rect x="18" y="18" width="6" height="5" rx="1.5" fill="#fff"/><rect x="27" y="18" width="6" height="5" rx="1.5" fill="#fff"/><rect x="13" y="27" width="22" height="5" rx="1.5" fill="#fff"/></svg>
+              <span class="mode-name">タイピング</span>
+              <span class="mode-desc">キーボードで打って<br />スペルまで完ぺきに（10問）</span>
+            </button>
+            <button type="button" class="mode-btn" id="btn-study">
+              <svg class="mode-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 10c-4-3-9-4-16-4v30c7 0 12 1 16 4 4-3 9-4 16-4V6c-7 0-12 1-16 4z" fill="#2cb673"/><path d="M24 10v30" stroke="#1e9a5c" stroke-width="3"/></svg>
+              <span class="mode-name">変化表で学習</span>
+              <span class="mode-desc">ルールと一覧表で<br />まとめて覚える</span>
+            </button>
+          </div>
+          <p style="margin:14px 0 0;font-size:.85rem;font-weight:700;color:var(--ink-soft);line-height:1.7;">
+            まちがえた問題は、3問あとにもう一度出てくるよ（<span style="color:var(--pink);font-weight:800;">↻ 復習問題</span>）。くり返して覚えよう！
+          </p>
+        </div>
+      </section>
+
+      <!-- ===== クイズ / タイピング ===== -->
+      <section id="screen-game" class="panel hidden" aria-live="polite">
+        <div class="quiz-top">
+          <button type="button" class="quit-btn" id="btn-quit">← やめる</button>
+          <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+          <span class="stat-chip" id="stat-count">1 / 10</span>
+          <span class="stat-chip" id="stat-score">0 点</span>
+          <span class="stat-chip streak" id="stat-streak">0 連続</span>
+          <span class="review-badge" id="review-badge">↻ 復習問題</span>
+        </div>
+
+        <div class="q-card">
+          <div class="q-ask" id="q-ask">この動詞の <b>過去形</b> は？</div>
+          <div class="q-verb">
+            <span class="en" id="q-verb">play</span>
+            <button type="button" class="speak-btn" id="btn-speak-q" aria-label="発音を聞く">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.8a4.5 4.5 0 0 1 0 6.4M18.4 6a8 8 0 0 1 0 12" stroke="#1f8fdd" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <div class="q-meaning" id="q-meaning">〜をする</div>
+          <div class="q-forms" id="q-forms"></div>
+        </div>
+
+        <div class="choices" id="choices"></div>
+
+        <div class="type-zone hidden" id="type-zone">
+          <div class="type-row">
+            <input type="text" class="type-input" id="type-input" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="ここに入力" aria-label="答えを入力" />
+            <button type="button" class="check-btn" id="btn-check">答え合わせ</button>
+          </div>
+        </div>
+
+        <div class="feedback" id="feedback">
+          <div class="fb-head" id="fb-head"></div>
+          <div class="fb-forms en" id="fb-forms"></div>
+          <div class="fb-note" id="fb-note"></div>
+        </div>
+        <button type="button" class="next-btn" id="btn-next">つぎへ →</button>
+      </section>
+
+      <!-- ===== 結果 ===== -->
+      <section id="screen-result" class="panel hidden">
+        <div class="result-hero">
+          <div class="result-score"><span id="result-score">0</span><small> 点</small></div>
+          <div class="stars" id="result-stars" aria-hidden="true"></div>
+          <div class="result-msg" id="result-msg"></div>
+          <p style="margin:6px 0 0;font-weight:700;color:var(--ink-soft);font-size:.9rem;" id="result-detail"></p>
+        </div>
+        <div id="result-retry-wrap" class="hidden">
+          <h2 style="margin:18px 0 4px;font-size:1rem;">まちがえた動詞（もう一度チェック！）</h2>
+          <ul class="retry-list" id="retry-list"></ul>
+        </div>
+        <div class="result-btns">
+          <button type="button" class="big-btn" id="btn-again">もう一度チャレンジ</button>
+          <button type="button" class="big-btn sub" id="btn-home">ホームへもどる</button>
+        </div>
+      </section>
+
+      <!-- ===== 変化表 ===== -->
+      <section id="screen-study" class="panel hidden">
+        <div class="quiz-top" style="margin-bottom:14px;">
+          <button type="button" class="quit-btn" id="btn-study-back">← ホームへ</button>
+          <span class="stat-chip" id="study-level-label">中1の動詞</span>
+        </div>
+
+        <h2>規則動詞：-ed のつけ方ルール</h2>
+        <div class="rule-grid">
+          <div class="rule-box">
+            <h3>① ふつうは -ed</h3>
+            <p><span class="en">play → played</span>、<span class="en">watch → watched</span></p>
+          </div>
+          <div class="rule-box">
+            <h3>② -e で終わる → -d だけ</h3>
+            <p><span class="en">live → lived</span>、<span class="en">use → used</span></p>
+          </div>
+          <div class="rule-box">
+            <h3>③ 子音字 + y → i に変えて -ed</h3>
+            <p><span class="en">study → studied</span>（でも <span class="en">play → played</span> は母音 + y なのでそのまま）</p>
+          </div>
+          <div class="rule-box">
+            <h3>④ 短母音 + 子音1つ → 重ねて -ed</h3>
+            <p><span class="en">stop → stopped</span>、<span class="en">plan → planned</span></p>
+          </div>
+        </div>
+
+        <h2 style="margin-top:20px;">不規則動詞：変化のパターン</h2>
+        <div class="rule-grid">
+          <div class="rule-box">
+            <h3>A-A-A 型（ぜんぶ同じ）</h3>
+            <p><span class="en">cut - cut - cut</span>、<span class="en">put - put - put</span>、<span class="en">read - read - read</span>（発音は変わる）</p>
+          </div>
+          <div class="rule-box">
+            <h3>A-B-A 型（最初と最後が同じ）</h3>
+            <p><span class="en">come - came - come</span>、<span class="en">run - ran - run</span>、<span class="en">become - became - become</span></p>
+          </div>
+          <div class="rule-box">
+            <h3>A-B-B 型（過去形＝過去分詞形）</h3>
+            <p><span class="en">buy - bought - bought</span>、<span class="en">teach - taught - taught</span>、<span class="en">have - had - had</span></p>
+          </div>
+          <div class="rule-box">
+            <h3>A-B-C 型（ぜんぶバラバラ）</h3>
+            <p><span class="en">go - went - gone</span>、<span class="en">write - wrote - written</span>、<span class="en">eat - ate - eaten</span></p>
+          </div>
+        </div>
+
+        <h2 style="margin-top:20px;">動詞の変化表</h2>
+        <p class="study-count" id="study-count"></p>
+        <div style="overflow-x:auto;">
+          <table class="verb-table">
+            <thead>
+              <tr><th>現在形</th><th>過去形</th><th>過去分詞形</th><th>意味</th><th aria-label="発音"></th></tr>
+            </thead>
+            <tbody id="study-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer>動詞変化マスター｜現在形・過去形・過去分詞形</footer>
+    </div>
+
+    <script>
+      // ===== 動詞データ [現在形, 過去形, 過去分詞形, 意味, 不規則か] =====
+      var VERBS = {
+        1: [
+          ["play","played","played","（スポーツ・楽器を）する・演奏する",false],
+          ["watch","watched","watched","（じっと）見る",false],
+          ["cook","cooked","cooked","料理する",false],
+          ["study","studied","studied","勉強する",false],
+          ["stop","stopped","stopped","止まる・止める",false],
+          ["live","lived","lived","住む・生きる",false],
+          ["use","used","used","使う",false],
+          ["walk","walked","walked","歩く",false],
+          ["listen","listened","listened","（耳を傾けて）聞く",false],
+          ["visit","visited","visited","訪れる",false],
+          ["enjoy","enjoyed","enjoyed","楽しむ",false],
+          ["help","helped","helped","手伝う・助ける",false],
+          ["look","looked","looked","見る・〜に見える",false],
+          ["talk","talked","talked","話す",false],
+          ["clean","cleaned","cleaned","掃除する",false],
+          ["start","started","started","始める・始まる",false],
+          ["want","wanted","wanted","〜がほしい・〜したい",false],
+          ["work","worked","worked","働く・機能する",false],
+          ["go","went","gone","行く",true],
+          ["come","came","come","来る",true],
+          ["see","saw","seen","見える・会う",true],
+          ["have","had","had","持っている・食べる",true],
+          ["eat","ate","eaten","食べる",true],
+          ["drink","drank","drunk","飲む",true],
+          ["swim","swam","swum","泳ぐ",true],
+          ["run","ran","run","走る",true],
+          ["buy","bought","bought","買う",true],
+          ["make","made","made","作る",true],
+          ["take","took","taken","取る・（時間が）かかる",true],
+          ["read","read","read","読む",true],
+          ["write","wrote","written","書く",true],
+          ["speak","spoke","spoken","話す",true],
+          ["do","did","done","する",true],
+          ["sing","sang","sung","歌う",true],
+          ["sleep","slept","slept","眠る",true],
+          ["meet","met","met","会う",true],
+          ["get","got","got","得る・着く・〜になる",true],
+          ["give","gave","given","与える・あげる",true],
+          ["know","knew","known","知っている",true],
+          ["say","said","said","言う",true],
+          ["think","thought","thought","考える・思う",true],
+          ["bring","brought","brought","持ってくる",true],
+          ["sit","sat","sat","座る",true]
+        ],
+        2: [
+          ["arrive","arrived","arrived","到着する",false],
+          ["decide","decided","decided","決める",false],
+          ["practice","practiced","practiced","練習する",false],
+          ["invite","invited","invited","招待する",false],
+          ["stay","stayed","stayed","滞在する・とどまる",false],
+          ["travel","traveled","traveled","旅行する",false],
+          ["drop","dropped","dropped","落とす",false],
+          ["plan","planned","planned","計画する",false],
+          ["cry","cried","cried","泣く・叫ぶ",false],
+          ["try","tried","tried","試す・〜しようとする",false],
+          ["begin","began","begun","始める・始まる",true],
+          ["break","broke","broken","壊す・折る",true],
+          ["choose","chose","chosen","選ぶ",true],
+          ["drive","drove","driven","運転する",true],
+          ["fall","fell","fallen","落ちる・倒れる",true],
+          ["feel","felt","felt","感じる",true],
+          ["find","found","found","見つける",true],
+          ["fly","flew","flown","飛ぶ",true],
+          ["forget","forgot","forgotten","忘れる",true],
+          ["grow","grew","grown","育つ・育てる",true],
+          ["hear","heard","heard","聞こえる",true],
+          ["keep","kept","kept","保つ・〜し続ける",true],
+          ["leave","left","left","去る・出発する・残す",true],
+          ["lose","lost","lost","失う・負ける",true],
+          ["ride","rode","ridden","乗る",true],
+          ["ring","rang","rung","鳴る・電話をかける",true],
+          ["sell","sold","sold","売る",true],
+          ["send","sent","sent","送る",true],
+          ["show","showed","shown","見せる",true],
+          ["stand","stood","stood","立つ",true],
+          ["teach","taught","taught","教える",true],
+          ["tell","told","told","話す・伝える",true],
+          ["understand","understood","understood","理解する",true],
+          ["wear","wore","worn","着ている・身につける",true],
+          ["win","won","won","勝つ",true],
+          ["become","became","become","〜になる",true],
+          ["catch","caught","caught","つかまえる・捕る",true],
+          ["build","built","built","建てる・作る",true],
+          ["spend","spent","spent","（時間・お金を）使う",true],
+          ["cut","cut","cut","切る",true],
+          ["put","put","put","置く",true],
+          ["hit","hit","hit","打つ・当たる",true]
+        ],
+        3: [
+          ["be","was / were","been","〜である・いる",true],
+          ["bear","bore","born","産む・耐える",true],
+          ["beat","beat","beaten","打つ・打ち負かす",true],
+          ["bite","bit","bitten","かむ",true],
+          ["blow","blew","blown","（風が）吹く・吹く",true],
+          ["draw","drew","drawn","（絵を）かく・引く",true],
+          ["feed","fed","fed","えさを与える・食べさせる",true],
+          ["fight","fought","fought","戦う",true],
+          ["forgive","forgave","forgiven","許す",true],
+          ["freeze","froze","frozen","凍る・凍らせる",true],
+          ["hang","hung","hung","かける・つるす",true],
+          ["hide","hid","hidden","隠す・隠れる",true],
+          ["hold","held","held","持つ・開催する",true],
+          ["hurt","hurt","hurt","傷つける・痛む",true],
+          ["lend","lent","lent","貸す",true],
+          ["pay","paid","paid","払う",true],
+          ["rise","rose","risen","上がる・昇る",true],
+          ["shake","shook","shaken","振る・震える",true],
+          ["shine","shone","shone","輝く・光る",true],
+          ["shoot","shot","shot","撃つ・撮る",true],
+          ["shut","shut","shut","閉める",true],
+          ["sink","sank","sunk","沈む",true],
+          ["steal","stole","stolen","盗む",true],
+          ["stick","stuck","stuck","刺す・くっつける",true],
+          ["throw","threw","thrown","投げる",true],
+          ["wake","woke","woken","目覚める・起こす",true],
+          ["lie","lay","lain","横になる・〜に位置する",true],
+          ["cost","cost","cost","（費用が）かかる",true],
+          ["spread","spread","spread","広げる・広がる",true],
+          ["dream","dreamed","dreamed","夢を見る",false],
+          ["borrow","borrowed","borrowed","借りる",false],
+          ["explain","explained","explained","説明する",false],
+          ["discover","discovered","discovered","発見する",false],
+          ["protect","protected","protected","守る・保護する",false],
+          ["imagine","imagined","imagined","想像する",false],
+          ["collect","collected","collected","集める",false],
+          ["introduce","introduced","introduced","紹介する",false]
+        ]
+      };
+
+      var ROUND = 10; // 1ラウンドの新規問題数
+      var state = {
+        level: 1,
+        mode: "quiz", // quiz | typing
+        queue: [],    // 出題待ち（復習も含む）
+        fresh: 0,     // 出題した新規問題数
+        totalFresh: 0,
+        current: null, // {verb, form: 'past'|'part', review: bool}
+        answered: false,
+        score: 0,
+        streak: 0,
+        bestStreak: 0,
+        correctCount: 0,
+        wrongList: [], // まちがえた動詞（重複なし）
+        audioCtx: null
+      };
+
+      function $(id) { return document.getElementById(id); }
+      function shuffle(a) {
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+      function show(id) {
+        ["screen-home", "screen-game", "screen-result", "screen-study"].forEach(function (s) {
+          $(s).classList.toggle("hidden", s !== id);
+        });
+        window.scrollTo({ top: 0 });
+      }
+
+      // ===== 効果音（WebAudio） =====
+      function beep(freq, dur, type, when) {
+        try {
+          if (!state.audioCtx) state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          var ctx = state.audioCtx;
+          if (ctx.state === "suspended") ctx.resume();
+          var o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = type || "sine";
+          o.frequency.value = freq;
+          var t = ctx.currentTime + (when || 0);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(0.18, t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(t); o.stop(t + dur + 0.05);
+        } catch (e) { /* 音が出なくても続行 */ }
+      }
+      function soundGood() { beep(660, 0.12, "sine", 0); beep(880, 0.18, "sine", 0.1); }
+      function soundBad() { beep(220, 0.2, "square", 0); }
+
+      // ===== 発音（speechSynthesis） =====
+      function speak(text) {
+        try {
+          if (!("speechSynthesis" in window)) return;
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = "en-US";
+          u.rate = 0.9;
+          window.speechSynthesis.speak(u);
+        } catch (e) { /* 音声が使えなくても続行 */ }
+      }
+
+      // ===== 学年選択 =====
+      var levelBtns = document.querySelectorAll(".level-btn");
+      levelBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.level = parseInt(btn.getAttribute("data-level"), 10);
+          levelBtns.forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+        });
+      });
+
+      // ===== ゲーム開始 =====
+      function startGame(mode) {
+        state.mode = mode;
+        var pool = shuffle(VERBS[state.level].slice());
+        state.totalFresh = Math.min(ROUND, pool.length);
+        state.queue = pool.slice(0, state.totalFresh).map(function (v) {
+          return { verb: v, review: false };
+        });
+        state.fresh = 0;
+        state.score = 0;
+        state.streak = 0;
+        state.bestStreak = 0;
+        state.correctCount = 0;
+        state.wrongList = [];
+        show("screen-game");
+        nextQuestion();
+      }
+
+      function formOf(verb, form) { return form === "past" ? verb[1] : verb[2]; }
+
+      function makeQuestion(item) {
+        // 中1は過去形を多めに、中2・中3は過去分詞形もバランスよく
+        var form;
+        if (state.level === 1) form = Math.random() < 0.65 ? "past" : "part";
+        else form = Math.random() < 0.5 ? "past" : "part";
+        return { verb: item.verb, form: form, review: item.review };
+      }
+
+      function nextQuestion() {
+        if (state.queue.length === 0) { finishGame(); return; }
+        var item = state.queue.shift();
+        if (!item.review) state.fresh++;
+        state.current = makeQuestion(item);
+        state.answered = false;
+        renderQuestion();
+      }
+
+      function renderQuestion() {
+        var q = state.current, v = q.verb;
+        var answer = formOf(v, q.form);
+
+        $("stat-count").textContent = Math.min(state.fresh, state.totalFresh) + " / " + state.totalFresh + " 問";
+        $("progress-fill").style.width = (state.totalFresh ? (state.fresh - (state.answered ? 0 : 1)) / state.totalFresh * 100 : 0) + "%";
+        $("stat-score").textContent = state.score + " 点";
+        $("stat-streak").textContent = state.streak + " 連続";
+        $("review-badge").classList.toggle("on", !!q.review);
+
+        $("q-ask").innerHTML = q.form === "past"
+          ? "この動詞の <b>過去形</b> は？"
+          : "この動詞の <b>過去分詞形</b> は？";
+        $("q-verb").textContent = v[0];
+        $("q-meaning").textContent = v[3];
+        // 現在形 - 過去形 - 過去分詞形 の並びで、聞かれている形を空欄にする
+        var pastHtml = q.form === "past" ? '<span class="blank">?</span>' : v[1];
+        var partHtml = q.form === "part" ? '<span class="blank">?</span>' : v[2];
+        $("q-forms").innerHTML = '<span class="en">' + v[0] + '</span> → <span class="en">' + pastHtml + '</span> → <span class="en">' + partHtml + '</span>';
+
+        $("feedback").className = "feedback";
+        $("btn-next").classList.remove("on");
+
+        var choicesEl = $("choices");
+        var typeZone = $("type-zone");
+        if (state.mode === "quiz") {
+          typeZone.classList.add("hidden");
+          choicesEl.classList.remove("hidden");
+          choicesEl.innerHTML = "";
+          buildChoices(answer).forEach(function (c) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "choice-btn";
+            b.textContent = c;
+            b.addEventListener("click", function () { answerQuiz(b, c); });
+            choicesEl.appendChild(b);
+          });
+        } else {
+          choicesEl.classList.add("hidden");
+          typeZone.classList.remove("hidden");
+          var input = $("type-input");
+          input.value = "";
+          input.className = "type-input";
+          input.disabled = false;
+          $("btn-check").disabled = false;
+          setTimeout(function () { input.focus(); }, 50);
+        }
+      }
+
+      function buildChoices(answer) {
+        var v = state.current.verb, form = state.current.form;
+        var others = shuffle(VERBS[state.level].filter(function (x) { return x !== v; }));
+        var picks = [];
+        for (var i = 0; i < others.length && picks.length < 3; i++) {
+          var cand = formOf(others[i], form);
+          if (cand !== answer && picks.indexOf(cand) === -1) picks.push(cand);
+        }
+        // もう1つの形（過去形⇔過去分詞形）も混ぜてひっかけにする
+        var otherForm = formOf(v, form === "past" ? "part" : "past");
+        if (otherForm !== answer && picks.length > 0 && Math.random() < 0.6) {
+          picks[Math.floor(Math.random() * picks.length)] = otherForm;
+        }
+        return shuffle(picks.concat([answer]));
+      }
+
+      function acceptedAnswers(answer) {
+        // "was / were" のような複数形はどちらでも正解にする
+        return answer.split("/").map(function (s) { return s.trim().toLowerCase(); });
+      }
+
+      function answerQuiz(btn, chosen) {
+        if (state.answered) return;
+        state.answered = true;
+        var q = state.current, v = q.verb;
+        var answer = formOf(v, q.form);
+        var ok = acceptedAnswers(answer).indexOf(chosen.trim().toLowerCase()) !== -1;
+        var btns = $("choices").querySelectorAll(".choice-btn");
+        btns.forEach(function (b) {
+          b.disabled = true;
+          if (acceptedAnswers(answer).indexOf(b.textContent.trim().toLowerCase()) !== -1) b.classList.add("correct");
+        });
+        if (!ok) btn.classList.add("wrong");
+        judge(ok);
+      }
+
+      function answerTyping() {
+        if (state.answered) return;
+        var input = $("type-input");
+        var typed = input.value.trim().toLowerCase().replace(/\s+/g, " ");
+        if (!typed) { input.focus(); return; }
+        state.answered = true;
+        var q = state.current, v = q.verb;
+        var answer = formOf(v, q.form);
+        var ok = acceptedAnswers(answer).indexOf(typed) !== -1 ||
+                 typed === answer.toLowerCase();
+        input.classList.add(ok ? "good" : "bad");
+        input.disabled = true;
+        $("btn-check").disabled = true;
+        judge(ok);
+      }
+
+      function judge(ok) {
+        var q = state.current, v = q.verb;
+        if (ok) {
+          state.correctCount++;
+          state.streak++;
+          state.bestStreak = Math.max(state.bestStreak, state.streak);
+          state.score += q.review ? 5 : 10;
+          soundGood();
+        } else {
+          state.streak = 0;
+          soundBad();
+          if (state.wrongList.indexOf(v) === -1) state.wrongList.push(v);
+          // 復習：3問あとにもう一度出す（キューが短い場合は末尾）
+          var pos = Math.min(3, state.queue.length);
+          state.queue.splice(pos, 0, { verb: v, review: true });
+        }
+        $("stat-score").textContent = state.score + " 点";
+        $("stat-streak").textContent = state.streak + " 連続";
+        $("progress-fill").style.width = (state.totalFresh ? state.fresh / state.totalFresh * 100 : 0) + "%";
+
+        var fb = $("feedback");
+        fb.className = "feedback on " + (ok ? "good" : "bad");
+        $("fb-head").textContent = ok
+          ? (q.review ? "復習クリア！その調子！" : randomPraise())
+          : "ざんねん… 正解はこれ！";
+        $("fb-forms").textContent = v[0] + " → " + v[1] + " → " + v[2];
+        $("fb-note").textContent = fbNote(v);
+        $("btn-next").classList.add("on");
+        $("btn-next").textContent = state.queue.length === 0 ? "結果を見る →" : "つぎへ →";
+        $("btn-next").focus();
+      }
+
+      function randomPraise() {
+        var msgs = ["正解！すばらしい！", "正解！その調子！", "正解！完ぺき！", "正解！よく覚えたね！"];
+        return msgs[Math.floor(Math.random() * msgs.length)];
+      }
+
+      function fbNote(v) {
+        if (!v[4]) {
+          if (v[1] === v[0] + "d") return "規則動詞：-e で終わる動詞は -d をつけるだけ。";
+          if (/[^aeiou]y$/.test(v[0])) return "規則動詞：子音字 + y は y を i に変えて -ed。";
+          if (v[1].length === v[0].length + 3 && v[1][v[1].length - 4] === v[1][v[1].length - 3]) return "規則動詞：短母音 + 子音1つは、最後の字を重ねて -ed。";
+          return "規則動詞：-ed をつけるタイプ。過去形と過去分詞形は同じ形だよ。";
+        }
+        if (v[0] === v[1] && v[1] === v[2]) return "不規則動詞：A-A-A 型。3つとも同じ形（read は発音だけ変わるよ）。";
+        if (v[0] === v[2]) return "不規則動詞：A-B-A 型。過去分詞形は現在形と同じ形にもどるよ。";
+        if (v[1] === v[2]) return "不規則動詞：A-B-B 型。過去形と過去分詞形が同じ形だよ。";
+        return "不規則動詞：A-B-C 型。3つともバラバラの形になるので、セットで覚えよう。";
+      }
+
+      function finishGame() {
+        show("screen-result");
+        var max = state.totalFresh * 10;
+        $("result-score").textContent = state.score;
+        var ratio = max ? state.score / max : 0;
+        var stars = ratio >= 0.9 ? 3 : ratio >= 0.6 ? 2 : ratio >= 0.3 ? 1 : 0;
+        var starSvg = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
+        var litSvg = '<svg viewBox="0 0 24 24" class="lit"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
+        $("result-stars").innerHTML = (stars >= 1 ? litSvg : starSvg) + (stars >= 2 ? litSvg : starSvg) + (stars >= 3 ? litSvg : starSvg);
+        $("result-msg").textContent =
+          stars === 3 ? "動詞変化マスター！完ぺきだね！" :
+          stars === 2 ? "よくがんばった！あと少しで完ぺき！" :
+          stars === 1 ? "いいスタート！復習してもう一度挑戦しよう。" :
+                         "まずは変化表でルールをチェックしよう。";
+        $("result-detail").textContent =
+          state.totalFresh + "問中 " + state.correctCount + " 問正解（復習クリア分を含む）／ 最高 " + state.bestStreak + " 連続正解";
+        var wrap = $("result-retry-wrap");
+        var list = $("retry-list");
+        list.innerHTML = "";
+        if (state.wrongList.length) {
+          wrap.classList.remove("hidden");
+          state.wrongList.forEach(function (v) {
+            var li = document.createElement("li");
+            li.innerHTML = '<span class="en">' + v[0] + " → " + v[1] + " → " + v[2] + '</span><span class="miss">' + v[3] + "</span>";
+            list.appendChild(li);
+          });
+        } else {
+          wrap.classList.add("hidden");
+        }
+        if (stars === 3) { beep(523, .12, "sine", 0); beep(659, .12, "sine", .12); beep(784, .22, "sine", .24); }
+      }
+
+      // ===== 変化表 =====
+      function renderStudy() {
+        $("study-level-label").textContent = "中" + state.level + "の動詞";
+        var list = VERBS[state.level];
+        $("study-count").textContent = "全 " + list.length + " 語（オレンジ色は不規則動詞）";
+        var body = $("study-body");
+        body.innerHTML = "";
+        list.forEach(function (v) {
+          var tr = document.createElement("tr");
+          var cls = v[4] ? ' class="irr"' : "";
+          tr.innerHTML =
+            '<td class="en">' + v[0] + (v[4] ? '<span class="tag-irr">不規則</span>' : "") + "</td>" +
+            "<td class=\"en\"" + cls + ">" + v[1] + "</td>" +
+            "<td class=\"en\"" + cls + ">" + v[2] + "</td>" +
+            '<td class="meaning">' + v[3] + "</td>";
+          var td = document.createElement("td");
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "speak-btn table-speak";
+          b.setAttribute("aria-label", v[0] + " の発音を聞く");
+          b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.8a4.5 4.5 0 0 1 0 6.4M18.4 6a8 8 0 0 1 0 12" stroke="#1f8fdd" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+          b.addEventListener("click", function () { speak(v[0] + ". " + v[1].split("/")[0] + ". " + v[2] + "."); });
+          td.appendChild(b);
+          tr.appendChild(td);
+          body.appendChild(tr);
+        });
+      }
+
+      // ===== イベント =====
+      $("btn-quiz").addEventListener("click", function () { startGame("quiz"); });
+      $("btn-typing").addEventListener("click", function () { startGame("typing"); });
+      $("btn-study").addEventListener("click", function () { renderStudy(); show("screen-study"); });
+      $("btn-study-back").addEventListener("click", function () { show("screen-home"); });
+      $("btn-quit").addEventListener("click", function () { show("screen-home"); });
+      $("btn-next").addEventListener("click", nextQuestion);
+      $("btn-check").addEventListener("click", answerTyping);
+      $("type-input").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); answerTyping(); }
+      });
+      $("btn-speak-q").addEventListener("click", function () {
+        if (state.current) speak(state.current.verb[0]);
+      });
+      $("btn-again").addEventListener("click", function () { startGame(state.mode); });
+      $("btn-home").addEventListener("click", function () { show("screen-home"); });
+    </script>
+  </body>
+</html>
