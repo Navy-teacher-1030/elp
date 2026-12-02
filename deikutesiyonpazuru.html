@@ -105,6 +105,18 @@
       @media (prefers-color-scheme: dark){.big-start{color:#06231f;}}
       .note{font-size:.78rem;color:var(--ink-soft);line-height:1.6;margin-top:12px;}
 
+      /* ---------- grade / level selectors ---------- */
+      .select-group{margin-bottom:14px;}
+      .select-label{font-size:.85rem;font-weight:800;margin-bottom:8px;}
+      .select-label small{color:var(--ink-soft);font-weight:700;font-size:.75rem;margin-left:6px;}
+      .pill-row{display:flex;flex-wrap:wrap;gap:8px;}
+      .pill-btn{
+        border:2px solid var(--line);border-radius:99px;background:var(--surface);color:var(--ink);
+        font-weight:800;font-size:.92rem;padding:9px 16px;box-shadow:var(--shadow);
+      }
+      .pill-btn.selected{border-color:var(--teal);background:var(--teal);color:#fff;}
+      @media (prefers-color-scheme: dark){.pill-btn.selected{color:#06231f;}}
+
       /* ---------- game screen ---------- */
       .q-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
       .q-num{font-weight:800;font-size:1rem;}
@@ -240,7 +252,7 @@
       <!-- ============ START ============ -->
       <section id="startScreen">
         <h1>🎧 ディクテーションパズル</h1>
-        <p class="lead">音声で流れる英文を聞き取って、バラバラになった単語を正しい順にタップし、文を再現する書き取りゲームです。<b>plays</b> の <b>-s</b> のような「聞き流すと消えてしまう音」こそ、並べ直すと耳に残ります。全24問・NEW HORIZON 1（Unit 0〜7）の範囲です。</p>
+        <p class="lead">音声で流れる英文を聞き取って、バラバラになった単語を正しい順にタップし、文を再現する書き取りゲームです。<b>plays</b> の <b>-s</b> のような「聞き流すと消えてしまう音」こそ、並べ直すと耳に残ります。中学校1年生〜3年生の学習内容に合わせた全72問から、学年と難易度を選んで挑戦できます。</p>
 
         <div class="mode-grid">
           <button type="button" class="mode-card selected" id="modeNormal" aria-pressed="true">
@@ -251,6 +263,26 @@
             <div class="mode-name">🕳️ 穴埋めモード <span class="mode-badge">聞き取り集中</span></div>
             <div class="mode-desc">文の一部だけが空欄になっています。空欄に入るのは、-s や does など「聞き取りにくい語」ばかり。まぎらわしい選択肢も混ざっています。</div>
           </button>
+        </div>
+
+        <div class="select-group">
+          <div class="select-label">🎓 学年を選ぶ<small>学年に合った文法・語彙の問題が出ます</small></div>
+          <div class="pill-row" id="gradeRow">
+            <button type="button" class="pill-btn selected" data-grade="1" aria-pressed="true">中1</button>
+            <button type="button" class="pill-btn" data-grade="2" aria-pressed="false">中2</button>
+            <button type="button" class="pill-btn" data-grade="3" aria-pressed="false">中3</button>
+            <button type="button" class="pill-btn" data-grade="0" aria-pressed="false">全学年ミックス</button>
+          </div>
+        </div>
+
+        <div class="select-group">
+          <div class="select-label">📈 難易度を選ぶ<small>基礎＝短い文／標準＝教科書レベル／応用＝長め・複雑な文</small></div>
+          <div class="pill-row" id="levelRow">
+            <button type="button" class="pill-btn" data-level="1" aria-pressed="false">基礎</button>
+            <button type="button" class="pill-btn" data-level="2" aria-pressed="false">標準</button>
+            <button type="button" class="pill-btn" data-level="3" aria-pressed="false">応用</button>
+            <button type="button" class="pill-btn selected" data-level="0" aria-pressed="true">おまかせ（全レベル）</button>
+          </div>
         </div>
 
         <div class="howto">
@@ -384,9 +416,133 @@
           point:"The cat は1匹なので <b>is sleeping</b>。場所を表す under the table が最後に付きます。" }
       ];
 
+      // 中1の各問題に学年（g）と難易度（lv: 1=基礎 2=標準 3=応用）を付ける
+      var G1_LEVELS = [1,1,1,2,3,1,3,3,1,2,2,1,2,2,3,1,3,1,2,2,3,3,2,3];
+      QUESTIONS.forEach(function(q, i){ q.g = 1; q.lv = G1_LEVELS[i]; });
+
+      // ================= 中2（過去形・未来・比較・助動詞・不定詞など） =================
+      var QUESTIONS_G2 = [
+        { en:"I went to the library yesterday.", ja:"私は昨日、図書館に行きました。", unit:"中2｜過去形", g:2, lv:1, key:[1], decoys:["go","goes"],
+          point:"go の過去形は <b>went</b>。形が大きく変わる不規則変化です。yesterday が過去の目印になります。" },
+        { en:"She bought a new notebook last week.", ja:"彼女は先週、新しいノートを買いました。", unit:"中2｜過去形", g:2, lv:2, key:[1], decoys:["buy","buys"],
+          point:"buy の過去形は <b>bought</b>。last week（先週）があるので、現在形 buy にはなりません。" },
+        { en:"We were happy at the school festival.", ja:"私たちは学校祭で楽しかったです。", unit:"中2｜be動詞の過去形", g:2, lv:1, key:[1], decoys:["was","are"],
+          point:"We の過去は <b>were</b>。was は I / he / she のときだけです。were の音は短く聞き取りにくいので注意。" },
+        { en:"Did you see the movie last night?", ja:"あなたは昨夜、その映画を見ましたか。", unit:"中2｜過去形の疑問文", g:2, lv:1, key:[0,2], decoys:["Do","saw"],
+          point:"過去の疑問文は <b>Did</b> から。Did があるので動詞は原形 <b>see</b> にもどります。saw にはなりません。" },
+        { en:"He did not come to school yesterday.", ja:"彼は昨日、学校に来ませんでした。", unit:"中2｜過去形の否定文", g:2, lv:2, key:[1,3], decoys:["does","came"],
+          point:"否定文も <b>did not</b> が過去を引き受けます。だから come は原形のまま。came と重ねないように。" },
+        { en:"I am going to visit Kyoto tomorrow.", ja:"私は明日、京都を訪れるつもりです。", unit:"中2｜未来（be going to）", g:2, lv:1, key:[2,3], decoys:["go","visits"],
+          point:"<b>be going to ＋ 原形</b> で「〜するつもり」。going to の後ろは visit と原形が続きます。" },
+        { en:"Will you help me with my homework?", ja:"宿題を手伝ってくれますか。", unit:"中2｜未来（will）", g:2, lv:2, key:[0], decoys:["Do","Are"],
+          point:"依頼の <b>Will you 〜?</b>。文頭の Will を聞き取れるかがポイントです。help は原形のまま。" },
+        { en:"It will be rainy tomorrow morning.", ja:"明日の朝は雨でしょう。", unit:"中2｜未来（will）", g:2, lv:2, key:[1,2], decoys:["is","being"],
+          point:"未来の天気は <b>will be</b>。is ではなく will be の2語で1セットです。" },
+        { en:"This book is more interesting than that one.", ja:"この本はあの本よりおもしろいです。", unit:"中2｜比較級", g:2, lv:2, key:[3,5], decoys:["most","then"],
+          point:"長い形容詞の比較級は <b>more ＋ 形容詞</b>。比べる相手の前には <b>than</b>。then と聞き間違えないように。" },
+        { en:"Mt. Fuji is the highest mountain in Japan.", ja:"富士山は日本で一番高い山です。", unit:"中2｜最上級", g:2, lv:2, key:[4], decoys:["higher","high"],
+          point:"最上級は <b>the highest</b>。the を聞き落とさないように。higher は2つを比べるときの形です。" },
+        { en:"My brother is taller than me.", ja:"私の兄（弟）は私より背が高いです。", unit:"中2｜比較級", g:2, lv:1, key:[3], decoys:["tall","tallest"],
+          point:"tall の比較級は <b>taller</b>。than の前は比較級になります。tallest は最上級の形です。" },
+        { en:"You must finish your homework today.", ja:"あなたは今日、宿題を終えなければなりません。", unit:"中2｜助動詞 must", g:2, lv:1, key:[1], decoys:["can","do"],
+          point:"<b>must ＋ 原形</b> で「〜しなければならない」。must の後ろの finish は原形のままです。" },
+        { en:"I have to practice the piano every day.", ja:"私は毎日ピアノを練習しなければなりません。", unit:"中2｜have to", g:2, lv:2, key:[1,2], decoys:["has","practices"],
+          point:"<b>have to ＋ 原形</b> も「〜しなければならない」。主語が I なので has ではなく have です。" },
+        { en:"I want to become a soccer player someday.", ja:"私はいつかサッカー選手になりたいです。", unit:"中2｜不定詞", g:2, lv:2, key:[1,2], decoys:["wants","becoming"],
+          point:"<b>want to ＋ 原形</b> で「〜したい」。to の後ろは become と原形が続きます。" },
+        { en:"She enjoys reading books in the library.", ja:"彼女は図書館で本を読むことを楽しんでいます。", unit:"中2｜動名詞", g:2, lv:3, key:[2], decoys:["reads","read"],
+          point:"enjoy の後ろは動名詞 <b>reading</b>。enjoy to read とは言いません。〜ing の音を聞き取りましょう。" },
+        { en:"There is a park near my house.", ja:"私の家の近くに公園があります。", unit:"中2｜There is", g:2, lv:1, key:[0,1], decoys:["are","It"],
+          point:"<b>There is ＋ 単数</b> で「〜がある」。文頭の There は「そこ」という意味ではありません。" },
+        { en:"There are many students in the classroom.", ja:"教室にはたくさんの生徒がいます。", unit:"中2｜There are", g:2, lv:1, key:[1], decoys:["is","am"],
+          point:"後ろが複数（many students）なら <b>There are</b>。is との聞き分けがポイントです。" },
+        { en:"I went to the store because I needed milk.", ja:"牛乳が必要だったので、私は店に行きました。", unit:"中2｜接続詞 because", g:2, lv:3, key:[5], decoys:["so","but"],
+          point:"理由を表す <b>because</b>。because の後ろに理由の文が続きます。needed は過去形です。" },
+        { en:"When I got home, it was dark.", ja:"家に着いたとき、暗かったです。", unit:"中2｜接続詞 when", g:2, lv:3, key:[0,2], decoys:["If","go"],
+          point:"<b>When</b> で「〜のとき」。got は get の過去形。go のままにはなりません。" },
+        { en:"If it is sunny, we will play outside.", ja:"晴れたら、私たちは外で遊ぶでしょう。", unit:"中2｜接続詞 if", g:2, lv:3, key:[0,5], decoys:["When","would"],
+          point:"条件の <b>If</b> の文では、主文に <b>will</b> が来ます。If の節の中は現在形 is のままです。" },
+        { en:"He was watching TV when I called him.", ja:"私が電話したとき、彼はテレビを見ていました。", unit:"中2｜過去進行形", g:2, lv:3, key:[1,2], decoys:["is","watch"],
+          point:"過去進行形は <b>was watching</b>。過去のある時点で続けていた動作を表します。is ではなく was です。" },
+        { en:"My mother gave me a birthday present.", ja:"母は私に誕生日プレゼントをくれました。", unit:"中2｜give 人 もの", g:2, lv:3, key:[2], decoys:["give","gives"],
+          point:"give の過去形は <b>gave</b>。<b>gave me a present</b>（私にプレゼントを）の語順がポイントです。" },
+        { en:"She is interested in playing the guitar.", ja:"彼女はギターを弾くことに興味があります。", unit:"中2｜be interested in", g:2, lv:3, key:[2,3], decoys:["interest","at"],
+          point:"<b>be interested in ＋ 〜ing</b> で「〜に興味がある」。in の後ろは playing と動名詞になります。" },
+        { en:"We practiced hard to win the game.", ja:"私たちは試合に勝つために一生懸命練習しました。", unit:"中2｜不定詞（目的）", g:2, lv:3, key:[3,4], decoys:["winning","won"],
+          point:"目的を表す <b>to win</b>（勝つために）。to の後ろは原形 win です。practiced は過去形。" }
+      ];
+
+      // ================= 中3（現在完了・受動態・関係代名詞・仮定法など） =================
+      var QUESTIONS_G3 = [
+        { en:"I have visited Nara three times.", ja:"私は奈良を3回訪れたことがあります。", unit:"中3｜現在完了（経験）", g:3, lv:1, key:[1,2], decoys:["has","visit"],
+          point:"経験は <b>have visited</b>（have ＋ 過去分詞）。visit の過去分詞 visited の -ed の音まで聞き取りましょう。" },
+        { en:"She has lived in Ehime for five years.", ja:"彼女は5年間、愛媛に住んでいます。", unit:"中3｜現在完了（継続）", g:3, lv:1, key:[1,5], decoys:["have","since"],
+          point:"継続は <b>has lived</b>。期間の前には <b>for</b>（for five years）。since は特定の時点の前に使います。" },
+        { en:"Have you ever been to Tokyo?", ja:"あなたは東京に行ったことがありますか。", unit:"中3｜現在完了（疑問文）", g:3, lv:1, key:[0,3], decoys:["Has","be"],
+          point:"<b>Have you ever been 〜?</b> が経験を聞く決まった形。been は be の過去分詞です。" },
+        { en:"He has just finished his homework.", ja:"彼はちょうど宿題を終えたところです。", unit:"中3｜現在完了（完了）", g:3, lv:1, key:[1,3], decoys:["have","finish"],
+          point:"<b>has just finished</b> で「ちょうど〜したところ」。just は has と過去分詞の間に入ります。" },
+        { en:"This temple was built a long time ago.", ja:"この寺は大昔に建てられました。", unit:"中3｜受動態", g:3, lv:1, key:[2,3], decoys:["is","build"],
+          point:"受動態は <b>was built</b>（be動詞 ＋ 過去分詞）。過去のことなので was になります。" },
+        { en:"English is spoken in many countries.", ja:"英語は多くの国で話されています。", unit:"中3｜受動態", g:3, lv:1, key:[1,2], decoys:["are","speak"],
+          point:"<b>is spoken</b> が受動態。speak の過去分詞 spoken の形が聞き取りのポイントです。" },
+        { en:"The letter was written by my friend.", ja:"その手紙は私の友達によって書かれました。", unit:"中3｜受動態", g:3, lv:1, key:[3], decoys:["wrote","write"],
+          point:"write の過去分詞は <b>written</b>。wrote は過去形です。by の前は過去分詞になります。" },
+        { en:"I know a boy who plays the piano well.", ja:"私はピアノを上手に弾く男の子を知っています。", unit:"中3｜関係代名詞 who", g:3, lv:2, key:[4], decoys:["which","whose"],
+          point:"人を説明する関係代名詞は <b>who</b>。who の後ろに plays と文が続きます。" },
+        { en:"This is the book that I bought yesterday.", ja:"これは私が昨日買った本です。", unit:"中3｜関係代名詞 that", g:3, lv:2, key:[4,6], decoys:["who","buy"],
+          point:"物を説明する <b>that</b>。that の後ろは I bought と主語＋動詞の順。bought は過去形です。" },
+        { en:"The girl who is singing is my sister.", ja:"歌っている女の子は私の妹（姉）です。", unit:"中3｜関係代名詞 who", g:3, lv:2, key:[2], decoys:["which","whose"],
+          point:"<b>who is singing</b> が girl を説明しています。文の中に is が2回出てくるのがポイントです。" },
+        { en:"I don't know where he lives now.", ja:"私は彼が今どこに住んでいるか知りません。", unit:"中3｜間接疑問文", g:3, lv:2, key:[3,5], decoys:["when","live"],
+          point:"間接疑問文では <b>where he lives</b> と普通の語順にもどります。does he live にはなりません。" },
+        { en:"Please tell me what I should do.", ja:"私が何をすべきか教えてください。", unit:"中3｜間接疑問文", g:3, lv:2, key:[3], decoys:["how","which"],
+          point:"<b>what I should do</b>（私が何をすべきか）。what の後ろも普通の語順 I should do です。" },
+        { en:"I wish I could speak English well.", ja:"英語を上手に話せたらいいのに。", unit:"中3｜仮定法 wish", g:3, lv:3, key:[1,3], decoys:["hope","can"],
+          point:"<b>I wish I could 〜</b> で「〜できたらいいのに」。現実と違う願いなので can ではなく could を使います。" },
+        { en:"If I were a bird, I could fly in the sky.", ja:"もし私が鳥なら、空を飛べるのに。", unit:"中3｜仮定法", g:3, lv:3, key:[2], decoys:["was","am"],
+          point:"仮定法では I でも <b>were</b> を使います。was と聞き分けられるかがポイントです。" },
+        { en:"He is too young to drive a car.", ja:"彼は若すぎて車を運転できません。", unit:"中3｜too 〜 to …", g:3, lv:3, key:[2,4], decoys:["very","driving"],
+          point:"<b>too young to drive</b> で「若すぎて運転できない」。to の後ろは原形 drive です。" },
+        { en:"It is important for us to study every day.", ja:"私たちにとって毎日勉強することは大切です。", unit:"中3｜It is … for 〜 to", g:3, lv:3, key:[3,5], decoys:["of","studying"],
+          point:"<b>for us to study</b> の形。for の後ろに人、to の後ろに動詞の原形が来ます。" },
+        { en:"My teacher told us to be quiet.", ja:"先生は私たちに静かにするよう言いました。", unit:"中3｜tell 人 to", g:3, lv:2, key:[2,4], decoys:["tell","being"],
+          point:"<b>told us to be</b>（私たちに〜するよう言った）。told は tell の過去形、to の後ろは原形 be です。" },
+        { en:"I was surprised to hear the news.", ja:"私はその知らせを聞いて驚きました。", unit:"中3｜感情＋不定詞", g:3, lv:2, key:[2,3], decoys:["surprising","hearing"],
+          point:"<b>surprised to hear</b>（聞いて驚いた）。surprised は人の気持ち、surprising は物の性質を表します。" },
+        { en:"The movie made me cry last night.", ja:"その映画は昨夜、私を泣かせました。", unit:"中3｜make 人 原形", g:3, lv:3, key:[2,4], decoys:["makes","cried"],
+          point:"<b>made me cry</b>（私を泣かせた）。make の後ろの動詞は原形 cry。cried にはなりません。" },
+        { en:"I have never seen such a beautiful sunset.", ja:"私はこんなに美しい夕日を見たことがありません。", unit:"中3｜現在完了（経験・否定）", g:3, lv:1, key:[2,3], decoys:["ever","saw"],
+          point:"<b>have never seen</b> で「一度も見たことがない」。seen は see の過去分詞。saw は過去形です。" },
+        { en:"She asked me if I liked music.", ja:"彼女は私に音楽が好きかどうか聞きました。", unit:"中3｜間接疑問文 if", g:3, lv:3, key:[3], decoys:["that","when"],
+          point:"yes / no で答える疑問文を伝えるときは <b>if</b>（〜かどうか）。liked は過去形になっています。" },
+        { en:"He showed me how to use this computer.", ja:"彼は私にこのコンピュータの使い方を教えてくれました。", unit:"中3｜how to", g:3, lv:3, key:[3,4], decoys:["what","using"],
+          point:"<b>how to use</b> で「使い方」。to の後ろは原形 use です。" },
+        { en:"I am looking forward to seeing you again.", ja:"あなたにまた会えるのを楽しみにしています。", unit:"中3｜look forward to", g:3, lv:2, key:[4,5], decoys:["see","saw"],
+          point:"look forward <b>to seeing</b>。ここの to は前置詞なので、後ろは動名詞 seeing になります。" },
+        { en:"The harder you study, the more you learn.", ja:"勉強すればするほど、多くを学びます。", unit:"中3｜The 比較級, the 比較級", g:3, lv:3, key:[1,5], decoys:["hard","much"],
+          point:"<b>The harder 〜, the more …</b> で「〜すればするほど…」。両方とも比較級になるのがポイントです。" }
+      ];
+
+      QUESTIONS = QUESTIONS.concat(QUESTIONS_G2, QUESTIONS_G3);
+
       // ================= STATE =================
       var mode = "normal"; // "normal" | "hole"
-      var sessionIds = QUESTIONS.map(function(_, i){ return i; }); // 開始前から全問数を表示
+      var selGrade = 1; // 0=全学年, 1/2/3=学年
+      var selLevel = 0; // 0=おまかせ, 1=基礎 2=標準 3=応用
+      function getPoolIds(){
+        var ids = [];
+        QUESTIONS.forEach(function(q, i){
+          if (selGrade !== 0 && q.g !== selGrade) return;
+          if (selLevel !== 0 && q.lv !== selLevel) return;
+          ids.push(i);
+        });
+        return ids;
+      }
+      function gradeLabel(){ return selGrade === 0 ? "全学年" : "中" + selGrade; }
+      function levelLabel(){ return selLevel === 0 ? "おまかせ" : (selLevel === 1 ? "基礎" : (selLevel === 2 ? "標準" : "応用")); }
+      function levelLabelOf(q){ return q.lv === 1 ? "基礎" : (q.lv === 2 ? "標準" : "応用"); }
+      var sessionIds = getPoolIds(); // 開始前から選択中の問題数を表示
       var queue = [];            // 出題キュー（問題ID）
       var qIndex = 0;
       var attempts = {};         // id -> 挑戦回数
@@ -474,7 +630,7 @@
         for (var id in missedEver){ if (missedEver[id] && !mastered[id]) waiting++; }
         $("reviewCount").textContent = waiting;
         $("progressFill").style.width = (sessionIds.length ? (m / sessionIds.length * 100) : 0) + "%";
-        $("modeLabel").textContent = mode === "hole" ? "🕳️ 穴埋め" : "🧩 パズル";
+        $("modeLabel").textContent = gradeLabel() + "・" + levelLabel() + "／" + (mode === "hole" ? "🕳️ 穴埋め" : "🧩 パズル");
       }
 
       // ================= GAME FLOW =================
@@ -500,7 +656,7 @@
         attemptCount++;
 
         $("qNum").textContent = "第" + attemptCount + "問";
-        $("qUnit").textContent = current.unit + " ／ 全" + sessionIds.length + "問中 " + Object.keys(mastered).length + "問マスター";
+        $("qUnit").textContent = current.unit + "（" + levelLabelOf(current) + "） ／ 全" + sessionIds.length + "問中 " + Object.keys(mastered).length + "問マスター";
         $("reviewBadge").classList.toggle("show", isReviewNow);
         $("playCount").textContent = "まだ聞いていません。まず音声を聞きましょう。";
         $("hintJa").classList.remove("show");
@@ -713,8 +869,28 @@
         $("modeNormal").classList.remove("selected"); $("modeNormal").setAttribute("aria-pressed","false");
         updateCounters();
       });
+      function updateStartBtn(){
+        var n = getPoolIds().length;
+        $("startBtn").textContent = "▶ スタート（" + gradeLabel() + "・" + levelLabel() + " 全" + n + "問）";
+        sessionIds = getPoolIds();
+        updateCounters();
+      }
+      function bindPills(rowId, attr, apply){
+        var btns = document.querySelectorAll("#" + rowId + " .pill-btn");
+        btns.forEach(function(b){
+          b.addEventListener("click", function(){
+            btns.forEach(function(x){ x.classList.remove("selected"); x.setAttribute("aria-pressed","false"); });
+            b.classList.add("selected"); b.setAttribute("aria-pressed","true");
+            apply(parseInt(b.getAttribute(attr), 10));
+            updateStartBtn();
+          });
+        });
+      }
+      bindPills("gradeRow", "data-grade", function(v){ selGrade = v; });
+      bindPills("levelRow", "data-level", function(v){ selLevel = v; });
       $("startBtn").addEventListener("click", function(){
-        var ids = QUESTIONS.map(function(_, i){ return i; });
+        var ids = getPoolIds();
+        if (!ids.length) return;
         startGame(ids);
         setTimeout(function(){ speak(current.en, 0.9); playTimes = 1; $("playCount").textContent = "聞いた回数：1回（何回でも聞けます）"; }, 350);
       });
@@ -739,8 +915,7 @@
       $("checkBtn").addEventListener("click", checkAnswer);
       $("nextBtn").addEventListener("click", nextQuestion);
       $("againBtn").addEventListener("click", function(){
-        var ids = QUESTIONS.map(function(_, i){ return i; });
-        startGame(ids);
+        startGame(getPoolIds());
       });
       $("retryMissedBtn").addEventListener("click", function(){
         var ids = sessionIds.filter(function(id){ return attempts[id] >= 2; });
@@ -749,10 +924,11 @@
       $("backStartBtn").addEventListener("click", function(){
         $("resultScreen").classList.add("hidden");
         $("startScreen").classList.remove("hidden");
+        updateStartBtn();
         window.scrollTo({ top:0 });
       });
 
-      updateCounters();
+      updateStartBtn();
     </script>
   </body>
 </html>

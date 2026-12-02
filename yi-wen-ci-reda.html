@@ -119,9 +119,35 @@
       .hero h1 { font-size: clamp(2rem, 8vw, 3rem); margin: 0 0 6px; letter-spacing: .04em; font-weight: 800; }
       .hero h1 .en { color: var(--accent); font-size: .52em; display: block; letter-spacing: .22em; margin-bottom: 2px; }
       .hero p.lead { color: var(--ink-soft); font-size: 1.02rem; line-height: 1.8; margin: 10px auto 0; max-width: 34em; }
+
+      /* ---------- Level select ---------- */
+      .level-box {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 18px 20px; margin: 22px 0 0;
+      }
+      .level-box h2 { font-size: 1rem; margin: 0 0 12px; color: var(--accent-strong); }
+      .level-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      @media (max-width: 480px) { .level-grid { grid-template-columns: 1fr; } }
+      .level-btn {
+        font-family: inherit; text-align: left; cursor: pointer;
+        background: var(--surface-2); color: var(--ink);
+        border: 2px solid var(--line); border-radius: 14px;
+        padding: 12px 14px; min-height: 64px;
+        transition: border-color .15s, background .15s;
+      }
+      .level-btn .lv-name { font-weight: 800; font-size: 1.12rem; display: block; }
+      .level-btn .lv-name .lv-sub {
+        font-size: .8rem; font-weight: 800; color: var(--accent-strong);
+        background: var(--accent-soft); border-radius: 999px; padding: 2px 10px; margin-left: 6px;
+        vertical-align: 2px;
+      }
+      .level-btn .lv-desc { font-size: .85rem; color: var(--ink-soft); display: block; margin-top: 4px; line-height: 1.5; }
+      .level-btn.sel { border-color: var(--accent); background: var(--accent-soft); }
+      .level-btn:active { transform: scale(.98); }
+
       .howto {
         background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-        box-shadow: var(--shadow); padding: 18px 20px; margin: 22px 0; text-align: left;
+        box-shadow: var(--shadow); padding: 18px 20px; margin: 16px 0 22px; text-align: left;
       }
       .howto h2 { font-size: 1rem; margin: 0 0 10px; color: var(--accent-strong); }
       .howto ul { margin: 0; padding-left: 1.25em; line-height: 2; color: var(--ink); font-size: .97rem; }
@@ -158,6 +184,7 @@
       }
       .counter b { font-family: "Baloo 2", sans-serif; font-size: 1.08rem; color: var(--accent-strong); }
       .counter.review b { color: var(--amber); }
+      .counter.level b { font-family: inherit; }
       .progress { height: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; margin-bottom: 18px; }
       .progress > div { height: 100%; background: var(--accent); width: 0%; transition: width .45s ease; }
 
@@ -232,7 +259,11 @@
       .result { text-align: center; }
       .result .scope { width: 120px; height: 120px; margin: 8px auto 14px; }
       .result h2 { font-size: 1.7rem; margin: 0 0 4px; }
-      .result .msg { color: var(--ink-soft); line-height: 1.8; margin: 6px auto 20px; max-width: 32em; }
+      .result .level-tag {
+        display: inline-block; background: var(--accent-soft); color: var(--accent-strong);
+        font-weight: 800; font-size: .9rem; border-radius: 999px; padding: 4px 14px; margin-top: 6px;
+      }
+      .result .msg { color: var(--ink-soft); line-height: 1.8; margin: 10px auto 20px; max-width: 32em; }
       .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 22px; }
       @media (min-width: 560px) { .stat-grid { grid-template-columns: repeat(3, 1fr); } }
       .stat {
@@ -252,6 +283,14 @@
       }
       @media (prefers-color-scheme: dark) { .btn-again { color: #06231b; } }
       .btn-again:active { transform: scale(.98); }
+      .btn-change {
+        font-family: inherit; font-weight: 800; font-size: 1.02rem;
+        background: var(--surface); color: var(--accent-strong); border: 2px solid var(--accent); border-radius: 999px;
+        padding: 13px 30px; cursor: pointer; min-height: 52px; margin-left: 8px;
+      }
+      .btn-change:active { transform: scale(.98); }
+      .result-btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+      .result-btns .btn-change { margin-left: 0; }
 
       .hidden { display: none !important; }
     </style>
@@ -267,25 +306,47 @@
           <p class="lead">答えの文を見て、「質問するときに使う疑問詞」をレーダーで当てるゲームです。<br />下線の部分が最大のヒント！</p>
         </div>
 
+        <div class="level-box">
+          <h2>🎓 学年・レベルを選ぼう</h2>
+          <div class="level-grid" id="level-grid">
+            <button type="button" class="level-btn sel" data-level="g1">
+              <span class="lv-name">中1<span class="lv-sub">基礎</span></span>
+              <span class="lv-desc">What / When / Where / Who / How / What time（24問）</span>
+            </button>
+            <button type="button" class="level-btn" data-level="g2">
+              <span class="lv-name">中2<span class="lv-sub">標準</span></span>
+              <span class="lv-desc">Why / Which / Whose / How many・much・often・long など（24問）</span>
+            </button>
+            <button type="button" class="level-btn" data-level="g3">
+              <span class="lv-name">中3<span class="lv-sub">発展</span></span>
+              <span class="lv-desc">現在完了の How long / How far / What kind of など（24問）</span>
+            </button>
+            <button type="button" class="level-btn" data-level="mix">
+              <span class="lv-name">全レベル<span class="lv-sub">チャレンジ</span></span>
+              <span class="lv-desc">中1〜中3の全72問からランダム出題</span>
+            </button>
+          </div>
+        </div>
+
         <div class="howto">
           <h2>あそびかた</h2>
           <ul>
             <li>答えの文が表示されます。<u>下線</u>の部分に注目！</li>
-            <li>その部分をたずねる疑問詞を、6つから選ぼう。</li>
+            <li>その部分をたずねる疑問詞を、6つの選択肢から選ぼう。</li>
             <li>まちがえた問題は、3問後に「↻ 復習問題」としてもう一度出ます。正解するまでくり返し出題されます。</li>
-            <li>全 <b>24問</b> をマスターすればクリア！（Unit 3〜6 の復習）</li>
+            <li>選んだレベルの全 <b><span id="howto-total">24</span>問</b> をマスターすればクリア！</li>
           </ul>
           <div class="sample">
             <span class="en">He likes <u>soccer</u>.</span><br />
             → 質問は <span class="en"><b>What</b> does he like?</span> だから答えは <span class="en"><b>What</b></span>
           </div>
-          <div class="wordchips">
+          <div class="wordchips" id="wordchips">
             <span>What</span><span>When</span><span>Where</span><span>Who</span><span>How</span><span>What time</span>
           </div>
         </div>
 
         <button class="btn-start" id="btn-start" type="button">レーダー 起動！ ▶</button>
-        <p class="meta-note">中学1年生 ・ NEW HORIZON 1 Unit 3〜6 の復習</p>
+        <p class="meta-note">中学校1〜3年生 ・ 疑問詞の復習</p>
       </section>
 
       <!-- ===== Play ===== -->
@@ -293,6 +354,7 @@
         <div class="hud">
           <div class="scope" id="hud-scope" aria-hidden="true"><div class="sweep"></div><div class="blip b1"></div><div class="blip b2"></div></div>
           <div class="counters">
+            <span class="counter level">🎓 <b><span id="c-level">中1・基礎</span></b></span>
             <span class="counter">🏆 マスター <b><span id="c-mastered">0</span>／<span id="c-total">24</span></b></span>
             <span class="counter review">↻ 復習待ち <b><span id="c-review">0</span>問</b></span>
           </div>
@@ -325,6 +387,7 @@
         <div class="result">
           <div class="scope locked" aria-hidden="true"><div class="sweep"></div><div class="blip b1"></div><div class="blip b2"></div></div>
           <h2>🎉 全問マスター！</h2>
+          <div><span class="level-tag" id="r-level">中1・基礎</span></div>
           <p class="msg" id="result-msg"></p>
           <div class="stat-grid">
             <div class="stat hero-stat">
@@ -340,16 +403,19 @@
               <div class="label">のべ回答数</div>
             </div>
           </div>
-          <button class="btn-again" id="btn-again" type="button">もう一度 あそぶ</button>
+          <div class="result-btns">
+            <button class="btn-again" id="btn-again" type="button">もう一度 あそぶ</button>
+            <button class="btn-change" id="btn-change" type="button">レベルを変える</button>
+          </div>
         </div>
       </section>
 
     </div>
 
     <script>
-      // ===== Question bank (NEW HORIZON 1, Unit 3-6 review) =====
+      // ===== Question banks (all example sentences are original) =====
       // pre / u(underlined) / post : answer sentence. frame: question with ___ blank.
-      var QUESTIONS = [
+      var QUESTIONS_G1 = [
         // ---- What ----
         { pre: "He likes ", u: "soccer", post: ".", jp: "彼はサッカーが好きです。", frame: "___ does he like?", answer: "What", exp: "soccer は「もの」。ものをたずねるときは What を使います。" },
         { pre: "She plays ", u: "the piano", post: ".", jp: "彼女はピアノを弾きます。", frame: "___ does she play?", answer: "What", exp: "the piano は「もの」。何を弾くのかをたずねるので What です。" },
@@ -381,10 +447,92 @@
         { pre: "The movie starts ", u: "at seven", post: ".", jp: "その映画は7時に始まります。", frame: "___ does the movie start?", answer: "What time", exp: "at seven は「時刻」。When よりも細かく「何時」を聞く What time がぴったりです。" },
         { pre: "He goes to bed ", u: "at ten", post: ".", jp: "彼は10時に寝ます。", frame: "___ does he go to bed?", answer: "What time", exp: "at ten は「時刻」。寝る時刻をたずねる What time です。" }
       ];
-      var CHOICES = ["What", "When", "Where", "Who", "How", "What time"];
-      var TOTAL = QUESTIONS.length;
+
+      var QUESTIONS_G2 = [
+        // ---- Why ----
+        { pre: "I went to bed early ", u: "because I was tired", post: ".", jp: "私は疲れていたので早く寝ました。", frame: "___ did you go to bed early?", answer: "Why", exp: "because I was tired は「理由」。理由をたずねるときは Why を使います。" },
+        { pre: "He was absent ", u: "because he had a cold", post: ".", jp: "彼は風邪をひいていたので欠席しました。", frame: "___ was he absent?", answer: "Why", exp: "because he had a cold は欠席の「理由」。Why was he absent? と聞きます。" },
+        { pre: "She practices every day ", u: "because she wants to win", post: ".", jp: "彼女は勝ちたいので毎日練習します。", frame: "___ does she practice every day?", answer: "Why", exp: "because she wants to win は「理由」です。理由を聞く Why を選びます。" },
+        { pre: "They took a taxi ", u: "because it was raining", post: ".", jp: "雨が降っていたので、彼らはタクシーに乗りました。", frame: "___ did they take a taxi?", answer: "Why", exp: "because it was raining は「理由」。Why did they 〜? の形で聞きます。" },
+        // ---- Whose ----
+        { pre: "This is ", u: "Ken's", post: " bag.", jp: "これはケンのカバンです。", frame: "___ bag is this?", answer: "Whose", exp: "Ken's は「だれのものか」を表します。持ち主をたずねるときは Whose を使います。" },
+        { pre: "That notebook is ", u: "Saki's", post: ".", jp: "あのノートはサキのものです。", frame: "___ notebook is that?", answer: "Whose", exp: "Saki's は持ち主を表します。「だれのノート？」は Whose notebook 〜? です。" },
+        { pre: "I borrowed ", u: "Tom's", post: " pen.", jp: "私はトムのペンを借りました。", frame: "___ pen did you borrow?", answer: "Whose", exp: "Tom's pen の Tom's が持ち主。だれのペンかを聞くので Whose です。" },
+        { pre: "That is ", u: "my brother's", post: " car.", jp: "あれは私の兄の車です。", frame: "___ car is that?", answer: "Whose", exp: "my brother's は「兄の（もの）」。持ち主をたずねる Whose を使います。" },
+        // ---- Which ----
+        { pre: "I want ", u: "the smaller", post: " bag.", jp: "私は小さいほうのカバンがほしいです。", frame: "___ bag do you want, the bigger one or the smaller one?", answer: "Which", exp: "2つのうち「どちら」かを選ぶときは Which を使います。" },
+        { pre: "He took ", u: "the morning", post: " train.", jp: "彼は朝の電車に乗りました。", frame: "___ train did he take, the morning train or the evening train?", answer: "Which", exp: "候補の中から「どれ」を選ぶときは Which です。" },
+        { pre: "She chose ", u: "the chocolate", post: " cake.", jp: "彼女はチョコレートのケーキを選びました。", frame: "___ cake did she choose?", answer: "Which", exp: "the chocolate は種類の選択。「どれを選んだ？」は Which で聞きます。" },
+        { pre: "I like ", u: "the blue", post: " one.", jp: "私は青いほうが好きです。", frame: "___ do you like, the blue one or the red one?", answer: "Which", exp: "the blue one は2つからの選択。Which do you like? は決まり文句です。" },
+        // ---- How many ----
+        { pre: "There are ", u: "thirty", post: " students in my class.", jp: "私のクラスには30人の生徒がいます。", frame: "___ students are there in your class?", answer: "How many", exp: "thirty は数えられるものの「数」。数をたずねるときは How many です。" },
+        { pre: "I have ", u: "two", post: " brothers.", jp: "私には兄（弟）が2人います。", frame: "___ brothers do you have?", answer: "How many", exp: "two は「数」。brothers の数を聞くので How many を使います。" },
+        { pre: "She bought ", u: "five", post: " apples.", jp: "彼女はリンゴを5個買いました。", frame: "___ apples did she buy?", answer: "How many", exp: "five は数えられる apples の数。How many apples 〜? と聞きます。" },
+        { pre: "He reads ", u: "three", post: " books every month.", jp: "彼は毎月3冊の本を読みます。", frame: "___ books does he read every month?", answer: "How many", exp: "three は本の「冊数」。数をたずねる How many です。" },
+        // ---- How much ----
+        { pre: "This bag costs ", u: "three thousand yen", post: ".", jp: "このカバンは3,000円です。", frame: "___ does this bag cost?", answer: "How much", exp: "値段をたずねるときは How much を使います。cost は「（値段が）〜円かかる」という動詞です。" },
+        { pre: "I need ", u: "a little", post: " sugar.", jp: "私は砂糖が少し必要です。", frame: "___ sugar do you need?", answer: "How much", exp: "sugar は数えられないもの。その量を聞くときは How much です。" },
+        { pre: "The ticket is ", u: "five hundred yen", post: ".", jp: "そのチケットは500円です。", frame: "___ is the ticket?", answer: "How much", exp: "five hundred yen は「値段」。How much is 〜? で値段を聞きます。" },
+        // ---- How often ----
+        { pre: "I play tennis ", u: "twice a week", post: ".", jp: "私は週に2回テニスをします。", frame: "___ do you play tennis?", answer: "How often", exp: "twice a week は「頻度」。どのくらいの頻度かを聞くときは How often です。" },
+        { pre: "She ", u: "sometimes", post: " visits her grandmother.", jp: "彼女はときどき祖母を訪ねます。", frame: "___ does she visit her grandmother?", answer: "How often", exp: "sometimes は「頻度」を表す言葉。How often で頻度を聞きます。" },
+        { pre: "We have English class ", u: "three times a week", post: ".", jp: "私たちは週に3回英語の授業があります。", frame: "___ do you have English class?", answer: "How often", exp: "three times a week は「頻度」。How often do you 〜? と聞きます。" },
+        // ---- How long ----
+        { pre: "It takes ", u: "two hours", post: " to get there.", jp: "そこへ行くのに2時間かかります。", frame: "___ does it take to get there?", answer: "How long", exp: "two hours はかかる「時間の長さ」。How long does it take 〜? は決まり文句です。" },
+        { pre: "The movie is ", u: "about ninety minutes", post: " long.", jp: "その映画は約90分です。", frame: "___ is the movie?", answer: "How long", exp: "about ninety minutes は映画の「長さ」。時間の長さを聞く How long を使います。" }
+      ];
+
+      var QUESTIONS_G3 = [
+        // ---- How long (present perfect) ----
+        { pre: "I have lived in Ehime ", u: "for ten years", post: ".", jp: "私は愛媛に10年間住んでいます。", frame: "___ have you lived in Ehime?", answer: "How long", exp: "for ten years は続いている「期間」。現在完了の期間を聞くときは How long です。" },
+        { pre: "He has known her ", u: "since 2020", post: ".", jp: "彼は2020年から彼女を知っています。", frame: "___ has he known her?", answer: "How long", exp: "since 2020 は「〜からずっと」という期間。How long has he 〜? と聞きます。" },
+        { pre: "We have been friends ", u: "for five years", post: ".", jp: "私たちは5年間友達です。", frame: "___ have you been friends?", answer: "How long", exp: "for five years は友達でいる「期間」。期間をたずねる How long を選びます。" },
+        { pre: "It has rained ", u: "since this morning", post: ".", jp: "今朝から雨が降り続いています。", frame: "___ has it rained?", answer: "How long", exp: "since this morning は雨が続く期間の始まり。How long has it 〜? で聞きます。" },
+        // ---- Why ----
+        { pre: "He went home early ", u: "because he felt sick", post: ".", jp: "彼は気分が悪かったので早く帰りました。", frame: "___ did he go home early?", answer: "Why", exp: "because he felt sick は「理由」。理由を聞く Why を使います。" },
+        { pre: "The game was canceled ", u: "because of the rain", post: ".", jp: "試合は雨のために中止になりました。", frame: "___ was the game canceled?", answer: "Why", exp: "because of the rain は中止の「理由」。Why was 〜? と聞きます。" },
+        { pre: "She joined the art club ", u: "to make new friends", post: ".", jp: "彼女は新しい友達を作るために美術部に入りました。", frame: "___ did she join the art club?", answer: "Why", exp: "to make new friends は「目的」。目的も Why でたずねることができます。" },
+        // ---- What kind of ----
+        { pre: "I like ", u: "action", post: " movies.", jp: "私はアクション映画が好きです。", frame: "___ movies do you like?", answer: "What kind of", exp: "action は映画の「種類」。どんな種類かを聞くときは What kind of を使います。" },
+        { pre: "He listens to ", u: "classical", post: " music.", jp: "彼はクラシック音楽を聞きます。", frame: "___ music does he listen to?", answer: "What kind of", exp: "classical は音楽の「種類」。What kind of music 〜? と聞きます。" },
+        { pre: "She wants ", u: "a quiet", post: " place to study.", jp: "彼女は静かな勉強場所がほしいです。", frame: "___ place does she want?", answer: "What kind of", exp: "a quiet は場所の「種類・タイプ」。What kind of place 〜? です。" },
+        // ---- How far ----
+        { pre: "The station is ", u: "two kilometers", post: " from here.", jp: "駅はここから2キロメートルです。", frame: "___ is the station from here?", answer: "How far", exp: "two kilometers は「距離」。距離をたずねるときは How far を使います。" },
+        { pre: "My house is ", u: "a ten-minute walk", post: " from school.", jp: "私の家は学校から歩いて10分です。", frame: "___ is your house from school?", answer: "How far", exp: "a ten-minute walk は学校からの「距離」。How far is 〜 from 〜? と聞きます。" },
+        { pre: "We walked ", u: "three kilometers", post: " yesterday.", jp: "私たちは昨日3キロメートル歩きました。", frame: "___ did you walk yesterday?", answer: "How far", exp: "three kilometers は歩いた「距離」。How far did you 〜? です。" },
+        // ---- Which ----
+        { pre: "I like ", u: "summer", post: " better.", jp: "私は夏のほうが好きです。", frame: "___ do you like better, summer or winter?", answer: "Which", exp: "summer or winter の「どちら」を選ぶので Which。比較の文でも Which を使います。" },
+        { pre: "", u: "This book", post: " is more interesting than that one.", jp: "この本はあの本よりおもしろいです。", frame: "___ book is more interesting?", answer: "Which", exp: "This book は2冊のうちの「こちら」。どちらかを聞く Which book 〜? です。" },
+        { pre: "He chose ", u: "the cheaper", post: " shoes.", jp: "彼は安いほうの靴を選びました。", frame: "___ shoes did he choose?", answer: "Which", exp: "the cheaper は2つからの選択。Which shoes 〜? と聞きます。" },
+        // ---- How many / How much ----
+        { pre: "There were ", u: "more than one hundred", post: " people at the concert.", jp: "コンサートには100人を超える人がいました。", frame: "___ people were there at the concert?", answer: "How many", exp: "more than one hundred は人の「数」。How many people 〜? と聞きます。" },
+        { pre: "She has ", u: "very little", post: " time today.", jp: "彼女は今日、時間がほとんどありません。", frame: "___ time does she have today?", answer: "How much", exp: "time は数えられないもの。その量を聞くので How much です。" },
+        // ---- Whose ----
+        { pre: "I found ", u: "someone's", post: " umbrella in the classroom.", jp: "教室でだれかの傘を見つけました。", frame: "___ umbrella did you find?", answer: "Whose", exp: "someone's は「だれかの」。持ち主を聞く Whose umbrella 〜? です。" },
+        { pre: "The bag on the desk is ", u: "Mr. Sato's", post: ".", jp: "机の上のカバンは佐藤先生のものです。", frame: "___ bag is on the desk?", answer: "Whose", exp: "Mr. Sato's は持ち主。「だれのカバン？」は Whose bag 〜? です。" },
+        // ---- Mixed review ----
+        { pre: "I will call you ", u: "when I get home", post: ".", jp: "家に着いたら電話します。", frame: "___ will you call me?", answer: "When", exp: "when I get home は「いつ」を表す部分。時をたずねる When を使います。" },
+        { pre: "He ", u: "hardly ever", post: " eats breakfast.", jp: "彼はめったに朝食を食べません。", frame: "___ does he eat breakfast?", answer: "How often", exp: "hardly ever は「頻度」を表す言葉。頻度を聞く How often です。" },
+        { pre: "This picture was painted by ", u: "a famous artist", post: ".", jp: "この絵は有名な画家によって描かれました。", frame: "___ was this picture painted by?", answer: "Who", exp: "a famous artist は「人」。受動態でも人を聞くときは Who です。" },
+        { pre: "She solved the problem ", u: "easily", post: ".", jp: "彼女はその問題を簡単に解きました。", frame: "___ did she solve the problem?", answer: "How", exp: "easily は「やり方・様子」。方法や様子をたずねる How を使います。" }
+      ];
+
+      var WORDS_G1 = ["What", "When", "Where", "Who", "How", "What time"];
+      var WORDS_G2 = ["What", "When", "Where", "Who", "How", "Why", "Which", "Whose", "How many", "How much", "How often", "How long", "What time"];
+      var WORDS_G3 = ["What", "When", "Where", "Who", "How", "Why", "Which", "Whose", "How many", "How much", "How often", "How long", "How far", "What kind of", "What time"];
+
+      var LEVELS = {
+        g1:  { name: "中1", sub: "基礎", questions: QUESTIONS_G1, words: WORDS_G1, chips: WORDS_G1 },
+        g2:  { name: "中2", sub: "標準", questions: QUESTIONS_G2, words: WORDS_G2, chips: ["Why", "Which", "Whose", "How many", "How much", "How often", "How long"] },
+        g3:  { name: "中3", sub: "発展", questions: QUESTIONS_G3, words: WORDS_G3, chips: ["How long", "Why", "What kind of", "How far", "Which", "Whose", "How many"] },
+        mix: { name: "全レベル", sub: "チャレンジ", questions: QUESTIONS_G1.concat(QUESTIONS_G2, QUESTIONS_G3), words: WORDS_G3, chips: WORDS_G3 }
+      };
 
       // ===== State =====
+      var selectedLevel = "g1";
+      var pool = [];
+      var WORDS = WORDS_G1;
+      var TOTAL = 0;
       var queue = [];        // order of question indices to present
       var pos = 0;           // current position in queue
       var attempts = {};     // id -> number of times presented/answered
@@ -405,6 +553,15 @@
       }
       function masteredCount() { return Object.keys(mastered).length; }
       function reviewCount() { return Object.keys(inReview).length; }
+      function levelLabel() { var L = LEVELS[selectedLevel]; return L.name + "・" + L.sub; }
+
+      // 6 choices: the answer + 5 distractors from the level's word list
+      function buildChoices(answer) {
+        var others = WORDS.filter(function (w) { return w !== answer; });
+        var picks = shuffle(others).slice(0, 5);
+        picks.push(answer);
+        return shuffle(picks);
+      }
 
       // ===== Sound (tiny beeps, optional) =====
       var audioCtx = null;
@@ -437,14 +594,36 @@
         window.scrollTo(0, 0);
       }
 
+      function selectLevel(key) {
+        selectedLevel = key;
+        var btns = document.querySelectorAll(".level-btn");
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].classList.toggle("sel", btns[i].getAttribute("data-level") === key);
+        }
+        var L = LEVELS[key];
+        $("howto-total").textContent = L.questions.length;
+        var chips = $("wordchips");
+        chips.innerHTML = "";
+        L.chips.forEach(function (w) {
+          var s = document.createElement("span");
+          s.textContent = w;
+          chips.appendChild(s);
+        });
+      }
+
       function updateCounters() {
+        $("c-level").textContent = levelLabel();
         $("c-mastered").textContent = masteredCount();
         $("c-total").textContent = TOTAL;
         $("c-review").textContent = reviewCount();
-        $("progress-bar").style.width = (masteredCount() / TOTAL * 100) + "%";
+        $("progress-bar").style.width = (TOTAL ? masteredCount() / TOTAL * 100 : 0) + "%";
       }
 
       function startGame() {
+        var L = LEVELS[selectedLevel];
+        pool = L.questions;
+        WORDS = L.words;
+        TOTAL = pool.length;
         var ids = [];
         for (var i = 0; i < TOTAL; i++) ids.push(i);
         queue = shuffle(ids);
@@ -457,7 +636,7 @@
       function renderQuestion() {
         answered = false;
         var id = queue[pos];
-        var q = QUESTIONS[id];
+        var q = pool[id];
         currentIsReview = (attempts[id] || 0) > 0;
 
         elQnum.textContent = "第" + (totalAnswers + 1) + "問";
@@ -482,7 +661,7 @@
         elFrame.appendChild(document.createTextNode(parts[1] || ""));
 
         elChoices.innerHTML = "";
-        shuffle(CHOICES).forEach(function (c) {
+        buildChoices(q.answer).forEach(function (c) {
           var b = document.createElement("button");
           b.type = "button"; b.className = "choice"; b.textContent = c;
           b.addEventListener("click", function () { answer(id, c, b); });
@@ -498,7 +677,7 @@
         if (answered) return;
         answered = true;
         totalAnswers++;
-        var q = QUESTIONS[id];
+        var q = pool[id];
         var isFirst = !attempts[id];
         attempts[id] = (attempts[id] || 0) + 1;
         var correct = picked === q.answer;
@@ -551,22 +730,33 @@
 
       function showResult() {
         showScreen("result");
+        $("r-level").textContent = levelLabel();
         $("r-first").textContent = firstTryCorrect;
         $("r-total").textContent = TOTAL;
         $("r-total2").textContent = TOTAL;
         $("r-mastered").textContent = masteredCount();
         $("r-attempts").textContent = totalAnswers;
         var msg;
-        if (firstTryCorrect === TOTAL) msg = "パーフェクト！ 初回で全問正解です。疑問詞の使い分けはバッチリ。次の Unit でも質問作りに挑戦しよう。";
+        if (firstTryCorrect === TOTAL) msg = "パーフェクト！ 初回で全問正解です。疑問詞の使い分けはバッチリ。上の学年のレベルにも挑戦してみよう。";
         else if (firstTryCorrect >= TOTAL * 0.75) msg = "すごい！ ほとんどの問題を初回で正解できました。まちえた問題も復習で全部マスターしましたね。";
         else if (firstTryCorrect >= TOTAL * 0.5) msg = "全問マスター達成！ 復習をくり返して、苦手な疑問詞をしっかりつかめました。";
-        else msg = "全問マスター達成！ 復習で何度も挑戦したのが力になっています。下線部が「もの・時・場所・人・方法・時刻」のどれかを考えるのがコツです。";
+        else msg = "全問マスター達成！ 復習で何度も挑戦したのが力になっています。下線部が「もの・時・場所・人・理由・数・期間」などのどれかを考えるのがコツです。";
         $("result-msg").textContent = msg;
         beep(880, 0.15, 0); beep(1108, 0.15, 0.14); beep(1318, 0.3, 0.28);
       }
 
+      // ===== Wiring =====
+      var levelBtns = document.querySelectorAll(".level-btn");
+      for (var i = 0; i < levelBtns.length; i++) {
+        (function (btn) {
+          btn.addEventListener("click", function () { selectLevel(btn.getAttribute("data-level")); });
+        })(levelBtns[i]);
+      }
+      selectLevel("g1");
+
       $("btn-start").addEventListener("click", startGame);
       $("btn-again").addEventListener("click", startGame);
+      $("btn-change").addEventListener("click", function () { showScreen("start"); });
       elBtnNext.addEventListener("click", next);
     </script>
   </body>

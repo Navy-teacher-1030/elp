@@ -254,6 +254,25 @@
         </div>
 
         <div class="panel">
+          <h2>学年</h2>
+          <div class="opt-row" id="grade-row">
+            <button type="button" class="opt" data-grade="1">中1</button>
+            <button type="button" class="opt" data-grade="2">中2</button>
+            <button type="button" class="opt" data-grade="3">中3</button>
+            <button type="button" class="opt sel" data-grade="all">ぜんぶ</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>レベル</h2>
+          <div class="opt-row" id="level-row">
+            <button type="button" class="opt sel" data-level="all">ことば＋文</button>
+            <button type="button" class="opt" data-level="word">ことば<small>単語だけ</small></button>
+            <button type="button" class="opt" data-level="sentence">文<small>文だけ</small></button>
+          </div>
+        </div>
+
+        <div class="panel">
           <h2>スピード（落ちる速さ）</h2>
           <div class="opt-row" id="speed-row">
             <button type="button" class="opt" data-speed="slow">ゆっくり<small>じっくり聞ける</small></button>
@@ -267,14 +286,14 @@
           <div class="opt-row" id="count-row">
             <button type="button" class="opt" data-count="10">10問</button>
             <button type="button" class="opt sel" data-count="20">20問</button>
-            <button type="button" class="opt" data-count="all">ぜんぶ（36問）</button>
+            <button type="button" class="opt" data-count="all">ぜんぶ（<span id="pool-count">85</span>問）</button>
           </div>
         </div>
 
         <button type="button" class="test-btn" id="test-voice">🔊 音声テスト（"Hello!" と流れます）</button>
         <div class="warn" id="tts-warn">このブラウザでは音声読み上げが使えません。Chrome での利用をおすすめします。</div>
         <button type="button" class="start-btn" id="start-btn">スタート ▶</button>
-        <p class="foot">対象：中学1年（NEW HORIZON 1 Unit 0〜7）／ 音量を上げてから始めましょう</p>
+        <p class="foot">対象：中学校1〜3年（各学年で習う文法・語彙）／ 音量を上げてから始めましょう</p>
       </section>
 
       <!-- ======== GAME ======== -->
@@ -342,10 +361,12 @@
     <script>
       "use strict";
 
-      /* ================= Question bank (NEW HORIZON 1, Unit 0–7) =================
+      /* ================= Question bank (中1〜中3・全85問) =================
          say     : text spoken by speechSynthesis AND the correct choice text
          choices : 3 options (correct one equals `say`)
-         note    : Japanese explanation shown in feedback                     */
+         note    : Japanese explanation shown in feedback
+         grade   : 1 / 2 / 3 (tagged after each bank below)
+         例文はすべてオリジナル。教科書本文の転載はなし。                     */
       var QUESTIONS = [
         // --- verb -s (word level) ---
         { say: "plays",    choices: ["play", "plays", "playing"],   note: "plays は play に -s がついた形。he / she が主語のとき使います。" },
@@ -392,6 +413,74 @@
         { say: "They are playing soccer.", choices: ["They is playing soccer.", "They are playing soccer.", "They are play soccer."], note: "主語が They のとき be動詞は are。play → playing です。" },
         { say: "Look! The cat is sleeping.", choices: ["Look! The cat is sleep.", "Look! The cat are sleeping.", "Look! The cat is sleeping."], note: "The cat（= it）の be動詞は is。sleep → sleeping です。" }
       ];
+      QUESTIONS.forEach(function (q) { q.grade = 1; });
+
+      /* ================= 中2 (grade 2) ================= */
+      var QUESTIONS_G2 = [
+        // --- words ---
+        { say: "bigger",   choices: ["big", "biger", "bigger"],       note: "big の比較級は bigger。最後の文字 g を重ねて -er をつけます。" },
+        { say: "easier",   choices: ["easy", "easier", "easiest"],    note: "easy の比較級は easier。y を i に変えて -er です。" },
+        { say: "faster",   choices: ["fast", "faster", "fastest"],    note: "faster は「より速く」。fastest は「いちばん速く」です。" },
+        { say: "visited",  choices: ["visit", "visited", "visiting"], note: "visited は visit の過去形。「訪れた」という意味です。" },
+        { say: "stopped",  choices: ["stop", "stoped", "stopped"],    note: "stop の過去形は stopped。p を重ねて -ed をつけます。" },
+        { say: "went",     choices: ["go", "went", "goes"],           note: "go の過去形は went（go → went と丸ごと変わります）。" },
+        { say: "bought",   choices: ["buy", "bought", "brought"],     note: "bought は buy の過去形「買った」。brought は bring の過去形です。" },
+        { say: "must",     choices: ["must", "most", "much"],         note: "must は「〜しなければならない」。most・much と音が似ています。" },
+        { say: "weather",  choices: ["weather", "weater", "water"],   note: "weather は「天気」。つづりの th に注目しよう。" },
+        { say: "tomorrow", choices: ["tomorrow", "tomorow", "today"], note: "tomorrow は「明日」。r が2つあるつづりです。" },
+        { say: "cloudy",   choices: ["cloud", "cloudy", "cold"],      note: "cloudy は「くもりの」。cloud（雲）に y がついた形です。" },
+        // --- sentences ---
+        { say: "I am going to visit Kyoto.", choices: ["I am going to visit Kyoto.", "I am go to visit Kyoto.", "I going to visit Kyoto."], note: "「〜するつもり」は be going to + 動詞の原形です。" },
+        { say: "It will be sunny tomorrow.", choices: ["It will be sunny tomorrow.", "It will sunny tomorrow.", "It is will be sunny tomorrow."], note: "未来の天気は will be 〜。「明日は晴れになるでしょう」です。" },
+        { say: "He is taller than his brother.", choices: ["He is taller than his brother.", "He is tallest than his brother.", "He is more tall than his brother."], note: "2つを比べるときは 比較級 + than。tall → taller です。" },
+        { say: "This is the biggest park in our town.", choices: ["This is the bigger park in our town.", "This is the biggest park in our town.", "This is the most big park in our town."], note: "「いちばん〜」は the + 最上級。big → the biggest です。" },
+        { say: "You must wear a helmet.", choices: ["You must wear a helmet.", "You must wears a helmet.", "You must to wear a helmet."], note: "must の後ろは動詞の原形。to はつけません。" },
+        { say: "I have to do my homework.", choices: ["I have to do my homework.", "I has to do my homework.", "I have to does my homework."], note: "主語が I なら have to。do は原形のままです。" },
+        { say: "I went to the library yesterday.", choices: ["I go to the library yesterday.", "I went to the library yesterday.", "I gone to the library yesterday."], note: "yesterday があるので過去形。go → went です。" },
+        { say: "She was cooking dinner at seven.", choices: ["She is cooking dinner at seven.", "She was cooking dinner at seven.", "She was cook dinner at seven."], note: "過去のある時点でしていたことは was + -ing（過去進行形）です。" },
+        { say: "I want to be a teacher.", choices: ["I want to be a teacher.", "I want be a teacher.", "I want to am a teacher."], note: "「〜したい」は want to + 動詞の原形。be の原形は be です。" },
+        { say: "I came here to see you.", choices: ["I came here to see you.", "I came here see you.", "I came here to seeing you."], note: "「〜するために」は to + 動詞の原形で目的を表します。" },
+        { say: "I enjoy playing soccer.", choices: ["I enjoy playing soccer.", "I enjoy to play soccer.", "I enjoy play soccer."], note: "enjoy の後ろは -ing の形（動名詞）を使います。" },
+        { say: "When I got home, it was dark.", choices: ["When I got home, it is dark.", "When I got home, it was dark.", "When I gets home, it was dark."], note: "when の文も過去にそろえます。get → got、be動詞は was です。" },
+        { say: "This cake was made by my mother.", choices: ["This cake was made by my mother.", "This cake was make by my mother.", "This cake made by my mother."], note: "「〜によって作られた」は was made by 〜（受け身）。make の過去分詞は made です。" },
+        { say: "If it rains tomorrow, we will stay home.", choices: ["If it rains tomorrow, we will stay home.", "If it rain tomorrow, we will stay home.", "If it will rain tomorrow, we stay home."], note: "if の文では未来のことでも現在形を使います → it rains。" }
+      ];
+      QUESTIONS_G2.forEach(function (q) { q.grade = 2; });
+
+      /* ================= 中3 (grade 3) ================= */
+      var QUESTIONS_G3 = [
+        // --- words ---
+        { say: "been",      choices: ["be", "been", "bean"],            note: "been は be の過去分詞。現在完了で have been to 〜「〜に行ったことがある」。" },
+        { say: "written",   choices: ["write", "wrote", "written"],     note: "write の過去分詞は written。t を重ねるつづりに注目。" },
+        { say: "broken",    choices: ["break", "broke", "broken"],      note: "break → broke（過去形）→ broken（過去分詞）の順に変わります。" },
+        { say: "seen",      choices: ["see", "saw", "seen"],            note: "see の過去分詞は seen。過去形 saw と区別しよう。" },
+        { say: "known",     choices: ["know", "knew", "known"],        note: "know の過去分詞は known。最初の k は発音しません。" },
+        { say: "taught",    choices: ["teach", "taught", "thought"],    note: "taught は teach の過去形・過去分詞。thought（think の過去形）と聞き分けよう。" },
+        { say: "since",     choices: ["since", "sense", "once"],        note: "since は「〜以来」。現在完了といっしょによく使います。" },
+        { say: "already",   choices: ["already", "always", "also"],     note: "already は「すでに」。現在完了の文でよく出てきます。" },
+        { say: "foreign",   choices: ["foreign", "forein", "foreigner"],note: "foreign は「外国の」。foreigner は「外国人」という名詞です。" },
+        { say: "experience",choices: ["experience", "experiment", "exercise"], note: "experience は「経験」。experiment は「実験」、exercise は「運動・練習」です。" },
+        // --- sentences ---
+        { say: "I have just finished my homework.", choices: ["I have just finished my homework.", "I has just finished my homework.", "I have just finish my homework."], note: "「ちょうど〜したところ」は have just + 過去分詞。finish → finished です。" },
+        { say: "Have you ever been to Osaka?", choices: ["Have you ever been to Osaka?", "Has you ever been to Osaka?", "Have you ever went to Osaka?"], note: "経験を聞くときは Have you ever + 過去分詞。go の過去分詞は been です。" },
+        { say: "She has lived here since 2020.", choices: ["She has lived here since 2020.", "She has lived here for 2020.", "She is lived here since 2020."], note: "起点には since、期間には for。2020年は起点なので since です。" },
+        { say: "English is spoken in many countries.", choices: ["English is spoken in many countries.", "English is spoke in many countries.", "English spoken in many countries."], note: "受け身は be動詞 + 過去分詞。speak の過去分詞は spoken です。" },
+        { say: "The boy who is running is my friend.", choices: ["The boy who is running is my friend.", "The boy which is running is my friend.", "The boy who running is my friend."], note: "人を説明するときの関係代名詞は who。be動詞も忘れずに。" },
+        { say: "The book that I bought yesterday is interesting.", choices: ["The book that I bought yesterday is interesting.", "The book that I buy yesterday is interesting.", "The book who I bought yesterday is interesting."], note: "物を説明する関係代名詞は that。yesterday なので bought（過去形）です。" },
+        { say: "If I were you, I would study harder.", choices: ["If I were you, I would study harder.", "If I was you, I would study harder.", "If I am you, I would study harder."], note: "仮定法では主語が I でも were を使います。「もし私があなたなら」。" },
+        { say: "I wish I could fly.", choices: ["I wish I could fly.", "I wish I can fly.", "I wish I could to fly."], note: "I wish の後ろは仮定法。can は could になります。" },
+        { say: "Do you know where the station is?", choices: ["Do you know where the station is?", "Do you know where is the station?", "Do you know where the station are?"], note: "間接疑問では疑問詞の後ろはふつうの文の語順（主語 + 動詞）です。" },
+        { say: "My mother made me clean my room.", choices: ["My mother made me clean my room.", "My mother made me to clean my room.", "My mother made me cleaned my room."], note: "make + 人 + 動詞の原形で「（人）に〜させる」。to はつけません。" },
+        { say: "He is too tired to run.", choices: ["He is too tired to run.", "He is too tired run.", "He is so tired to run."], note: "「〜すぎて…できない」は too 〜 to …。to + 原形が必要です。" },
+        { say: "The picture taken by Tom won a prize.", choices: ["The picture taken by Tom won a prize.", "The picture took by Tom won a prize.", "The picture taking by Tom won a prize."], note: "過去分詞で名詞を後ろから説明します。「Tom によって撮られた写真」。" },
+        { say: "We have known each other for a long time.", choices: ["We have known each other for a long time.", "We have knew each other for a long time.", "We has known each other for a long time."], note: "継続の現在完了は have + 過去分詞。know → known、期間には for です。" },
+        { say: "There is a girl waiting at the gate.", choices: ["There is a girl waiting at the gate.", "There is a girl waited at the gate.", "There is a girl wait at the gate."], note: "-ing の形で名詞を後ろから説明します。「門のところで待っている女の子」。" }
+      ];
+      QUESTIONS_G3.forEach(function (q) { q.grade = 3; });
+
+      QUESTIONS = QUESTIONS.concat(QUESTIONS_G2, QUESTIONS_G3);
+
+      function isWordQ(q) { return q.say.indexOf(" ") === -1; }
 
       var SPEEDS = { slow: 11000, normal: 8000, fast: 5500 }; // fall duration ms
 
@@ -402,6 +491,8 @@
        "next-btn","res-first","res-total","res-score","res-master","res-review-count","miss-panel",
        "perfect-panel","miss-list","tts-warn"].forEach(function (id) { els[id] = document.getElementById(id); });
 
+      var selGrade = "all";
+      var selLevel = "all";
       var selSpeed = "normal";
       var selCount = "20";
       var session = null;   // { ids:[], total, queue:[], state:{}, firstTry:{}, everWrong:{}, score, presented, reviewCleared }
@@ -480,8 +571,23 @@
       }
 
       /* ================= Game flow ================= */
+      function buildPool() {
+        var pool = [];
+        QUESTIONS.forEach(function (q, i) {
+          if (selGrade !== "all" && q.grade !== parseInt(selGrade, 10)) return;
+          if (selLevel === "word" && !isWordQ(q)) return;
+          if (selLevel === "sentence" && isWordQ(q)) return;
+          pool.push(i);
+        });
+        return pool;
+      }
+      function updatePoolLabel() {
+        var el = document.getElementById("pool-count");
+        if (el) el.textContent = buildPool().length;
+      }
+
       function startGame() {
-        var ids = shuffle(QUESTIONS.map(function (_, i) { return i; }));
+        var ids = shuffle(buildPool());
         if (selCount !== "all") ids = ids.slice(0, parseInt(selCount, 10));
         session = {
           ids: ids, total: ids.length,
@@ -661,8 +767,11 @@
           set(btn.getAttribute(attr));
         });
       }
+      bindOptions("grade-row", "data-grade", function (v) { selGrade = v; updatePoolLabel(); });
+      bindOptions("level-row", "data-level", function (v) { selLevel = v; updatePoolLabel(); });
       bindOptions("speed-row", "data-speed", function (v) { selSpeed = v; });
       bindOptions("count-row", "data-count", function (v) { selCount = v; });
+      updatePoolLabel();
 
       document.getElementById("test-voice").addEventListener("click", function () {
         if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>中1ライティング支援アプリ｜一文ずつ書いて、ヒントで直す</title>
+<title>中学生ライティング支援アプリ｜一文ずつ書いて、ヒントで直す</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -251,8 +251,8 @@ max-width: 92vw; text-align: center;
 <body>
 <div class="wrap">
 <header class="top">
-<h1>中1ライティング支援アプリ</h1>
-<p class="lead">一文ずつ書いて、ヒントで直して、最後は自分の力で仕上げる。</p>
+<h1>中学生ライティング支援アプリ</h1>
+<p class="lead">一文ずつ書いて、ヒントで直して、最後は自分の力で仕上げる。中1〜中3の文法に対応しています。</p>
 <div class="rule-strip" aria-label="このアプリの約束">
 <span><b>約束1</b>　答えは教えない</span>
 <span><b>約束2</b>　ヒントは1回に1つだけ</span>
@@ -281,7 +281,13 @@ max-width: 92vw; text-align: center;
 <div class="card">
 <span class="step-badge">STEP 1</span>
 <h2>テーマを選ぼう</h2>
-<p class="note">書きたいテーマをタップ。質問に1文ずつ答えていくと、文章が組み上がります。</p>
+<p class="note">書きたいテーマをタップ。質問に1文ずつ答えていくと、文章が組み上がります。学年ボタンでテーマをしぼり込めます。</p>
+<div class="need-row" role="group" aria-label="学年でしぼりこむ" id="gradeFilter">
+<button type="button" data-grade="all" aria-pressed="true">すべて（中1〜中3）</button>
+<button type="button" data-grade="1" aria-pressed="false">中1</button>
+<button type="button" data-grade="2" aria-pressed="false">中2</button>
+<button type="button" data-grade="3" aria-pressed="false">中3</button>
+</div>
 <div class="theme-grid" id="themeGrid"></div>
 </div>
 <div class="card hidden" id="builderCard">
@@ -352,6 +358,8 @@ max-width: 92vw; text-align: center;
 <button type="button" data-topic="0" aria-pressed="true">今日の朝ごはん</button>
 <button type="button" data-topic="1" aria-pressed="false">私の家族</button>
 <button type="button" data-topic="2" aria-pressed="false">好きな場所</button>
+<button type="button" data-topic="3" aria-pressed="false">将来の夢</button>
+<button type="button" data-topic="4" aria-pressed="false">もしも〜だったら</button>
 </div>
 <p class="q-en en" id="soloTopicEn">What did you eat for breakfast today?</p>
 <textarea class="big en" id="soloText" placeholder="Write in English. No hints here — trust yourself!"></textarea>
@@ -404,7 +412,7 @@ max-width: 92vw; text-align: center;
 /* ---------- データ ---------- */
 var THEMES = [
 {
-id: "self", title: "自己紹介をしよう", grammar: "be動詞・一般動詞", past: false,
+id: "self", grade: 1, title: "自己紹介をしよう", grammar: "be動詞・一般動詞", past: false,
 desc: "名前、住んでいるところ、好きなことを伝えます。",
 qs: [
 { jp: "名前と、住んでいるところを言おう", en: "Who are you? Where do you live?", frame: "I am ____. I live in ____.", words: "Masaki / Ehime / Japan"},
@@ -413,7 +421,7 @@ qs: [
 ]
 },
 {
-id: "friend", title: "友だち・家族を紹介しよう", grammar: "三単現の -s", past: false,
+id: "friend", grade: 1, title: "友だち・家族を紹介しよう", grammar: "三単現の -s", past: false,
 desc: "「彼は〜します」の文で、人のことを伝えます。-s を忘れずに。",
 qs: [
 { jp: "だれの紹介か言おう", en: "Who is this person?", frame: "This is my ____, ____.", words: "friend / brother / sister / mother"},
@@ -422,7 +430,7 @@ qs: [
 ]
 },
 {
-id: "can", title: "できることを伝えよう", grammar: "can（〜できる）", past: false,
+id: "can", grade: 1, title: "できることを伝えよう", grammar: "can（〜できる）", past: false,
 desc: "can の後ろは動詞の元の形。to はいりません。",
 qs: [
 { jp: "できることを言おう", en: "What can you do?", frame: "I can ____. I can ____ well.", words: "swim / run fast / cook / sing"},
@@ -431,7 +439,7 @@ qs: [
 ]
 },
 {
-id: "now", title: "今していることを伝えよう", grammar: "現在進行形（be + -ing）", past: false,
+id: "now", grade: 1, title: "今していることを伝えよう", grammar: "現在進行形（be + -ing）", past: false,
 desc: "写真や様子を言葉で説明するつもりで書こう。",
 qs: [
 { jp: "自分が今していることを言おう", en: "What are you doing now?", frame: "I am ____ing now.", words: "studying / reading / listening"},
@@ -440,7 +448,7 @@ qs: [
 ]
 },
 {
-id: "weekend", title: "週末・お正月の思い出", grammar: "過去形", past: true,
+id: "weekend", grade: 1, title: "週末・お正月の思い出", grammar: "過去形", past: true,
 desc: "SNS投稿のつもりで書こう。したこと→気持ち→詳しい内容の順がコツ。",
 qs: [
 { jp: "何をしたか言おう（過去形）", en: "What did you do?", frame: "I ____ ____ last Sunday. I went to ____.", words: "played / watched / visited / ate"},
@@ -449,12 +457,120 @@ qs: [
 ]
 },
 {
-id: "hero", title: "私のヒーロー", grammar: "総合（現在形・can）", past: false,
+id: "hero", grade: 1, title: "私のヒーロー", grammar: "総合（現在形・can）", past: false,
 desc: "あこがれの人を紹介します。できることと、その理由を書こう。",
 qs: [
 { jp: "ヒーローはだれか言おう", en: "Who is your hero?", frame: "My hero is ____. He / She is a ____.", words: "player / singer / teacher / artist"},
 { jp: "何ができる人か言おう", en: "What can he / she do?", frame: "He can ____. She plays ____ very well.", words: "run fast / sing / draw pictures"},
 { jp: "なぜあこがれるのか言おう", en: "Why do you like him / her?", frame: "I like him because ____.", words: "he is kind / she works hard / he never gives up"}
+]
+},
+{
+id: "dream2", grade: 2, title: "将来の夢を語ろう", grammar: "will・be going to・不定詞", past: false,
+desc: "将来なりたいものと、そのためにすることを伝えます。",
+qs: [
+{ jp: "将来なりたいものを言おう", en: "What do you want to be in the future?", frame: "I want to be a ____. I will ____ in the future.", words: "teacher / doctor / soccer player / singer"},
+{ jp: "夢のためにすることを言おう", en: "What will you do for your dream?", frame: "I will ____ every day. I am going to ____ this year.", words: "study hard / practice / read books"},
+{ jp: "なぜその夢なのか言おう", en: "Why do you want to be it?", frame: "I want to ____ because ____.", words: "help people / make people happy / I like children"}
+]
+},
+{
+id: "hobby2", grade: 2, title: "趣味を紹介しよう", grammar: "動名詞（-ing）・不定詞", past: false,
+desc: "enjoy の後ろは -ing。好きなことの楽しさを伝えます。",
+qs: [
+{ jp: "好きなことを言おう", en: "What do you enjoy doing?", frame: "I enjoy ____ing. I like ____ing on weekends.", words: "playing games / reading comics / listening to music"},
+{ jp: "いつ始めたか言おう", en: "When did you start it?", frame: "I started ____ing when I was ____.", words: "ten years old / in elementary school / last year"},
+{ jp: "楽しい理由を言おう", en: "Why is it fun?", frame: "____ing is fun for me. It is fun to ____ with friends.", words: "playing soccer / drawing pictures / singing"}
+]
+},
+{
+id: "compare2", grade: 2, title: "くらべて伝えよう", grammar: "比較級・最上級", past: false,
+desc: "2つをくらべる文と、「いちばん」を言う文で伝えます。",
+qs: [
+{ jp: "2つをくらべて言おう", en: "Which is bigger / more popular?", frame: "____ is ____er than ____. ____ is more ____ than ____.", words: "bigger / taller / more popular / more interesting"},
+{ jp: "いちばんのものを言おう", en: "What is the best / biggest one?", frame: "____ is the ____est in my class. ____ is the most ____ in Japan.", words: "tallest / best / most famous / most popular"},
+{ jp: "自分の好みを言おう", en: "Which do you like better?", frame: "I like ____ better than ____ because ____.", words: "summer / dogs / English / it is fun"}
+]
+},
+{
+id: "rules2", grade: 2, title: "学校のルールを伝えよう", grammar: "must・have to", past: false,
+desc: "「しなければならない」「してはいけない」を伝えます。must の後ろに to はいりません。",
+qs: [
+{ jp: "しなければならないことを言おう", en: "What must you do at school?", frame: "We must ____ at school. We have to ____.", words: "wear uniforms / clean the classroom / listen to teachers"},
+{ jp: "してはいけないことを言おう", en: "What must you not do?", frame: "We must not ____ in the library. You must not ____.", words: "run / use smartphones / eat food"},
+{ jp: "自分の意見を言おう", en: "What do you think about the rules?", frame: "I think we should ____. It is important to ____.", words: "help each other / keep the rules / be kind"}
+]
+},
+{
+id: "experience2", grade: 2, title: "経験を伝えよう", grammar: "現在完了（経験・継続）", past: false, perfect: true,
+desc: "「〜したことがある」「ずっと〜している」を伝えます。have + 過去分詞が形です。",
+qs: [
+{ jp: "行ったことがある場所を言おう", en: "Where have you been?", frame: "I have been to ____. I have never been to ____.", words: "Tokyo / Okinawa / Kyoto / a foreign country"},
+{ jp: "したことがあることを言おう", en: "What have you done?", frame: "I have ____ before. It was ____.", words: "eaten sushi / climbed a mountain / played the koto"},
+{ jp: "続けていることを言おう", en: "What have you done for a long time?", frame: "I have played ____ for ____ years. I have studied ____ since ____.", words: "the piano / English / five / 2021"}
+]
+},
+{
+id: "passive2", grade: 2, title: "紹介文を書こう（受け身）", grammar: "受け身（be + 過去分詞）", past: false, passive: true,
+desc: "「〜は…されています」の文で、ものや場所を紹介します。",
+qs: [
+{ jp: "作られている・使われているものを言おう", en: "What is made / used in Japan?", frame: "____ is made in ____. ____ is used by many people.", words: "This car / Japanese food / Ehime / this smartphone"},
+{ jp: "建物や場所を紹介しよう", en: "Please introduce a famous place.", frame: "____ was built in ____. It is visited by many people.", words: "Matsuyama Castle / 1602 / the museum / the temple"},
+{ jp: "人気のあるものを紹介しよう", en: "What is loved by many people?", frame: "____ is loved by everyone. English is spoken in many countries.", words: "this song / sushi / baseball / anime"}
+]
+},
+{
+id: "relative3", grade: 3, title: "大切な人・ものを紹介しよう", grammar: "関係代名詞 who / which", past: false,
+desc: "人には who、ものには which。説明を後ろに足して、文を詳しくします。",
+qs: [
+{ jp: "人を詳しく紹介しよう", en: "Please introduce a person.", frame: "The boy who ____ is my friend. I have a teacher who ____.", words: "plays soccer well / teaches English / is very kind"},
+{ jp: "ものを詳しく紹介しよう", en: "Please introduce a thing.", frame: "This is a book which ____. I want a camera which ____.", words: "I read last year / tells a sad story / takes good pictures"},
+{ jp: "「〜するもの」という言い方で説明しよう", en: "What is it? What does it do?", frame: "A ____ is something which ____.", words: "dictionary / helps us study / we use every day"}
+]
+},
+{
+id: "wish3", grade: 3, title: "もしもの話をしよう", grammar: "仮定法（If I were / I wish）", past: false,
+desc: "今とはちがう「もしも」の世界を書きます。be動詞は were になるのがポイント。",
+qs: [
+{ jp: "もし〜だったら、を言おう", en: "What would you do if you were ...?", frame: "If I were ____, I would ____.", words: "a bird / rich / you / fly in the sky"},
+{ jp: "願いを言おう", en: "What do you wish?", frame: "I wish I could ____. I wish I were ____.", words: "fly / speak English well / taller / stronger"},
+{ jp: "友だちへのアドバイスを言おう", en: "Give advice to your friend.", frame: "If I were you, I would ____.", words: "study harder / say sorry / join the club"}
+]
+},
+{
+id: "indirect3", grade: 3, title: "疑問を文に入れよう", grammar: "間接疑問文・疑問詞 + to", past: false,
+desc: "文の中の疑問は「疑問詞 + 主語 + 動詞」の順番になります。",
+qs: [
+{ jp: "分からないことを言おう", en: "What don't you know?", frame: "I don't know what ____ means. I don't know where ____ is.", words: "this word / the station / my key"},
+{ jp: "方法を言おう", en: "Do you know how to ...?", frame: "I know how to ____. She told me how to ____.", words: "use this app / get to the station / make it"},
+{ jp: "たずねる文を作ろう", en: "Ask something politely.", frame: "Please tell me what ____. I asked him where ____.", words: "I should buy / he went / I should do"}
+]
+},
+{
+id: "participle3", grade: 3, title: "くわしく説明しよう", grammar: "分詞の後置修飾", past: false,
+desc: "「〜している人」「〜されたもの」の説明を、名詞の後ろに足します。",
+qs: [
+{ jp: "人を説明しよう", en: "Describe the people in a picture.", frame: "The boy ____ is my friend. The girl ____ is my sister.", words: "playing soccer / singing a song / running in the park"},
+{ jp: "ものを説明しよう", en: "Describe a thing.", frame: "I have a picture ____ in Kyoto. This is a letter ____ by my grandmother.", words: "taken / written / made"},
+{ jp: "場面を説明しよう", en: "Describe a scene.", frame: "I saw some students ____. We watched the people ____.", words: "cleaning the classroom / dancing on the stage"}
+]
+},
+{
+id: "perfect3", grade: 3, title: "ずっと続いていることを伝えよう", grammar: "現在完了進行形・現在完了（継続）", past: false, perfect: true,
+desc: "「ずっと〜し続けている」を伝えます。have been + -ing が形です。",
+qs: [
+{ jp: "続けていることを言おう", en: "What have you been doing?", frame: "I have been ____ing for ____. I have been studying English since ____.", words: "playing the piano / practicing / three years / 2021"},
+{ jp: "様子を言おう", en: "What has been happening?", frame: "It has been raining since ____. My brother has been ____ all day.", words: "this morning / sleeping / playing games"},
+{ jp: "がんばりの成果を言おう", en: "What can you do now?", frame: "I have studied ____ for three years. Now I can ____.", words: "English / read long stories / speak with the ALT"}
+]
+},
+{
+id: "opinion3", grade: 3, title: "自分の意見を伝えよう", grammar: "総合（意見・理由・まとめ）", past: false,
+desc: "意見→理由→まとめの順で書くと、伝わる文章になります。",
+qs: [
+{ jp: "意見を言おう", en: "What do you think?", frame: "I think that ____. In my opinion, ____ is important.", words: "reading books / school lunch / sports"},
+{ jp: "理由を2つ言おう", en: "Why do you think so?", frame: "I have two reasons. First, ____. Second, ____.", words: "it is fun / we can learn a lot / it is good for our health"},
+{ jp: "まとめを言おう", en: "What is your conclusion?", frame: "That is why I think ____. I want to ____ in the future.", words: "we should read more books / try my best"}
 ]
 }
 ];
@@ -463,18 +579,21 @@ var CONNECTORS = [
 { en: "First,", jp: "まず、最初に"}, { en: "Then,", jp: "それから"},
 { en: "After that,", jp: "そのあと"}, { en: "Finally,", jp: "最後に"},
 { en: "But", jp: "でも（文の途中）"}, { en: "So", jp: "だから（文の途中）"},
-{ en: "Also,", jp: "それに、また"}, { en: "For example,", jp: "たとえば"}
+{ en: "Also,", jp: "それに、また"}, { en: "For example,", jp: "たとえば"},
+{ en: "However,", jp: "しかし"}, { en: "In addition,", jp: "さらに"},
+{ en: "On the other hand,", jp: "一方で"}, { en: "In my opinion,", jp: "私の意見では"},
+{ en: "In conclusion,", jp: "まとめると"}
 ];
 
 var BANK = [
-{ title: "気持ちの言葉", items: [
+{ title: "気持ちの言葉", grade: 1, items: [
 { en: "happy", jp: "うれしい", ex: "I was very happy.", exjp: "とてもうれしかったです。"},
 { en: "excited", jp: "わくわくした", ex: "We were excited.", exjp: "私たちはわくわくしました。"},
 { en: "tired", jp: "つかれた", ex: "I was tired after the game.", exjp: "試合のあと、つかれました。"},
 { en: "fun", jp: "楽しい", ex: "It was fun.", exjp: "楽しかったです。"},
 { en: "proud", jp: "ほこらしい", ex: "I am proud of my team.", exjp: "チームをほこりに思います。"}
 ]},
-{ title: "動きの言葉（現在形 → 過去形）", items: [
+{ title: "動きの言葉（現在形 → 過去形）", grade: 1, items: [
 { en: "go → went", jp: "行く → 行った", ex: "I went to Matsuyama.", exjp: "松山へ行きました。"},
 { en: "eat → ate", jp: "食べる → 食べた", ex: "We ate udon.", exjp: "うどんを食べました。"},
 { en: "play → played", jp: "する・遊ぶ → した", ex: "I played soccer yesterday.", exjp: "昨日サッカーをしました。"},
@@ -482,24 +601,57 @@ var BANK = [
 { en: "have → had", jp: "持つ・過ごす → 〜した", ex: "We had a great time.", exjp: "すてきな時間を過ごしました。"},
 { en: "buy → bought", jp: "買う → 買った", ex: "I bought a book.", exjp: "本を買いました。"}
 ]},
-{ title: "時間・場所の言葉", items: [
+{ title: "時間・場所の言葉", grade: 1, items: [
 { en: "yesterday", jp: "昨日", ex: "I studied yesterday.", exjp: "昨日勉強しました。"},
 { en: "last Sunday", jp: "先週の日曜日", ex: "We played tennis last Sunday.", exjp: "先週の日曜日にテニスをしました。"},
 { en: "every day", jp: "毎日", ex: "I practice every day.", exjp: "毎日練習します。"},
 { en: "in the park", jp: "公園で", ex: "They are running in the park.", exjp: "彼らは公園で走っています。"},
 { en: "with my friends", jp: "友だちと", ex: "I play games with my friends.", exjp: "友だちとゲームをします。"}
 ]},
-{ title: "文をふくらます言葉", items: [
+{ title: "文をふくらます言葉", grade: 1, items: [
 { en: "very", jp: "とても", ex: "She is very kind.", exjp: "彼女はとても親切です。"},
 { en: "really", jp: "本当に", ex: "I really like music.", exjp: "本当に音楽が好きです。"},
 { en: "every weekend", jp: "毎週末", ex: "He plays baseball every weekend.", exjp: "彼は毎週末、野球をします。"},
 { en: "because", jp: "なぜなら", ex: "I like him because he is funny.", exjp: "おもしろいから彼が好きです。"}
+]},
+{ title: "比較の言葉", grade: 2, items: [
+{ en: "bigger than", jp: "〜より大きい", ex: "This lake is bigger than that one.", exjp: "この湖はあの湖より大きいです。"},
+{ en: "the biggest", jp: "いちばん大きい", ex: "Mt. Fuji is the highest mountain in Japan.", exjp: "富士山は日本でいちばん高い山です。"},
+{ en: "better", jp: "よりよい", ex: "I like summer better than winter.", exjp: "冬より夏が好きです。"},
+{ en: "more interesting", jp: "よりおもしろい", ex: "This book is more interesting than that one.", exjp: "この本はあの本よりおもしろいです。"},
+{ en: "as ... as", jp: "〜と同じくらい", ex: "He is as tall as his father.", exjp: "彼はお父さんと同じくらい背が高いです。"}
+]},
+{ title: "経験・継続の言葉", grade: 2, items: [
+{ en: "have been to", jp: "〜へ行ったことがある", ex: "I have been to Kyoto twice.", exjp: "京都へ2回行ったことがあります。"},
+{ en: "have never", jp: "一度も〜したことがない", ex: "I have never eaten natto.", exjp: "納豆を一度も食べたことがありません。"},
+{ en: "already", jp: "もう（〜した）", ex: "I have already finished my homework.", exjp: "もう宿題を終えました。"},
+{ en: "just", jp: "ちょうど（〜したばかり）", ex: "The train has just left.", exjp: "電車はちょうど出発したところです。"},
+{ en: "for three years", jp: "3年間ずっと", ex: "I have played the piano for three years.", exjp: "3年間ピアノを弾いています。"}
+]},
+{ title: "意見を言う言葉", grade: 3, items: [
+{ en: "I think that", jp: "〜と思います", ex: "I think that reading is important.", exjp: "読書は大切だと思います。"},
+{ en: "In my opinion", jp: "私の意見では", ex: "In my opinion, sports are good for us.", exjp: "私の意見では、スポーツは私たちによいものです。"},
+{ en: "should", jp: "〜すべきだ", ex: "We should keep our town clean.", exjp: "私たちは町をきれいに保つべきです。"},
+{ en: "It is important to", jp: "〜することは大切だ", ex: "It is important to help each other.", exjp: "助け合うことは大切です。"}
+]},
+{ title: "説明をつなぐ言葉", grade: 3, items: [
+{ en: "who", jp: "（人）〜する・〜である", ex: "I know a girl who can speak French.", exjp: "フランス語を話せる女の子を知っています。"},
+{ en: "which", jp: "（もの）〜する・〜である", ex: "This is a picture which I took in Kyoto.", exjp: "これは私が京都で撮った写真です。"},
+{ en: "that", jp: "人・ものの両方に使える", ex: "The cake that she made was delicious.", exjp: "彼女が作ったケーキはおいしかったです。"}
+]},
+{ title: "もしもの言葉", grade: 3, items: [
+{ en: "If I were you", jp: "もし私があなたなら", ex: "If I were you, I would study harder.", exjp: "もし私があなたなら、もっと勉強します。"},
+{ en: "I wish I could", jp: "〜できたらいいのに", ex: "I wish I could fly like a bird.", exjp: "鳥のように飛べたらいいのに。"},
+{ en: "would like to", jp: "〜したい（ていねい）", ex: "I would like to visit Ehime someday.", exjp: "いつか愛媛を訪れたいです。"}
 ]}
 ];
 
 var SELF_CHECKS = [
 "文の始まりは大文字、終わりは「.」「!」「?」になっている",
-"主語と動詞の形が合っている（be動詞、三単現の -s）",
+"主語と動詞の形が合っている（be動詞、三単現の -s、過去形）",
+"不定詞（to + 動詞）・動名詞（-ing）の形を使い分けられた",
+"現在完了・受け身など、今の学年の文法を1つ使った",
+"比較・関係代名詞などで、言葉と言葉をつないで詳しく書けた",
 "伝えたいことが、順番に書けている",
 "つなぎ言葉を1つ以上使った",
 "声に出して読んで、変なところがないか確かめた"
@@ -508,14 +660,17 @@ var SELF_CHECKS = [
 var SOLO_TOPICS = [
 { jp: "今日の朝ごはん", en: "What did you eat for breakfast today?"},
 { jp: "私の家族", en: "Please write about your family."},
-{ jp: "好きな場所", en: "What is your favorite place? Why?"}
+{ jp: "好きな場所", en: "What is your favorite place? Why?"},
+{ jp: "将来の夢", en: "What is your dream for the future? What will you do for it?"},
+{ jp: "もしも〜だったら", en: "If you were an animal, what animal would you be? Why?"}
 ];
 
 /* ---------- ヒントエンジン（ルールベース） ---------- */
-var BASE_VERBS = ["play","like","watch","study","go","have","run","swim","eat","read","sing","cook","speak","enjoy","live","want","help","use","make","take","see","buy","write","draw","dance","walk","work","teach","practice","visit","listen"];
-var PAST_FORMS = { go:"went", eat:"ate", see:"saw", buy:"bought", have:"had", take:"took", swim:"swam", run:"ran", sing:"sang", write:"wrote", make:"made", speak:"spoke", come:"came", get:"got", play:"played", watch:"watched", study:"studied", visit:"visited", cook:"cooked", walk:"walked", listen:"listened", practice:"practiced", enjoy:"enjoyed", help:"helped", live:"lived", want:"wanted", work:"worked", read:"read"};
-var ING_FORMS = { run:"running", swim:"swimming", play:"playing", study:"studying", read:"reading", sing:"singing", cook:"cooking", write:"writing", dance:"dancing", eat:"eating", watch:"watching", listen:"listening", speak:"speaking", draw:"drawing", make:"making", practice:"practicing"};
-var SPELL = { becouse:"because", freind:"friend", favorit:"favorite", favarite:"favorite", scool:"school", tenis:"tennis", baseboll:"baseball", baskeball:"basketball", socer:"soccer", libary:"library", tommorow:"tomorrow", tommorrow:"tomorrow", realy:"really", happpy:"happy", famly:"family", runing:"running", swiming:"swimming", studing:"studying", everytime:"every time"};
+var BASE_VERBS = ["play","like","watch","study","go","have","run","swim","eat","read","sing","cook","speak","enjoy","live","want","help","use","make","take","see","buy","write","draw","dance","walk","work","teach","practice","visit","listen","become","build","catch","choose","decide","do","dream","drive","feel","find","forget","give","grow","hope","know","learn","leave","lose","meet","plan","say","sell","send","show","start","stop","tell","think","try","understand","wear","win","bring","begin"];
+var PAST_FORMS = { go:"went", eat:"ate", see:"saw", buy:"bought", have:"had", take:"took", swim:"swam", run:"ran", sing:"sang", write:"wrote", make:"made", speak:"spoke", come:"came", get:"got", play:"played", watch:"watched", study:"studied", visit:"visited", cook:"cooked", walk:"walked", listen:"listened", practice:"practiced", enjoy:"enjoyed", help:"helped", live:"lived", want:"wanted", work:"worked", read:"read", do:"did", give:"gave", know:"knew", teach:"taught", bring:"brought", think:"thought", become:"became", feel:"felt", find:"found", meet:"met", say:"said", tell:"told", leave:"left", lose:"lost", keep:"kept", wear:"wore", win:"won", build:"built", choose:"chose", drive:"drove", forget:"forgot", grow:"grew", begin:"began", catch:"caught", sell:"sold", send:"sent", try:"tried", stop:"stopped"};
+var PARTICIPLES = { go:"gone", eat:"eaten", see:"seen", take:"taken", sing:"sung", write:"written", speak:"spoken", come:"come", run:"run", swim:"swum", give:"given", do:"done", be:"been", buy:"bought", have:"had", make:"made", build:"built", know:"known", break:"broken", choose:"chosen", drive:"driven", forget:"forgotten", grow:"grown", wear:"worn", teach:"taught", bring:"brought", think:"thought", find:"found", meet:"met", say:"said", tell:"told", leave:"left", lose:"lost", feel:"felt", keep:"kept", begin:"begun", catch:"caught", sell:"sold", send:"sent", show:"shown", draw:"drawn", hold:"held", read:"read", get:"got", use:"used", call:"called", visit:"visited", love:"loved", play:"played", cook:"cooked", help:"helped", live:"lived", want:"wanted", work:"worked", study:"studied", watch:"watched", listen:"listened", practice:"practiced", enjoy:"enjoyed", walk:"walked"};
+var ING_FORMS = { run:"running", swim:"swimming", play:"playing", study:"studying", read:"reading", sing:"singing", cook:"cooking", write:"writing", dance:"dancing", eat:"eating", watch:"watching", listen:"listening", speak:"speaking", draw:"drawing", make:"making", practice:"practicing", come:"coming", give:"giving", take:"taking", get:"getting", begin:"beginning", sit:"sitting", stop:"stopping", plan:"planning", put:"putting", do:"doing", say:"saying", travel:"traveling"};
+var SPELL = { becouse:"because", freind:"friend", favorit:"favorite", favarite:"favorite", scool:"school", tenis:"tennis", baseboll:"baseball", baskeball:"basketball", socer:"soccer", libary:"library", tommorow:"tomorrow", tommorrow:"tomorrow", realy:"really", happpy:"happy", famly:"family", runing:"running", swiming:"swimming", studing:"studying", everytime:"every time", diffrent:"different", importent:"important", enviroment:"environment", experiance:"experience", intresting:"interesting", beautifull:"beautiful", finaly:"finally", usualy:"usually", langage:"language", wich:"which", peple:"people", thier:"their", adress:"address", writen:"written"};
 var VOWEL_START = ["apple","orange","egg","elephant","umbrella","hour","ice","animal","english","art","idea"];
 
 var challenge = false;
@@ -555,8 +710,12 @@ hints.push({ cat: "spell", label: "記号・大文字", msg: "「英語」とい
 if (/\bi (is|are)\b/i.test(s)) hints.push({ cat: "grammar", label: "文法", msg: "I のあとの be動詞の形を確認しよう。", sub: "I には am を使います。"});
 if (/\b(he|she|it) (am|are)\b/i.test(s)) hints.push({ cat: "grammar", label: "文法", msg: "he / she / it のあとの be動詞の形を確認しよう。", sub: "he / she / it には is を使います。"});
 if (/\b(you|we|they) (am|is)\b/i.test(s)) hints.push({ cat: "grammar", label: "文法", msg: "you / we / they のあとの be動詞の形を確認しよう。", sub: "you / we / they には are を使います。"});
-if (/\b(i|he|she|it) were\b/i.test(s) || /\b(you|we|they) was\b/i.test(s)) {
-hints.push({ cat: "grammar", label: "文法", msg: "過去の be動詞の形を確認しよう。", sub: "I / he / she / it には was、you / we / they には were を使います。"});
+if (((/\b(i|he|she|it) were\b/i.test(s) && !/\b(if|wish)\s+(i|he|she|it) were\b/i.test(s))) || /\b(you|we|they) was\b/i.test(s)) {
+hints.push({ cat: "grammar", label: "文法", msg: "過去の be動詞の形を確認しよう。", sub: "I / he / she / it には was、you / we / they には were を使います（ただし仮定法の If I were 〜 は例外です）。"});
+}
+// have / has の一致（I・you・we・they には have）
+if (/\b(i|you|we|they) has\b/i.test(s)) {
+hints.push({ cat: "grammar", label: "文法", msg: "has を使う主語を確認しよう。", sub: "has は he / she / it のときだけ。I / you / we / they には have を使います。"});
 }
 // 三単現の -s
 var thirdVerb = lower.match(/\b(he|she|it)\s+([a-z]+)\b/);
@@ -573,6 +732,46 @@ hints.push({ cat: "grammar", label: "文法", msg: "he / she の否定文の形�
 // can
 if (/\bcan to\b/i.test(s)) hints.push({ cat: "grammar", label: "文法", msg: "can の後ろの形を確認しよう。", sub: "can の後ろは動詞の元の形で、to はいりません。"});
 if (/\bcans\b/i.test(s)) hints.push({ cat: "grammar", label: "文法", msg: "can の形を確認しよう。", sub: "can は主語が he / she でも形が変わりません（-s は付けない）。"});
+// 不定詞：to の後ろは動詞の元の形
+var toMatch = lower.match(/\bto\s+([a-z]+)\b/);
+if (toMatch && BASE_VERBS.indexOf(toMatch[1]) < 0) {
+var toBase = null;
+if (/es$/.test(toMatch[1]) && BASE_VERBS.indexOf(toMatch[1].slice(0, -2)) >= 0) toBase = toMatch[1].slice(0, -2);
+else if (/s$/.test(toMatch[1]) && BASE_VERBS.indexOf(toMatch[1].slice(0, -1)) >= 0) toBase = toMatch[1].slice(0, -1);
+if (toBase) hints.push({ cat: "grammar", label: "文法", msg: "to の後ろの動詞の形を確認しよう。", sub: "to の後ろは動詞の元の形です（" + toMatch[1] + " → " + toBase + "）。"});
+}
+// want / hope / decide の後ろには to が必要
+var wantMatch = lower.match(/\b(want|wants|wanted|hope|hopes|decide|decides|decided|plan|plans)\s+([a-z]+)\b/);
+if (wantMatch && (BASE_VERBS.indexOf(wantMatch[2]) >= 0 || wantMatch[2] === "be")) {
+hints.push({ cat: "grammar", label: "文法", msg: "「〜したい・〜するつもり」の文の形を確認しよう。", sub: wantMatch[1] + " の後ろには to + 動詞の元の形が続きます。"});
+}
+// 動名詞：enjoy / finish の後ろは -ing
+var enjoyMatch = lower.match(/\b(enjoy|enjoys|enjoyed|finish|finishes|finished)\s+([a-z]+)\b/);
+if (enjoyMatch && BASE_VERBS.indexOf(enjoyMatch[2]) >= 0) {
+hints.push({ cat: "grammar", label: "文法", msg: enjoyMatch[1] + " の後ろの動詞の形を確認しよう。", sub: "enjoy / finish の後ろは、動詞の -ing形（動名詞）です。"});
+}
+if (/\benjoy to\b/i.test(s)) {
+hints.push({ cat: "grammar", label: "文法", msg: "enjoy の後ろの形を確認しよう。", sub: "enjoy の後ろは to ではなく、動詞の -ing形です。"});
+}
+// must の後ろに to はいらない
+if (/\bmust to\b/i.test(s)) {
+hints.push({ cat: "grammar", label: "文法", msg: "must の後ろの形を確認しよう。", sub: "must の後ろは動詞の元の形で、to はいりません（can と同じです）。"});
+}
+// will の後ろは動詞の元の形
+var willMatch = lower.match(/\bwill\s+([a-z]+)\b/);
+if (willMatch && BASE_VERBS.indexOf(willMatch[1]) < 0) {
+var willBase = null;
+if (/es$/.test(willMatch[1]) && BASE_VERBS.indexOf(willMatch[1].slice(0, -2)) >= 0) willBase = willMatch[1].slice(0, -2);
+else if (/s$/.test(willMatch[1]) && BASE_VERBS.indexOf(willMatch[1].slice(0, -1)) >= 0) willBase = willMatch[1].slice(0, -1);
+if (willBase) hints.push({ cat: "grammar", label: "文法", msg: "will の後ろの動詞の形を確認しよう。", sub: "will の後ろは動詞の元の形です（" + willMatch[1] + " → " + willBase + "）。"});
+}
+// 受け身：be動詞 + 過去分詞（受け身テーマのとき）
+if (opts.passive) {
+var pasMatch = lower.match(/\b(am|is|are|was|were)\s+([a-z]+)\b/);
+if (pasMatch && PARTICIPLES[pasMatch[2]] && PARTICIPLES[pasMatch[2]] !== pasMatch[2]) {
+hints.push({ cat: "grammar", label: "文法", msg: "受け身の文の、be動詞の後ろの形を確認しよう。", sub: "受け身は be動詞 + 過去分詞です（" + pasMatch[2] + " → " + PARTICIPLES[pasMatch[2]] + "）。"});
+}
+}
 // 現在進行形
 var prog = lower.match(/\b(am|is|are)\s+([a-z]+)\b/);
 if (prog && BASE_VERBS.indexOf(prog[2]) >= 0 && ING_FORMS[prog[2]]) {
@@ -585,9 +784,75 @@ hints.push({ cat: "grammar", label: "文法", msg: "-ing の前に、足りな�
 var hasPastMarker = /\b(yesterday|last|ago)\b/i.test(s);
 if (opts.past || hasPastMarker) {
 var pastMatch = lower.match(/\b(i|you|he|she|it|we|they)\s+([a-z]+)\b/);
-if (pastMatch && PAST_FORMS[pastMatch[2]] && PAST_FORMS[pastMatch[2]]!== pastMatch[2]) {
+var skipPast = false;
+if (pastMatch && (pastMatch[2] === "have" || pastMatch[2] === "has")) {
+// have / has の後ろが過去分詞なら現在完了なので、過去形ヒントは出さない
+var afterHave = lower.slice(lower.indexOf(pastMatch[0]) + pastMatch[0].length).trim().split(/\s+/)[0] || "";
+var ppVals = Object.keys(PARTICIPLES).map(function (k) { return PARTICIPLES[k];});
+if (afterHave === "been" || ppVals.indexOf(afterHave) >= 0 || /ed$/.test(afterHave)) skipPast = true;
+}
+if (pastMatch && !skipPast && PAST_FORMS[pastMatch[2]] && PAST_FORMS[pastMatch[2]]!== pastMatch[2]) {
 hints.push({ cat: "grammar", label: "文法", msg: challenge? "過去の出来事を書いているのに、動詞は現在の形のままになっていないかな？": "過去の出来事なので、動詞の形を確認しよう。", sub: "辞書ヒント：" + pastMatch[2] + " の過去形は " + PAST_FORMS[pastMatch[2]] + " です。"});
 }
+}
+// 現在完了：have / has + 過去分詞
+var perfPast = lower.match(/\b(have|has)\s+(went|saw|ate|took|sang|wrote|spoke|came|ran|swam|gave|did)\b/);
+if (perfPast) {
+var ppOfPast = { went: "gone", saw: "seen", ate: "eaten", took: "taken", sang: "sung", wrote: "written", spoke: "spoken", came: "come", ran: "run", swam: "swum", gave: "given", did: "done"};
+hints.push({ cat: "grammar", label: "文法", msg: "have / has の後ろの動詞の形を確認しよう。", sub: "現在完了は have / has + 過去分詞です（" + perfPast[2] + " → " + ppOfPast[perfPast[2]] + "）。"});
+}
+if (/\b(have|has)\s+(was|were)\b/i.test(s)) {
+hints.push({ cat: "grammar", label: "文法", msg: "have / has の後ろの be動詞の形を確認しよう。", sub: "be の過去分詞は been です（have been to 〜 で「〜へ行ったことがある」）。"});
+}
+if (opts.perfect) {
+var perfBase = lower.match(/\b(have|has)\s+([a-z]+)\b/);
+if (perfBase) {
+var ppForm = PARTICIPLES[perfBase[2]] || PAST_FORMS[perfBase[2]];
+if (ppForm && ppForm !== perfBase[2]) {
+hints.push({ cat: "grammar", label: "文法", msg: "have / has の後ろは過去分詞の形にしよう。", sub: "辞書ヒント：" + perfBase[2] + " の過去分詞は " + ppForm + " です。"});
+}
+}
+}
+if (/\b(have|has)\b/i.test(s) && /\b(yesterday|last night|last week|last month|last year|last sunday|last monday|last tuesday|last wednesday|last thursday|last friday|last saturday)\b/i.test(s)) {
+hints.push({ cat: "grammar", label: "文法", msg: "現在完了と「過去の一点」の言葉が混ざっていないか確認しよう。", sub: "現在完了（have + 過去分詞）は、yesterday や last Sunday のような言葉とは一緒に使いません。"});
+}
+// 現在完了進行形：have been + -ing
+var beenMatch = lower.match(/\bbeen\s+([a-z]+)\b/);
+if (beenMatch && BASE_VERBS.indexOf(beenMatch[1]) >= 0 && ING_FORMS[beenMatch[1]]) {
+hints.push({ cat: "grammar", label: "文法", msg: "have been の後ろの動詞の形を確認しよう。", sub: "現在完了進行形は have been + 動詞の -ing形です（" + beenMatch[1] + " → " + ING_FORMS[beenMatch[1]] + "）。"});
+}
+// 比較級・最上級
+var COMP = ["bigger","smaller","taller","shorter","longer","stronger","weaker","faster","slower","higher","older","younger","better","worse","easier","harder","hotter","colder","busier","happier","nicer","larger","cheaper","heavier"];
+var compFound = null;
+for (var ci = 0; ci < COMP.length; ci++) { if (lower.indexOf(COMP[ci]) >= 0) { compFound = COMP[ci]; break; } }
+if (compFound) {
+if (new RegExp("\\bmore\\s+" + compFound + "\\b").test(lower) || new RegExp("\\bmost\\s+" + compFound + "\\b").test(lower)) {
+hints.push({ cat: "grammar", label: "文法", msg: "比較の言葉が重なっていないか確認しよう。", sub: compFound + " のような短い言葉の比較級・最上級には、more / most を付けません。"});
+} else if (new RegExp("\\bvery\\s+" + compFound + "\\b").test(lower)) {
+hints.push({ cat: "grammar", label: "文法", msg: "比較級の前で「ずっと」と言いたいときの言葉を確認しよう。", sub: "比較級の前では very ではなく much を使います（much " + compFound + "）。"});
+} else if (!/\bthan\b/.test(lower) && new RegExp("\\b" + compFound + "\\s+(me|you|him|her|us|them|my|his|her|this|that)\\b").test(lower)) {
+hints.push({ cat: "grammar", label: "文法", msg: "くらべる相手を言う言葉が足りないようです。", sub: "比較級のあとには than + くらべる相手 が続きます。"});
+}
+}
+if (/\bmost\s+[a-z]+est\b/.test(lower)) {
+hints.push({ cat: "grammar", label: "文法", msg: "最上級の形を確認しよう。", sub: "-est の形には most を付けません（例：the biggest）。"});
+}
+// 関係代名詞：人には who、ものには which
+if (/\b(book|books|movie|movies|song|songs|story|stories|city|town|place|places|food|game|games|car|cars|picture|pictures|building|buildings|camera) who\b/.test(lower)) {
+hints.push({ cat: "grammar", label: "文法", msg: "「もの」を説明するときの言葉を確認しよう。", sub: "物や場所の説明には who ではなく which（または that）を使います。"});
+}
+if (/\b(boy|girl|man|woman|men|women|people|person|student|students|teacher|teachers|friend|friends|player|players|singer|singers|brother|sister|mother|father) which\b/.test(lower)) {
+hints.push({ cat: "grammar", label: "文法", msg: "「人」を説明するときの言葉を確認しよう。", sub: "人の説明には which ではなく who（または that）を使います。"});
+}
+// 間接疑問文の語順
+if (/\b(know|wonder|ask|asked|tell)\b/.test(lower) && /\b(what|where|when|how|who)\s+(is|are|was|were|do|does|did|can)\s+(this|that|it|he|she|they|you|the)\b/.test(lower)) {
+hints.push({ cat: "grammar", label: "文法", msg: "文の中に入った疑問文の語順を確認しよう。", sub: "I don't know 〜 の中では、疑問詞のあとに「主語 + 動詞」の順番になります（例：what this word means）。"});
+}
+// 仮定法：I wish の後ろの形
+var wishMatch = lower.match(/\bwish\s+(i|you|he|she|we|they)\s+(am|is|are|can|will)\b/);
+if (wishMatch) {
+var wishMap = { am: "were", is: "were", are: "were", can: "could", will: "would"};
+hints.push({ cat: "grammar", label: "文法", msg: "I wish の後ろの動詞の形を確認しよう。", sub: "「〜だったらなあ」という願い（仮定法）では、" + wishMatch[2] + " は " + wishMap[wishMatch[2]] + " という形にします。"});
 }
 // 疑問文の語順
 if (/^(what|where|when|who|how)\s+(you|he|she|it|they|we)\s+[a-z]/i.test(s) &&!/\b(do|does|did|can|is|are|was|were)\b/i.test(s)) {
@@ -628,6 +893,7 @@ seenHints: {} // 文ごとに「提示済みヒントのキー」を記録し、
 };
 
 function hintKey(h) { return h.cat + "|" + h.msg;}
+function themeOpts(t) { return { past: !!t.past, passive: !!t.passive, perfect: !!t.perfect};}
 
 // ヒントを1つ提示する共通処理。targetEl に出す。戻り値：提示したか
 function presentHint(text, opts, boxEl, countEl, contextKey) {
@@ -713,12 +979,24 @@ $("lvChallenge").addEventListener("click", function () { setLevel(true);});
 
 // テーマ一覧
 var themeGrid = $("themeGrid");
+function renderThemes(grade) {
+themeGrid.innerHTML = "";
 THEMES.forEach(function (t) {
+if (grade !== "all" && String(t.grade) !== grade) return;
 var btn = document.createElement("button");
-btn.type = "button"; btn.className = "theme-btn"; btn.setAttribute("aria-pressed", "false");
-btn.innerHTML = "<span class=\"t\">" + esc(t.title) + "</span><span class=\"g en\">" + esc(t.grammar) + "</span><span class=\"d\">" + esc(t.desc) + "</span>";
+btn.type = "button"; btn.className = "theme-btn"; btn.setAttribute("aria-pressed", state.theme && state.theme.id === t.id? "true": "false");
+btn.innerHTML = "<span class=\"t\">" + esc(t.title) + "</span><span class=\"g\">中" + t.grade + "｜<span class=\"en\">" + esc(t.grammar) + "</span></span><span class=\"d\">" + esc(t.desc) + "</span>";
 btn.addEventListener("click", function () { selectTheme(t, btn);});
 themeGrid.appendChild(btn);
+});
+}
+renderThemes("all");
+document.querySelectorAll("#gradeFilter button").forEach(function (b) {
+b.addEventListener("click", function () {
+document.querySelectorAll("#gradeFilter button").forEach(function (x) { x.setAttribute("aria-pressed", "false");});
+b.setAttribute("aria-pressed", "true");
+renderThemes(b.getAttribute("data-grade"));
+});
 });
 
 function selectTheme(t, btn) {
@@ -755,7 +1033,7 @@ b.addEventListener("click", function () {
 var i = b.getAttribute("data-check");
 var text = $("sent-" + i).value;
 if (!text.trim()) { toast("まず1文書いてみよう"); return;}
-presentHint(text, { past: t.past}, $("hintbox-" + i), $("hintcount-" + i), "sent-" + t.id + "-" + i);
+presentHint(text, themeOpts(t), $("hintbox-" + i), $("hintcount-" + i), "sent-" + t.id + "-" + i);
 });
 });
 $("buildMsg").textContent = "";
@@ -795,12 +1073,12 @@ var said = false;
 for (var i = 0; i < sentences.length; i++) {
 var s = sentences[i].trim();
 if (!s) continue;
-var all = checkSentence(s, { past: state.theme? state.theme.past: false});
+var all = checkSentence(s, state.theme? themeOpts(state.theme): {});
 var filtered = state.need === "all"? all: all.filter(function (h) { return h.cat === state.need;});
 // 解消カウント
 var key = "draft-" + i + "-" + s;
 if (filtered.length > 0) {
-said = presentHint(s, { past: state.theme? state.theme.past: false}, $("draftHintBox"), null, key);
+said = presentHint(s, state.theme? themeOpts(state.theme): {}, $("draftHintBox"), null, key);
 if (said) {
 var box = $("draftHintBox");
 var note = document.createElement("p");
@@ -876,7 +1154,7 @@ ta.focus();
 // 表現バンク
 var bankWrap = $("bankSections");
 BANK.forEach(function (sec) {
-var h = document.createElement("h3"); h.textContent = sec.title; bankWrap.appendChild(h);
+var h = document.createElement("h3"); h.textContent = sec.title + (sec.grade? "（中" + sec.grade + "）": ""); bankWrap.appendChild(h);
 var chips = document.createElement("div"); chips.className = "chips";
 sec.items.forEach(function (item) {
 var b = document.createElement("button");

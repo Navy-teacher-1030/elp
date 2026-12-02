@@ -385,6 +385,37 @@
         color: var(--ink-soft);
         text-align: right;
       }
+      .grade-list {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+        margin-bottom: 18px;
+      }
+      .grade-btn {
+        border: 3px solid var(--card-border);
+        background: var(--hud-bg);
+        border-radius: 16px;
+        padding: 9px 8px;
+        min-height: 54px;
+        font-size: 17px;
+        font-weight: 800;
+        color: var(--ink);
+      }
+      .grade-btn:active { transform: scale(0.97); }
+      .grade-btn .grade-desc {
+        display: block;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--ink-soft);
+        margin-top: 2px;
+      }
+      .grade-btn.selected {
+        border-color: var(--teal);
+        background: var(--teal);
+        color: #fff;
+      }
+      .grade-btn.selected .grade-desc { color: rgba(255, 255, 255, 0.88); }
+      .grade-badge { background: #f07f23; }
       .mode-btn.m-ve { border-color: #2fb673; }
       .mode-btn.m-e { border-color: #7bc043; }
       .mode-btn.m-n { border-color: #f5b921; }
@@ -482,6 +513,8 @@
         <button class="sound-btn" id="soundBtn" type="button" aria-label="効果音のオン・オフ切り替え">音 ON</button>
       </div>
       <div class="mode-line">
+        <span>学年</span>
+        <span class="mode-badge grade-badge" id="gradeBadge">―</span>
         <span>モード</span>
         <span class="mode-badge" id="modeBadge">―</span>
         <div class="timebar-wrap"><div class="timebar" id="timeBar"></div></div>
@@ -509,12 +542,15 @@
           <h1 class="game-title">動詞キャッチ！</h1>
           <p class="game-sub">落ちてくる英単語の中から、<br />お題の意味に合う単語をタップして消そう！</p>
           <div class="howto">
+            <p>・<strong>学年</strong>をえらぶと、その学年で習う動詞が出てくるよ（中1・中2・中3・全学年ミックス）。</p>
             <p>・制限時間は <strong>60秒</strong>。単語はつねに4つ落ちてくるよ。</p>
             <p>・正解をタップすると得点！ <strong>高い位置でタップするほどボーナス</strong>がつくよ。</p>
             <p>・まちがった単語をタップしたり、正解を落としてしまうと <strong>−50点</strong>。</p>
             <p>・正解すると、その単語の<strong>発音</strong>が1回流れるよ。途中でやめたいときは「やめる」ボタンでモード選択に戻れるよ。</p>
           </div>
-          <p class="mode-title">モードをえらんでスタート！</p>
+          <p class="mode-title">学年をえらぶ</p>
+          <div class="grade-list" id="gradeList"></div>
+          <p class="mode-title">スピードをえらんでスタート！</p>
           <div class="mode-list" id="modeList"></div>
         </div>
       </div>
@@ -529,6 +565,7 @@
             <tr><td>最終スコア</td><td class="num" id="finalScore">0</td></tr>
             <tr><td>正解数</td><td class="num" id="finalOk">0</td></tr>
             <tr><td>ミス数</td><td class="num" id="finalNg">0</td></tr>
+            <tr><td>学年</td><td class="num" id="finalGrade" style="font-size:17px;">中1</td></tr>
             <tr><td>モード</td><td class="num" id="finalMode" style="font-size:17px;">Normal</td></tr>
           </table>
           <button class="big-btn" id="againBtn" type="button">もう一度あそぶ</button>
@@ -540,7 +577,7 @@
     <script>
       "use strict";
 
-      /* ================= 単語データ（NEW HORIZON 1 の動詞中心・68語） ================= */
+      /* ================= 単語データ（中1の動詞・68語） ================= */
       var WORDS = [
         { en: "like", ja: "〜が好きである" },
         { en: "play", ja: "遊ぶ" },
@@ -611,6 +648,112 @@
         { en: "love", ja: "愛する" },
         { en: "smile", ja: "ほほえむ" }
       ];
+      WORDS.forEach(function (w) { w.g = 1; });
+
+      /* ================= 中2の動詞（38語） ================= */
+      var WORDS_G2 = [
+        { en: "hope", ja: "望む" },
+        { en: "decide", ja: "決める" },
+        { en: "believe", ja: "信じる" },
+        { en: "forget", ja: "忘れる" },
+        { en: "remember", ja: "覚えている" },
+        { en: "understand", ja: "理解する" },
+        { en: "find", ja: "見つける" },
+        { en: "lose", ja: "失う・負ける" },
+        { en: "begin", ja: "始まる" },
+        { en: "build", ja: "建てる" },
+        { en: "choose", ja: "選ぶ" },
+        { en: "follow", ja: "ついて行く" },
+        { en: "happen", ja: "起こる" },
+        { en: "imagine", ja: "想像する" },
+        { en: "invite", ja: "招待する" },
+        { en: "join", ja: "参加する" },
+        { en: "leave", ja: "出発する・去る" },
+        { en: "lend", ja: "貸す" },
+        { en: "move", ja: "引っ越す・動く" },
+        { en: "need", ja: "必要とする" },
+        { en: "plan", ja: "計画する" },
+        { en: "prepare", ja: "準備する" },
+        { en: "promise", ja: "約束する" },
+        { en: "return", ja: "戻る・返す" },
+        { en: "send", ja: "送る" },
+        { en: "show", ja: "見せる" },
+        { en: "tell", ja: "伝える・語る" },
+        { en: "think", ja: "思う・考える" },
+        { en: "travel", ja: "旅行する" },
+        { en: "worry", ja: "心配する" },
+        { en: "agree", ja: "同意する" },
+        { en: "grow", ja: "育つ・成長する" },
+        { en: "hear", ja: "聞こえる" },
+        { en: "learn", ja: "習う・学ぶ" },
+        { en: "save", ja: "貯める・助ける" },
+        { en: "pick", ja: "選ぶ・摘む" },
+        { en: "miss", ja: "寂しく思う・乗り遅れる" },
+        { en: "add", ja: "加える" }
+      ];
+      WORDS_G2.forEach(function (w) { w.g = 2; });
+
+      /* ================= 中3の動詞（38語） ================= */
+      var WORDS_G3 = [
+        { en: "accept", ja: "受け入れる" },
+        { en: "allow", ja: "許す" },
+        { en: "break", ja: "壊す・折る" },
+        { en: "cause", ja: "引き起こす" },
+        { en: "change", ja: "変える・変わる" },
+        { en: "create", ja: "作り出す" },
+        { en: "develop", ja: "発展する・開発する" },
+        { en: "discover", ja: "発見する" },
+        { en: "enter", ja: "入る" },
+        { en: "explain", ja: "説明する" },
+        { en: "express", ja: "表現する" },
+        { en: "fall", ja: "落ちる・倒れる" },
+        { en: "feel", ja: "感じる" },
+        { en: "introduce", ja: "紹介する" },
+        { en: "keep", ja: "保つ・〜し続ける" },
+        { en: "let", ja: "〜させる" },
+        { en: "mean", ja: "意味する" },
+        { en: "mention", ja: "言及する" },
+        { en: "notice", ja: "気づく" },
+        { en: "produce", ja: "生産する" },
+        { en: "realize", ja: "実感する・気づく" },
+        { en: "receive", ja: "受け取る" },
+        { en: "reduce", ja: "減らす" },
+        { en: "remain", ja: "残る" },
+        { en: "respect", ja: "尊敬する" },
+        { en: "seem", ja: "〜のようだ" },
+        { en: "serve", ja: "出す・務める" },
+        { en: "share", ja: "分け合う・共有する" },
+        { en: "suggest", ja: "提案する" },
+        { en: "surprise", ja: "驚かす" },
+        { en: "touch", ja: "触れる" },
+        { en: "translate", ja: "翻訳する" },
+        { en: "treat", ja: "扱う・治療する" },
+        { en: "wonder", ja: "〜かなと思う" },
+        { en: "disappear", ja: "消える" },
+        { en: "influence", ja: "影響を与える" },
+        { en: "prevent", ja: "防ぐ" },
+        { en: "support", ja: "支える・支援する" }
+      ];
+      WORDS_G3.forEach(function (w) { w.g = 3; });
+      WORDS = WORDS.concat(WORDS_G2, WORDS_G3);
+
+      /* ================= 学年（0=全学年ミックス） ================= */
+      var GRADES = [
+        { g: 1, name: "中1", desc: "1年生の動詞 68語" },
+        { g: 2, name: "中2", desc: "2年生の動詞 38語" },
+        { g: 3, name: "中3", desc: "3年生の動詞 38語" },
+        { g: 0, name: "ミックス", desc: "全学年 144語" }
+      ];
+      var selectedGrade = 1;
+
+      function poolWords() {
+        if (selectedGrade === 0) return WORDS;
+        return WORDS.filter(function (w) { return w.g === selectedGrade; });
+      }
+      function gradeName(g) {
+        for (var i = 0; i < GRADES.length; i++) if (GRADES[i].g === g) return GRADES[i].name;
+        return "中1";
+      }
 
       /* ================= モード（落下スピード＝画面の高さに対する割合/秒） ================= */
       var MODES = [
@@ -638,6 +781,8 @@
       var okVal = document.getElementById("okVal");
       var ngVal = document.getElementById("ngVal");
       var modeBadge = document.getElementById("modeBadge");
+      var gradeBadge = document.getElementById("gradeBadge");
+      var gradeList = document.getElementById("gradeList");
       var soundBtn = document.getElementById("soundBtn");
       var startOverlay = document.getElementById("startOverlay");
       var resultOverlay = document.getElementById("resultOverlay");
@@ -722,7 +867,7 @@
       var colorIdx = 0;
 
       function randWord(excludeEns) {
-        var pool = WORDS.filter(function (w) { return excludeEns.indexOf(w.en) === -1; });
+        var pool = poolWords().filter(function (w) { return excludeEns.indexOf(w.en) === -1; });
         return pool[Math.floor(Math.random() * pool.length)];
       }
       function onScreenEns() {
@@ -781,16 +926,41 @@
         el.addEventListener("click", function () { onChipTap(chip); });
         field.appendChild(el);
         chips.push(chip);
+        fitChip(chip);
         positionChip(chip);
         return chip;
+      }
+
+      // チップの幅を単語の実寸に合わせる。
+      // 以前は幅がレーン幅の90%（最大150px）に固定されていたため、
+      // understand / disappear など綴りの長い単語が切れてしまっていた。
+      // 単語全体が入る幅を確保し、それでも画面幅を超える場合だけ
+      // フォントを縮小して必ず全文が表示されるようにする。
+      function fitChip(chip) {
+        var el = chip.el;
+        el.style.fontSize = "";
+        el.style.width = "auto";
+        var natural = el.offsetWidth;
+        var maxW = Math.max(field.clientWidth - 12, 60);
+        if (natural > maxW && natural > 0) {
+          var base = parseFloat(window.getComputedStyle(el).fontSize) || 20;
+          el.style.fontSize = Math.max(12, Math.floor(base * maxW / natural)) + "px";
+          chip.w = maxW;
+        } else {
+          chip.w = natural;
+        }
       }
 
       function positionChip(chip) {
         var H = field.clientHeight;
         var laneW = field.clientWidth / LANES;
-        var w = Math.min(laneW * 0.9, 150);
+        var w = chip.w || Math.min(laneW * 0.9, 150);
+        var left = chip.lane * laneW + (laneW - w) / 2;
+        // 長い単語でレーンからはみ出す場合は、画面内に収まるよう寄せる
+        left = Math.max(4, Math.min(left, field.clientWidth - w - 4));
+        chip.left = left;
         chip.el.style.width = w + "px";
-        chip.el.style.left = (chip.lane * laneW + (laneW - w) / 2) + "px";
+        chip.el.style.left = left + "px";
         chip.el.style.transform = "translateY(" + (chip.y * H) + "px)";
         chip.el.style.top = "0px";
       }
@@ -865,9 +1035,10 @@
 
       function chipCenter(chip) {
         var H = field.clientHeight;
-        var laneW = field.clientWidth / LANES;
+        var w = chip.w || chip.el.offsetWidth || 0;
+        var left = (typeof chip.left === "number") ? chip.left : 0;
         return {
-          x: chip.lane * laneW + laneW / 2,
+          x: left + w / 2,
           y: chip.y * H + 26
         };
       }
@@ -972,6 +1143,7 @@
         timeBar.style.width = "100%";
         timeBar.classList.remove("danger");
         modeBadge.textContent = mode.name;
+        gradeBadge.textContent = gradeName(selectedGrade);
 
         chips.slice().forEach(removeChip);
         document.querySelectorAll(".float-score, .particle").forEach(function (el) { el.remove(); });
@@ -1020,8 +1192,32 @@
         document.getElementById("finalOk").textContent = okCount;
         document.getElementById("finalNg").textContent = ngCount;
         document.getElementById("finalMode").textContent = mode.name;
+        document.getElementById("finalGrade").textContent = gradeName(selectedGrade);
         resultOverlay.classList.remove("hidden");
       }
+
+      /* ================= スタート画面の学年ボタン ================= */
+      var gradeBtns = [];
+      GRADES.forEach(function (gr) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "grade-btn" + (gr.g === selectedGrade ? " selected" : "");
+        var nameSpan = document.createElement("span");
+        nameSpan.textContent = gr.name;
+        var descSpan = document.createElement("span");
+        descSpan.className = "grade-desc";
+        descSpan.textContent = gr.desc;
+        b.appendChild(nameSpan);
+        b.appendChild(descSpan);
+        b.addEventListener("click", function () {
+          selectedGrade = gr.g;
+          gradeBtns.forEach(function (x) { x.classList.remove("selected"); });
+          b.classList.add("selected");
+          ensureAudio();
+        });
+        gradeBtns.push(b);
+        gradeList.appendChild(b);
+      });
 
       /* ================= スタート画面のモードボタン ================= */
       MODES.forEach(function (m) {
@@ -1057,6 +1253,7 @@
         timeBar.classList.remove("danger");
         topicWord.textContent = "スタートしてね";
         modeBadge.textContent = "―";
+        gradeBadge.textContent = "―";
         quitBtn.disabled = true;
         resultOverlay.classList.add("hidden");
         startOverlay.classList.remove("hidden");
@@ -1067,7 +1264,7 @@
       document.getElementById("changeModeBtn").addEventListener("click", function () { backToStart(); });
 
       window.addEventListener("resize", function () {
-        chips.forEach(positionChip);
+        chips.forEach(function (chip) { fitChip(chip); positionChip(chip); });
       });
     </script>
   </body>

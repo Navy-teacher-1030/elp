@@ -34,6 +34,13 @@
         .grammar-badge {
             box-shadow: 0 6px 0 rgba(0, 0, 0, 0.12);
         }
+        /* 学年・レベル選択ボタン */
+        .grade-btn {
+            transition: all 0.15s ease;
+        }
+        .grade-btn:active {
+            transform: scale(0.95);
+        }
     </style>
 </head>
 <body class="bg-slate-100 text-slate-900 h-screen w-screen flex flex-col justify-between">
@@ -52,6 +59,17 @@
             1 / 7
         </div>
     </header>
+
+    <!-- 学年・難易度セレクター（中1〜中3） -->
+    <div class="w-full bg-white border-b-2 border-slate-200 px-4 py-2.5 shrink-0">
+        <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+            <span class="font-black text-slate-600 text-base sm:text-xl">学年・レベル：</span>
+            <button type="button" data-grade="1" onclick="setGrade(1)" class="grade-btn font-black text-base sm:text-xl px-4 sm:px-6 py-1.5 sm:py-2 rounded-xl cursor-pointer">中1・基礎</button>
+            <button type="button" data-grade="2" onclick="setGrade(2)" class="grade-btn font-black text-base sm:text-xl px-4 sm:px-6 py-1.5 sm:py-2 rounded-xl cursor-pointer">中2・標準</button>
+            <button type="button" data-grade="3" onclick="setGrade(3)" class="grade-btn font-black text-base sm:text-xl px-4 sm:px-6 py-1.5 sm:py-2 rounded-xl cursor-pointer">中3・発展</button>
+            <span id="grade-desc" class="w-full text-center text-sm sm:text-base font-bold text-slate-500"></span>
+        </div>
+    </div>
 
     <!-- メインスライド表示エリア -->
     <main id="slide-container" class="flex-1 w-full max-w-7xl mx-auto p-4 sm:p-8 flex flex-col items-center justify-center overflow-hidden">
@@ -86,8 +104,8 @@
     </footer>
 
     <script>
-        // 教科書の本文（Unit 7, Unit 8）に基づいたスライドデータ
-        const slides = [
+        // ===== 中1・基礎レベル：教科書の本文（Unit 7, Unit 8）に基づいたスライドデータ =====
+        const slidesG1 = [
             // スライド1：タイトル
             {
                 render: () => `
@@ -339,6 +357,348 @@
             }
         ];
 
+        // ===== 中2・標準レベル：場所・時間を加えた長い文（例文はすべてオリジナル） =====
+        const slidesG2 = [
+            {
+                render: () => `
+                    <div class="text-center flex flex-col items-center justify-center gap-6 sm:gap-8 w-full">
+                        <div class="inline-block bg-emerald-500 text-white font-black text-2xl sm:text-3xl md:text-4xl px-6 py-2 rounded-2xl shadow-sm">
+                            中2・標準レベル
+                        </div>
+                        <h2 class="text-5xl sm:text-7xl md:text-8xl font-black text-slate-900 leading-tight tracking-tight">
+                            現在進行形<br>
+                            <span class="text-emerald-600">文を長くしよう</span>
+                        </h2>
+                        <p class="text-2xl sm:text-4xl md:text-5xl font-bold text-slate-600 mt-2">
+                            「どこで」「いつ」を加えて伝えよう
+                        </p>
+                    </div>
+                `
+            },
+            {
+                render: () => `
+                    <div class="w-full flex flex-col items-center justify-center gap-8 sm:gap-10">
+                        <div class="text-2xl sm:text-4xl font-black text-slate-700 bg-white px-6 py-2 rounded-2xl border-2 border-slate-200">
+                            ルールは同じ ＋ 時間・場所の言葉
+                        </div>
+                        <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 w-full">
+                            <div class="bg-rose-500 text-white rounded-3xl px-6 sm:px-10 py-6 sm:py-8 text-center grammar-badge">
+                                <div class="text-4xl sm:text-6xl md:text-7xl font-black">be動詞</div>
+                                <div class="text-xl sm:text-3xl font-bold text-rose-100 mt-2">am / is / are</div>
+                            </div>
+                            <div class="text-4xl sm:text-6xl font-black text-slate-400">＋</div>
+                            <div class="bg-blue-600 text-white rounded-3xl px-6 sm:px-10 py-6 sm:py-8 text-center grammar-badge">
+                                <div class="text-4xl sm:text-6xl md:text-7xl font-black">動詞<span class="text-amber-300">ing</span></div>
+                                <div class="text-xl sm:text-3xl font-bold text-blue-100 mt-2">cooking / studying</div>
+                            </div>
+                            <div class="text-4xl sm:text-6xl font-black text-slate-400">＋</div>
+                            <div class="bg-white border-4 border-emerald-400 rounded-3xl px-6 sm:px-10 py-6 sm:py-8 text-center shadow-md">
+                                <div class="text-4xl sm:text-6xl md:text-7xl font-black text-slate-800">場所・時間</div>
+                                <div class="text-xl sm:text-2xl font-bold text-slate-500 mt-2">in the park / now</div>
+                            </div>
+                        </div>
+                        <div class="bg-amber-100 border-2 border-amber-300 text-amber-950 font-black text-2xl sm:text-4xl px-8 py-4 rounded-2xl text-center">
+                            ★ <span class="text-emerald-700">now（今）</span> や <span class="text-emerald-700">right now（ちょうど今）</span> が進行形のサイン！
+                        </div>
+                    </div>
+                `
+            },
+            {
+                render: () => `
+                    <div class="w-full max-w-5xl flex flex-col items-center justify-center gap-6 sm:gap-8">
+                        <div class="text-2xl sm:text-4xl font-black text-slate-700">
+                            人やグループが主語でも <span class="text-rose-600">be動詞</span> は同じルール
+                        </div>
+                        <div class="grid grid-cols-1 gap-4 sm:gap-6 w-full">
+                            <div class="bg-white border-4 border-slate-200 rounded-3xl p-5 sm:p-6 flex items-center justify-between shadow-sm">
+                                <div class="text-3xl sm:text-5xl font-black text-slate-800 w-1/2 text-center">My mother（1人）</div>
+                                <div class="text-3xl sm:text-5xl font-black text-slate-400">➡</div>
+                                <div class="text-4xl sm:text-6xl font-black text-rose-600 w-1/2 text-center">is</div>
+                            </div>
+                            <div class="bg-white border-4 border-slate-200 rounded-3xl p-5 sm:p-6 flex items-center justify-between shadow-sm">
+                                <div class="text-3xl sm:text-5xl font-black text-slate-800 w-1/2 text-center">Mr. Tanaka（1人）</div>
+                                <div class="text-3xl sm:text-5xl font-black text-slate-400">➡</div>
+                                <div class="text-4xl sm:text-6xl font-black text-rose-600 w-1/2 text-center">is</div>
+                            </div>
+                            <div class="bg-white border-4 border-slate-200 rounded-3xl p-5 sm:p-6 flex items-center justify-between shadow-sm">
+                                <div class="text-3xl sm:text-5xl font-black text-slate-800 w-1/2 text-center">The students（複数）</div>
+                                <div class="text-3xl sm:text-5xl font-black text-slate-400">➡</div>
+                                <div class="text-4xl sm:text-6xl font-black text-rose-600 w-1/2 text-center">are</div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                render: () => `
+                    <div class="w-full max-w-6xl flex flex-col items-center justify-center gap-6 sm:gap-10">
+                        <div class="bg-emerald-100 text-emerald-800 font-black text-xl sm:text-3xl px-6 py-2 rounded-full">
+                            例文 ① （場所＋時間を加えた文）
+                        </div>
+                        <div class="bg-white border-4 border-slate-200 rounded-3xl p-8 sm:p-12 w-full text-center shadow-lg">
+                            <div class="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight leading-snug">
+                                <span class="text-slate-800">My brother</span> <span class="text-rose-600">is</span>
+                                <span class="text-blue-600">playing</span>
+                                <span class="text-slate-800">soccer in the park now.</span>
+                            </div>
+                            <div class="mt-6 sm:mt-8 text-2xl sm:text-4xl md:text-5xl font-bold text-slate-600">
+                                私の兄は今、公園でサッカーをしています。
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap justify-center gap-4 text-xl sm:text-3xl font-black">
+                            <span class="bg-emerald-100 text-emerald-700 px-5 py-2 rounded-xl">in the park ＝ 場所</span>
+                            <span class="bg-emerald-100 text-emerald-700 px-5 py-2 rounded-xl">now ＝ 時間</span>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                render: () => `
+                    <div class="w-full max-w-6xl flex flex-col items-center justify-center gap-6 sm:gap-8">
+                        <div class="bg-emerald-100 text-emerald-800 font-black text-xl sm:text-3xl px-6 py-2 rounded-full">
+                            例文 ② （主語が複数・1人の文）
+                        </div>
+                        <div class="bg-white border-4 border-slate-200 rounded-3xl p-6 sm:p-8 w-full text-center shadow-md">
+                            <div class="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight">
+                                <span class="text-slate-800">The students</span> <span class="text-rose-600">are</span>
+                                <span class="text-blue-600">studying</span>
+                                <span class="text-slate-800">English in the library.</span>
+                            </div>
+                            <div class="mt-3 text-xl sm:text-3xl font-bold text-slate-500">
+                                生徒たちは図書室で英語を勉強しています。
+                            </div>
+                        </div>
+                        <div class="bg-white border-4 border-slate-200 rounded-3xl p-6 sm:p-8 w-full text-center shadow-md">
+                            <div class="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight">
+                                <span class="text-slate-800">Our teacher</span> <span class="text-rose-600">is</span>
+                                <span class="text-blue-600">writing</span>
+                                <span class="text-slate-800">on the board.</span>
+                            </div>
+                            <div class="mt-3 text-xl sm:text-3xl font-bold text-slate-500">
+                                私たちの先生は黒板に書いています。（write の e をとって ing！）
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                render: () => `
+                    <div class="w-full max-w-6xl flex flex-col items-center justify-center gap-6 sm:gap-8">
+                        <div class="text-2xl sm:text-4xl font-black text-slate-700">
+                            <span class="text-blue-600">ing</span> のつけ方（中2で増える動詞）
+                        </div>
+                        <div class="grid grid-cols-1 gap-4 sm:gap-5 w-full">
+                            <div class="bg-white border-4 border-blue-200 rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-2 shadow-sm">
+                                <div class="bg-blue-600 text-white font-black text-xl sm:text-2xl px-4 py-1.5 rounded-xl">① そのまま ing</div>
+                                <div class="text-3xl sm:text-5xl font-black text-slate-800">
+                                    cook ➡ cook<span class="text-blue-600">ing</span> / practice ➡ practic<span class="text-blue-600">ing</span>
+                                </div>
+                            </div>
+                            <div class="bg-white border-4 border-rose-200 rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-2 shadow-sm">
+                                <div class="bg-rose-600 text-white font-black text-xl sm:text-2xl px-4 py-1.5 rounded-xl">② e をとって ing</div>
+                                <div class="text-3xl sm:text-5xl font-black text-slate-800">
+                                    write ➡ writ<span class="text-rose-600">ing</span> / dance ➡ danc<span class="text-rose-600">ing</span>
+                                </div>
+                            </div>
+                            <div class="bg-white border-4 border-amber-300 rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-2 shadow-sm">
+                                <div class="bg-amber-500 text-white font-black text-xl sm:text-2xl px-4 py-1.5 rounded-xl">③ 重ねて ing</div>
+                                <div class="text-3xl sm:text-5xl font-black text-slate-800">
+                                    run ➡ run<span class="text-amber-600">ning</span> / sit ➡ sit<span class="text-amber-600">ting</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            { render: () => renderQuizSlide(1, "私の母は今、台所で夕食を作っています。", "My mother", "is", "cooking", "cook", "dinner in the kitchen now.", "主語は1人 → is ／ cook ＋ ing") },
+            { render: () => renderQuizSlide(2, "私の兄は今、公園でサッカーをしています。", "My brother", "is", "playing", "play", "soccer in the park now.", "場所（in the park）と時間（now）まで言おう") },
+            { render: () => renderQuizSlide(3, "生徒たちは図書室で英語を勉強しています。", "The students", "are", "studying", "study", "English in the library.", "主語は複数 → are ／ study ＋ ing") },
+            { render: () => renderQuizSlide(4, "彼らは今、プールで泳いでいます。", "They", "are", "swimming", "swim", "in the pool now.", "m を重ねて ing！") },
+            { render: () => renderQuizSlide(5, "私の妹は部屋でピアノを練習しています。", "My sister", "is", "practicing", "practice", "the piano in her room.", "practice の e をとって ing！") }
+        ];
+
+        // ===== 中3・発展レベル：未来の予定・長い文（例文はすべてオリジナル） =====
+        const slidesG3 = [
+            {
+                render: () => `
+                    <div class="text-center flex flex-col items-center justify-center gap-6 sm:gap-8 w-full">
+                        <div class="inline-block bg-violet-600 text-white font-black text-2xl sm:text-3xl md:text-4xl px-6 py-2 rounded-2xl shadow-sm">
+                            中3・発展レベル
+                        </div>
+                        <h2 class="text-5xl sm:text-7xl md:text-8xl font-black text-slate-900 leading-tight tracking-tight">
+                            現在進行形<br>
+                            <span class="text-violet-600">未来の予定も表せる</span>
+                        </h2>
+                        <p class="text-2xl sm:text-4xl md:text-5xl font-bold text-slate-600 mt-2">
+                            長い文と発展ルールに挑戦しよう
+                        </p>
+                    </div>
+                `
+            },
+            {
+                render: () => `
+                    <div class="w-full flex flex-col items-center justify-center gap-8 sm:gap-10">
+                        <div class="text-2xl sm:text-4xl font-black text-slate-700 bg-white px-6 py-2 rounded-2xl border-2 border-slate-200">
+                            発展：決まっている未来の予定
+                        </div>
+                        <div class="bg-white border-4 border-slate-200 rounded-3xl p-8 sm:p-10 w-full max-w-5xl text-center shadow-lg">
+                            <div class="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight leading-snug">
+                                <span class="text-slate-800">We</span> <span class="text-rose-600">are</span>
+                                <span class="text-blue-600">leaving</span>
+                                <span class="text-slate-800">tomorrow morning.</span>
+                            </div>
+                            <div class="mt-5 text-2xl sm:text-4xl font-bold text-slate-600">
+                                私たちは明日の朝、出発する予定です。
+                            </div>
+                        </div>
+                        <div class="bg-amber-100 border-2 border-amber-300 text-amber-950 font-black text-2xl sm:text-4xl px-8 py-4 rounded-2xl text-center">
+                            ★ <span class="text-violet-700">tomorrow / next week</span> など未来の言葉と一緒なら「予定」の意味に！
+                        </div>
+                    </div>
+                `
+            },
+            {
+                render: () => `
+                    <div class="w-full max-w-5xl flex flex-col items-center justify-center gap-6 sm:gap-8">
+                        <div class="text-2xl sm:text-4xl font-black text-slate-700">
+                            長い主語でも <span class="text-rose-600">be動詞</span> は「中心の語」で決まる
+                        </div>
+                        <div class="grid grid-cols-1 gap-4 sm:gap-6 w-full">
+                            <div class="bg-white border-4 border-slate-200 rounded-3xl p-5 sm:p-6 flex items-center justify-between shadow-sm">
+                                <div class="text-3xl sm:text-5xl font-black text-slate-800 w-1/2 text-center">Everyone（みんな＝単数扱い）</div>
+                                <div class="text-3xl sm:text-5xl font-black text-slate-400">➡</div>
+                                <div class="text-4xl sm:text-6xl font-black text-rose-600 w-1/2 text-center">is</div>
+                            </div>
+                            <div class="bg-white border-4 border-slate-200 rounded-3xl p-5 sm:p-6 flex items-center justify-between shadow-sm">
+                                <div class="text-3xl sm:text-5xl font-black text-slate-800 w-1/2 text-center">My friends and I（複数）</div>
+                                <div class="text-3xl sm:text-5xl font-black text-slate-400">➡</div>
+                                <div class="text-4xl sm:text-6xl font-black text-rose-600 w-1/2 text-center">are</div>
+                            </div>
+                            <div class="bg-white border-4 border-slate-200 rounded-3xl p-5 sm:p-6 flex items-center justify-between shadow-sm">
+                                <div class="text-3xl sm:text-5xl font-black text-slate-800 w-1/2 text-center">The girl by the window（1人）</div>
+                                <div class="text-3xl sm:text-5xl font-black text-slate-400">➡</div>
+                                <div class="text-4xl sm:text-6xl font-black text-rose-600 w-1/2 text-center">is</div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                render: () => `
+                    <div class="w-full max-w-6xl flex flex-col items-center justify-center gap-6 sm:gap-10">
+                        <div class="bg-violet-100 text-violet-800 font-black text-xl sm:text-3xl px-6 py-2 rounded-full">
+                            例文 ① （未来の予定）
+                        </div>
+                        <div class="bg-white border-4 border-slate-200 rounded-3xl p-8 sm:p-12 w-full text-center shadow-lg">
+                            <div class="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight leading-snug">
+                                <span class="text-slate-800">We</span> <span class="text-rose-600">are</span>
+                                <span class="text-blue-600">visiting</span>
+                                <span class="text-slate-800">Osaka tomorrow.</span>
+                            </div>
+                            <div class="mt-6 sm:mt-8 text-2xl sm:text-4xl md:text-5xl font-bold text-slate-600">
+                                私たちは明日、大阪を訪れる予定です。
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap justify-center gap-4 text-xl sm:text-3xl font-black">
+                            <span class="bg-violet-100 text-violet-700 px-5 py-2 rounded-xl">tomorrow ＝ 未来のサイン</span>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                render: () => `
+                    <div class="w-full max-w-6xl flex flex-col items-center justify-center gap-6 sm:gap-8">
+                        <div class="bg-violet-100 text-violet-800 font-black text-xl sm:text-3xl px-6 py-2 rounded-full">
+                            例文 ② （理由を添えた長い文）
+                        </div>
+                        <div class="bg-white border-4 border-slate-200 rounded-3xl p-6 sm:p-8 w-full text-center shadow-md">
+                            <div class="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight">
+                                <span class="text-slate-800">She</span> <span class="text-rose-600">is</span>
+                                <span class="text-blue-600">reading</span>
+                                <span class="text-slate-800">an English novel in her room.</span>
+                            </div>
+                            <div class="mt-3 text-xl sm:text-3xl font-bold text-slate-500">
+                                彼女は部屋で英語の小説を読んでいます。
+                            </div>
+                        </div>
+                        <div class="bg-white border-4 border-slate-200 rounded-3xl p-6 sm:p-8 w-full text-center shadow-md">
+                            <div class="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight">
+                                <span class="text-slate-800">He</span> <span class="text-rose-600">is</span>
+                                <span class="text-blue-600">studying</span>
+                                <span class="text-slate-800">hard for the test.</span>
+                            </div>
+                            <div class="mt-3 text-xl sm:text-3xl font-bold text-slate-500">
+                                彼はテストに向けて一生懸命勉強しています。
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                render: () => `
+                    <div class="w-full max-w-6xl flex flex-col items-center justify-center gap-6 sm:gap-8">
+                        <div class="text-2xl sm:text-4xl font-black text-slate-700">
+                            <span class="text-blue-600">ing</span> のつけ方（発展パターン）
+                        </div>
+                        <div class="grid grid-cols-1 gap-4 sm:gap-5 w-full">
+                            <div class="bg-white border-4 border-amber-300 rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-2 shadow-sm">
+                                <div class="bg-amber-500 text-white font-black text-xl sm:text-2xl px-4 py-1.5 rounded-xl">③ 重ねて ing（強勢に注意）</div>
+                                <div class="text-3xl sm:text-5xl font-black text-slate-800">
+                                    begin ➡ begin<span class="text-amber-600">ning</span> / plan ➡ plan<span class="text-amber-600">ning</span>
+                                </div>
+                            </div>
+                            <div class="bg-white border-4 border-violet-300 rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-2 shadow-sm">
+                                <div class="bg-violet-600 text-white font-black text-xl sm:text-2xl px-4 py-1.5 rounded-xl">④ ie → y ＋ ing</div>
+                                <div class="text-3xl sm:text-5xl font-black text-slate-800">
+                                    lie ➡ l<span class="text-violet-600">ying</span> / die ➡ d<span class="text-violet-600">ying</span>
+                                </div>
+                            </div>
+                            <div class="bg-amber-100 border-2 border-amber-300 text-amber-950 font-black text-xl sm:text-3xl px-6 py-3 rounded-2xl text-center w-full">
+                                ★ visit ➡ visiting のように、最後に強勢がない語は重ねない！
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            { render: () => renderQuizSlide(1, "私たちは明日、大阪を訪れる予定です。", "We", "are", "visiting", "visit", "Osaka tomorrow.", "未来の予定も進行形で表せる ／ 重ねない") },
+            { render: () => renderQuizSlide(2, "彼女は今、テストの準備をしています。", "She", "is", "preparing", "prepare", "for the test now.", "prepare の e をとって ing！") },
+            { render: () => renderQuizSlide(3, "彼らは修学旅行の計画を立てています。", "They", "are", "planning", "plan", "a school trip.", "n を重ねて ing！") },
+            { render: () => renderQuizSlide(4, "赤ちゃんはベッドの上で寝ています。", "The baby", "is", "lying", "lie", "on the bed.", "ie → y ＋ ing の発展ルール！") },
+            { render: () => renderQuizSlide(5, "私は将来のことについて考えています。", "I", "am", "thinking", "think", "about my future.", "think ＋ ing ／ about my future まで言おう") }
+        ];
+
+        // 学年ごとのスライドセットと選択状態
+        const allSlides = { 1: slidesG1, 2: slidesG2, 3: slidesG3 };
+        const gradeDescriptions = {
+            1: "中1・基礎：短い文で「be動詞＋動詞ing」の形をマスターしよう",
+            2: "中2・標準：場所・時間を加えた長い文に挑戦しよう",
+            3: "中3・発展：未来の予定や理由を表す文まで広げよう"
+        };
+        let currentGrade = 1;
+        let slides = slidesG1;
+
+        // 学年・レベル切り替え
+        function setGrade(grade) {
+            currentGrade = grade;
+            slides = allSlides[grade];
+            currentSlide = 0;
+            updateGradeUI();
+            renderSlide();
+        }
+
+        // 学年ボタンの見た目と説明文を更新
+        function updateGradeUI() {
+            document.querySelectorAll('.grade-btn').forEach((btn) => {
+                const isActive = Number(btn.dataset.grade) === currentGrade;
+                btn.classList.toggle('bg-blue-600', isActive);
+                btn.classList.toggle('text-white', isActive);
+                btn.classList.toggle('shadow-md', isActive);
+                btn.classList.toggle('bg-slate-100', !isActive);
+                btn.classList.toggle('text-slate-700', !isActive);
+            });
+            document.getElementById('grade-desc').textContent = gradeDescriptions[currentGrade];
+        }
+
         // 確認クイズ用の共通テンプレート生成関数
         function renderQuizSlide(num, jpText, subject, beVerb, ingVerb, baseVerb, rest, hint) {
             return `
@@ -493,7 +853,10 @@
         }, { passive: true });
 
         // 初期描画
-        window.onload = renderSlide;
+        window.onload = () => {
+            updateGradeUI();
+            renderSlide();
+        };
     </script>
 </body>
 </html>

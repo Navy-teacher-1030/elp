@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <title>現在進行形スナップ｜NEW HORIZON 1 Unit 7</title>
+    <title>現在進行形スナップ｜中1〜中3 レベル対応</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Archivo:wght@600;800&display=swap" rel="stylesheet" />
@@ -301,7 +301,7 @@
         </div>
         <div>
           <h1>現在進行形スナップ</h1>
-          <div class="sub">NEW HORIZON 1 ・ Unit 7 「今〜している」を撮ろう</div>
+          <div class="sub">中1〜中3 レベル対応 ・ 「今〜している」を撮ろう</div>
         </div>
         <div class="spacer"></div>
         <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true">🔊 音 ON</button>
@@ -317,6 +317,14 @@
           <div class="step"><b><span class="num">1</span>場面を見る</b>ファインダーの中の人や動物が、今なにをしているか見よう。</div>
           <div class="step"><b><span class="num">2</span>形を選ぶ</b><span style="font-family:'Archivo',sans-serif;">is running / are running / is run</span> などから正しい形を選ぼう。</div>
           <div class="step"><b><span class="num">3</span>シャッター！</b>赤いボタンを押すと写真が撮れる。まちがえた問題は、あとで「↻ 復習問題」としてもう一度出てくるよ。</div>
+        </div>
+
+        <div class="field-label">学年（レベル）</div>
+        <div class="seg" id="gradeSeg" role="group" aria-label="学年（レベル）">
+          <button type="button" data-grade="1" aria-pressed="true">中1<small>基本の文・短い文</small></button>
+          <button type="button" data-grade="2" aria-pressed="false">中2<small>少し長い文・身近な場面</small></button>
+          <button type="button" data-grade="3" aria-pressed="false">中3<small>長い文・社会的な場面</small></button>
+          <button type="button" data-grade="mix" aria-pressed="false">ミックス<small>中1〜中3 全部</small></button>
         </div>
 
         <div class="field-label">ドリルの種類</div>
@@ -457,12 +465,53 @@
         {m:"que", scene:"🎤❓", jp:"健太は今、歌を歌っていますか。", text:"＿ Kenta ＿ a song now?", choices:["Is – singing","Are – singing","Is – sing"], a:0},
         {m:"que", scene:"🚶‍♂️❓", jp:"あなたの弟は今、歩いていますか。", text:"＿ your brother ＿ now?", choices:["Is – walking","Are – walking","Is – walk"], a:0}
       ];
+      /* 既存の問題はすべて中1レベル */
+      BANK.forEach(function(q){ q.g = 1; });
+      /* ---- 中2レベル：少し長い文・身近な場面（スマホ、オンラインゲーム など） ---- */
+      BANK.push.apply(BANK, [
+        {m:"aff", g:2, scene:"🤖🧹", jp:"そのロボットは今、部屋を掃除しています。", text:"The robot ＿ the room now.", choices:["is cleaning","are cleaning","is clean"], a:0},
+        {m:"aff", g:2, scene:"🎮👧👦", jp:"ユイとハルは今、オンラインゲームをしています。", text:"Yui and Haru ＿ an online game now.", choices:["are playing","is playing","are play"], a:0},
+        {m:"aff", g:2, scene:"📱💬", jp:"私は今、友達にメッセージを送っています。", text:"I ＿ a message to my friend now.", choices:["am sending","is sending","am send"], a:0},
+        {m:"aff", g:2, scene:"💻📚", jp:"彼は今、タブレットで勉強しています。", text:"He ＿ with a tablet now.", choices:["is studying","are studying","is study"], a:0},
+        {m:"aff", g:2, scene:"🏃‍♀️🌧️", jp:"彼女は今、雨の中を走っています。", text:"She ＿ in the rain now.", choices:["is running","is runing","are running"], a:0},
+        {m:"aff", g:2, scene:"🍰👨‍🍳", jp:"私の兄は今、ケーキを作っています。", text:"My brother ＿ a cake now.", choices:["is making","is makeing","are making"], a:0},
+        {m:"neg", g:2, scene:"📵📱", jp:"彼は今、スマホを使っていません。", text:"He ＿ his smartphone now.", choices:["isn't using","aren't using","isn't use"], a:0},
+        {m:"neg", g:2, scene:"🎧❌", jp:"私たちは今、音楽を聞いていません。", text:"We ＿ to music now.", choices:["aren't listening","isn't listening","aren't listen"], a:0},
+        {m:"neg", g:2, scene:"🚲❌", jp:"彼女は今、自転車に乗っていません。", text:"She ＿ her bike now.", choices:["isn't riding","aren't riding","isn't rideing"], a:0},
+        {m:"neg", g:2, scene:"📺❌", jp:"彼らは今、そのニュースを見ていません。", text:"They ＿ the news now.", choices:["aren't watching","isn't watching","aren't watch"], a:0},
+        {m:"neg", g:2, scene:"✍️❌", jp:"あなたは今、宿題をしていません。", text:"You ＿ your homework now.", choices:["aren't doing","isn't doing","aren't do"], a:0},
+        {m:"que", g:2, scene:"💻❓", jp:"彼は今、パソコンを使っていますか。", text:"＿ he ＿ a computer now?", choices:["Is – using","Are – using","Is – useing"], a:0},
+        {m:"que", g:2, scene:"🌧️❓", jp:"今、雨が降っていますか。", text:"＿ it ＿ now?", choices:["Is – raining","Are – raining","Is – rain"], a:0},
+        {m:"que", g:2, scene:"📱❓", jp:"彼女は今、友達と話していますか。", text:"＿ she ＿ with her friend now?", choices:["Is – talking","Are – talking","Is – talk"], a:0},
+        {m:"que", g:2, scene:"🏊❓", jp:"彼らは今、プールで泳いでいますか。", text:"＿ they ＿ in the pool now?", choices:["Are – swimming","Is – swimming","Are – swiming"], a:0},
+        {m:"que", g:2, scene:"🍳❓", jp:"あなたのお父さんは今、夕食を作っていますか。", text:"＿ your father ＿ dinner now?", choices:["Is – cooking","Are – cooking","Is – cook"], a:0}
+      ]);
+      /* ---- 中3レベル：長い文・社会的な場面（環境、研究、仕事 など） ---- */
+      BANK.push.apply(BANK, [
+        {m:"aff", g:3, scene:"🌏✈️", jp:"私の姉は今、世界中を旅しています。", text:"My sister ＿ around the world now.", choices:["is traveling","are traveling","is travel"], a:0},
+        {m:"aff", g:3, scene:"🔬🧪", jp:"科学者たちは今、新しい薬を研究しています。", text:"The scientists ＿ a new medicine now.", choices:["are studying","is studying","are study"], a:0},
+        {m:"aff", g:3, scene:"🏗️🏢", jp:"作業員たちは今、新しい駅を建てています。", text:"The workers ＿ a new station now.", choices:["are building","is building","are build"], a:0},
+        {m:"aff", g:3, scene:"🎻🎼", jp:"彼女は今、コンサートの練習をしています。", text:"She ＿ for the concert now.", choices:["is practicing","is practiceing","are practicing"], a:0},
+        {m:"aff", g:3, scene:"📰✍️", jp:"彼は今、学校新聞の記事を書いています。", text:"He ＿ an article for the school newspaper now.", choices:["is writing","is writeing","are writing"], a:0},
+        {m:"aff", g:3, scene:"🌱🌍", jp:"私たちは今、環境について学んでいます。", text:"We ＿ about the environment now.", choices:["are learning","is learning","am learning"], a:0},
+        {m:"neg", g:3, scene:"🚗❌", jp:"私の父は今、車を運転していません。", text:"My father ＿ his car now.", choices:["isn't driving","aren't driving","isn't driveing"], a:0},
+        {m:"neg", g:3, scene:"💭❌", jp:"彼らは今、その問題について考えていません。", text:"They ＿ about the problem now.", choices:["aren't thinking","isn't thinking","aren't think"], a:0},
+        {m:"neg", g:3, scene:"🎤❌", jp:"彼女は今、スピーチの練習をしていません。", text:"She ＿ her speech now.", choices:["isn't practicing","aren't practicing","isn't practiceing"], a:0},
+        {m:"neg", g:3, scene:"👶❌", jp:"赤ちゃんは今、寝ていません。", text:"The baby ＿ now.", choices:["isn't sleeping","aren't sleeping","isn't sleep"], a:0},
+        {m:"neg", g:3, scene:"🏃❌", jp:"私たちは今、急いでいません。", text:"We ＿ now.", choices:["aren't hurrying","isn't hurrying","aren't hurry"], a:0},
+        {m:"que", g:3, scene:"🌏❓", jp:"彼女は今、海外で勉強していますか。", text:"＿ she ＿ abroad now?", choices:["Is – studying","Are – studying","Is – study"], a:0},
+        {m:"que", g:3, scene:"🏗️❓", jp:"彼らは今、橋を修理していますか。", text:"＿ they ＿ the bridge now?", choices:["Are – repairing","Is – repairing","Are – repair"], a:0},
+        {m:"que", g:3, scene:"📈❓", jp:"その会社は今、成長していますか。", text:"＿ the company ＿ now?", choices:["Is – growing","Are – growing","Is – grow"], a:0},
+        {m:"que", g:3, scene:"🎓❓", jp:"あなたの兄は今、大学で学んでいますか。", text:"＿ your brother ＿ at a university now?", choices:["Is – learning","Are – learning","Is – learn"], a:0},
+        {m:"que", g:3, scene:"🌡️❓", jp:"地球は今、温暖化していますか。", text:"＿ the earth ＿ warmer now?", choices:["Is – getting","Are – getting","Is – geting"], a:0}
+      ]);
       BANK.forEach(function(q, i){ q.id = i; });
 
       var MODE_LABEL = {aff:"肯定文", neg:"否定文", que:"疑問文", mix:"ミックス"};
+      var GRADE_LABEL = {"1":"中1", "2":"中2", "3":"中3", "mix":"中1〜中3"};
 
       /* ================= State ================= */
-      var selMode = "aff", selTime = 60;
+      var selMode = "aff", selTime = 60, selGrade = "1";
       var newQueue = [], reviewQueue = []; // reviewQueue: {q, delay}
       var current = null, currentIsReview = false, selected = -1, locked = false;
       var totalQ = 0, photos = 0;
@@ -522,6 +571,7 @@
           b.setAttribute("aria-pressed","true"); cb(b.dataset[attr]);
         });
       }
+      segWire("gradeSeg","grade",function(v){ selGrade = v; });
       segWire("modeSeg","mode",function(v){ selMode = v; });
       segWire("timeSeg","time",function(v){ selTime = parseInt(v,10); });
 
@@ -545,14 +595,17 @@
 
       /* ================= Game flow ================= */
       function buildPool(){
+        var byGrade = BANK.filter(function(q){
+          return selGrade === "mix" || q.g === parseInt(selGrade, 10);
+        });
         if(selMode === "mix"){
           var pool = [];
           ["aff","neg","que"].forEach(function(m){
-            pool = pool.concat(shuffle(BANK.filter(function(q){ return q.m===m; })).slice(0,6));
+            pool = pool.concat(shuffle(byGrade.filter(function(q){ return q.m===m; })).slice(0,6));
           });
           return shuffle(pool);
         }
-        return shuffle(BANK.filter(function(q){ return q.m===selMode; }));
+        return shuffle(byGrade.filter(function(q){ return q.m===selMode; }));
       }
 
       function startGame(){
@@ -565,7 +618,7 @@
         totalTime = selTime; timeLeft = selTime;
         playing = true;
         $("film").innerHTML = "";
-        $("modeTag").textContent = MODE_LABEL[selMode];
+        $("modeTag").textContent = GRADE_LABEL[selGrade] + "・" + MODE_LABEL[selMode];
         startScreen.classList.add("hidden");
         resultScreen.classList.add("hidden");
         gameScreen.classList.remove("hidden");

@@ -288,14 +288,45 @@
     border:none; border-radius:16px; color:#fff; background:var(--accent);
   }
   .hidden{display:none !important;}
+
+  /* ---------- setup (grade / level select) ---------- */
+  .setup-card{
+    background:var(--surface); border:2px solid var(--line);
+    border-radius:22px; box-shadow:var(--shadow);
+    padding:24px 18px 20px;
+  }
+  .setup-title{font-size:1.35rem; font-weight:900; margin:0 0 6px;}
+  .setup-lead{color:var(--ink-soft); font-weight:700; margin:0 0 18px;}
+  .grade-grid{display:grid; gap:12px;}
+  @media (min-width:560px){ .grade-grid{grid-template-columns:1fr 1fr;} }
+  .grade-btn{
+    text-align:left; min-height:64px; padding:14px 16px;
+    background:var(--chip); color:var(--ink);
+    border:2.5px solid var(--line); border-radius:16px;
+    font-size:1rem;
+  }
+  .grade-btn:active{border-color:var(--accent); background:var(--accent-soft);}
+  .grade-btn .g-name{display:block; font-size:1.25rem; font-weight:900;}
+  .grade-btn .g-level{display:inline-block; font-size:.85rem; font-weight:900; color:var(--accent-dark); background:var(--accent-soft); border-radius:999px; padding:2px 10px; margin:4px 0;}
+  .grade-btn .g-desc{display:block; color:var(--ink-soft); font-weight:700; font-size:.92rem; line-height:1.5;}
+  .setup-note{
+    margin:16px 0 0; background:var(--amber-soft); border:2px dashed var(--amber);
+    border-radius:12px; padding:10px 14px; font-weight:700; font-size:.95rem;
+  }
+  .level-btn{
+    min-height:56px; width:100%; max-width:420px; margin-top:12px;
+    font-size:1.05rem; font-weight:900;
+    border-radius:16px; border:2.5px solid var(--accent);
+    background:var(--surface); color:var(--accent-dark);
+  }
 </style>
 </head>
 <body>
 
-<header class="statusbar" id="statusbar">
+<header class="statusbar hidden" id="statusbar">
   <div class="status-row">
     <span class="qcount">第 <span class="en" id="qNow">1</span> 問 ／ 全 <span class="en" id="qTotal">50</span> 問</span>
-    <span class="score-pill">マスター <span class="en" id="scoreNow">0</span> ／ 50 問</span>
+    <span class="score-pill">マスター <span class="en" id="scoreNow">0</span> ／ <span class="en" id="scoreTotal">50</span> 問</span>
     <span class="score-pill">正解数 <span class="en" id="correctNow">0</span></span>
     <span class="retry-pill" id="retryPill">復習待ち <span class="en" id="retryNow">0</span> 問</span>
     <span class="spacer"></span>
@@ -311,15 +342,37 @@
 </header>
 
 <main>
-  <div class="intro" id="introBox">
-    <strong>現在進行形の否定文・疑問文</strong>を練習しよう。
-    否定文は <span class="formula en">主語 ＋ am / is / are ＋ not ＋ 動詞のing形</span>
-    疑問文は <span class="formula en">Am / Is / Are ＋ 主語 ＋ 動詞のing形 ～?</span>
-    全50問、4つの形式で練習しよう。
-    <br><strong>復習ルール：</strong>まちがえた問題は<strong>3問後に、もう一度</strong>出題されます。復習でもまちがえたら、さらに3問後に再挑戦。全50問に正解して「マスター」を目指そう。
-  </div>
+  <section class="setup-card" id="setupCard">
+    <p class="setup-title">学年・難易度を選ぼう</p>
+    <p class="setup-lead">進行形の否定文・疑問文を、学年に合わせたレベルで練習できます。自分の学年はもちろん、復習や先取りにも使えます。</p>
+    <div class="grade-grid">
+      <button type="button" class="grade-btn" data-grade="g1">
+        <span class="g-name">中学校1年生</span>
+        <span class="g-level">難易度：基礎 ・ 全50問</span>
+        <span class="g-desc">現在進行形の否定文・疑問文。短い文で、be動詞＋not の位置と疑問文の語順を身につけよう。</span>
+      </button>
+      <button type="button" class="grade-btn" data-grade="g2">
+        <span class="g-name">中学校2年生</span>
+        <span class="g-level">難易度：標準 ・ 全30問</span>
+        <span class="g-desc">過去進行形（was / were ～ing）の否定文・疑問文、Where / Why / Who の疑問文、未来の予定を表す現在進行形まで広げます。</span>
+      </button>
+      <button type="button" class="grade-btn" data-grade="g3">
+        <span class="g-name">中学校3年生</span>
+        <span class="g-level">難易度：発展 ・ 全30問</span>
+        <span class="g-desc">現在完了進行形（have / has been ～ing）の否定文・疑問文と、間接疑問（I don't know what ～）など、長い文に挑戦します。</span>
+      </button>
+      <button type="button" class="grade-btn" data-grade="mix">
+        <span class="g-name">全学年ミックス</span>
+        <span class="g-level">難易度：ミックス ・ 全30問</span>
+        <span class="g-desc">中1・中2・中3から10問ずつ、ランダムに出題します。総復習にどうぞ。</span>
+      </button>
+    </div>
+    <p class="setup-note"><strong>復習ルール：</strong>まちがえた問題は<strong>3問後に、もう一度</strong>出題されます。復習でもまちがえたら、さらに3問後に再挑戦。全問に正解して「マスター」を目指そう。</p>
+  </section>
 
-  <section class="card" id="quizCard" aria-live="polite">
+  <div class="intro hidden" id="introBox"></div>
+
+  <section class="card hidden" id="quizCard" aria-live="polite">
     <div class="badge-row">
       <span class="type-badge" id="typeBadge">穴埋め</span>
       <span class="retry-badge hidden" id="retryBadge">↻ 復習問題</span>
@@ -343,11 +396,13 @@
 
   <section class="result-card hidden" id="resultCard">
     <p class="result-title">おつかれさま！ 結果発表</p>
-    <p class="result-score">初めて解いたときの正解は<span class="big"><span id="finalScore">0</span><small> / 50 問</small></span></p>
+    <p class="result-score">初めて解いたときの正解は<span class="big"><span id="finalScore">0</span><small> / <span id="finalTotal">50</span> 問</small></span></p>
     <p class="result-mastered" id="resultMastered"></p>
     <div class="stars" id="resultStars" aria-hidden="true"></div>
     <p class="result-comment" id="resultComment"></p>
     <button type="button" class="retry-btn" id="retryBtn">もう一度 はじめから</button>
+    <br>
+    <button type="button" class="level-btn" id="levelBtn">学年・難易度を変える</button>
   </section>
 </main>
 
@@ -357,7 +412,7 @@
 /* ================= 問題データ（全50問：否定文24問・疑問文26問） =================
    t: fill=穴埋め / input=入力 / choice=選択 / reorder=並べ替え
    ==================================================== */
-var QUESTIONS = [
+var QUESTIONS_G1 = [
   /* ---- 1 否定文・穴埋め ---- */
   {t:"fill", before:"He", after:"not playing soccer now.", options:["are","is","am"], ans:1,
    correctText:"He is not playing soccer now.",
@@ -547,6 +602,228 @@ var QUESTIONS = [
    exp:"What are you doing? は「あなたは今何をしていますか」という決まった聞き方です。do はそのまま ing を付けて doing になります。"}
 ];
 
+/* ================= 中2（標準）30問：過去進行形・Wh疑問文・未来の予定 ================= */
+var QUESTIONS_G2 = [
+  {t:"fill", before:"At eight last night, I", after:"not sleeping.", options:["were","was","am"], ans:1,
+   correctText:"At eight last night, I was not sleeping.",
+   exp:"過去進行形は was / were ＋ ing形です。主語 I には was を使います。否定文は was の後に not を入れます。"},
+  {t:"input", before:"Were you", after:"TV at that time?", hint:"watch", ans:"watching",
+   exp:"過去の疑問文でも ing形は同じです。watch はそのまま ing を付けて watching です。"},
+  {t:"choice", prompt:"正しい文を選ぼう。",
+   options:["They was not playing soccer then.","They were not playing soccer then.","They were not play soccer then.","They not were playing soccer then."], ans:1,
+   exp:"主語 They の過去進行形は were を使います。否定文は were の後に not を入れ、動詞は ing形にします。"},
+  {t:"reorder", jp:"昨日の今ごろ、彼は勉強していましたか。",
+   words:["studying","he","Was","time","this","at","yesterday"], ansWords:["Was","he","studying","at","this","time","yesterday"], end:"?",
+   exp:"過去進行形の疑問文は Was を文の最初に出します。at this time yesterday は「昨日の今ごろ」という決まった言い方です。"},
+  {t:"fill", before:"What", after:"you doing at nine last night?", options:["was","were","are"], ans:1,
+   correctText:"What were you doing at nine last night?",
+   exp:"What＋were＋you＋doing? で「昨夜9時に何をしていましたか」です。主語 you の過去は were を使います。"},
+  {t:"input", before:"She was not", after:"to music at that time.", hint:"listen", ans:"listening",
+   exp:"過去進行形の否定文でも ing形は変わりません。listen はそのまま ing を付けて listening です。"},
+  {t:"choice", prompt:"Were they sleeping? への正しい答えを選ぼう。",
+   options:["Yes, they were.","Yes, they was.","Yes, they are.","No, they were."], ans:0,
+   exp:"Were they 〜? と聞かれたら、答えも were で返します。「はい」のときは Yes, they were. です。"},
+  {t:"reorder", jp:"彼女はその時、夕食を作っていませんでした。",
+   words:["cooking","She","not","dinner","was","then"], ansWords:["She","was","not","cooking","dinner","then"], end:".",
+   exp:"過去進行形の否定文は「主語＋was＋not＋ing形」の順です。then は「その時」という意味で文の最後に置きます。"},
+  {t:"fill", before:"Where", after:"he going yesterday morning?", options:["were","is","was"], ans:2,
+   correctText:"Where was he going yesterday morning?",
+   exp:"Where＋was＋he＋going? で「彼は昨日の朝、どこへ行くところでしたか」です。主語 he の過去は was です。"},
+  {t:"input", before:"Why are you", after:"so fast?", hint:"run", ans:"running",
+   exp:"Why are you 〜ing? で「なぜ〜しているのですか」です。run は最後の n を重ねて running にします。"},
+  {t:"choice", prompt:"「私たちは明日、先生に会う予定です。」に合う文を選ぼう。",
+   options:["We meeting our teacher tomorrow.","We are meeting our teacher tomorrow.","We met our teacher tomorrow.","We are meet our teacher tomorrow."], ans:1,
+   exp:"現在進行形は、近い未来の予定にも使えます。tomorrow があるので We are meeting 〜 が正解です。"},
+  {t:"reorder", jp:"明日、私は友達と映画を見に行く予定です。",
+   words:["movie","I","a","am","watching","tomorrow","with","friend","my"], ansWords:["I","am","watching","a","movie","with","my","friend","tomorrow"], end:".",
+   exp:"現在進行形＋tomorrow で未来の予定を表します。「I＋am＋watching」の順です。"},
+  {t:"fill", before:"Who", after:"she talking with now?", options:["are","is","am"], ans:1,
+   correctText:"Who is she talking with now?",
+   exp:"Who is she 〜ing? で「彼女は今、誰と話していますか」です。主語 she には is を使います。"},
+  {t:"input", before:"What were they", after:"at noon?", hint:"do", ans:"doing",
+   exp:"What were they doing? で「彼らは昼に何をしていましたか」です。do はそのまま ing を付けて doing です。"},
+  {t:"choice", prompt:"正しい文を選ぼう。",
+   options:["It was not raining yesterday afternoon.","It is not raining yesterday afternoon.","It was not rain yesterday afternoon.","It not was raining yesterday afternoon."], ans:0,
+   exp:"yesterday afternoon（昨日の午後）の話なので過去進行形 was を使います。否定文は was の後に not です。"},
+  {t:"reorder", jp:"あなたは昨夜10時に何をしていましたか。",
+   words:["doing","you","What","last","were","ten","at","night"], ansWords:["What","were","you","doing","at","ten","last","night"], end:"?",
+   exp:"「何をしていましたか」は What＋were＋you＋doing の順です。時刻は at ten のように at を付けます。"},
+  {t:"fill", before:"They", after:"not listening at that time.", options:["was","were","is"], ans:1,
+   correctText:"They were not listening at that time.",
+   exp:"主語 They の過去は were です。否定文は were の後に not を入れて were not 〜ing です。"},
+  {t:"input", before:"Look! The baby is not", after:"now.", hint:"cry", ans:"crying",
+   exp:"Look!（見て！）の後は今の様子を表す現在進行形です。cry は y のまま ing を付けて crying です。"},
+  {t:"choice", prompt:"Was she cooking then? への正しい答えを選ぼう。",
+   options:["No, she wasn't.","No, she weren't.","Yes, she is.","No, she isn't."], ans:0,
+   exp:"Was she 〜? への「いいえ」の答えは No, she wasn't.（was not の短縮形）です。主語が she なので weren't は使えません。"},
+  {t:"reorder", jp:"私の父はその時、車を運転していませんでした。",
+   words:["driving","father","My","not","car","was","a"], ansWords:["My","father","was","not","driving","a","car"], end:".",
+   exp:"My father は1人なので was を使います。否定文は was の後に not を入れる順です。drive は e を取って driving です。"},
+  {t:"fill", before:"", after:"it snowing last night?", options:["Were","Was","Is"], ans:1,
+   correctText:"Was it snowing last night?",
+   exp:"last night（昨夜）の話なので過去進行形です。主語 it には was を使い、文の最初に出して Was it 〜ing? です。"},
+  {t:"input", before:"We are", after:"a party this weekend.", hint:"have", ans:"having",
+   exp:"現在進行形で週末の予定を表しています。have は最後の e を取って having にします。"},
+  {t:"choice", prompt:"正しい文を選ぼう。",
+   options:["My parents was watching TV then.","My parents were watching TV then.","My parents were watch TV then.","My parents watching TV then."], ans:1,
+   exp:"My parents は複数（They と同じ）なので were を使います。動詞は ing形にして were watching です。"},
+  {t:"reorder", jp:"彼は今、どこへ行くところですか。",
+   words:["going","he","Where","now","is"], ansWords:["Where","is","he","going","now"], end:"?",
+   exp:"「今どこへ行くところですか」は Where＋is＋主語＋going の順です。now は文の最後に置きます。"},
+  {t:"fill", before:"My parents", after:"watching TV at that time.", options:["was","were","is"], ans:1,
+   correctText:"My parents were watching TV at that time.",
+   exp:"My parents は複数なので were を使います。at that time は「その時」という意味です。"},
+  {t:"input", before:"Were the students", after:"soccer at three?", hint:"play", ans:"playing",
+   exp:"過去進行形の疑問文でも ing形は同じです。play はそのまま ing を付けて playing です。"},
+  {t:"choice", prompt:"Why is she running? への答えとして合うものを選ぼう。",
+   options:["She is running to catch the bus.","Yes, she is.","She runs every morning.","She is run fast."], ans:0,
+   exp:"Why（なぜ）と聞かれたら理由を答えます。to catch the bus（バスに乗るために）と現在進行形で答えた文が合います。"},
+  {t:"reorder", jp:"その生徒たちは放課後、図書館で勉強していません。",
+   words:["studying","students","The","not","are","in","library","the","after","school"], ansWords:["The","students","are","not","studying","in","the","library","after","school"], end:".",
+   exp:"否定文は「主語＋are＋not＋ing形」の順です。場所（in the library）と時（after school）は文の後ろに置きます。"},
+  {t:"fill", before:"", after:"you sleeping at midnight?", options:["Was","Were","Are"], ans:1,
+   correctText:"Were you sleeping at midnight?",
+   exp:"at midnight（真夜中に）の過去の様子をたずねています。主語 you の過去は were なので Were you 〜ing? です。"},
+  {t:"input", before:"It is not", after:"today, so we can play outside.", hint:"rain", ans:"raining",
+   exp:"today の話なので現在進行形です。rain はそのまま ing を付けて raining です。so 〜 は「だから〜」という意味です。"}
+];
+
+/* ================= 中3（発展）30問：現在完了進行形・間接疑問 ================= */
+var QUESTIONS_G3 = [
+  {t:"fill", before:"She has", after:"been studying English since morning.", options:["is","been","being"], ans:1,
+   correctText:"She has been studying English since morning.",
+   exp:"現在完了進行形は have / has＋been＋ing形で「ずっと〜し続けている」を表します。has の後は been が入ります。"},
+  {t:"input", before:"It has been", after:"since last night.", hint:"rain", ans:"raining",
+   exp:"現在完了進行形は been の後に ing形を続けます。rain はそのまま ing を付けて raining です。"},
+  {t:"choice", prompt:"正しい文を選ぼう。",
+   options:["They have not been playing soccer for long.","They has not been playing soccer for long.","They have not be playing soccer for long.","They have not been play soccer for long."], ans:0,
+   exp:"主語 They には have を使います。否定文は have の後に not を入れ、been＋ing形を続けます。"},
+  {t:"reorder", jp:"彼は2時間ずっと走り続けています。",
+   words:["running","He","been","has","for","hours","two"], ansWords:["He","has","been","running","for","two","hours"], end:".",
+   exp:"現在完了進行形は「主語＋has＋been＋ing形」の順です。期間は for two hours（2時間ずっと）と表します。"},
+  {t:"fill", before:"How long", after:"you been waiting here?", options:["has","have","are"], ans:1,
+   correctText:"How long have you been waiting here?",
+   exp:"How long have you been 〜ing? は「どのくらいずっと〜していますか」という決まった聞き方です。主語 you には have を使います。"},
+  {t:"input", before:"Have you been", after:"for me long?", hint:"wait", ans:"waiting",
+   exp:"現在完了進行形の疑問文は Have を文の最初に出します。wait はそのまま ing を付けて waiting です。"},
+  {t:"choice", prompt:"Has it been raining since noon? への正しい答えを選ぼう。",
+   options:["Yes, it has.","Yes, it is.","Yes, it does.","No, it hasn't been."], ans:0,
+   exp:"Has it been 〜ing? と聞かれたら、答えも has で返します。「はい」のときは Yes, it has. です。"},
+  {t:"reorder", jp:"私は朝からずっとこの本を読んでいます。",
+   words:["reading","I","been","have","book","this","since","morning"], ansWords:["I","have","been","reading","this","book","since","morning"], end:".",
+   exp:"起点は since morning（朝から）のように since＋時点 で表します。語順は have＋been＋reading です。"},
+  {t:"fill", before:"The man", after:"talking with our teacher is the principal.", options:["which is","who is","who"], ans:1,
+   correctText:"The man who is talking with our teacher is the principal.",
+   exp:"人を説明する関係代名詞は who を使います。who の後ろに is talking と進行形を続けて「私たちの先生と話している男性」という意味になります。"},
+  {t:"input", before:"The students who are", after:"in the hall are from Canada.", hint:"talk", ans:"talking",
+   exp:"who の後ろでも進行形の形は同じです。talk はそのまま ing を付けて talking です。長い文でも ing形は変わりません。"},
+  {t:"choice", prompt:"正しい文を選ぼう。",
+   options:["I don't know what is she doing now.","I don't know what she is doing now.","I don't know what does she doing now.","I don't know what she doing now."], ans:1,
+   exp:"I don't know what 〜 の後ろは、疑問文の語順ではなく「主語＋be動詞＋ing形」の普通の語順になります。what she is doing が正解です。"},
+  {t:"reorder", jp:"彼女はずっとピアノを練習してきています。",
+   words:["practicing","She","been","has","piano","the"], ansWords:["She","has","been","practicing","the","piano"], end:".",
+   exp:"「ずっと練習してきている」は現在完了進行形 has been practicing で表します。practice は e を取って practicing です。"},
+  {t:"fill", before:"We", after:"not been sleeping well lately.", options:["has","have","are"], ans:1,
+   correctText:"We have not been sleeping well lately.",
+   exp:"現在完了進行形の否定文は have の後に not を入れます。主語 We には have を使います。lately は「最近」という意味です。"},
+  {t:"input", before:"He has been", after:"hard these days.", hint:"work", ans:"working",
+   exp:"these days（このごろ）ずっと続いていることは現在完了進行形で表します。work はそのまま ing を付けて working です。"},
+  {t:"choice", prompt:"正しい文を選ぼう。",
+   options:["It has been snowing since morning.","It have been snowing since morning.","It has be snowing since morning.","It has been snow since morning."], ans:0,
+   exp:"主語 It には has を使います。has＋been＋ing形 で「朝からずっと雪が降り続けている」です。"},
+  {t:"reorder", jp:"あなたはどのくらいここで待っているのですか。",
+   words:["waiting","you","How","been","long","have","here"], ansWords:["How","long","have","you","been","waiting","here"], end:"?",
+   exp:"How long have you been 〜ing here? の順です。期間をたずねるときの決まった形として覚えましょう。"},
+  {t:"fill", before:"Tell me why he", after:"crying.", options:["are","is","does"], ans:1,
+   correctText:"Tell me why he is crying.",
+   exp:"Tell me why 〜 の後ろも普通の語順です。主語 he には is を使い、why he is crying となります。"},
+  {t:"input", before:"I wonder where they are", after:"now.", hint:"go", ans:"going",
+   exp:"I wonder where 〜（〜はどこだろう）の後ろも「主語＋be動詞＋ing形」の語順です。go はそのまま ing を付けて going です。"},
+  {t:"choice", prompt:"Do you know what she is doing now? への答えとして合うものを選ぼう。",
+   options:["Yes, she is.","She is studying in her room.","She does her homework.","No, she isn't."], ans:1,
+   exp:"what she is doing（彼女が何をしているか）を聞いているので、She is 〜ing. の文で内容を答えます。"},
+  {t:"reorder", jp:"彼女が今何をしているか知っていますか。",
+   words:["doing","know","you","Do","she","what","is","now"], ansWords:["Do","you","know","what","she","is","doing","now"], end:"?",
+   exp:"Do you know what 〜? の後ろは「what＋主語＋be動詞＋ing形」の語順です。what is she doing とはならない点がポイントです。"},
+  {t:"fill", before:"My sister", after:"been studying French for two years.", options:["have","has","is"], ans:1,
+   correctText:"My sister has been studying French for two years.",
+   exp:"My sister は1人なので has を使います。for two years は「2年間ずっと」という期間を表します。"},
+  {t:"input", before:"Has your father been", after:"overtime lately?", hint:"work", ans:"working",
+   exp:"現在完了進行形の疑問文は Has を文の最初に出します。work はそのまま ing を付けて working です。overtime は「残業」です。"},
+  {t:"choice", prompt:"Have they been waiting long? への正しい答えを選ぼう。",
+   options:["No, they haven't.","No, they aren't.","Yes, they do.","No, they hasn't."], ans:0,
+   exp:"Have they been 〜ing? への「いいえ」の答えは No, they haven't. です。be動詞や do では返しません。"},
+  {t:"reorder", jp:"彼女は1時間ずっと電話で話し続けています。",
+   words:["talking","She","been","has","phone","the","on","for","hour","an"], ansWords:["She","has","been","talking","on","the","phone","for","an","hour"], end:".",
+   exp:"on the phone は「電話で」という決まった言い方です。期間は for an hour（1時間ずっと）です。"},
+  {t:"fill", before:"The baby", after:"not been sleeping since noon.", options:["have","has","is"], ans:1,
+   correctText:"The baby has not been sleeping since noon.",
+   exp:"現在完了進行形の否定文は has の後に not を入れます。The baby は1人なので has です。since noon は「正午から」です。"},
+  {t:"input", before:"We have been", after:"for the test all week.", hint:"study", ans:"studying",
+   exp:"all week（1週間ずっと）続いている勉強は現在完了進行形で表します。study は y のまま ing を付けて studying です。"},
+  {t:"choice", prompt:"正しい文を選ぼう。",
+   options:["The boy which is running is my brother.","The boy who is running is my brother.","The boy who running is my brother.","The boy who is run is my brother."], ans:1,
+   exp:"人を説明する関係代名詞は who を使います。who の後ろは is running と進行形が続きます。which は物に使うのでここでは使いません。"},
+  {t:"reorder", jp:"彼らは午前中ずっとサッカーをしてきています。",
+   words:["playing","They","been","have","soccer","all","morning"], ansWords:["They","have","been","playing","soccer","all","morning"], end:".",
+   exp:"all morning は「午前中ずっと」という意味です。have been playing の語順を確認しましょう。"},
+  {t:"fill", before:"While I was cooking, he", after:"cleaning the room.", options:["is","was","has"], ans:1,
+   correctText:"While I was cooking, he was cleaning the room.",
+   exp:"While I was cooking（私が料理している間）のように、過去のある時点で同時に起きていたことは、両方とも過去進行形にそろえます。"},
+  {t:"input", before:"How long has she been", after:"the piano today?", hint:"practice", ans:"practicing",
+   exp:"How long has she been 〜ing? で「彼女はどのくらいずっと〜していますか」です。practice は e を取って practicing です。"}
+];
+
+/* 出題セット（学年選択で切り替わる） */
+var QUESTIONS = QUESTIONS_G1;
+var TOTAL = QUESTIONS.length;
+var GRADE_KEY = "g1";
+var GRADE_INTRO = {
+  g1:'<strong>中1（基礎）：現在進行形の否定文・疑問文</strong>を練習しよう。否定文は <span class="formula en">主語 ＋ am / is / are ＋ not ＋ 動詞のing形</span> 疑問文は <span class="formula en">Am / Is / Are ＋ 主語 ＋ 動詞のing形 ～?</span> 全50問、4つの形式で練習しよう。<br><strong>復習ルール：</strong>まちがえた問題は<strong>3問後に、もう一度</strong>出題されます。',
+  g2:'<strong>中2（標準）：過去進行形・Wh疑問文・未来の予定</strong>を練習しよう。過去進行形は <span class="formula en">主語 ＋ was / were ＋ 動詞のing形</span> 否定文は was / were の後に not、疑問文は Was / Were を文の最初に出します。全30問です。<br><strong>復習ルール：</strong>まちがえた問題は<strong>3問後に、もう一度</strong>出題されます。',
+  g3:'<strong>中3（発展）：現在完了進行形・間接疑問</strong>に挑戦しよう。現在完了進行形は <span class="formula en">主語 ＋ have / has ＋ been ＋ 動詞のing形</span> で「ずっと〜し続けている」を表します。全30問です。<br><strong>復習ルール：</strong>まちがえた問題は<strong>3問後に、もう一度</strong>出題されます。',
+  mix:'<strong>全学年ミックス：</strong>中1・中2・中3から10問ずつ、全30問をランダムに出題します。現在進行形・過去進行形・現在完了進行形の総復習です。<br><strong>復習ルール：</strong>まちがえた問題は<strong>3問後に、もう一度</strong>出題されます。'
+};
+function shuffledCopy(arr){
+  var a = arr.slice();
+  for(var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function startApp(key){
+  GRADE_KEY = key;
+  if(key === "g2") QUESTIONS = QUESTIONS_G2.slice();
+  else if(key === "g3") QUESTIONS = QUESTIONS_G3.slice();
+  else if(key === "mix"){
+    QUESTIONS = shuffledCopy(QUESTIONS_G1).slice(0, 10)
+      .concat(shuffledCopy(QUESTIONS_G2).slice(0, 10))
+      .concat(shuffledCopy(QUESTIONS_G3).slice(0, 10));
+    QUESTIONS = shuffledCopy(QUESTIONS);
+  } else QUESTIONS = QUESTIONS_G1.slice();
+  TOTAL = QUESTIONS.length;
+  resetQueue();
+  el("scoreTotal").textContent = TOTAL;
+  el("finalTotal").textContent = TOTAL;
+  barEl.setAttribute("aria-valuemax", TOTAL);
+  el("introBox").innerHTML = GRADE_INTRO[key];
+  el("setupCard").classList.add("hidden");
+  el("resultCard").classList.add("hidden");
+  el("statusbar").classList.remove("hidden");
+  el("introBox").classList.remove("hidden");
+  el("quizCard").classList.remove("hidden");
+  render();
+}
+function backToSetup(){
+  el("resultCard").classList.add("hidden");
+  el("quizCard").classList.add("hidden");
+  el("introBox").classList.add("hidden");
+  el("statusbar").classList.add("hidden");
+  el("setupCard").classList.remove("hidden");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
 var TYPE_LABEL = { fill:"穴埋め", input:"入力", choice:"選択", reorder:"並べ替え" };
 var TYPE_INSTRUCTION = {
   fill:"文の（　）に入る正しいものを選ぼう。",
@@ -641,7 +918,7 @@ function updateStatus(){
   retryNowEl.textContent = pending;
   retryPillEl.classList.remove("hidden");
   /* 進みぐあいは「マスターした問題数 / 50」で表示（復習が増えても後戻りしない） */
-  fillEl.style.width = (mastered / 50 * 100) + "%";
+  fillEl.style.width = (mastered / TOTAL * 100) + "%";
   barEl.setAttribute("aria-valuenow", mastered);
 }
 function sentenceHTML(q, filledText){
@@ -920,33 +1197,35 @@ function showResult(){
   qTotalEl.textContent = queue.length;
   retryPillEl.classList.add("hidden");
   fillEl.style.width = "100%";
-  barEl.setAttribute("aria-valuenow", 50);
+  barEl.setAttribute("aria-valuenow", TOTAL);
 
-  var retryCount = queue.length - 50;
+  var retryCount = queue.length - TOTAL;
   el("resultMastered").textContent = retryCount === 0
-    ? "復習問題は 0 問 — 全50問を一度で正解してマスターしました！"
-    : "復習問題に " + retryCount + " 回挑戦して、全50問をマスターしました！（解いた問題は合計 " + queue.length + " 問）";
+    ? "復習問題は 0 問 — 全" + TOTAL + "問を一度で正解してマスターしました！"
+    : "復習問題に " + retryCount + " 回挑戦して、全" + TOTAL + "問をマスターしました！（解いた問題は合計 " + queue.length + " 問）";
 
   var stars = "", comment = "";
-  if(firstScore === 50){ stars = "★★★"; comment = "全問、初めてで正解！ 現在進行形の否定文・疑問文マスターだね。not の位置も、疑問文の語順も、短い答え方もバッチリです。この調子でフリートークでも使ってみよう。"; }
-  else if(firstScore >= 40){ stars = "★★★"; comment = "とてもよくできました！ 初めてではまちがえた問題も、復習で全問正解できました。疑問文では be動詞を主語の前に出すこと、答えは be動詞で返すことをもう一度確認すると、初めてでも解けるようになります。"; }
-  else if(firstScore >= 30){ stars = "★★☆"; comment = "よくがんばりました！ 復習で全50問をマスターできましたね。否定文は「be動詞＋not」、疑問文は「be動詞を前に出す」という2つのポイントを意識すると、初めての正解がもっと増えます。"; }
-  else if(firstScore >= 20){ stars = "★☆☆"; comment = "復習をくり返して、全問マスターまでたどり着きました。ここからが伸びどころです。否定文と疑問文の形を声に出して覚えてから、もう一度挑戦してみよう。"; }
-  else { stars = "★☆☆"; comment = "あきらめずに復習を続けて、全50問をマスターできました。大丈夫、最初はみんなここからスタートです。1問ごとの解説をゆっくり読みながら、もう一度はじめから挑戦してみよう。きっと初めてで解ける問題が増えます。"; }
+  if(firstScore === TOTAL){ stars = "★★★"; comment = "全問、初めてで正解！ 進行形の否定文・疑問文マスターだね。not の位置も、疑問文の語順も、短い答え方もバッチリです。この調子でフリートークでも使ってみよう。"; }
+  else if(firstScore >= Math.ceil(TOTAL * 0.8)){ stars = "★★★"; comment = "とてもよくできました！ 初めてではまちがえた問題も、復習で全問正解できました。疑問文では be動詞（現在完了進行形では have / has）を主語の前に出すこと、答えは同じ動詞で返すことをもう一度確認すると、初めてでも解けるようになります。"; }
+  else if(firstScore >= Math.ceil(TOTAL * 0.6)){ stars = "★★☆"; comment = "よくがんばりました！ 復習で全問をマスターできましたね。否定文は「be動詞（have / has）＋not」、疑問文は「be動詞（have / has）を前に出す」というポイントを意識すると、初めての正解がもっと増えます。"; }
+  else if(firstScore >= Math.ceil(TOTAL * 0.4)){ stars = "★☆☆"; comment = "復習をくり返して、全問マスターまでたどり着きました。ここからが伸びどころです。否定文と疑問文の形を声に出して覚えてから、もう一度挑戦してみよう。"; }
+  else { stars = "★☆☆"; comment = "あきらめずに復習を続けて、全問をマスターできました。大丈夫、最初はみんなここからスタートです。1問ごとの解説をゆっくり読みながら、もう一度はじめから挑戦してみよう。きっと初めてで解ける問題が増えます。"; }
   el("resultStars").textContent = stars;
   el("resultComment").textContent = comment;
   window.scrollTo({top:0, behavior:"smooth"});
 }
 el("retryBtn").addEventListener("click", function(){
-  resetQueue();
-  el("resultCard").classList.add("hidden");
-  el("quizCard").classList.remove("hidden");
-  el("introBox").classList.remove("hidden");
-  render();
+  startApp(GRADE_KEY);
 });
+el("levelBtn").addEventListener("click", backToSetup);
 
-/* 初期表示 */
-render();
+/* 学年・難易度セレクト */
+var gradeBtns = document.querySelectorAll("[data-grade]");
+for(var gi = 0; gi < gradeBtns.length; gi++){
+  gradeBtns[gi].addEventListener("click", function(){
+    startApp(this.getAttribute("data-grade"));
+  });
+}
 </script>
 </body>
 </html>

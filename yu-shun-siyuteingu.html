@@ -122,6 +122,23 @@
       .start-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 color-mix(in srgb, var(--accent) 55%, #000); }
       .meta-note { text-align: center; color: var(--ink-soft); font-size: .88rem; margin-top: 14px; line-height: 1.6; }
 
+      /* ---------- 学年・難易度セレクタ ---------- */
+      .select-block { margin-top: 20px; }
+      .select-label { font-weight: 800; font-size: 1rem; margin-bottom: 8px; }
+      .select-label .sub { color: var(--ink-soft); font-size: .82rem; font-weight: 700; }
+      .seg-row { display: flex; flex-wrap: wrap; gap: 8px; }
+      .seg-btn {
+        flex: 1 1 120px;
+        background: var(--panel); color: var(--ink);
+        border: 2px solid var(--line); border-radius: 14px;
+        padding: 10px 8px; font-weight: 800; font-size: 1.02rem; line-height: 1.3;
+      }
+      .seg-btn .seg-sub { display: block; font-size: .74rem; font-weight: 700; color: var(--ink-soft); margin-top: 2px; }
+      .seg-btn.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 13%, var(--panel)); }
+      .seg-btn.on .seg-sub { color: var(--accent); }
+      .seg-btn.speed { flex: 1 1 90px; }
+      .select-desc { margin-top: 8px; font-size: .88rem; color: var(--ink-soft); font-weight: 700; line-height: 1.6; }
+
       /* ---------- Prompt ---------- */
       .prompt-bar {
         display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
@@ -301,15 +318,33 @@
           <p class="lead">
             英単語が空からバラバラに落ちてくるよ。日本語に合うように、<b>正しい語順でタップ</b>して文を完成させよう。
             文が完成すると撃ち落とせるけど、<b>地面に着く前に完成させないとミス</b>になるよ。
-            とくに <b>What does he like?</b> のような疑問詞の文の語順をマスターしよう！
+            まず<b>学年</b>と<b>落下スピード</b>を選んでからスタートしよう！
           </p>
+          <div class="select-block">
+            <div class="select-label">学年を選ぼう <span class="sub">（出題範囲が変わります）</span></div>
+            <div class="seg-row" id="gradeRow" role="group" aria-label="学年選択">
+              <button type="button" class="seg-btn on" data-grade="g1">中1<span class="seg-sub">28問</span></button>
+              <button type="button" class="seg-btn" data-grade="g2">中2<span class="seg-sub">24問</span></button>
+              <button type="button" class="seg-btn" data-grade="g3">中3<span class="seg-sub">24問</span></button>
+              <button type="button" class="seg-btn" data-grade="all">全学年ミックス<span class="seg-sub">76問</span></button>
+            </div>
+            <p class="select-desc" id="gradeDesc"></p>
+          </div>
+          <div class="select-block">
+            <div class="select-label">落下スピード <span class="sub">（難易度）</span></div>
+            <div class="seg-row" id="speedRow" role="group" aria-label="落下スピード選択">
+              <button type="button" class="seg-btn speed" data-speed="slow">ゆっくり</button>
+              <button type="button" class="seg-btn speed on" data-speed="normal">ふつう</button>
+              <button type="button" class="seg-btn speed" data-speed="fast">はやい</button>
+            </div>
+          </div>
           <div class="howto">
             <div class="howto-item"><b>🎯 あそび方</b>落ちてくる単語を、正しい順番にタップ（キーボードの数字キーでもOK）。全部そろうと文が完成して撃墜！</div>
             <div class="howto-item warn"><b>⚠ 地面に注意</b>単語が地面に着くまでに完成できないとミス。正解の文が表示されるので、よく見て覚えよう。</div>
             <div class="howto-item review"><b>↻ 復習システム</b>まちがえた問題は、3問後に「↻ 復習問題」としてもう一度出てくるよ。ノーミスで正解するまでくり返し出題される。</div>
           </div>
           <button class="start-btn" id="startBtn" type="button">▶ スタート（全28問）</button>
-          <p class="meta-note">対象：中学1年生（NEW HORIZON 1 Unit 0〜7の既習範囲）／ 疑問詞・does・can・現在進行形を中心に出題</p>
+          <p class="meta-note" id="startMeta">対象：中学1年生 ／ 疑問詞・does・can・現在進行形を中心に出題</p>
         </div>
       </section>
 
@@ -344,7 +379,7 @@
         <div class="card">
           <div class="result-big">🎉 全問マスター！おつかれさま！</div>
           <div class="result-first">
-            <div class="num"><span id="resFirst">0</span> <span style="font-size:1.3rem;">／ 28問</span></div>
+            <div class="num"><span id="resFirst">0</span> <span style="font-size:1.3rem;">／ <span id="resTotal">28</span>問</span></div>
             <div class="cap">初回正解数（一度もまちがえずに正解した問題）</div>
           </div>
           <div class="result-grid">
@@ -354,7 +389,7 @@
             <div class="result-cell"><div class="v" id="resCombo">0</div><div class="k">最大コンボ</div></div>
           </div>
           <button class="again-btn" id="againBtn" type="button">↻ もう一度プレイ</button>
-          <p class="meta-note">疑問詞の文は「疑問詞 ＋ does/do ＋ 主語 ＋ 動詞の原形」が合言葉。<br />What does he like? の形を声に出して覚えよう。</p>
+          <p class="meta-note" id="resNote">疑問詞の文は「疑問詞 ＋ does/do ＋ 主語 ＋ 動詞の原形」が合言葉。<br />What does he like? の形を声に出して覚えよう。</p>
         </div>
       </section>
 
@@ -362,8 +397,9 @@
 
     <script>
       "use strict";
-      /* ================= 問題データ（NEW HORIZON 1 Unit 0〜7） ================= */
-      var QUESTIONS = [
+      /* ================= 問題データ（例文はすべてオリジナル作成） ================= */
+      /* 中1：疑問詞・does/do・can・現在進行形など */
+      var G1 = [
         { jp: "彼は何が好きですか。",            words: ["What", "does", "he", "like?"] },
         { jp: "彼女は何がほしいですか。",        words: ["What", "does", "she", "want?"] },
         { jp: "あなたはどんなスポーツをしますか。", words: ["What", "sport", "do", "you", "play?"] },
@@ -393,13 +429,81 @@
         { jp: "彼女は今、本を読んでいます。",    words: ["She", "is", "reading", "a", "book", "now."] },
         { jp: "私には兄弟が3人います。",         words: ["I", "have", "three", "brothers."] }
       ];
-      var TOTAL = QUESTIONS.length;
+      /* 中2：過去形・未来表現・助動詞・比較・不定詞・動名詞・接続詞など */
+      var G2 = [
+        { jp: "彼は昨日サッカーをしました。",      words: ["He", "played", "soccer", "yesterday."] },
+        { jp: "彼女は昨夜ピアノを練習しました。",  words: ["She", "practiced", "the", "piano", "last", "night."] },
+        { jp: "私は昨日友達に会いました。",        words: ["I", "met", "my", "friend", "yesterday."] },
+        { jp: "あなたは昨日何を買いましたか。",    words: ["What", "did", "you", "buy", "yesterday?"] },
+        { jp: "彼女は先週どこへ行きましたか。",    words: ["Where", "did", "she", "go", "last", "week?"] },
+        { jp: "私は今夜あなたに電話します。",      words: ["I", "will", "call", "you", "tonight."] },
+        { jp: "私たちはまもなく京都を訪れるつもりです。", words: ["We", "are", "going", "to", "visit", "Kyoto", "soon."] },
+        { jp: "あなたは宿題をしなければなりません。", words: ["You", "must", "do", "your", "homework."] },
+        { jp: "彼は学校へ歩いて行かなければなりません。", words: ["He", "has", "to", "walk", "to", "school."] },
+        { jp: "宿題を忘れてはいけません。",        words: ["You", "must", "not", "forget", "your", "homework."] },
+        { jp: "窓を開けてもいいですか。",          words: ["May", "I", "open", "the", "window?"] },
+        { jp: "東京は私の町より大きいです。",      words: ["Tokyo", "is", "bigger", "than", "my", "town."] },
+        { jp: "冬は夏より寒いです。",              words: ["Winter", "is", "colder", "than", "summer."] },
+        { jp: "この本はあの本よりおもしろいです。", words: ["This", "book", "is", "more", "interesting", "than", "that", "one."] },
+        { jp: "彼はクラスで一番速く走ります。",    words: ["He", "runs", "the", "fastest", "in", "his", "class."] },
+        { jp: "これは3つの中で一番安いです。",     words: ["This", "is", "the", "cheapest", "of", "the", "three."] },
+        { jp: "彼女は医者になりたいです。",        words: ["She", "wants", "to", "be", "a", "doctor."] },
+        { jp: "私は本を読むことを楽しみます。",    words: ["I", "enjoy", "reading", "books."] },
+        { jp: "彼女は歌うことが上手です。",        words: ["She", "is", "good", "at", "singing."] },
+        { jp: "雨が降ったら、私たちは家にいます。", words: ["If", "it", "rains,", "we", "will", "stay", "home."] },
+        { jp: "彼は忙しいので来られません。",      words: ["He", "cannot", "come", "because", "he", "is", "busy."] },
+        { jp: "私は彼が正直だと思います。",        words: ["I", "think", "that", "he", "is", "honest."] },
+        { jp: "机の上に本があります。",            words: ["There", "is", "a", "book", "on", "the", "desk."] },
+        { jp: "彼は私に写真を見せてくれました。",  words: ["He", "showed", "me", "a", "picture."] }
+      ];
+      /* 中3：現在完了・受動態・関係代名詞・分詞・間接疑問文など */
+      var G3 = [
+        { jp: "私はこの本をもう読みました。",      words: ["I", "have", "already", "read", "this", "book."] },
+        { jp: "あなたは北海道へ行ったことがありますか。", words: ["Have", "you", "ever", "been", "to", "Hokkaido?"] },
+        { jp: "私は一度も外国へ行ったことがありません。", words: ["I", "have", "never", "been", "abroad."] },
+        { jp: "彼は3年間英語を勉強しています。",   words: ["He", "has", "studied", "English", "for", "three", "years."] },
+        { jp: "私たちは2019年からここに住んでいます。", words: ["We", "have", "lived", "here", "since", "2019."] },
+        { jp: "彼女はまだ宿題を終えていません。",  words: ["She", "has", "not", "finished", "her", "homework", "yet."] },
+        { jp: "彼女はちょうど帰ってきたところです。", words: ["She", "has", "just", "come", "home."] },
+        { jp: "英語は多くの国で話されています。",  words: ["English", "is", "spoken", "in", "many", "countries."] },
+        { jp: "この橋はずっと前に建てられました。", words: ["This", "bridge", "was", "built", "long", "ago."] },
+        { jp: "この歌はみんなに愛されています。",  words: ["This", "song", "is", "loved", "by", "everyone."] },
+        { jp: "彼は先生にほめられました。",        words: ["He", "was", "praised", "by", "his", "teacher."] },
+        { jp: "窓は風で壊されました。",            words: ["The", "window", "was", "broken", "by", "the", "wind."] },
+        { jp: "このコンピュータは彼によって使われています。", words: ["This", "computer", "is", "used", "by", "him."] },
+        { jp: "私には猫が好きな友達がいます。",    words: ["I", "have", "a", "friend", "who", "likes", "cats."] },
+        { jp: "これは彼女が作ったケーキです。",    words: ["This", "is", "the", "cake", "that", "she", "made."] },
+        { jp: "私が昨日買った本はおもしろいです。", words: ["The", "book", "I", "bought", "yesterday", "is", "interesting."] },
+        { jp: "あそこで走っている少年は私の弟です。", words: ["The", "boy", "running", "there", "is", "my", "brother."] },
+        { jp: "歌っている少女は私の姉です。",      words: ["The", "girl", "singing", "is", "my", "sister."] },
+        { jp: "あなたは彼がいつ来るか知っていますか。", words: ["Do", "you", "know", "when", "he", "comes?"] },
+        { jp: "彼は私に部屋を掃除させました。",    words: ["He", "made", "me", "clean", "the", "room."] },
+        { jp: "私は彼に窓を開けるよう頼みました。", words: ["I", "asked", "him", "to", "open", "the", "window."] },
+        { jp: "英語を話すのは楽しいです。",        words: ["It", "is", "fun", "to", "speak", "English."] },
+        { jp: "彼は忙しすぎて行けません。",        words: ["He", "is", "too", "busy", "to", "go."] },
+        { jp: "私は車を持っていたらなあと思います。", words: ["I", "wish", "I", "had", "a", "car."] }
+      ];
+      var BANKS = { g1: G1, g2: G2, g3: G3 };
+      var GRADE_INFO = {
+        g1:  { label: "中1", desc: "疑問詞の文・does／do・can・現在進行形など、中1の文法を中心に出題します。" },
+        g2:  { label: "中2", desc: "過去形・未来表現（will／be going to）・助動詞・比較・不定詞・動名詞など、中2の文法を中心に出題します。" },
+        g3:  { label: "中3", desc: "現在完了・受動態・関係代名詞・分詞の修飾・間接疑問文など、中3の文法を中心に出題します。" },
+        all: { label: "全学年", desc: "中1〜中3の全76問をミックスして出題します。総復習におすすめです。" }
+      };
+      var SPEED_MULT = { slow: 1.4, normal: 1.0, fast: 0.68 };
+      var sel = { grade: "g1", speed: "normal" };
+      var ACTIVE = G1;
+      function totalQ() { return ACTIVE.length; }
+      function buildActive() {
+        if (sel.grade === "all") return G1.concat(G2, G3);
+        return BANKS[sel.grade].slice();
+      }
 
       /* ================= 状態 ================= */
       var S = null;
       function newState() {
         return {
-          order: shuffle(QUESTIONS.map(function (_, i) { return i; })),
+          order: shuffle(ACTIVE.map(function (_, i) { return i; })),
           orderPos: 0,
           reviewQueue: [],           // {idx, due}
           attempts: {},              // idx -> 出題回数
@@ -495,7 +599,7 @@
         els.pauseBtn.hidden = name !== "gameScreen";
       }
       function updateHUD() {
-        els.hudMaster.textContent = S.masteredCount + "／" + TOTAL;
+        els.hudMaster.textContent = S.masteredCount + "／" + totalQ();
         els.hudReview.textContent = S.reviewQueue.length + "問";
         els.hudScore.textContent = S.score;
         els.hudCombo.textContent = S.combo;
@@ -545,7 +649,7 @@
         if (maxTop < 30) maxTop = 30;
         var words = S.current.q.words.length;
         var speedFactor = Math.max(0.7, 1 - S.masteredCount * 0.012);
-        fallDuration = (5600 + words * 2500) * speedFactor;
+        fallDuration = (5600 + words * 2500) * speedFactor * SPEED_MULT[sel.speed];
         fallStart = performance.now();
         els.fallLayer.style.top = "2px";
         els.field.classList.remove("danger");
@@ -570,7 +674,7 @@
       function presentQuestion() {
         var pick = pickNext();
         if (!pick) { finishGame(); return; }
-        var q = QUESTIONS[pick.idx];
+        var q = ACTIVE[pick.idx];
         S.totalPresented++;
         S.attempts[pick.idx] = (S.attempts[pick.idx] || 0) + 1;
         S.current = {
@@ -583,7 +687,7 @@
 
         els.promptJp.textContent = q.jp;
         els.reviewBadge.classList.toggle("on", pick.isReview);
-        els.qCount.textContent = "第" + S.totalPresented + "問 ・ マスター " + S.masteredCount + "／" + TOTAL;
+        els.qCount.textContent = GRADE_INFO[sel.grade].label + " ・ 第" + S.totalPresented + "問 ・ マスター " + S.masteredCount + "／" + totalQ();
         setFeedback(pick.isReview ? "↻ 復習問題！今度こそノーミスで撃ち落とそう" : "", "");
 
         // 回答トレイをリセット
@@ -702,7 +806,7 @@
         }
         updateHUD();
         setTimeout(function () {
-          if (S.masteredCount >= TOTAL) finishGame();
+          if (S.masteredCount >= totalQ()) finishGame();
           else presentQuestion();
         }, 1500);
       }
@@ -727,7 +831,7 @@
         );
         updateHUD();
         setTimeout(function () {
-          if (S.masteredCount >= TOTAL) finishGame();
+          if (S.masteredCount >= totalQ()) finishGame();
           else presentQuestion();
         }, 2400);
       }
@@ -737,6 +841,14 @@
         S.finished = true;
         stopFalling();
         $("resFirst").textContent = S.firstCorrect;
+        $("resTotal").textContent = totalQ();
+        var notes = {
+          g1: "疑問詞の文は「疑問詞 ＋ does/do ＋ 主語 ＋ 動詞の原形」が合言葉。<br />What does he like? の形を声に出して覚えよう。",
+          g2: "中2のポイントは「時制」と「比べ方」。<br />過去形・will／be going to、比較級・最上級の形を声に出して覚えよう。",
+          g3: "中3のポイントは「have ＋ 過去分詞」と「be ＋ 過去分詞」。<br />現在完了と受動態の形を声に出して覚えよう。",
+          all: "中1〜中3の語順を総復習できたね。<br />まちがえた文は声に出して読み、語順を体で覚えよう。"
+        };
+        $("resNote").innerHTML = notes[sel.grade];
         $("resScore").textContent = S.score;
         $("resAttempts").textContent = S.totalPresented;
         $("resWrong").textContent = S.wrongTaps;
@@ -747,12 +859,39 @@
 
       /* ================= 操作 ================= */
       function startGame() {
+        ACTIVE = buildActive();
         S = newState();
         ac();
         showScreen("gameScreen");
         updateHUD();
         presentQuestion();
       }
+
+      /* ================= 学年・スピード選択 ================= */
+      function refreshStartInfo() {
+        var info = GRADE_INFO[sel.grade];
+        var n = sel.grade === "all" ? G1.length + G2.length + G3.length : BANKS[sel.grade].length;
+        $("gradeDesc").textContent = info.desc;
+        $("startBtn").textContent = "▶ スタート（全" + n + "問）";
+        $("startMeta").textContent = "対象：" + (sel.grade === "all" ? "中学1〜3年生" : "中学" + info.label.slice(1) + "年生") + " ／ " + info.desc;
+        ACTIVE = buildActive();
+        if (S) updateHUD();
+      }
+      $("gradeRow").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-grade]");
+        if (!btn) return;
+        sel.grade = btn.dataset.grade;
+        var btns = $("gradeRow").querySelectorAll(".seg-btn");
+        for (var i = 0; i < btns.length; i++) btns[i].classList.toggle("on", btns[i] === btn);
+        refreshStartInfo();
+      });
+      $("speedRow").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-speed]");
+        if (!btn) return;
+        sel.speed = btn.dataset.speed;
+        var btns = $("speedRow").querySelectorAll(".seg-btn");
+        for (var i = 0; i < btns.length; i++) btns[i].classList.toggle("on", btns[i] === btn);
+      });
       $("startBtn").addEventListener("click", startGame);
       $("againBtn").addEventListener("click", startGame);
 
@@ -800,6 +939,7 @@
       // 初期状態（HUD表示用）
       S = newState();
       updateHUD();
+      refreshStartInfo();
     </script>
   </body>
 </html>

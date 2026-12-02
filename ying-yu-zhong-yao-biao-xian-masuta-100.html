@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>中学英語 重要表現マスター (Unit 5 / Unit 6 / My Hero)</title>
+  <title>中学英語 重要表現マスター (中1〜中3)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
@@ -146,15 +146,41 @@
 
     <!-- コントロール・フィルターバー -->
     <div class="bg-white rounded-2xl shadow-sm p-4 mb-6 border border-slate-200">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+        <!-- 学年選択 -->
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">学年</label>
+          <select id="grade-select" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">全学年（中1〜中3）</option>
+            <option value="1">中学校1年生</option>
+            <option value="2">中学校2年生</option>
+            <option value="3">中学校3年生</option>
+          </select>
+        </div>
+
+        <!-- 難易度選択 -->
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">難易度</label>
+          <select id="level-select" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">すべての難易度</option>
+            <option value="basic">基礎 ★1</option>
+            <option value="standard">標準 ★2</option>
+            <option value="advanced">発展 ★3</option>
+          </select>
+        </div>
+
         <!-- ユニット選択 -->
         <div>
           <label class="block text-xs font-bold text-slate-500 mb-1">単元・ユニット</label>
           <select id="unit-select" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <option value="all">すべて（全105問）</option>
-            <option value="unit5">Unit 5 (ハワイ・日常・三単現)</option>
-            <option value="unit6">Unit 6 (落語・所有代名詞・選択疑問)</option>
-            <option value="myhero">My Hero (人物紹介・会話フレーズ)</option>
+            <option value="all">すべての単元（全177問）</option>
+            <option value="unit5">中1 Unit 5 (ハワイ・日常・三単現)</option>
+            <option value="unit6">中1 Unit 6 (落語・所有代名詞・選択疑問)</option>
+            <option value="myhero">中1 My Hero (人物紹介・会話フレーズ)</option>
+            <option value="g2a">中2 前半 (過去形・未来・助動詞)</option>
+            <option value="g2b">中2 後半 (不定詞・比較・接続詞・受動態)</option>
+            <option value="g3a">中3 前半 (現在完了・受動態の応用)</option>
+            <option value="g3b">中3 後半 (関係代名詞・分詞・仮定法)</option>
           </select>
         </div>
 
@@ -227,7 +253,7 @@
   </div>
 
   <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 mt-12">
-    中学英語 徹底反復トレーニング アプリ (Unit 5 / Unit 6 / My Hero)
+    中学英語 徹底反復トレーニング アプリ (中1〜中3 全177問)
   </footer>
 
   <script>
@@ -1348,6 +1374,107 @@
     ];
 
     /* ========================================================
+       中2・中3 追加問題（全72問）
+       例文はすべてこのアプリのために作成したオリジナル文です
+       grade: 学年(2/3) / level: basic=基礎, standard=標準, advanced=発展
+       ======================================================== */
+    const grade23Questions = [
+      /* 中2 前半 g2a：過去形・過去進行形・未来・助動詞 (16問) */
+      { id: "g2a_01", unit: "g2a", grade: 2, level: "basic", type: "fill", jp: "私は昨日サッカーをしました。", sentence: "I {blank} soccer yesterday.", correct: "played", options: ["played", "play", "plays", "playing"], explanation: "yesterday（昨日）があるので過去形 played を使います。" },
+      { id: "g2a_02", unit: "g2a", grade: 2, level: "basic", type: "fill", jp: "私たちは昨年の春、京都へ行きました。", sentence: "We {blank} to Kyoto last spring.", correct: "went", options: ["went", "go", "goes", "gone"], explanation: "go の過去形は不規則変化で went です。last spring（昨年の春）が目印です。" },
+      { id: "g2a_03", unit: "g2a", grade: 2, level: "basic", type: "choice", jp: "彼は昨日図書館で勉強しました。", question: "最も適切な文を選びなさい。", options: ["He studied at the library yesterday.", "He studies at the library yesterday.", "He study at the library yesterday.", "He is studying yesterday."], correctIndex: 0, explanation: "yesterday があるので study の過去形 studied を使います。" },
+      { id: "g2a_04", unit: "g2a", grade: 2, level: "standard", type: "reorder", jp: "彼女は昨夜8時に本を読んでいました。", words: ["She", "was", "reading", "a", "book", "at", "eight", "last", "night."], correct: "She was reading a book at eight last night.", explanation: "過去のある時点で進行中だった動作は〈was/were + 〜ing〉の過去進行形で表します。" },
+      { id: "g2a_05", unit: "g2a", grade: 2, level: "basic", type: "choice", jp: "「その映画を見ましたか？」に対する返答を選びなさい。", question: "Did you see the movie? — (     )", options: ["Yes, I did.", "Yes, I do.", "Yes, I was.", "Yes, I am."], correctIndex: 0, explanation: "Did で聞かれたら did で答えます。Yes, I did. が正解です。" },
+      { id: "g2a_06", unit: "g2a", grade: 2, level: "basic", type: "fill", jp: "明日は雨が降るでしょう。", sentence: "It {blank} rain tomorrow.", correct: "will", options: ["will", "would", "is", "did"], explanation: "未来の予測は助動詞 will + 動詞の原形で表します。" },
+      { id: "g2a_07", unit: "g2a", grade: 2, level: "standard", type: "reorder", jp: "私は今週末、祖父母を訪ねるつもりです。", words: ["I", "am", "going", "to", "visit", "my", "grandparents", "this", "weekend."], correct: "I am going to visit my grandparents this weekend.", explanation: "すでに決まっている予定は〈be going to + 動詞の原形〉で表します。" },
+      { id: "g2a_08", unit: "g2a", grade: 2, level: "standard", type: "choice", jp: "あの雲を見て！まもなく雨が降りそうです。", question: "Look at those clouds! It (     ) rain soon.", options: ["is going to", "goes", "went", "go"], correctIndex: 0, explanation: "目の前の様子から「まもなく〜しそうだ」と予測するときは be going to を使います。" },
+      { id: "g2a_09", unit: "g2a", grade: 2, level: "basic", type: "fill", jp: "図書館では静かにしなければなりません。", sentence: "You {blank} be quiet in the library.", correct: "must", options: ["must", "musts", "can to", "did"], explanation: "強い義務「〜しなければならない」は must + 動詞の原形です。" },
+      { id: "g2a_10", unit: "g2a", grade: 2, level: "basic", type: "choice", jp: "私は明日早く起きなければなりません。", question: "I (     ) get up early tomorrow.", options: ["have to", "has to", "having to", "to have"], correctIndex: 0, explanation: "主語が I のとき「〜しなければならない」は have to を使います。" },
+      { id: "g2a_11", unit: "g2a", grade: 2, level: "standard", type: "fill", jp: "教室で食べてはいけません。", sentence: "You {blank} eat in the classroom.", correct: "must not", options: ["must not", "don't have to", "can", "will"], explanation: "禁止「〜してはいけない」は must not。「〜する必要はない」の don't have to と区別しましょう。" },
+      { id: "g2a_12", unit: "g2a", grade: 2, level: "standard", type: "choice", jp: "疲れているようですね。早く寝たほうがいいですよ。", question: "You look tired. You (     ) go to bed early.", options: ["should", "must not", "don't have to", "would not"], correctIndex: 0, explanation: "アドバイス「〜したほうがいい」は should を使います。" },
+      { id: "g2a_13", unit: "g2a", grade: 2, level: "basic", type: "reorder", jp: "私の宿題を手伝ってくれませんか？", words: ["Can", "you", "help", "me", "with", "my", "homework?"], correct: "Can you help me with my homework?", explanation: "依頼は Can you + 動詞の原形 〜?〈help 人 with 〜〉で「人の〜を手伝う」です。" },
+      { id: "g2a_14", unit: "g2a", grade: 2, level: "standard", type: "choice", jp: "あなたのペンを使ってもいいですか？", question: "適切な英文を選びなさい。", options: ["May I use your pen?", "Must I use your pen?", "Do I use your pen yesterday?", "Am I use your pen?"], correctIndex: 0, explanation: "許可を求める丁寧な言い方は May I + 動詞の原形 〜? です。" },
+      { id: "g2a_15", unit: "g2a", grade: 2, level: "standard", type: "fill", jp: "2年前、私の家の近くに公園がありました。", sentence: "There {blank} a park near my house two years ago.", correct: "was", options: ["was", "is", "are", "were"], explanation: "two years ago（2年前）なので There was 〜 と過去形にします。a park は単数なので was です。" },
+      { id: "g2a_16", unit: "g2a", grade: 2, level: "standard", type: "reorder", jp: "彼は私に素敵なプレゼントをくれました。", words: ["He", "gave", "me", "a", "nice", "present."], correct: "He gave me a nice present.", explanation: "〈give + 人 + もの〉の語順です。give の過去形は gave です。" },
+
+      /* 中2 後半 g2b：不定詞・動名詞・比較・接続詞・受動態 (20問) */
+      { id: "g2b_01", unit: "g2b", grade: 2, level: "standard", type: "fill", jp: "私は将来、医者になりたいです。", sentence: "I want {blank} a doctor in the future.", correct: "to be", options: ["to be", "be", "being", "am"], explanation: "〈want to + 動詞の原形〉で「〜したい」。be動詞の原形は be です。" },
+      { id: "g2b_02", unit: "g2b", grade: 2, level: "standard", type: "reorder", jp: "彼女は友達に会うために駅へ行きました。", words: ["She", "went", "to", "the", "station", "to", "meet", "her", "friend."], correct: "She went to the station to meet her friend.", explanation: "目的を表す不定詞〈to meet〉は「会うために」という意味で文の後ろに置きます。" },
+      { id: "g2b_03", unit: "g2b", grade: 2, level: "standard", type: "choice", jp: "この本は読むのが簡単です。", question: "This book is easy (     ).", options: ["to read", "reading", "read", "reads"], correctIndex: 0, explanation: "〈形容詞 + to + 動詞の原形〉の形で easy to read（読みやすい）となります。" },
+      { id: "g2b_04", unit: "g2b", grade: 2, level: "standard", type: "fill", jp: "彼は今日やらなければならない宿題がたくさんあります。", sentence: "He has a lot of homework {blank} today.", correct: "to do", options: ["to do", "do", "doing", "did"], explanation: "名詞 homework を後ろから修飾する形容詞的用法の不定詞 to do が入ります。" },
+      { id: "g2b_05", unit: "g2b", grade: 2, level: "basic", type: "fill", jp: "私は宿題を終えました。", sentence: "I finished {blank} my homework.", correct: "doing", options: ["doing", "to do", "do", "did"], explanation: "finish の後ろには動名詞（〜ing）だけが続きます。〈finish 〜ing〉で「〜し終える」です。" },
+      { id: "g2b_06", unit: "g2b", grade: 2, level: "basic", type: "choice", jp: "手伝ってくれてありがとう。", question: "Thank you for (     ) me.", options: ["helping", "help", "to help", "helps"], correctIndex: 0, explanation: "前置詞 for の後ろには動名詞 helping が入ります。" },
+      { id: "g2b_07", unit: "g2b", grade: 2, level: "basic", type: "reorder", jp: "このバッグはあのバッグより重いです。", words: ["This", "bag", "is", "heavier", "than", "that", "one."], correct: "This bag is heavier than that one.", explanation: "比較級 heavier + than 〜 で「〜より重い」です。heavy の y は i に変わります。" },
+      { id: "g2b_08", unit: "g2b", grade: 2, level: "basic", type: "fill", jp: "富士山は日本で一番高い山です。", sentence: "Mt. Fuji is the {blank} mountain in Japan.", correct: "highest", options: ["highest", "higher", "high", "more high"], explanation: "一番〜だという最上級は the + highest。範囲は in Japan で表します。" },
+      { id: "g2b_09", unit: "g2b", grade: 2, level: "standard", type: "choice", jp: "ケンはトムと同じくらい速く走ります。", question: "Ken runs (     ) Tom.", options: ["as fast as", "as faster as", "so fast than", "fastest than"], correctIndex: 0, explanation: "「同じくらい〜」は〈as + 原級 + as〉で表します。" },
+      { id: "g2b_10", unit: "g2b", grade: 2, level: "standard", type: "choice", jp: "この歌はあの歌より良いです。", question: "This song is (     ) than that one.", options: ["better", "gooder", "best", "more good"], correctIndex: 0, explanation: "good の比較級は不規則変化で better です。" },
+      { id: "g2b_11", unit: "g2b", grade: 2, level: "advanced", type: "reorder", jp: "練習すればするほど、あなたは上手になります。", words: ["The", "more", "you", "practice,", "the", "better", "you", "become."], correct: "The more you practice, the better you become.", explanation: "〈The + 比較級 〜, the + 比較級 …〉で「〜すればするほど…だ」という発展表現です。" },
+      { id: "g2b_12", unit: "g2b", grade: 2, level: "basic", type: "fill", jp: "友達から手紙をもらったので、私は嬉しかったです。", sentence: "I was happy {blank} I got a letter from my friend.", correct: "because", options: ["because", "so", "but", "or"], explanation: "理由を表す接続詞 because（なぜなら）で2つの文をつなぎます。" },
+      { id: "g2b_13", unit: "g2b", grade: 2, level: "standard", type: "choice", jp: "明日雨が降ったら、私たちは家にいるでしょう。", question: "If it rains tomorrow, we (     ) at home.", options: ["will stay", "stayed", "stays yesterday", "staying"], correctIndex: 0, explanation: "If 節は現在形（rains）、主節は未来 will stay になるのが条件文のルールです。" },
+      { id: "g2b_14", unit: "g2b", grade: 2, level: "standard", type: "fill", jp: "駅に着いたら、私に電話してください。", sentence: "Please call me {blank} you arrive at the station.", correct: "when", options: ["when", "who", "where", "which"], explanation: "「〜するとき」と時を表す接続詞は when です。" },
+      { id: "g2b_15", unit: "g2b", grade: 2, level: "basic", type: "fill", jp: "この寺は1600年に建てられました。", sentence: "This temple {blank} built in 1600.", correct: "was", options: ["was", "were", "did", "builds"], explanation: "受動態は〈be動詞 + 過去分詞〉。過去のことなので was built となります。" },
+      { id: "g2b_16", unit: "g2b", grade: 2, level: "standard", type: "reorder", jp: "英語は多くの国で話されています。", words: ["English", "is", "spoken", "in", "many", "countries."], correct: "English is spoken in many countries.", explanation: "受動態〈is spoken〉（話されている）。speak の過去分詞は spoken です。" },
+      { id: "g2b_17", unit: "g2b", grade: 2, level: "standard", type: "choice", jp: "その部屋は毎日掃除されます。", question: "The room (     ) cleaned every day.", options: ["is", "does", "did", "has"], correctIndex: 0, explanation: "受動態の現在形は is + 過去分詞 cleaned です。" },
+      { id: "g2b_18", unit: "g2b", grade: 2, level: "advanced", type: "choice", jp: "私は英語はとても役に立つと思います。", question: "適切な英文を選びなさい。", options: ["I think that English is very useful.", "I think what English is very useful.", "I think English very useful that.", "That I think English is useful."], correctIndex: 0, explanation: "〈I think that + 主語 + 動詞 〜〉で「〜だと思う」という内容を表します。" },
+      { id: "g2b_19", unit: "g2b", grade: 2, level: "standard", type: "reorder", jp: "私は英語を勉強するために図書館へ行きます。", words: ["I", "go", "to", "the", "library", "to", "study", "English."], correct: "I go to the library to study English.", explanation: "目的の不定詞 to study（勉強するために）が後ろに続きます。" },
+      { id: "g2b_20", unit: "g2b", grade: 2, level: "standard", type: "choice", jp: "東京と大阪では、どちらが大きいですか？", question: "Which is (     ), Tokyo or Osaka?", options: ["bigger", "biggest", "more big", "big"], correctIndex: 0, explanation: "2つを比べるので最上級ではなく比較級 bigger を使います。" },
+
+      /* 中3 前半 g3a：現在完了・現在完了進行形・受動態の応用 (12問) */
+      { id: "g3a_01", unit: "g3a", grade: 3, level: "basic", type: "fill", jp: "私はロンドンへ2回行ったことがあります。", sentence: "I have {blank} to London twice.", correct: "been", options: ["been", "gone", "be", "being"], explanation: "経験「行ったことがある」は have been to 〜。twice（2回）が目印です。" },
+      { id: "g3a_02", unit: "g3a", grade: 3, level: "standard", type: "choice", jp: "あなたはもう宿題を終えましたか？", question: "Have you finished your homework (     )?", options: ["yet", "just yesterday", "ago", "last night"], correctIndex: 0, explanation: "「もう〜しましたか」と完了を尋ねる疑問文では yet を文末に置きます。" },
+      { id: "g3a_03", unit: "g3a", grade: 3, level: "standard", type: "reorder", jp: "彼女は2020年から愛媛に住んでいます。", words: ["She", "has", "lived", "in", "Ehime", "since", "2020."], correct: "She has lived in Ehime since 2020.", explanation: "継続の現在完了〈has lived〉+ since（〜以来）で「ずっと住んでいる」を表します。" },
+      { id: "g3a_04", unit: "g3a", grade: 3, level: "basic", type: "fill", jp: "彼はちょうど家に帰ってきたところです。", sentence: "He has just {blank} home.", correct: "arrived", options: ["arrived", "arrive", "arriving", "arrives"], explanation: "〈have just + 過去分詞〉で「ちょうど〜したところだ」という完了を表します。" },
+      { id: "g3a_05", unit: "g3a", grade: 3, level: "standard", type: "choice", jp: "私は彼を5年間知っています。", question: "I have known him (     ) five years.", options: ["for", "since", "from", "at"], correctIndex: 0, explanation: "期間の長さ（5年間）の前には for、起点の前には since を置きます。" },
+      { id: "g3a_06", unit: "g3a", grade: 3, level: "standard", type: "reorder", jp: "あなたはどのくらい英語を勉強していますか？", words: ["How", "long", "have", "you", "studied", "English?"], correct: "How long have you studied English?", explanation: "継続の期間を尋ねる How long + 現在完了の疑問文です。" },
+      { id: "g3a_07", unit: "g3a", grade: 3, level: "standard", type: "choice", jp: "私は昨日、鍵をなくしました。", question: "I (     ) my key yesterday.", options: ["lost", "have lost", "has lost", "am losing"], correctIndex: 0, explanation: "yesterday のような過去の一点を表す語があるときは現在完了ではなく過去形 lost を使います。" },
+      { id: "g3a_08", unit: "g3a", grade: 3, level: "standard", type: "fill", jp: "今朝からずっと雨が降り続いています。", sentence: "It has been {blank} since this morning.", correct: "raining", options: ["raining", "rain", "rained", "rains"], explanation: "動作の継続を強調する現在完了進行形〈has been + 〜ing〉です。" },
+      { id: "g3a_09", unit: "g3a", grade: 3, level: "advanced", type: "reorder", jp: "彼女は3時間ずっとピアノを練習し続けています。", words: ["She", "has", "been", "practicing", "the", "piano", "for", "three", "hours."], correct: "She has been practicing the piano for three hours.", explanation: "現在完了進行形〈has been practicing〉+ for three hours（3時間ずっと）です。" },
+      { id: "g3a_10", unit: "g3a", grade: 3, level: "basic", type: "fill", jp: "この歌は有名な歌手によって書かれました。", sentence: "This song {blank} written by a famous singer.", correct: "was", options: ["was", "were", "did", "writes"], explanation: "過去の受動態は was + 過去分詞 written。「〜によって」は by で表します。" },
+      { id: "g3a_11", unit: "g3a", grade: 3, level: "standard", type: "reorder", jp: "この写真は私の父によって撮られました。", words: ["This", "picture", "was", "taken", "by", "my", "father."], correct: "This picture was taken by my father.", explanation: "take の過去分詞は taken。受動態 was taken by 〜 の語順です。" },
+      { id: "g3a_12", unit: "g3a", grade: 3, level: "advanced", type: "choice", jp: "その橋は来年建てられるでしょう。", question: "The bridge (     ) built next year.", options: ["will be", "is build", "was build yesterday", "be"], correctIndex: 0, explanation: "未来の受動態は〈will be + 過去分詞〉で表します。" },
+
+      /* 中3 後半 g3b：関係代名詞・分詞・間接疑問・仮定法・SVOC ほか (24問) */
+      { id: "g3b_01", unit: "g3b", grade: 3, level: "basic", type: "fill", jp: "サッカーをしている少年は私の兄です。", sentence: "The boy {blank} is playing soccer is my brother.", correct: "who", options: ["who", "which", "whose", "what"], explanation: "人を受けて主格のはたらきをする関係代名詞は who です。" },
+      { id: "g3b_02", unit: "g3b", grade: 3, level: "standard", type: "choice", jp: "これは私が昨日買った本です。", question: "This is the book (     ) I bought yesterday.", options: ["that", "who", "what", "whose"], correctIndex: 0, explanation: "物を受けて目的格のはたらきをする関係代名詞 that が入ります。" },
+      { id: "g3b_03", unit: "g3b", grade: 3, level: "standard", type: "reorder", jp: "私はフランス語を話せる女の子を知っています。", words: ["I", "know", "a", "girl", "who", "can", "speak", "French."], correct: "I know a girl who can speak French.", explanation: "a girl を関係代名詞 who 以下が後ろから説明しています。" },
+      { id: "g3b_04", unit: "g3b", grade: 3, level: "advanced", type: "fill", jp: "屋根が赤い家は私たちの家です。", sentence: "The house {blank} roof is red is ours.", correct: "whose", options: ["whose", "who", "which", "whom"], explanation: "所有を表す関係代名詞は whose。「その屋根が赤い家」という意味です。" },
+      { id: "g3b_05", unit: "g3b", grade: 3, level: "advanced", type: "choice", jp: "私たちが昨日会った男性はとても親切でした。", question: "The man (     ) we met yesterday was very kind.", options: ["that", "who is", "which is", "whose"], correctIndex: 0, explanation: "we met の目的語になる関係代名詞 that が入ります（省略も可能です）。" },
+      { id: "g3b_06", unit: "g3b", grade: 3, level: "basic", type: "fill", jp: "眠っている赤ちゃんを見てください。", sentence: "Look at the {blank} baby.", correct: "sleeping", options: ["sleeping", "sleep", "slept", "sleeps"], explanation: "「眠っている赤ちゃん」は現在分詞 sleeping が名詞 baby を前から修飾します。" },
+      { id: "g3b_07", unit: "g3b", grade: 3, level: "standard", type: "choice", jp: "カナダで話されている言語は英語とフランス語です。", question: "The language (     ) in Canada is English and French.", options: ["spoken", "speaking", "speak", "spoke"], correctIndex: 0, explanation: "「話されている言語」は過去分詞 spoken を使った分詞修飾です。" },
+      { id: "g3b_08", unit: "g3b", grade: 3, level: "standard", type: "reorder", jp: "ドアのそばに立っている少年はケンです。", words: ["The", "boy", "standing", "by", "the", "door", "is", "Ken."], correct: "The boy standing by the door is Ken.", explanation: "現在分詞 standing by the door が The boy を後ろから修飾しています。" },
+      { id: "g3b_09", unit: "g3b", grade: 3, level: "standard", type: "choice", jp: "彼がどこに住んでいるか知っていますか？", question: "Do you know (     ) he lives?", options: ["where", "what time is", "who is he", "why is he"], correctIndex: 0, explanation: "間接疑問では疑問詞の後ろはふつうの文の語順（he lives）になります。" },
+      { id: "g3b_10", unit: "g3b", grade: 3, level: "basic", type: "fill", jp: "あなたは学生ですね。", sentence: "You are a student, {blank} you?", correct: "aren't", options: ["aren't", "isn't", "don't", "won't"], explanation: "付加疑問：肯定文 are の後ろには aren't you? と否定の形を付けます。" },
+      { id: "g3b_11", unit: "g3b", grade: 3, level: "standard", type: "reorder", jp: "次に何をすればよいのか分かりません。", words: ["I", "don't", "know", "what", "to", "do", "next."], correct: "I don't know what to do next.", explanation: "〈疑問詞 + to + 動詞の原形〉what to do で「何をすべきか」という意味です。" },
+      { id: "g3b_12", unit: "g3b", grade: 3, level: "standard", type: "fill", jp: "鳥のように飛べたらいいのになあ。", sentence: "I wish I {blank} fly like a bird.", correct: "could", options: ["could", "can", "will", "am"], explanation: "仮定法の I wish I could 〜 で「〜できたらいいのに」という実現しにくい願いを表します。" },
+      { id: "g3b_13", unit: "g3b", grade: 3, level: "advanced", type: "choice", jp: "もし私が鳥なら、あなたのところへ飛んでいくのに。", question: "If I were a bird, I (     ) fly to you.", options: ["would", "will", "am", "did"], correctIndex: 0, explanation: "仮定法過去：If I were 〜, I would + 動詞の原形 … の形です。be動詞は主語によらず were を使います。" },
+      { id: "g3b_14", unit: "g3b", grade: 3, level: "advanced", type: "reorder", jp: "もっと勉強する時間があればいいのに。", words: ["I", "wish", "I", "had", "more", "time", "to", "study."], correct: "I wish I had more time to study.", explanation: "I wish I had 〜 は仮定法で、現在の事実とは違う願い「あればいいのに」を表します。" },
+      { id: "g3b_15", unit: "g3b", grade: 3, level: "standard", type: "fill", jp: "母は私に部屋を掃除させました。", sentence: "My mother made me {blank} my room.", correct: "clean", options: ["clean", "to clean", "cleaned", "cleaning"], explanation: "使役動詞 make は〈make + 人 + 動詞の原形〉で「人に〜させる」となります。" },
+      { id: "g3b_16", unit: "g3b", grade: 3, level: "standard", type: "choice", jp: "そのニュースは私たちを嬉しくさせました。", question: "The news made us (     ).", options: ["happy", "happily", "happiness", "to happy"], correctIndex: 0, explanation: "〈make + 人 + 形容詞〉で「人を〜（な状態）にする」。形容詞 happy が入ります。" },
+      { id: "g3b_17", unit: "g3b", grade: 3, level: "standard", type: "reorder", jp: "結果が分かったら私に教えてください。", words: ["Please", "let", "me", "know", "the", "result."], correct: "Please let me know the result.", explanation: "〈let + 人 + 動詞の原形〉。let me know は「私に知らせて」という決まった言い方です。" },
+      { id: "g3b_18", unit: "g3b", grade: 3, level: "basic", type: "fill", jp: "彼は車を運転するには若すぎます。", sentence: "He is too young {blank} drive a car.", correct: "to", options: ["to", "for", "of", "at"], explanation: "〈too + 形容詞 + to + 動詞の原形〉で「〜すぎて…できない」を表します。" },
+      { id: "g3b_19", unit: "g3b", grade: 3, level: "advanced", type: "reorder", jp: "彼女はとても親切で、みんなを助けてくれました。", words: ["She", "was", "so", "kind", "that", "she", "helped", "everyone."], correct: "She was so kind that she helped everyone.", explanation: "〈so + 形容詞 + that 〜〉で「とても〜なので…だ」という結果を表す発展表現です。" },
+      { id: "g3b_20", unit: "g3b", grade: 3, level: "standard", type: "fill", jp: "毎日勉強することは大切です。", sentence: "It is important {blank} study every day.", correct: "to", options: ["to", "for", "of", "at"], explanation: "形式主語 It を使った〈It is 〜 to + 動詞の原形〉の文です。" },
+      { id: "g3b_21", unit: "g3b", grade: 3, level: "standard", type: "choice", jp: "私たちがサッカーをすることは楽しいです。", question: "It is fun for us (     ) soccer.", options: ["to play", "playing yesterday", "played", "plays"], correctIndex: 0, explanation: "〈It is fun for 人 to + 動詞の原形〉の形です。" },
+      { id: "g3b_22", unit: "g3b", grade: 3, level: "basic", type: "fill", jp: "あなたは寿司を食べたことがありますか？", sentence: "Have you ever {blank} sushi?", correct: "eaten", options: ["eaten", "eat", "eats", "eating"], explanation: "経験を尋ねる Have you ever + 過去分詞 〜? eat の過去分詞は eaten です。" },
+      { id: "g3b_23", unit: "g3b", grade: 3, level: "standard", type: "choice", jp: "将来何になりたいか教えてください。", question: "Tell me (     ) you want to be in the future.", options: ["what", "that what", "who is", "which is"], correctIndex: 0, explanation: "間接疑問 what you want to be（何になりたいか）が名詞節になっています。" },
+      { id: "g3b_24", unit: "g3b", grade: 3, level: "advanced", type: "reorder", jp: "私は彼に、彼が忙しいかどうか聞きました。", words: ["I", "asked", "him", "if", "he", "was", "busy."], correct: "I asked him if he was busy.", explanation: "「〜かどうか」は if を使った間接疑問で表します。if の後ろはふつうの文の語順です。" }
+    ];
+
+    // 中2・中3問題を本体データへ合流
+    rawQuestions.push(...grade23Questions);
+
+    // 既存の中1問題（105問）に学年と難易度を付与する
+    // 難易度の目安：空欄補充=基礎〜標準 / 4択=基礎〜標準 / 並べ替え=標準〜発展
+    rawQuestions.forEach((q, i) => {
+      if (q.grade === undefined) q.grade = 1;
+      if (!q.level) {
+        if (q.type === 'reorder') q.level = (i % 3 === 0) ? 'advanced' : 'standard';
+        else if (q.type === 'fill') q.level = (i % 2 === 0) ? 'basic' : 'standard';
+        else q.level = (i % 2 === 0) ? 'standard' : 'basic';
+      }
+    });
+
+    /* ========================================================
        状態管理＆トラブルシューティング済みのロジック
        ======================================================== */
     let currentFilteredQuestions = [];
@@ -1413,6 +1540,8 @@
     }
 
     // DOM要素参照
+    const gradeSelect = document.getElementById('grade-select');
+    const levelSelect = document.getElementById('level-select');
     const unitSelect = document.getElementById('unit-select');
     const typeSelect = document.getElementById('type-select');
     const modeSelect = document.getElementById('mode-select');
@@ -1555,12 +1684,20 @@
 
     // フィルタリング
     function filterQuestions() {
+      const selectedGrade = gradeSelect.value;
+      const selectedLevel = levelSelect.value;
       const selectedUnit = unitSelect.value;
       const selectedType = typeSelect.value;
       const selectedMode = modeSelect.value;
 
       let list = [...rawQuestions];
 
+      if (selectedGrade !== 'all') {
+        list = list.filter(q => q.grade === parseInt(selectedGrade, 10));
+      }
+      if (selectedLevel !== 'all') {
+        list = list.filter(q => q.level === selectedLevel);
+      }
       if (selectedUnit !== 'all') {
         list = list.filter(q => q.unit === selectedUnit);
       }
@@ -1650,7 +1787,23 @@
       const unitLabels = {
         unit5: { name: "Unit 5", color: "bg-blue-100 text-blue-700" },
         unit6: { name: "Unit 6", color: "bg-emerald-100 text-emerald-700" },
-        myhero: { name: "My Hero", color: "bg-purple-100 text-purple-700" }
+        myhero: { name: "My Hero", color: "bg-purple-100 text-purple-700" },
+        g2a: { name: "中2 前半", color: "bg-teal-100 text-teal-700" },
+        g2b: { name: "中2 後半", color: "bg-cyan-100 text-cyan-700" },
+        g3a: { name: "中3 前半", color: "bg-orange-100 text-orange-700" },
+        g3b: { name: "中3 後半", color: "bg-rose-100 text-rose-700" }
+      };
+
+      const gradeLabels = {
+        1: { name: "中1", color: "bg-slate-700 text-white" },
+        2: { name: "中2", color: "bg-teal-600 text-white" },
+        3: { name: "中3", color: "bg-orange-600 text-white" }
+      };
+
+      const levelLabels = {
+        basic: { name: "基礎 ★1", color: "bg-green-100 text-green-800" },
+        standard: { name: "標準 ★2", color: "bg-indigo-100 text-indigo-800" },
+        advanced: { name: "発展 ★3", color: "bg-red-100 text-red-800" }
       };
 
       const typeLabels = {
@@ -1781,6 +1934,8 @@
             <span class="text-xs font-bold text-slate-400">#${number}</span>
             <span class="text-xs font-bold px-2 py-0.5 rounded ${unitLabels[q.unit].color}">${unitLabels[q.unit].name}</span>
             <span class="text-xs font-bold px-2 py-0.5 rounded ${typeLabels[q.type].color}">${typeLabels[q.type].name}</span>
+            <span class="text-xs font-bold px-2 py-0.5 rounded ${gradeLabels[q.grade].color}">${gradeLabels[q.grade].name}</span>
+            <span class="text-xs font-bold px-2 py-0.5 rounded ${levelLabels[q.level].color}">${levelLabels[q.level].name}</span>
           </div>
           <span class="text-xs font-bold ${answered ? (answered.isCorrect ? 'text-emerald-600' : 'text-rose-500') : 'text-slate-400'}">
             ${answered ? (answered.isCorrect ? '✅ 完了' : '❌ 要復習') : '未解答'}
@@ -1914,6 +2069,8 @@
     });
 
     // フィルター変更
+    gradeSelect.addEventListener('change', filterQuestions);
+    levelSelect.addEventListener('change', filterQuestions);
     unitSelect.addEventListener('change', filterQuestions);
     typeSelect.addEventListener('change', filterQuestions);
     modeSelect.addEventListener('change', filterQuestions);

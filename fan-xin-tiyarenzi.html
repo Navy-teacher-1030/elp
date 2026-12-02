@@ -278,6 +278,18 @@
         box-shadow: 0 3px 0 var(--accent-dark);
       }
       .big-btn:active { transform: translateY(2px); box-shadow: none; }
+      .select-group { text-align: left; margin: 14px 0 4px; }
+      .select-group .sel-label { font-size: 13px; font-weight: 900; color: var(--ink-soft); margin-bottom: 6px; }
+      .seg { display: flex; flex-wrap: wrap; gap: 7px; }
+      .seg button {
+        border: 2px solid var(--chip-line); background: var(--chip); color: var(--ink);
+        border-radius: 999px; font-weight: 900; font-size: 14.5px;
+        padding: 8px 14px; min-height: 44px;
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--accent); border-color: var(--accent-dark); color: #fff;
+      }
+      .seg button small { font-weight: 700; font-size: 11.5px; opacity: .85; }
       .result-num { font-size: 40px; font-weight: 900; color: var(--accent-dark); }
       .missed-list { text-align: left; margin: 12px 0; display: flex; flex-direction: column; gap: 8px; }
       .missed-item {
@@ -313,6 +325,7 @@
       <div class="row">
         <span class="pill">マスター <span id="masterVal">0</span>／<span id="totalVal">24</span></span>
         <span class="pill review zero" id="reviewPill">復習待ち <span id="reviewVal">0</span>問</span>
+        <span class="pill" id="modePill">中1 ・ ふつう</span>
         <span class="pill">残り時間 <span id="timeVal">30</span>秒</span>
       </div>
       <div class="bar"><div id="masterBar"></div></div>
@@ -344,11 +357,28 @@
         <div class="howto">
           📩 メッセージを読んで、合う返信を作ろう<br />
           👆 単語チップをタップすると文ができる（タップで取り消しもできる）<br />
-          ⏱ 1問 <b>30秒</b>。時間切れはミスになるよ<br />
+          ⏱ 時間切れはミスになるよ（制限時間は難易度で変わる）<br />
           ↻ まちがえた問題は <b>3問後</b> に復習でまた出てくる<br />
           ❤️ 正解するとAlex先生からリアクションが返ってくるよ
         </div>
-        <p>全24問（NEW HORIZON 1 Unit 0〜7）</p>
+        <div class="select-group">
+          <div class="sel-label">学年を選ぼう</div>
+          <div class="seg" id="gradeSeg" role="group" aria-label="学年">
+            <button type="button" data-grade="g1" aria-pressed="true">中1 <small>基礎</small></button>
+            <button type="button" data-grade="g2" aria-pressed="false">中2 <small>過去形・比較ほか</small></button>
+            <button type="button" data-grade="g3" aria-pressed="false">中3 <small>現在完了・受動態ほか</small></button>
+            <button type="button" data-grade="mix" aria-pressed="false">全学年ミックス <small>72問</small></button>
+          </div>
+        </div>
+        <div class="select-group">
+          <div class="sel-label">難易度を選ぼう</div>
+          <div class="seg" id="diffSeg" role="group" aria-label="難易度">
+            <button type="button" data-diff="easy" aria-pressed="false">やさしい <small>45秒・ダミー少なめ</small></button>
+            <button type="button" data-diff="normal" aria-pressed="true">ふつう <small>30秒</small></button>
+            <button type="button" data-diff="hard" aria-pressed="false">チャレンジ <small>20秒・得点1.5倍</small></button>
+          </div>
+        </div>
+        <p id="setInfo">中1 ・ 24問</p>
         <button type="button" class="big-btn" id="startBtn">チャットをはじめる</button>
       </div>
     </div>
@@ -358,13 +388,16 @@
         <div style="font-size:40px" aria-hidden="true">🎉</div>
         <h2>ぜんぶ返信できた！</h2>
         <p>初回正解数</p>
-        <div class="result-num"><span id="firstTryVal">0</span> ／ 24問</div>
+        <div class="result-num"><span id="firstTryVal">0</span> ／ <span id="resultTotalVal">24</span>問</div>
+        <p id="resultMode" style="font-weight:700; color:var(--ink-soft);"></p>
         <p>スコア <b id="finalScore">0</b> 点</p>
         <div id="missedWrap">
           <p style="font-weight:900; text-align:left;">復習した問題（まちがえた問題）</p>
           <div class="missed-list" id="missedList"></div>
         </div>
         <button type="button" class="big-btn" id="againBtn">もう一度あそぶ</button>
+        <br />
+        <button type="button" class="big-btn" id="changeSetBtn" style="background: var(--panel); color: var(--accent-dark); border: 2px solid var(--accent); box-shadow: none;">学年・難易度を変える</button>
       </div>
     </div>
 
@@ -471,8 +504,246 @@
           answer: ["Yes,", "I", "eat", "breakfast", "every", "day."], extra: ["eats", "a", "lunch"],
           jp: "はい、私は毎日朝ごはんを食べます。", react: "⭐", follow: "Breakfast is important!" }
       ];
+      /* ============ 中2の問題（過去形・未来・比較・不定詞など／全てオリジナル文） ============ */
+      var ITEMS_G2 = [
+        { msg: "What did you do last Sunday?",
+          task: "先週の日曜日にしたことを答えよう（過去形）",
+          answer: ["I", "went", "to", "the", "park."], extra: ["go", "goes", "tomorrow"],
+          jp: "私は公園に行きました。", react: "😄", follow: "Sounds like a nice Sunday!" },
+        { msg: "Did you enjoy the school festival?",
+          task: "はい、と答えよう（過去形の疑問文）",
+          answer: ["Yes,", "I", "did."], extra: ["do", "was", "very"],
+          jp: "はい、楽しみました。", react: "🎉", follow: "It was a great festival!" },
+        { msg: "Were you busy yesterday?",
+          task: "いいえ、と答えよう（be動詞の過去形）",
+          answer: ["No,", "I", "wasn't."], extra: ["Yes,", "weren't", "did"],
+          jp: "いいえ、忙しくありませんでした。", react: "👍", follow: "A relaxing day, then!" },
+        { msg: "What were you doing at eight last night?",
+          task: "昨夜8時にしていたことを答えよう（過去進行形）",
+          answer: ["I", "was", "studying", "English."], extra: ["study", "am", "watch"],
+          jp: "私は英語を勉強していました。", react: "⭐", follow: "Good job studying at night!" },
+        { msg: "Are you going to play tennis tomorrow?",
+          task: "はい、と答えよう（be going to）",
+          answer: ["Yes,", "I", "am."], extra: ["do", "will", "was"],
+          jp: "はい、そのつもりです。", react: "🎾", follow: "Have fun!" },
+        { msg: "What are you going to do this weekend?",
+          task: "週末の予定を答えよう（be going to）",
+          answer: ["I'm", "going", "to", "see", "a", "movie."], extra: ["sees", "yesterday", "went"],
+          jp: "私は映画を見るつもりです。", react: "😄", follow: "Enjoy the movie!" },
+        { msg: "Will you help me with my homework?",
+          task: "いいよ、と答えよう（will）",
+          answer: ["Sure,", "I", "will."], extra: ["won't", "do", "am"],
+          jp: "もちろん、手伝います。", react: "❤️", follow: "Thank you so much!" },
+        { msg: "It will be sunny tomorrow, right?",
+          task: "はい、と答えよう（天気の will）",
+          answer: ["Yes,", "it", "will."], extra: ["is", "does", "was"],
+          jp: "はい、晴れるでしょう。", react: "☀️", follow: "Let's play outside!" },
+        { msg: "Which season do you like better, spring or summer?",
+          task: "好きな季節を答えよう（比較）",
+          answer: ["I", "like", "summer", "better."], extra: ["likes", "best", "than"],
+          jp: "私は夏のほうが好きです。", react: "🌻", follow: "Summer is full of fun!" },
+        { msg: "Is English more interesting than math?",
+          task: "はい、と答えよう（比較級）",
+          answer: ["Yes,", "it", "is."], extra: ["does", "are", "very"],
+          jp: "はい、そうです。", react: "❤️", follow: "I'm happy to hear that!" },
+        { msg: "Who runs the fastest in your class?",
+          task: "いちばん速い人を答えよう（最上級）",
+          answer: ["Ken", "runs", "the", "fastest."], extra: ["run", "faster", "is"],
+          jp: "ケンが一番速く走ります。", react: "🔥", follow: "Ken is so fast!" },
+        { msg: "What is the highest mountain in Japan?",
+          task: "日本一高い山を答えよう（最上級）",
+          answer: ["Mt.", "Fuji", "is", "the", "highest."], extra: ["higher", "high", "mountain"],
+          jp: "富士山が一番高いです。", react: "🗻", follow: "It's a beautiful mountain." },
+        { msg: "Can you play with me today?",
+          task: "用事があると答えよう（have to）",
+          answer: ["Sorry,", "I", "have", "to", "study."], extra: ["has", "studying", "plays"],
+          jp: "ごめん、勉強しなければなりません。", react: "😅", follow: "OK, study hard!" },
+        { msg: "What do you want to be in the future?",
+          task: "将来の夢を答えよう（want to）",
+          answer: ["I", "want", "to", "be", "a", "teacher."], extra: ["wants", "am", "became"],
+          jp: "私は先生になりたいです。", react: "⭐", follow: "That's a wonderful dream!" },
+        { msg: "Why do you study English?",
+          task: "理由を答えよう（to 不定詞）",
+          answer: ["Because", "I", "want", "to", "travel."], extra: ["wants", "travels", "am"],
+          jp: "旅行したいからです。", react: "✈️", follow: "Traveling is exciting!" },
+        { msg: "Do you enjoy playing sports?",
+          task: "はい、と答えよう（動名詞）",
+          answer: ["Yes,", "I", "enjoy", "playing", "sports."], extra: ["played", "to", "very"],
+          jp: "はい、スポーツをするのが好きです。", react: "⚽", follow: "Sports keep us healthy!" },
+        { msg: "Is there a library near your house?",
+          task: "はい、と答えよう（There is）",
+          answer: ["Yes,", "there", "is."], extra: ["are", "does", "was"],
+          jp: "はい、あります。", react: "👍", follow: "You can borrow many books!" },
+        { msg: "How many students are there in your class?",
+          task: "クラスの人数を答えよう（There are）",
+          answer: ["There", "are", "thirty", "students."], extra: ["is", "student", "much"],
+          jp: "30人います。", react: "😄", follow: "A big class!" },
+        { msg: "What will you do if it rains tomorrow?",
+          task: "雨の日の予定を答えよう（if）",
+          answer: ["I'll", "stay", "at", "home."], extra: ["stays", "went", "school"],
+          jp: "家にいるつもりです。", react: "🏠", follow: "Reading at home is nice too." },
+        { msg: "Do you think English is useful?",
+          task: "はい、と答えよう（I think）",
+          answer: ["Yes,", "I", "think", "so."], extra: ["thinks", "am", "does"],
+          jp: "はい、そう思います。", react: "⭐", follow: "Yes, all over the world!" },
+        { msg: "When did you start playing the piano?",
+          task: "始めた時期を答えよう（過去形）",
+          answer: ["I", "started", "it", "last", "year."], extra: ["start", "starts", "ago"],
+          jp: "去年始めました。", react: "🎹", follow: "Keep practicing!" },
+        { msg: "Is your bag heavier than mine?",
+          task: "いいえ、と答えよう（比較級）",
+          answer: ["No,", "it", "isn't."], extra: ["Yes,", "does", "are"],
+          jp: "いいえ、ちがいます。", react: "👍", follow: "OK, thanks!" },
+        { msg: "Let's visit Kyoto next month.",
+          task: "いい考えだと返事しよう",
+          answer: ["That's", "a", "good", "idea."], extra: ["ideas", "is", "let's"],
+          jp: "いい考えですね。", react: "🎉", follow: "I can't wait!" },
+        { msg: "Please tell me the way to the station.",
+          task: "道案内をしよう",
+          answer: ["Go", "straight", "and", "turn", "left."], extra: ["goes", "turning", "right"],
+          jp: "まっすぐ行って左に曲がってください。", react: "👍", follow: "Thank you! I found it." }
+      ];
+
+      /* ============ 中3の問題（現在完了・受動態・関係代名詞など／全てオリジナル文） ============ */
+      var ITEMS_G3 = [
+        { msg: "Have you ever visited Kyoto?",
+          task: "行ったことがあると答えよう（現在完了・経験）",
+          answer: ["Yes,", "I", "have", "visited", "Kyoto."], extra: ["has", "visit", "did"],
+          jp: "はい、京都を訪れたことがあります。", react: "⛩️", follow: "Kyoto is full of history!" },
+        { msg: "How long have you studied English?",
+          task: "勉強している期間を答えよう（現在完了・継続）",
+          answer: ["I", "have", "studied", "it", "for", "three", "years."], extra: ["has", "study", "year"],
+          jp: "3年間勉強しています。", react: "⭐", follow: "Three years — great!" },
+        { msg: "Have you done your homework yet?",
+          task: "まだだと答えよう（現在完了・完了）",
+          answer: ["Not", "yet.", "I'll", "do", "it", "now."], extra: ["has", "done", "did"],
+          jp: "まだです。今やります。", react: "😅", follow: "OK, good luck!" },
+        { msg: "Is this bag made in Japan?",
+          task: "はい、と答えよう（受動態）",
+          answer: ["Yes,", "it", "was", "made", "in", "Japan."], extra: ["makes", "make", "is"],
+          jp: "はい、日本で作られました。", react: "👍", follow: "Japanese bags are famous!" },
+        { msg: "When was your school built?",
+          task: "建てられた時期を答えよう（受動態）",
+          answer: ["It", "was", "built", "fifty", "years", "ago."], extra: ["build", "builds", "is"],
+          jp: "50年前に建てられました。", react: "🏫", follow: "It has a long history." },
+        { msg: "Who wrote this letter?",
+          task: "誰が書いたか答えよう（受動態）",
+          answer: ["It", "was", "written", "by", "my", "friend."], extra: ["writes", "wrote", "friends"],
+          jp: "私の友達によって書かれました。", react: "✉️", follow: "What a nice letter!" },
+        { msg: "Do you know a girl who can speak French?",
+          task: "はい、と答えよう（関係代名詞）",
+          answer: ["Yes,", "she's", "in", "my", "class."], extra: ["he's", "does", "was"],
+          jp: "はい、私のクラスにいます。", react: "😄", follow: "Speaking French is cool!" },
+        { msg: "What book did you read yesterday?",
+          task: "読んだ本を答えよう",
+          answer: ["It's", "a", "book", "about", "animals."], extra: ["books", "readed", "animal"],
+          jp: "動物についての本です。", react: "📚", follow: "Animals are interesting!" },
+        { msg: "I don't know what to do.",
+          task: "アドバイスをしよう",
+          answer: ["You", "should", "ask", "your", "teacher."], extra: ["asks", "asked", "teachers"],
+          jp: "先生に聞くといいよ。", react: "👍", follow: "You're right. Thanks!" },
+        { msg: "Can you tell me how to get to the station?",
+          task: "行き方を教えよう（間接疑問）",
+          answer: ["Sure.", "Go", "straight", "for", "five", "minutes."], extra: ["goes", "went", "minute"],
+          jp: "もちろん。まっすぐ5分行ってください。", react: "🚉", follow: "Thank you for your help!" },
+        { msg: "I wish I could fly in the sky.",
+          task: "感想を言おう（仮定法）",
+          answer: ["That", "would", "be", "amazing!"], extra: ["will", "is", "amazes"],
+          jp: "それはすごいでしょうね！", react: "✨", follow: "Flying would be fun!" },
+        { msg: "I'm nervous about the test tomorrow.",
+          task: "アドバイスをしよう（仮定法）",
+          answer: ["If", "I", "were", "you,", "I'd", "relax."], extra: ["was", "am", "relaxes"],
+          jp: "私なら、リラックスします。", react: "😄", follow: "Thanks, I'll try." },
+        { msg: "How long have you been waiting?",
+          task: "待っている時間を答えよう（現在完了進行形）",
+          answer: ["I've", "been", "waiting", "for", "ten", "minutes."], extra: ["wait", "waits", "minute"],
+          jp: "10分間待っています。", react: "😅", follow: "Sorry to keep you waiting!" },
+        { msg: "Have you ever heard of the SDGs?",
+          task: "はい、と答えよう（現在完了・経験）",
+          answer: ["Yes,", "we", "learned", "about", "them", "at", "school."], extra: ["has", "learn", "schools"],
+          jp: "はい、学校で学びました。", react: "🌏", follow: "They're important goals." },
+        { msg: "Who is Mr. Tanaka?",
+          task: "どんな先生か答えよう（関係代名詞）",
+          answer: ["He's", "the", "teacher", "who", "teaches", "math."], extra: ["teach", "teachers", "which"],
+          jp: "彼は数学を教える先生です。", react: "👍", follow: "I see, thank you!" },
+        { msg: "Will the bridge be repaired?",
+          task: "はい、と答えよう（受動態・未来）",
+          answer: ["Yes,", "it", "will", "be", "repaired", "next", "year."], extra: ["repairs", "repair", "years"],
+          jp: "はい、来年修理されるでしょう。", react: "🌉", follow: "Good news for everyone." },
+        { msg: "Did you hear the news?",
+          task: "聞いたと答えよう（受動態）",
+          answer: ["I", "was", "told", "about", "it", "yesterday."], extra: ["tell", "tells", "am"],
+          jp: "昨日それについて聞きました。", react: "📰", follow: "It was surprising news." },
+        { msg: "Who is that smiling girl?",
+          task: "女の子を説明しよう（分詞）",
+          answer: ["She's", "the", "girl", "sitting", "by", "the", "window."], extra: ["sits", "sat", "girls"],
+          jp: "彼女は窓のそばに座っている女の子です。", react: "😄", follow: "Oh, that's Emma!" },
+        { msg: "Can you carry this box for me?",
+          task: "重すぎると答えよう（too〜to）",
+          answer: ["It's", "too", "heavy", "for", "me", "to", "carry."], extra: ["heavily", "carries", "carried"],
+          jp: "私が運ぶには重すぎます。", react: "😅", follow: "Let's carry it together." },
+        { msg: "Can I borrow your pen?",
+          task: "どうぞ、と答えよう",
+          answer: ["Sure,", "here", "you", "are."], extra: ["is", "was", "borrow"],
+          jp: "もちろん、どうぞ。", react: "🖊️", follow: "Thanks a lot!" },
+        { msg: "Is English as important as math?",
+          task: "はい、と答えよう（as〜as）",
+          answer: ["Yes,", "it's", "just", "as", "important."], extra: ["importance", "are", "does"],
+          jp: "はい、同じくらい大切です。", react: "⭐", follow: "Both are important!" },
+        { msg: "You look happy. What happened?",
+          task: "うれしい知らせを伝えよう（to不定詞）",
+          answer: ["I", "have", "good", "news", "to", "tell", "you."], extra: ["has", "tells", "new"],
+          jp: "あなたに伝えるいい知らせがあります。", react: "🎉", follow: "Tell me, tell me!" },
+        { msg: "Did you go out without an umbrella?",
+          task: "持って行ったと答えよう",
+          answer: ["No,", "I", "took", "one", "with", "me."], extra: ["take", "takes", "ones"],
+          jp: "いいえ、1本持って行きました。", react: "☂️", follow: "Good, it rained later!" },
+        { msg: "Our school trip is next week!",
+          task: "楽しみだと答えよう（look forward to）",
+          answer: ["I'm", "looking", "forward", "to", "it."], extra: ["look", "looks", "for"],
+          jp: "楽しみにしています。", react: "🚌", follow: "Me too! It'll be fun." }
+      ];
+
+      /* ============ 学年・難易度の設定 ============ */
+      var GRADE_LABEL = { g1: "中1", g2: "中2", g3: "中3", mix: "全学年ミックス" };
+      var DIFFS = {
+        easy:   { label: "やさしい",   time: 45, extraCount: 2, ptsFirst: 100, ptsRetry: 50 },
+        normal: { label: "ふつう",     time: 30, extraCount: 3, ptsFirst: 100, ptsRetry: 50 },
+        hard:   { label: "チャレンジ", time: 20, extraCount: 3, ptsFirst: 150, ptsRetry: 75 }
+      };
+      var selectedGrade = "g1";
+      var selectedDiff = "normal";
+      var activeItems = ITEMS;   /* 今回のセット（学年で切り替え） */
       var TOTAL = ITEMS.length;
       var TIME_LIMIT = 30;
+
+      function itemsForGrade(g) {
+        if (g === "g2") return ITEMS_G2;
+        if (g === "g3") return ITEMS_G3;
+        if (g === "mix") return ITEMS.concat(ITEMS_G2, ITEMS_G3);
+        return ITEMS;
+      }
+      function refreshSetInfo() {
+        var n = itemsForGrade(selectedGrade).length;
+        document.getElementById("setInfo").textContent =
+          GRADE_LABEL[selectedGrade] + " ・ " + DIFFS[selectedDiff].label + " ・ " + n + "問";
+        document.getElementById("modePill").textContent =
+          GRADE_LABEL[selectedGrade] + " ・ " + DIFFS[selectedDiff].label;
+      }
+      function bindSeg(id, attr, apply) {
+        var seg = document.getElementById(id);
+        seg.addEventListener("click", function (e) {
+          var btn = e.target.closest("button");
+          if (!btn) return;
+          var btns = seg.querySelectorAll("button");
+          for (var i = 0; i < btns.length; i++) btns[i].setAttribute("aria-pressed", "false");
+          btn.setAttribute("aria-pressed", "true");
+          apply(btn.getAttribute(attr));
+          refreshSetInfo();
+        });
+      }
+      bindSeg("gradeSeg", "data-grade", function (v) { selectedGrade = v; });
+      bindSeg("diffSeg", "data-diff", function (v) { selectedDiff = v; });
 
       /* ============ 状態 ============ */
       var queue = [];          // 出題待ちの問題番号
@@ -504,6 +775,7 @@
       var statusText = document.getElementById("statusText");
 
       document.getElementById("totalVal").textContent = TOTAL;
+      refreshSetInfo();
 
       /* ============ 音 ============ */
       function beep(freq, dur, type, delay) {
@@ -668,7 +940,8 @@
       function buildChips(item) {
         chipsEl.innerHTML = "";
         placed = [];
-        var words = shuffle(item.answer.concat(item.extra));
+        var extras = shuffle(item.extra).slice(0, DIFFS[selectedDiff].extraCount);
+        var words = shuffle(item.answer.concat(extras));
         words.forEach(function (w) {
           var c = document.createElement("button");
           c.type = "button";
@@ -692,7 +965,7 @@
         current = queue.shift();
         currentIsReview = !!missed[current] && !masteredSet[current];
         attempts[current] = (attempts[current] || 0) + 1;
-        var item = ITEMS[current];
+        var item = activeItems[current];
 
         composerEl.classList.add("disabled");
         accepting = false;
@@ -722,7 +995,7 @@
         accepting = false;
         stopTimer();
         composerEl.classList.add("disabled");
-        var item = ITEMS[current];
+        var item = activeItems[current];
         var answerText = item.answer.join(" ");
         var myText = placed.map(function (p) { return p.word; }).join(" ");
 
@@ -732,7 +1005,7 @@
           masteredSet[current] = true;
           masteredCount++;
           if (firstTry) firstTryCount++;
-          var pts = firstTry ? 100 : 50;
+          var pts = firstTry ? DIFFS[selectedDiff].ptsFirst : DIFFS[selectedDiff].ptsRetry;
           score += pts;
           soundGood();
           setTimeout(function () {
@@ -772,7 +1045,7 @@
       /* ============ 送信・操作 ============ */
       sendBtn.addEventListener("click", function () {
         if (!accepting || placed.length === 0) return;
-        var item = ITEMS[current];
+        var item = activeItems[current];
         var myText = placed.map(function (p) { return p.word; }).join(" ");
         finishAttempt(myText === item.answer.join(" "), false);
       });
@@ -794,13 +1067,16 @@
         composerEl.classList.add("disabled");
         statusText.textContent = "オンライン";
         document.getElementById("firstTryVal").textContent = firstTryCount;
+        document.getElementById("resultTotalVal").textContent = TOTAL;
+        document.getElementById("resultMode").textContent =
+          GRADE_LABEL[selectedGrade] + " ・ " + DIFFS[selectedDiff].label;
         document.getElementById("finalScore").textContent = score;
         var list = document.getElementById("missedList");
         list.innerHTML = "";
         var missedIdx = Object.keys(missed).filter(function (k) { return missed[k]; });
         document.getElementById("missedWrap").style.display = missedIdx.length ? "block" : "none";
         missedIdx.forEach(function (k) {
-          var it = ITEMS[Number(k)];
+          var it = activeItems[Number(k)];
           var d = document.createElement("div");
           d.className = "missed-item";
           var q = document.createElement("div");
@@ -820,14 +1096,20 @@
 
       /* ============ 開始 ============ */
       function startGame() {
-        queue = shuffle(ITEMS.map(function (_, i) { return i; }));
+        activeItems = itemsForGrade(selectedGrade);
+        TOTAL = activeItems.length;
+        TIME_LIMIT = DIFFS[selectedDiff].time;
+        document.getElementById("totalVal").textContent = TOTAL;
+        timeVal.textContent = TIME_LIMIT;
+        refreshSetInfo();
+        queue = shuffle(activeItems.map(function (_, i) { return i; }));
         attempts = {}; missed = {}; masteredSet = {};
         masteredCount = 0; firstTryCount = 0; score = 0;
         chatEl.innerHTML = "";
         updateCounters();
         document.getElementById("startScreen").classList.add("hidden");
         document.getElementById("resultScreen").classList.add("hidden");
-        addNote("Alex先生とのチャットが始まったよ", "");
+        addNote("Alex先生とのチャットが始まったよ（" + GRADE_LABEL[selectedGrade] + " ・ " + DIFFS[selectedDiff].label + " ・ " + TOTAL + "問）", "");
         nextQuestion();
       }
       document.getElementById("startBtn").addEventListener("click", function () {
@@ -835,6 +1117,12 @@
         startGame();
       });
       document.getElementById("againBtn").addEventListener("click", startGame);
+      document.getElementById("changeSetBtn").addEventListener("click", function () {
+        stopTimer();
+        document.getElementById("resultScreen").classList.add("hidden");
+        document.getElementById("startScreen").classList.remove("hidden");
+        refreshSetInfo();
+      });
 
       updateCounters();
     </script>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Hero AI Chat & Feedback | Unit 0〜6 500Q&Aマトリックス対話アプリ</title>
+  <title>My Hero AI Chat & Feedback | 中1〜中3対応 500Q&Aマトリックス対話アプリ</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -78,7 +78,7 @@
       </div>
       <div>
         <div class="flex items-center space-x-2 flex-wrap gap-y-1">
-          <span class="bg-sky-100 text-sky-700 text-xs px-2 py-0.5 rounded-full font-bold">中学1年 Unit 0〜6</span>
+          <span id="gradeBadge" class="bg-sky-100 text-sky-700 text-xs px-2 py-0.5 rounded-full font-bold">中学1年 Unit 0〜6</span>
           <span class="bg-emerald-100 text-emerald-700 text-xs px-2 py-0.5 rounded-full font-bold">My Hero 500Q&Aマトリックス</span>
           <span id="modeBadge" class="bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] px-2 py-0.2 rounded-full font-bold flex items-center gap-1">
             <i class="fa-solid fa-shield-halved text-indigo-500"></i>
@@ -90,6 +90,17 @@
     </div>
     
     <div class="flex items-center space-x-2 text-xs flex-wrap">
+      <!-- Grade Level Selector -->
+      <div class="flex items-center bg-sky-50 border border-sky-300 rounded-lg px-2 py-1">
+        <i class="fa-solid fa-layer-group text-sky-600 mr-1.5"></i>
+        <label for="gradeSelect" class="font-bold text-sky-900 mr-1 text-[11px]">学年:</label>
+        <select id="gradeSelect" onchange="changeGrade(this.value)" class="bg-transparent font-bold text-sky-900 outline-none text-xs cursor-pointer">
+          <option value="1">中1 (Unit 0〜6)</option>
+          <option value="2">中2 (過去・未来・比較)</option>
+          <option value="3">中3 (現在完了・受動態・関係代名詞)</option>
+        </select>
+      </div>
+
       <!-- Practice Session Selector -->
       <div class="flex items-center bg-amber-50 border border-amber-300 rounded-lg px-2 py-1">
         <i class="fa-solid fa-shuffle text-amber-600 mr-1.5"></i>
@@ -392,10 +403,10 @@
       <div class="bg-white rounded-2xl shadow-sm border border-sky-100 p-3.5">
         <h2 class="text-sm font-bold text-sky-900 flex items-center gap-1.5 mb-1.5">
           <i class="fa-solid fa-spell-check text-sky-500"></i>
-          <span>Unit 0〜6 使える表現のポイント</span>
+          <span id="grammarCardTitle">Unit 0〜6 使える表現のポイント</span>
         </h2>
         
-        <div class="space-y-1.5 text-xs">
+        <div id="grammarCardBody" class="space-y-1.5 text-xs">
           <div class="p-2 bg-sky-50/70 rounded-xl border border-sky-100">
             <span class="font-bold text-sky-800">★ 人称代名詞の目的格 (〜を/に)</span>
             <p class="text-slate-600 mt-0.5 text-[11px]">
@@ -513,8 +524,8 @@
             <i class="fa-solid fa-spell-check"></i>
           </div>
           <div>
-            <h3 class="font-bold text-slate-800 text-sm md:text-base">NEW HORIZON 1 500例文 Q&Aマトリックスガイド</h3>
-            <p class="text-[11px] text-indigo-600">Unit 0〜Unit 6＆Stage 2 の100コア対話ペア（5属性展開）を完全網羅！</p>
+            <h3 class="font-bold text-slate-800 text-sm md:text-base">500例文 Q&Aマトリックスガイド（中1〜中3対応）</h3>
+            <p class="text-[11px] text-indigo-600">中1 Unit 0〜6 の100コア対話ペアに、中2・中3の文法Q&Aを追加！学年セレクトで出題範囲が変わります</p>
           </div>
         </div>
         <button onclick="closeWhGuideModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">
@@ -567,6 +578,24 @@
           <p class="text-slate-600 font-en">Q: Which do you like, this song or that song? / Do you want to see her someday? / Do their songs cheer you up? / Does he dribble very fast?</p>
           <p class="text-teal-800 font-semibold mt-0.5">A: I like this one. Listen to it. / Yes, they always cheer me up. / Yes, he is also a good defender.</p>
         </div>
+
+        <div class="p-2.5 bg-orange-50 rounded-xl border border-orange-200">
+          <div class="flex items-center justify-between font-bold text-orange-900 mb-1">
+            <span>■ 6. 過去・未来・比べる（中2: 過去形 / will・be going to / 比較 / 不定詞）</span>
+            <span class="text-[10px] bg-orange-200 text-orange-800 px-1.5 py-0.2 rounded">中2</span>
+          </div>
+          <p class="text-slate-600 font-en">Q: When did you become his fan? / What did he do last year? / Will he come to Japan someday? / What is his most amazing point? / Does he have to practice every day? / What do you want to do with him someday?</p>
+          <p class="text-orange-800 font-semibold mt-0.5">A: I became his fan two years ago. / He won a big game last year. / I think he will come someday. / His most amazing point is his speed. / Yes, he has to practice every day. / I want to talk with him someday.</p>
+        </div>
+
+        <div class="p-2.5 bg-violet-50 rounded-xl border border-violet-200">
+          <div class="flex items-center justify-between font-bold text-violet-900 mb-1">
+            <span>■ 7. 現在完了・受け身・関係代名詞（中3: 現在完了 / 受動態 / 関係代名詞 / 間接疑問文）</span>
+            <span class="text-[10px] bg-violet-200 text-violet-800 px-1.5 py-0.2 rounded">中3</span>
+          </div>
+          <p class="text-slate-600 font-en">Q: Have you ever seen him? / How long have you been his fan? / Has he ever visited your town? / Is he loved by people all over the world? / Do you know a person who is like him? / Do you know when his next event is?</p>
+          <p class="text-violet-800 font-semibold mt-0.5">A: Yes, I have seen him once. / I have been his fan for three years. / Yes, he is loved by many people. / Yes, I know a player who never gives up. / Yes, it is next month.</p>
+        </div>
       </div>
 
       <button onclick="closeWhGuideModal()" class="w-full mt-3 bg-indigo-600 text-white font-bold py-2 rounded-xl text-xs shadow-sm">
@@ -587,7 +616,7 @@
       1: {
         name: "第1回: ランダム質問",
         welcomeEn: "Hello! I'm Michael. Let's practice introducing your hero!\nWho is your hero?",
-        welcomeJp: "こんにちは！マイケル・ヘンリーです。あこがれの人を紹介する練習をしましょう！\nあなたのあこがれの人はだれですか？"
+        welcomeJp: "こんにちは！マイケルです。あこがれの人を紹介する練習をしましょう！\nあなたのあこがれの人はだれですか？"
       },
       2: {
         name: "第2回: 質問変化",
@@ -616,6 +645,30 @@
       }
     };
 
+    // Grade level definitions （中1〜中3）
+    const GRADE_INFO = {
+      1: { label: "中1", badge: "中学1年 Unit 0〜6", grammarTitle: "Unit 0〜6 使える表現のポイント", catDefault: "Unit 0〜6 男性の声" },
+      2: { label: "中2", badge: "中学2年 過去形・未来・比較", grammarTitle: "中2 使える表現のポイント（過去・未来・比較）", catDefault: "中2レベル 男性の声" },
+      3: { label: "中3", badge: "中学3年 現在完了・受動態・関係代名詞", grammarTitle: "中3 使える表現のポイント（現在完了・受動態・関係代名詞）", catDefault: "中3レベル 男性の声" }
+    };
+
+    const GRADE_GRAMMAR = {
+      1: [
+        { bg: "bg-sky-50/70", border: "border-sky-100", titleClass: "text-sky-800", title: "★ 人称代名詞の目的格 (〜を/に)", body: '「彼がすき」= I like <span class="text-indigo-600 font-bold underline">him</span>. / 「彼女がすき」= I like <span class="text-pink-600 font-bold underline">her</span>.' },
+        { bg: "bg-emerald-50/70", border: "border-emerald-100", titleClass: "text-emerald-800", title: "★ 三人称単数現在の「-s」", body: 'He <span class="font-bold text-emerald-700">plays</span> basketball. / She <span class="font-bold text-emerald-700">sings</span> very well.' }
+      ],
+      2: [
+        { bg: "bg-sky-50/70", border: "border-sky-100", titleClass: "text-sky-800", title: "★ 過去形（〜した / 〜だった）", body: 'He <span class="font-bold text-sky-700">won</span> the game last year. / <span class="font-bold text-sky-700">Did</span> she sing yesterday? / I <span class="font-bold text-sky-700">became</span> his fan two years ago.' },
+        { bg: "bg-emerald-50/70", border: "border-emerald-100", titleClass: "text-emerald-800", title: "★ 未来表現 will / be going to", body: 'He <span class="font-bold text-emerald-700">will</span> come to Japan someday. / I am <span class="font-bold text-emerald-700">going to</span> watch her game.' },
+        { bg: "bg-amber-50/70", border: "border-amber-100", titleClass: "text-amber-800", title: "★ 比較（〜er than / the most）", body: 'He runs <span class="font-bold text-amber-700">faster than</span> anyone. / She is <span class="font-bold text-amber-700">the most</span> popular singer.' }
+      ],
+      3: [
+        { bg: "bg-sky-50/70", border: "border-sky-100", titleClass: "text-sky-800", title: "★ 現在完了（have + 過去分詞）", body: 'I <span class="font-bold text-sky-700">have been</span> his fan for three years. / <span class="font-bold text-sky-700">Have</span> you ever <span class="font-bold text-sky-700">seen</span> her?' },
+        { bg: "bg-emerald-50/70", border: "border-emerald-100", titleClass: "text-emerald-800", title: "★ 受動態（be + 過去分詞）", body: 'He <span class="font-bold text-emerald-700">is loved</span> by many people. / This song <span class="font-bold text-emerald-700">was written</span> by her.' },
+        { bg: "bg-amber-50/70", border: "border-amber-100", titleClass: "text-amber-800", title: "★ 関係代名詞 who / which", body: 'a player <span class="font-bold text-amber-700">who</span> never gives up / a song <span class="font-bold text-amber-700">which</span> cheers me up.' }
+      ]
+    };
+
     // State management
     const state = {
       showJapaneseHints: true,
@@ -623,6 +676,7 @@
       turnCount: 0,
       maxTurns: 12,
       practiceRound: 1,
+      grade: 1,
       isTyping: false,
       isRecording: false,
       recognition: null,
@@ -656,6 +710,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       initSessionGreeting();
+      updateGradeUI();
       setupSpeechRecognition();
       updateModeBadge();
 
@@ -697,6 +752,35 @@
       state.practiceRound = parseInt(roundNum, 10);
       restartChatSession(false);
       showToast(`${ROUND_THEMES[state.practiceRound].name} に切り替えました`);
+    }
+
+    function changeGrade(gradeNum) {
+      state.grade = parseInt(gradeNum, 10);
+      updateGradeUI();
+      restartChatSession(false);
+      showToast(`${GRADE_INFO[state.grade].label}レベルに切り替えました。質問・ヒント・文法ポイントが${GRADE_INFO[state.grade].label}の内容になります`);
+    }
+
+    function updateGradeUI() {
+      const info = GRADE_INFO[state.grade] || GRADE_INFO[1];
+      const badge = document.getElementById('gradeBadge');
+      if (badge) badge.innerText = info.badge;
+      renderGrammarCard();
+    }
+
+    function renderGrammarCard() {
+      const info = GRADE_INFO[state.grade] || GRADE_INFO[1];
+      const titleEl = document.getElementById('grammarCardTitle');
+      const bodyEl = document.getElementById('grammarCardBody');
+      if (titleEl) titleEl.innerText = info.grammarTitle;
+      if (!bodyEl) return;
+      const items = GRADE_GRAMMAR[state.grade] || GRADE_GRAMMAR[1];
+      bodyEl.innerHTML = items.map(item => `
+        <div class="p-2 ${item.bg} rounded-xl border ${item.border}">
+          <span class="font-bold ${item.titleClass}">${item.title}</span>
+          <p class="text-slate-600 mt-0.5 text-[11px]">${item.body}</p>
+        </div>
+      `).join('');
     }
 
     function updateModeBadge() {
@@ -1354,6 +1438,22 @@
         if (detectedName.length > 0 && !isNegative && !isUncertain) {
           state.heroProfile.name = detectedName;
           state.askedTopics.push('name');
+          if (state.grade === 2) {
+            state.lastAskedTopicId = 'g2PastFan';
+            return {
+              role: 'model',
+              text: `Oh, ${detectedName}! That's nice!\nWhen did you become ${pronounPoss} fan?\n[おお、${detectedName}ですね！すてきですね！\nいつから${isFemale ? '彼女' : '彼'}のファンになりましたか？]`,
+              jp: `おお、${detectedName}ですね！すてきですね！\nいつから${isFemale ? '彼女' : '彼'}のファンになりましたか？`
+            };
+          }
+          if (state.grade === 3) {
+            state.lastAskedTopicId = 'g3PerfectFan';
+            return {
+              role: 'model',
+              text: `Oh, ${detectedName}! That's nice!\nHow long have you been ${pronounPoss} fan?\n[おお、${detectedName}ですね！すてきですね！\nどのくらい長く${isFemale ? '彼女' : '彼'}のファンですか？]`,
+              jp: `おお、${detectedName}ですね！すてきですね！\nどのくらい長く${isFemale ? '彼女' : '彼'}のファンですか？`
+            };
+          }
           state.lastAskedTopicId = 'origin';
           return {
             role: 'model',
@@ -1590,6 +1690,118 @@
         });
       }
 
+      // Grade 2 topics （中2: 過去形・未来表現・比較・不定詞・have to）
+      if (state.grade >= 2) {
+        if (!state.askedTopics.includes('g2PastEvent')) {
+          candidateTopics.push({
+            id: 'g2PastEvent',
+            reaction: getReactionPrefix(),
+            questionEn: `What did ${pronounSub} do last year?`,
+            questionJp: `去年、${isFemale ? '彼女' : '彼'}は何をしましたか？`
+          });
+        }
+        if (!state.askedTopics.includes('g2PastFan')) {
+          candidateTopics.push({
+            id: 'g2PastFan',
+            reaction: getReactionPrefix(),
+            questionEn: `When did you become ${pronounPoss} fan?`,
+            questionJp: `いつから${isFemale ? '彼女' : '彼'}のファンになりましたか？`
+          });
+        }
+        if (!state.askedTopics.includes('g2Future')) {
+          candidateTopics.push({
+            id: 'g2Future',
+            reaction: getReactionPrefix("I hope so, too!", "私もそうなるといいなと思います！"),
+            questionEn: `Do you think ${pronounSub} will come to Japan someday?`,
+            questionJp: `${isFemale ? '彼女' : '彼'}はいつか日本に来ると思いますか？`
+          });
+        }
+        if (!state.askedTopics.includes('g2Compare')) {
+          candidateTopics.push({
+            id: 'g2Compare',
+            reaction: getReactionPrefix(),
+            questionEn: `What is ${pronounPoss} most amazing point?`,
+            questionJp: `${isFemale ? '彼女' : '彼'}の一番すごいところは何ですか？`
+          });
+        }
+        if (!state.askedTopics.includes('g2Infinitive')) {
+          candidateTopics.push({
+            id: 'g2Infinitive',
+            reaction: getReactionPrefix(),
+            questionEn: `What do you want to do with ${pronounObj} someday?`,
+            questionJp: `いつか${isFemale ? '彼女' : '彼'}と一緒に何をしたいですか？`
+          });
+        }
+        if (!state.askedTopics.includes('g2Must')) {
+          candidateTopics.push({
+            id: 'g2Must',
+            reaction: getReactionPrefix(),
+            questionEn: `Does ${pronounSub} have to practice or work hard every day?`,
+            questionJp: `${isFemale ? '彼女' : '彼'}は毎日練習や努力をしなければなりませんか？`
+          });
+        }
+      }
+
+      // Grade 3 topics （中3: 現在完了・受動態・関係代名詞・間接疑問文）
+      if (state.grade >= 3) {
+        if (!state.askedTopics.includes('g3PerfectFan')) {
+          candidateTopics.push({
+            id: 'g3PerfectFan',
+            reaction: getReactionPrefix(),
+            questionEn: `How long have you been ${pronounPoss} fan?`,
+            questionJp: `どのくらい長く${isFemale ? '彼女' : '彼'}のファンですか？`
+          });
+        }
+        if (cat !== 'anime' && !state.askedTopics.includes('g3PerfectSeen')) {
+          candidateTopics.push({
+            id: 'g3PerfectSeen',
+            reaction: getReactionPrefix(),
+            questionEn: `Have you ever seen ${pronounObj} in person?`,
+            questionJp: `実際に${isFemale ? '彼女' : '彼'}に会ったことがありますか？`
+          });
+        }
+        if (!state.askedTopics.includes('g3PerfectVisit')) {
+          candidateTopics.push({
+            id: 'g3PerfectVisit',
+            reaction: getReactionPrefix(),
+            questionEn: `Has ${pronounSub} ever visited your town?`,
+            questionJp: `${isFemale ? '彼女' : '彼'}はあなたの町に来たことがありますか？`
+          });
+        }
+        if (!state.askedTopics.includes('g3Passive')) {
+          candidateTopics.push({
+            id: 'g3Passive',
+            reaction: getReactionPrefix(),
+            questionEn: `Is ${pronounSub} loved by people all over the world?`,
+            questionJp: `${isFemale ? '彼女' : '彼'}は世界中の人々に愛されていますか？`
+          });
+        }
+        if (!state.askedTopics.includes('g3Relative')) {
+          candidateTopics.push({
+            id: 'g3Relative',
+            reaction: getReactionPrefix(),
+            questionEn: `Do you know a person who is like ${pronounObj}?`,
+            questionJp: `${isFemale ? '彼女' : '彼'}に似ている人を知っていますか？`
+          });
+        }
+        if (!state.askedTopics.includes('g3Indirect')) {
+          candidateTopics.push({
+            id: 'g3Indirect',
+            reaction: getReactionPrefix(),
+            questionEn: `Do you know when ${pronounPoss} next event is?`,
+            questionJp: `${isFemale ? '彼女' : '彼'}の次のイベントがいつか知っていますか？`
+          });
+        }
+        if (!state.askedTopics.includes('g3Hope')) {
+          candidateTopics.push({
+            id: 'g3Hope',
+            reaction: getReactionPrefix(),
+            questionEn: `What do you hope ${pronounSub} will do in the future?`,
+            questionJp: `将来、${isFemale ? '彼女' : '彼'}に何をしてほしいですか？`
+          });
+        }
+      }
+
       // Later turns (Turns 7〜12): Connect to student themselves (Q7, Q12, Q91, Q95, Q97)
       const validPlaySports = ['basketball', 'soccer', 'baseball', 'tennis', 'rugby', 'volleyball', 'table tennis', 'badminton', 'netball'];
       const currentSport = state.heroProfile.sport;
@@ -1657,6 +1869,16 @@
       const earlyTopics = ['origin', 'athPlayNBA', 'singWriteWordsMusic', 'aniComicAbout', 'ffLiveWith', 'birthday', 'food'];
       const midTopics = ['athDribbleDefender', 'athWatchGames', 'singCheerUp', 'singWhenListen', 'aniStrongBrave', 'aniDrawCharacter', 'ffHelpHomework', 'ffCookGyoza', 'celHelpPeople'];
       const lateTopics = ['reason', 'becomeLike', 'studentPlaySport', 'studentClubOrArt', 'studentAfterSchool', 'studentWhichAB', 'respect'];
+
+      if (state.grade >= 2) {
+        midTopics.push('g2PastEvent', 'g2Compare', 'g2Must');
+        lateTopics.push('g2PastFan', 'g2Future', 'g2Infinitive');
+      }
+      if (state.grade >= 3) {
+        earlyTopics.push('g3PerfectFan');
+        midTopics.push('g3Passive', 'g3PerfectVisit');
+        lateTopics.push('g3PerfectSeen', 'g3Relative', 'g3Indirect', 'g3Hope');
+      }
 
       candidateTopics.sort((a, b) => {
         let scoreA = Math.random() * 40;
@@ -1782,6 +2004,86 @@
           { text: "Because she never gives up.", desc: "決して諦めないからです。" },
           { text: "Because he always tries to do his best.", desc: "いつもベストを尽くすからです。" }
         ];
+      } else if (lower.includes("how long have you been")) {
+        typeName = "現在完了・継続 （中3）";
+        badge.className = "text-xs font-bold px-2 py-0.5 rounded bg-violet-100 text-violet-800";
+        templates = [
+          { text: "I have been his fan for three years.", desc: "3年間、彼のファンです。" },
+          { text: "I have liked her since I was ten.", desc: "10歳のときから彼女が好きです。" },
+          { text: "For about two years.", desc: "だいたい2年くらいです。" }
+        ];
+      } else if (lower.includes("have you ever") || lower.includes("has he ever") || lower.includes("has she ever")) {
+        typeName = "現在完了・経験 （中3）";
+        badge.className = "text-xs font-bold px-2 py-0.5 rounded bg-violet-100 text-violet-800";
+        templates = [
+          { text: "Yes, I have seen him once.", desc: "はい、一度会ったことがあります。" },
+          { text: "No, I have never seen her in person.", desc: "いいえ、実際に会ったことはありません。" },
+          { text: "No, he has never visited my town.", desc: "いいえ、彼は私の町に来たことはありません。" }
+        ];
+      } else if (lower.includes("loved by") || lower.includes("sung by") || lower.includes("watched by")) {
+        typeName = "受動態 （中3）";
+        badge.className = "text-xs font-bold px-2 py-0.5 rounded bg-violet-100 text-violet-800";
+        templates = [
+          { text: "Yes, he is loved by many people.", desc: "はい、多くの人に愛されています。" },
+          { text: "Yes, her songs are sung all over the world.", desc: "はい、彼女の歌は世界中で歌われています。" }
+        ];
+      } else if (lower.includes("who is like") || lower.includes("which makes") || lower.includes("one thing which")) {
+        typeName = "関係代名詞 who / which （中3）";
+        badge.className = "text-xs font-bold px-2 py-0.5 rounded bg-violet-100 text-violet-800";
+        templates = [
+          { text: "Yes, I know a player who never gives up.", desc: "はい、決して諦めない選手を知っています。" },
+          { text: "No, I don't know anyone like her.", desc: "いいえ、彼女のような人は知りません。" }
+        ];
+      } else if (lower.includes("do you know when")) {
+        typeName = "間接疑問文 （中3）";
+        badge.className = "text-xs font-bold px-2 py-0.5 rounded bg-violet-100 text-violet-800";
+        templates = [
+          { text: "Yes, it is next month.", desc: "はい、来月です。" },
+          { text: "No, I don't know.", desc: "いいえ、分かりません。" }
+        ];
+      } else if (lower.includes("what do you hope")) {
+        typeName = "hope + will （中3）";
+        badge.className = "text-xs font-bold px-2 py-0.5 rounded bg-violet-100 text-violet-800";
+        templates = [
+          { text: "I hope he will win the next game.", desc: "次の試合で勝ってほしいです。" },
+          { text: "I hope she will come to Japan again.", desc: "また日本に来てほしいです。" }
+        ];
+      } else if (lower.includes("last year") || lower.includes("when did")) {
+        typeName = "過去形 （中2）";
+        badge.className = "text-xs font-bold px-2 py-0.5 rounded bg-orange-100 text-orange-800";
+        templates = [
+          { text: "He won a big game last year.", desc: "去年、大きな試合で勝ちました。" },
+          { text: "I became his fan two years ago.", desc: "2年前に彼のファンになりました。" },
+          { text: "She sang at a big concert.", desc: "大きなコンサートで歌いました。" }
+        ];
+      } else if (lower.includes("most amazing")) {
+        typeName = "最上級 the most （中2）";
+        badge.className = "text-xs font-bold px-2 py-0.5 rounded bg-orange-100 text-orange-800";
+        templates = [
+          { text: "His most amazing point is his speed.", desc: "一番すごいところは速さです。" },
+          { text: "Her most amazing point is her smile.", desc: "一番すごいところは笑顔です。" }
+        ];
+      } else if (lower.includes("will")) {
+        typeName = "未来表現 will （中2）";
+        badge.className = "text-xs font-bold px-2 py-0.5 rounded bg-orange-100 text-orange-800";
+        templates = [
+          { text: "Yes, I think he will come to Japan someday.", desc: "はい、いつか日本に来ると思います。" },
+          { text: "I hope so.", desc: "そうだといいなと思います。" }
+        ];
+      } else if (lower.includes("want to do with")) {
+        typeName = "不定詞 want to （中2）";
+        badge.className = "text-xs font-bold px-2 py-0.5 rounded bg-orange-100 text-orange-800";
+        templates = [
+          { text: "I want to talk with him someday.", desc: "いつか彼と話したいです。" },
+          { text: "I want to watch her game with my friends.", desc: "友達と彼女の試合を見たいです。" }
+        ];
+      } else if (lower.includes("have to")) {
+        typeName = "have to （中2）";
+        badge.className = "text-xs font-bold px-2 py-0.5 rounded bg-orange-100 text-orange-800";
+        templates = [
+          { text: "Yes, he has to practice every day.", desc: "はい、毎日練習しなければなりません。" },
+          { text: "Yes, she has to work very hard.", desc: "はい、とても努力しなければなりません。" }
+        ];
       } else if (lower.includes("which")) {
         typeName = "Which（二者択一 Q82, Q91）";
         badge.className = "text-xs font-bold px-2 py-0.5 rounded bg-teal-100 text-teal-800";
@@ -1881,32 +2183,90 @@
       const lower = fullUserText.toLowerCase();
       const grammarTips = [];
 
-      if (lower.match(/\b(he|she)\s+(play|sing|run|like|live|practice|study|work)\b/)) {
-        grammarTips.push({
-          title: "三人称単数現在の「-s」を意識しよう！ (Unit 5)",
-          explanation: `主語が ${pronounSub} のとき、一般動詞の後ろに「-s」または「-es」がつきます。`,
-          example: `${pronounSub} play / like ... ➜ ${pronounSub} plays / likes ...`
-        });
-      } else {
-        grammarTips.push({
-          title: "三人称単数現在の「-s」の正しい使い分け (Unit 5)",
-          explanation: `${pronounSub} について事実を話すときは、動詞に「-s」をつけて堂々と紹介できています！`,
-          example: `${pronounSub} plays very well. / ${pronounSub} practices hard every day.`
-        });
-      }
+      if (state.grade === 1) {
+        if (lower.match(/\b(he|she)\s+(play|sing|run|like|live|practice|study|work)\b/)) {
+          grammarTips.push({
+            title: "三人称単数現在の「-s」を意識しよう！ (Unit 5)",
+            explanation: `主語が ${pronounSub} のとき、一般動詞の後ろに「-s」または「-es」がつきます。`,
+            example: `${pronounSub} play / like ... ➜ ${pronounSub} plays / likes ...`
+          });
+        } else {
+          grammarTips.push({
+            title: "三人称単数現在の「-s」の正しい使い分け (Unit 5)",
+            explanation: `${pronounSub} について事実を話すときは、動詞に「-s」をつけて堂々と紹介できています！`,
+            example: `${pronounSub} plays very well. / ${pronounSub} practices hard every day.`
+          });
+        }
 
-      if (lower.match(/\b(like|know|see|respect)\s+(he|she)\b/)) {
-        grammarTips.push({
-          title: "代名詞の目的格（〜を、〜に）の復習 (Unit 6)",
-          explanation: `動詞の後ろで「彼を」「彼女を」と言うときは、${pronounSub} ではなく ${pronounObj} を使います。`,
-          example: `I like ${isFemale ? 'she' : 'he'}. ➜ I like ${pronounObj}.`
-        });
+        if (lower.match(/\b(like|know|see|respect)\s+(he|she)\b/)) {
+          grammarTips.push({
+            title: "代名詞の目的格（〜を、〜に）の復習 (Unit 6)",
+            explanation: `動詞の後ろで「彼を」「彼女を」と言うときは、${pronounSub} ではなく ${pronounObj} を使います。`,
+            example: `I like ${isFemale ? 'she' : 'he'}. ➜ I like ${pronounObj}.`
+          });
+        } else {
+          grammarTips.push({
+            title: "代名詞の目的格 him / her の活用 (Unit 6)",
+            explanation: `Unit 6の新出文法である「${pronounObj}（${isFemale ? '彼女を' : '彼を'}）」を正しく文の中に配置できています。`,
+            example: `Do you know ${pronounObj}? / I want to see ${pronounObj} someday.`
+          });
+        }
+      } else if (state.grade === 2) {
+        if (lower.match(/\b(was|were|did|went|won|played|watched|started|became|sang|took|saw)\b/)) {
+          grammarTips.push({
+            title: "過去形で出来事を語れています！ （中2）",
+            explanation: "過去の出来事を -ed や不規則変化（win→won、become→became など）で表せると、ヒーローの歩みまで紹介できるようになります。",
+            example: `${pronounSub} won a big game last year. / I became ${pronounPoss} fan two years ago.`
+          });
+        } else {
+          grammarTips.push({
+            title: "過去形で「いつ・何をしたか」を伝えよう （中2）",
+            explanation: "「去年何をしたか」「いつファンになったか」は過去形の出番です。動詞を過去形に変えて答えてみましょう。",
+            example: `What did ${pronounSub.toLowerCase()} do last year? ➜ ${pronounSub} played in a big game.`
+          });
+        }
+
+        if (lower.match(/\b(more|better|best|most|faster|stronger|taller|than)\b/)) {
+          grammarTips.push({
+            title: "比較の表現で魅力を強調できています！ （中2）",
+            explanation: "「〜より…」「いちばん…」と比較級・最上級を使うと、ヒーローのすごさがぐっと伝わります。",
+            example: `${pronounSub} is the most amazing person for me.`
+          });
+        } else {
+          grammarTips.push({
+            title: "比較（〜er / the most）で魅力を伝えよう （中2）",
+            explanation: "比べる表現を1文入れると紹介が具体的になります。最上級では the を忘れずに。",
+            example: `What is ${pronounPoss} most amazing point? ➜ ${pronounPoss} speed is the best.`
+          });
+        }
       } else {
-        grammarTips.push({
-          title: "代名詞の目的格 him / her の活用 (Unit 6)",
-          explanation: `Unit 6の新出文法である「${pronounObj}（${isFemale ? '彼女を' : '彼を'}）」を正しく文の中に配置できています。`,
-          example: `Do you know ${pronounObj}? / I want to see ${pronounObj} someday.`
-        });
+        if (lower.match(/\b(have|has)\s+(been|seen|liked|known|played|visited|watched)\b/) || lower.includes("ever")) {
+          grammarTips.push({
+            title: "現在完了で経験・継続を表せています！ （中3）",
+            explanation: "「〜したことがある（経験）」「ずっと〜している（継続）」は have + 過去分詞。ファン歴を語るのにぴったりの文法です。",
+            example: `I have been ${pronounPoss} fan for three years. / Have you ever seen ${pronounObj}?`
+          });
+        } else {
+          grammarTips.push({
+            title: "現在完了（have + 過去分詞）を使ってみよう （中3）",
+            explanation: "「どのくらいファンか」「会ったことがあるか」は現在完了で答えます。期間は for、起点は since を使います。",
+            example: `How long have you been ${pronounPoss} fan? ➜ I have been ${pronounPoss} fan since 2023.`
+          });
+        }
+
+        if (lower.match(/\b(loved|known|sung|watched|written)\s+by\b/) || lower.match(/\b(who|which|that)\s+(is|never|always|can|plays|sings|works)\b/)) {
+          grammarTips.push({
+            title: "受動態・関係代名詞で文を広げられています！ （中3）",
+            explanation: "「〜されている（受動態）」「…する人・もの（関係代名詞）」を使うと、1文で伝えられる情報量が大きく増えます。",
+            example: `${pronounSub} is loved by many people. / ${pronounSub} is a person who never gives up.`
+          });
+        } else {
+          grammarTips.push({
+            title: "受動態・関係代名詞で紹介をレベルアップ （中3）",
+            explanation: "ヒーローの説明に「who / which」で説明を足したり、「is loved by ...」と受け身で言い換えたりすると、表現が豊かになります。",
+            example: `a song which cheers me up / ${pronounSub} is known all over the world.`
+          });
+        }
       }
 
       if (lower.includes("because")) {
@@ -1953,13 +2313,34 @@
       const englishDraft = `My hero is ${detectedHero}. Do you know ${pronounObj}?\n${draftOrigin}\n${draftDetail}\n${draftReason}\nI want to become like ${pronounObj}. Thank you!`;
       const japaneseDraft = `私のあこがれの人は${detectedHero}です。${isFemale ? '彼女' : '彼'}を知っていますか？\n${state.heroProfile.origin ? `${isFemale ? '彼女' : '彼'}は${state.heroProfile.origin}出身です。` : `${isFemale ? '彼女' : '彼'}はとても人気があります。`}\n${isFemale ? '彼女' : '彼'}はいつも一生懸命活動しています。\n元気をくれるので、私は${isFemale ? '彼女' : '彼'}が大好きです。\n私も${isFemale ? '彼女' : '彼'}のようになりたいです。ありがとうございました！`;
 
+      const NL = String.fromCharCode(10);
+      let finalEnglishDraft = englishDraft;
+      let finalJapaneseDraft = japaneseDraft;
+      if (state.grade === 2) {
+        finalEnglishDraft = englishDraft.replace("I want to become like", `Last year, ${pronounSub.toLowerCase()} worked very hard and became stronger. I think ${pronounSub.toLowerCase()} is the best hero for me.` + NL + "I want to become like");
+        finalJapaneseDraft = japaneseDraft.replace("私も", `去年、${isFemale ? '彼女' : '彼'}はとても努力して、さらに強くなりました。私にとって一番のヒーローだと思います。` + NL + "私も");
+      } else if (state.grade === 3) {
+        finalEnglishDraft = englishDraft.replace("I want to become like", `${pronounSub} is a person who always gives me hope. I have been ${pronounPoss} fan for a long time.` + NL + "I want to become like");
+        finalJapaneseDraft = japaneseDraft.replace("私も", `${isFemale ? '彼女' : '彼'}は、いつも希望をくれる人です。私は長い間、${isFemale ? '彼女' : '彼'}のファンです。` + NL + "私も");
+      }
+
       return {
         heroName: detectedHero,
         praisePoints: praiseList,
         grammarTips: grammarTips,
-        presentationDraft: englishDraft,
-        presentationDraftJp: japaneseDraft,
-        nextQuestionsToPrepare: [
+        presentationDraft: finalEnglishDraft,
+        presentationDraftJp: finalJapaneseDraft,
+        nextQuestionsToPrepare: state.grade === 3 ? [
+          `Have you ever seen ${pronounObj}? (${isFemale ? '彼女' : '彼'}に会ったことがありますか？)`,
+          `How long have you been ${pronounPoss} fan? (どのくらい${isFemale ? '彼女' : '彼'}のファンですか？)`,
+          `Is ${pronounSub.toLowerCase()} loved by many people? (多くの人に愛されていますか？)`,
+          `Do you know when ${pronounPoss} next event is? (次のイベントがいつか知っていますか？)`
+        ] : state.grade === 2 ? [
+          `What did ${pronounSub.toLowerCase()} do last year? (去年、${isFemale ? '彼女' : '彼'}は何をしましたか？)`,
+          `Will ${pronounSub.toLowerCase()} come to Japan someday? (いつか日本に来ますか？)`,
+          `What is ${pronounPoss} most amazing point? (${isFemale ? '彼女' : '彼'}の一番すごいところは？)`,
+          `Why do you like ${pronounObj}? (なぜ${isFemale ? '彼女' : '彼'}が好きなんですか？)`
+        ] : [
           `Where is ${pronounSub.toLowerCase()} from? (${isFemale ? '彼女' : '彼'}はどこの出身ですか？)`,
           `Why do you like ${pronounObj}? (なぜ${isFemale ? '彼女' : '彼'}が好きなんですか？)`,
           `Can you play like ${pronounObj}? (${isFemale ? '彼女' : '彼'}のようにプレーできますか？)`,
@@ -2035,7 +2416,7 @@
                 <i class="fa-solid fa-file-lines text-sky-600"></i>
                 <span>あなたの発話をまとめた発表原稿（スライド＆名鑑用）</span>
               </h4>
-              <p class="text-[11px] text-sky-700">あなたがチャットで教えてくれた内容を、Unit 0〜6のきれいな英文に整理しました！</p>
+              <p class="text-[11px] text-sky-700">あなたがチャットで教えてくれた内容を、${GRADE_INFO[state.grade].label}で習う表現を使ったきれいな英文に整理しました！</p>
             </div>
             <button onclick="speakText('${escapeForAttr(data.presentationDraft)}')" class="bg-white hover:bg-sky-100 text-sky-700 text-xs px-2.5 py-1.5 rounded-lg border border-sky-200 font-bold transition flex items-center gap-1 shrink-0">
               <i class="fa-solid fa-volume-high"></i>
@@ -2143,7 +2524,7 @@
       };
       document.getElementById('turnCount').innerText = 0;
       const catBadge = document.getElementById('categoryBadge');
-      if (catBadge) catBadge.innerText = "Unit 0〜6 男性の声";
+      if (catBadge) catBadge.innerText = GRADE_INFO[state.grade].catDefault;
 
       initSessionGreeting();
     }

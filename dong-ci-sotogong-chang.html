@@ -144,6 +144,14 @@
         .lane-legend .lg.be { color: #7fd6de; }
         .lane-legend .lg.gen { color: #f4b183; }
       }
+      .selector-block{margin:18px 0 6px;text-align:left}
+      .selector-block h3{margin:0 0 8px;font-size:15px}
+      .selector-block p.desc{margin:0 0 10px;font-size:13px;color:var(--ink-soft);line-height:1.6;font-weight:600}
+      .seg{display:flex;flex-wrap:wrap;gap:8px}
+      .seg button{flex:1 1 120px;font-family:inherit;font-weight:800;font-size:15px;padding:11px 8px;border-radius:12px;border:2px solid var(--line);background:var(--bg-panel);color:var(--ink);cursor:pointer;line-height:1.35}
+      .seg button small{display:block;font-size:11.5px;font-weight:700;color:var(--ink-soft);margin-top:2px}
+      .seg button.sel{border-color:var(--be);background:var(--be-soft);color:var(--be-dark);box-shadow:0 3px 0 var(--be-dark)}
+      .seg.diff button.sel{border-color:var(--gen);background:var(--gen-soft);color:var(--gen-dark);box-shadow:0 3px 0 var(--gen-dark)}
       .big-btn {
         display: block; width: 100%; max-width: 420px; margin: 0 auto;
         font-family: inherit; font-size: 21px; font-weight: 800;
@@ -332,10 +340,29 @@
             <div class="step"><span class="n">2</span><p>右端の赤いゾーンに着く前に、<strong>レーンのボタン</strong>を押して仕分ける</p></div>
             <div class="step"><span class="n">3</span><p>連続正解で<strong>コンボ</strong>！ 間違えた文は<strong>3問後に復習</strong>で戻ってくる</p></div>
           </div>
-          <div class="lane-legend">
-            <div class="lg be">be動詞レーン<small>am / is / are</small></div>
-            <div class="lg gen">一般動詞レーン<small>play / plays / likes …</small></div>
+          <div class="selector-block">
+            <h3>📚 学年を選ぼう</h3>
+            <p class="desc" id="gradeDesc">中1：be動詞（am/is/are）と一般動詞の現在形・三単現の -s が中心です。</p>
+            <div class="seg" id="gradeSeg" role="group" aria-label="学年選択">
+              <button type="button" data-grade="1" class="sel">中学校1年<small>現在形・進行形</small></button>
+              <button type="button" data-grade="2">中学校2年<small>過去・未来・助動詞</small></button>
+              <button type="button" data-grade="3">中学校3年<small>完了・受動態・不定詞</small></button>
+              <button type="button" data-grade="all">総合<small>中1〜中3 全範囲</small></button>
+            </div>
           </div>
+          <div class="selector-block">
+            <h3>⚡ 難易度（ベルトの速さ）を選ぼう</h3>
+            <div class="seg diff" id="diffSeg" role="group" aria-label="難易度選択">
+              <button type="button" data-diff="easy">やさしい<small>ゆっくり・じっくり</small></button>
+              <button type="button" data-diff="normal" class="sel">ふつう<small>標準スピード</small></button>
+              <button type="button" data-diff="hard">チャレンジ<small>速い・上級者向け</small></button>
+            </div>
+          </div>
+          <div class="lane-legend">
+            <div class="lg be">be動詞レーン<small id="beLegend">am / is / are</small></div>
+            <div class="lg gen">一般動詞レーン<small id="genLegend">play / plays / likes …</small></div>
+          </div>
+          <p class="start-note" id="modeSummary" style="font-weight:800;color:var(--ink)">中1 ・ ふつう ・ 全38問</p>
           <button class="big-btn" id="btnStart" type="button">▶ 工場をスタート！</button>
           <p class="start-note">キーボードの ← キー（be動詞）／ → キー（一般動詞）でも仕分けできます</p>
         </div>
@@ -393,7 +420,9 @@
             <h3>復習した問題（間違えた文）</h3>
             <ul id="missedList"></ul>
           </div>
-          <button class="big-btn" id="btnAgain" type="button">↻ もう一度あそぶ</button>
+          <p class="start-note" id="resultMode" style="font-weight:800"></p>
+          <button class="big-btn" id="btnAgain" type="button">↻ もう一度あそぶ（同じ設定）</button>
+          <button class="big-btn" id="btnBackStart" type="button" style="margin-top:10px;background:var(--bg-panel);color:var(--ink);border-color:var(--line);box-shadow:0 5px 0 var(--line)">⚙ 学年・難易度を変える</button>
         </div>
       </section>
 
@@ -402,10 +431,10 @@
     <script>
       "use strict";
 
-      /* ================= 問題バンク（NEW HORIZON 1 / Unit 0〜7程度） =================
-         type: "be" = be動詞の文, "gen" = 一般動詞の文
+      /* ================= 問題バンク（全て自作例文・教科書本文の転載なし） =================
+         type: "be" = be動詞が中心の文, "gen" = 一般動詞が中心の文
          a = 動詞の前, v = 動詞（ハイライト）, b = 動詞の後              */
-      var BANK = [
+      var BANK1 = [
         /* ---- be動詞 ---- */
         { a: "I", v: "am", b: "a student.", type: "be", note: "am は be動詞。I と一緒に使うよ。" },
         { a: "She", v: "is", b: "my sister.", type: "be", note: "is は be動詞。She のあとは is。" },
@@ -447,8 +476,74 @@
         { a: "Do they", v: "run", b: "every morning?", type: "gen", note: "Do で始まっても、動詞は run。一般動詞の文だよ。" },
         { a: "The baby", v: "cries", b: "a lot.", type: "gen", note: "cries は一般動詞 cry の変化形（y → ies）。" }
       ];
-
-      var TOTAL = BANK.length;
+      var BANK2 = [
+        { a: "I", v: "was", b: "tired yesterday.", type: "be", note: "was は be動詞の過去形。I のあとは was。" },
+        { a: "They", v: "were", b: "happy then.", type: "be", note: "were は be動詞の過去形。They のあとは were。" },
+        { a: "She", v: "was", b: "at home last night.", type: "be", note: "was は be動詞の過去形。" },
+        { a: "", v: "Were", b: "you busy yesterday?", type: "be", note: "Were も be動詞の過去形。" },
+        { a: "He", v: "will be", b: "a doctor someday.", type: "be", note: "will be の be は be動詞。未来でも be動詞レーン。" },
+        { a: "It", v: "is going to", b: "rain soon.", type: "be", note: "is going to の is は be動詞（未来表現）。" },
+        { a: "I", v: "am going to", b: "visit Kyoto.", type: "be", note: "am going to の am は be動詞（未来表現）。" },
+        { a: "We", v: "were", b: "good friends then.", type: "be", note: "were は be動詞の過去形。" },
+        { a: "He", v: "was running", b: "in the park then.", type: "be", note: "was running の was は be動詞（過去進行形）。" },
+        { a: "They", v: "will be", b: "busy tomorrow.", type: "be", note: "will be は be動詞の未来形。" },
+        { a: "", v: "Was", b: "it fun yesterday?", type: "be", note: "Was は be動詞の過去形。" },
+        { a: "She", v: "is going to", b: "study abroad.", type: "be", note: "is going to の is は be動詞。" },
+        { a: "I", v: "played", b: "soccer yesterday.", type: "gen", note: "played は一般動詞 play の過去形。" },
+        { a: "She", v: "went", b: "to Tokyo last week.", type: "gen", note: "went は一般動詞 go の過去形（不規則変化）。" },
+        { a: "He", v: "ate", b: "sushi for lunch.", type: "gen", note: "ate は一般動詞 eat の過去形。" },
+        { a: "We", v: "watched", b: "a movie last night.", type: "gen", note: "watched は一般動詞 watch の過去形。" },
+        { a: "Tom", v: "will play", b: "tomorrow.", type: "gen", note: "will play の play は一般動詞。will がついても一般動詞レーン。" },
+        { a: "I", v: "will help", b: "you.", type: "gen", note: "will help の help は一般動詞。" },
+        { a: "She", v: "studied", b: "hard yesterday.", type: "gen", note: "studied は一般動詞 study の過去形（y → ied）。" },
+        { a: "They", v: "bought", b: "a new book.", type: "gen", note: "bought は一般動詞 buy の過去形。" },
+        { a: "He", v: "saw", b: "a star last night.", type: "gen", note: "saw は一般動詞 see の過去形。" },
+        { a: "I", v: "wrote", b: "a letter.", type: "gen", note: "wrote は一般動詞 write の過去形。" },
+        { a: "Ken", v: "made", b: "a cake yesterday.", type: "gen", note: "made は一般動詞 make の過去形。" },
+        { a: "We", v: "swam", b: "in the sea.", type: "gen", note: "swam は一般動詞 swim の過去形。" },
+        { a: "She", v: "will come", b: "soon.", type: "gen", note: "will come の come は一般動詞。" },
+        { a: "I", v: "enjoyed", b: "the party.", type: "gen", note: "enjoyed は一般動詞 enjoy の過去形。" },
+        { a: "You must", v: "study", b: "hard.", type: "gen", note: "must のあとの study は一般動詞（原形）。" },
+        { a: "He can", v: "swim", b: "fast.", type: "gen", note: "can のあとの swim は一般動詞（原形）。" }
+      ];
+      var BANK3 = [
+        { a: "This book", v: "was written", b: "long ago.", type: "be", note: "was written は受動態。was は be動詞。" },
+        { a: "English", v: "is spoken", b: "in many countries.", type: "be", note: "is spoken は受動態。is は be動詞。" },
+        { a: "The window", v: "was broken", b: "yesterday.", type: "be", note: "was broken は受動態。was は be動詞。" },
+        { a: "This song", v: "is loved", b: "by many people.", type: "be", note: "is loved は受動態。is は be動詞。" },
+        { a: "He", v: "has been", b: "busy since morning.", type: "be", note: "has been の been は be動詞の過去分詞（現在完了）。" },
+        { a: "The bridge", v: "was built", b: "in 1990.", type: "be", note: "was built は受動態。was は be動詞。" },
+        { a: "I", v: "am interested", b: "in music.", type: "be", note: "am interested の am は be動詞。" },
+        { a: "She", v: "was surprised", b: "at the news.", type: "be", note: "was surprised の was は be動詞。" },
+        { a: "This bag", v: "is made", b: "of paper.", type: "be", note: "is made は受動態。is は be動詞。" },
+        { a: "He", v: "is known", b: "as a singer.", type: "be", note: "is known は受動態。is は be動詞。" },
+        { a: "I", v: "have lived", b: "here for three years.", type: "gen", note: "have lived は現在完了。lived は一般動詞 live の過去分詞。" },
+        { a: "She", v: "has visited", b: "Kyoto twice.", type: "gen", note: "has visited は現在完了。visited は一般動詞。" },
+        { a: "I", v: "have just finished", b: "my homework.", type: "gen", note: "have finished は現在完了。finished は一般動詞。" },
+        { a: "Tom", v: "has lost", b: "his key.", type: "gen", note: "has lost は現在完了。lost は一般動詞 lose の過去分詞。" },
+        { a: "I", v: "want", b: "to be a teacher.", type: "gen", note: "want は一般動詞。不定詞 to be が続いても中心は want。" },
+        { a: "She", v: "likes", b: "reading books.", type: "gen", note: "likes は一般動詞。動名詞 reading が続く文。" },
+        { a: "I", v: "know", b: "how to swim.", type: "gen", note: "know は一般動詞。how to 〜 が続く文。" },
+        { a: "He", v: "enjoyed", b: "talking with her.", type: "gen", note: "enjoyed は一般動詞。動名詞 talking が目的語。" },
+        { a: "The book", v: "made", b: "me happy.", type: "gen", note: "made は一般動詞 make の過去形（make A B の形）。" },
+        { a: "I", v: "have never seen", b: "snow.", type: "gen", note: "have seen は現在完了（経験）。seen は一般動詞 see の過去分詞。" },
+        { a: "She", v: "gave", b: "me a present.", type: "gen", note: "gave は一般動詞 give の過去形（第4文型）。" },
+        { a: "We", v: "call", b: "him Ken.", type: "gen", note: "call は一般動詞（call A B の形）。" },
+        { a: "I", v: "stopped", b: "running.", type: "gen", note: "stopped は一般動詞。動名詞が続く文。" },
+        { a: "He", v: "decided", b: "to study abroad.", type: "gen", note: "decided は一般動詞。不定詞が続く文。" }
+      ];
+      var selectedGrade = "1";
+      var selectedDiff = "normal";
+      var GRADE_INFO = {
+        "1": { label: "中1", desc: "中1：be動詞（am/is/are）と一般動詞の現在形・三単現の -s が中心です。", be: "am / is / are", gen: "play / plays / likes …", bank: BANK1 },
+        "2": { label: "中2", desc: "中2：be動詞の過去形 was/were、一般動詞の過去形、will / be going to、can / must の文です。ハイライト全体で判断しよう。", be: "was / were / will be …", gen: "played / went / will play …", bank: BANK2 },
+        "3": { label: "中3", desc: "中3：受動態（be＋過去分詞）は be動詞レーン、現在完了・不定詞・動名詞の中心の動詞は一般動詞レーンです。", be: "was written / is spoken …", gen: "have lived / want / enjoyed …", bank: BANK3 },
+        "all": { label: "総合", desc: "総合：中1〜中3の全範囲からランダムに出題されます。", be: "am / was / is spoken …", gen: "play / went / have lived …", bank: BANK1.concat(BANK2).concat(BANK3) }
+      };
+      var DIFF_INFO = { easy: { label: "やさしい", base: 10500, min: 6500 }, normal: { label: "ふつう", base: 7800, min: 4200 }, hard: { label: "チャレンジ", base: 5600, min: 3000 } };
+      function currentBank() { return GRADE_INFO[selectedGrade].bank; }
+      var BANK = BANK1;
+      var TOTAL = BANK1.length;
       var REVIEW_GAP = 3; /* 間違えた問題は3問後に再出題 */
 
       /* ================= 状態 ================= */
@@ -569,6 +664,8 @@
       /* ================= ゲーム進行 ================= */
       function startGame() {
         ensureAudio();
+        BANK = currentBank();
+        TOTAL = BANK.length;
         S = newState();
         var qs = BANK.map(function (q, i) {
           return { id: i, a: q.a, v: q.v, b: q.b, type: q.type, note: q.note, attempts: 0 };
@@ -582,8 +679,8 @@
       }
 
       function beltDuration() {
-        /* マスターが進むほどベルトが速くなる（最速 4.2 秒） */
-        return Math.max(4200, 7800 - S.mastered * 110);
+        var d = DIFF_INFO[selectedDiff];
+        return Math.max(d.min, d.base - S.mastered * 110);
       }
 
       function nextQuestion() {
@@ -736,13 +833,38 @@
             list.appendChild(li);
           });
         }
+        refreshModeUI();
         showScreen("result");
         updateHUD();
       }
 
+      function refreshModeUI() {
+        var g = GRADE_INFO[selectedGrade];
+        el("gradeDesc").textContent = g.desc;
+        el("beLegend").textContent = g.be;
+        el("genLegend").textContent = g.gen;
+        el("modeSummary").textContent = g.label + " ・ " + DIFF_INFO[selectedDiff].label + " ・ 全" + g.bank.length + "問";
+        var rm = el("resultMode"); if (rm) rm.textContent = g.label + " ・ " + DIFF_INFO[selectedDiff].label;
+      }
+      function wireSeg(id, attr, cb) {
+        var seg = el(id);
+        seg.addEventListener("click", function (e) {
+          var btn = e.target.closest("button"); if (!btn) return;
+          var btns = seg.querySelectorAll("button");
+          for (var i = 0; i < btns.length; i++) btns[i].classList.remove("sel");
+          btn.classList.add("sel");
+          cb(btn.getAttribute(attr));
+          refreshModeUI();
+        });
+      }
+      wireSeg("gradeSeg", "data-grade", function (v) { selectedGrade = v; });
+      wireSeg("diffSeg", "data-diff", function (v) { selectedDiff = v; });
+      refreshModeUI();
+
       /* ================= イベント ================= */
       el("btnStart").addEventListener("click", startGame);
       el("btnAgain").addEventListener("click", startGame);
+      el("btnBackStart").addEventListener("click", function () { if (S) S.playing = false; showScreen("start"); });
       btnBe.addEventListener("click", function () { judge("be"); });
       btnGen.addEventListener("click", function () { judge("gen"); });
       document.addEventListener("keydown", function (e) {

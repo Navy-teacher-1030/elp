@@ -287,6 +287,34 @@
     font-size:1.2rem; font-weight:900;
     border:none; border-radius:16px; color:#fff; background:var(--accent);
   }
+  .change-level-btn{
+    min-height:56px; width:100%; max-width:420px; margin-top:12px;
+    font-size:1.05rem; font-weight:900;
+    border-radius:16px; border:2.5px solid var(--accent);
+    color:var(--accent-dark); background:var(--surface);
+  }
+
+  /* ---------- start / level select ---------- */
+  .start-card{padding:24px 18px 22px;}
+  .start-title{font-size:1.35rem; font-weight:900; margin:0 0 8px;}
+  .start-desc{margin:0 0 18px; color:var(--ink-soft); font-weight:700; font-size:.98rem;}
+  .level-list{display:grid; gap:12px;}
+  .level-btn{
+    width:100%; text-align:left;
+    padding:14px 16px; min-height:64px;
+    background:var(--chip); color:var(--ink);
+    border:2.5px solid var(--line); border-radius:16px;
+  }
+  .level-btn:active{border-color:var(--accent); background:var(--accent-soft);}
+  .level-name{display:block; font-size:1.2rem; font-weight:900;}
+  .level-grade{
+    display:inline-block; font-size:.85rem; font-weight:900;
+    color:#fff; background:var(--accent);
+    border-radius:999px; padding:2px 10px; margin-left:6px; vertical-align:middle;
+  }
+  .level-btn[data-level="1"] .level-grade{background:#2b6cb0;}
+  .level-btn[data-level="2"] .level-grade{background:#7c4da0;}
+  .level-info{display:block; margin-top:4px; font-size:.95rem; font-weight:700; color:var(--ink-soft);}
   .hidden{display:none !important;}
 </style>
 </head>
@@ -295,7 +323,7 @@
 <header class="statusbar" id="statusbar">
   <div class="status-row">
     <span class="qcount">第 <span class="en" id="qNow">1</span> 問 ／ 全 <span class="en" id="qTotal">50</span> 問</span>
-    <span class="score-pill">マスター <span class="en" id="scoreNow">0</span> ／ 50 問</span>
+    <span class="score-pill">マスター <span class="en" id="scoreNow">0</span> ／ <span class="en" id="scoreTotal">50</span> 問</span>
     <span class="retry-pill hidden" id="retryPill">復習待ち <span class="en" id="retryNow">0</span> 問</span>
     <span class="spacer"></span>
     <button type="button" class="sound-btn" id="soundBtn" aria-pressed="true" aria-label="効果音のオン・オフ">
@@ -313,11 +341,30 @@
   <div class="intro" id="introBox">
     <strong>現在進行形</strong>は「今〜している」を表す形。
     <span class="formula en">主語 ＋ am / is / are ＋ 動詞のing形</span>
-    全50問、4つの形式で練習しよう。
-    <br><strong>復習ルール：</strong>まちがえた問題は<strong>3問後に、もう一度</strong>出題されます。復習でもまちがえたら、さらに3問後に再挑戦。全50問に正解して「マスター」を目指そう。
+    レベルは3段階（基礎50問・標準30問・発展30問）。文の長さと語彙のレベルが上がっていきます。4つの形式で練習しよう。
+    <br><strong>復習ルール：</strong>まちがえた問題は<strong>3問後に、もう一度</strong>出題されます。復習でもまちがえたら、さらに3問後に再挑戦。全問に正解して「マスター」を目指そう。
   </div>
 
-  <section class="card" id="quizCard" aria-live="polite">
+  <section class="card start-card" id="startCard">
+    <p class="start-title">レベルを選んでスタート！</p>
+    <p class="start-desc">現在進行形は中1で習う文法です。基礎で形をマスターしたら、標準・発展で長い文や中2・中3レベルの語彙にも挑戦しましょう。中2・中3のみなさんの復習にも使えます。</p>
+    <div class="level-list">
+      <button type="button" class="level-btn" data-level="0">
+        <span class="level-name">基礎<span class="level-grade">中1レベル</span></span>
+        <span class="level-info">全50問 ・ 短い文で、be動詞の使い分けとingのつづりの基本をマスター</span>
+      </button>
+      <button type="button" class="level-btn" data-level="1">
+        <span class="level-name">標準<span class="level-grade">中1〜中2レベル</span></span>
+        <span class="level-info">全30問 ・ 少し長い文と広い語彙（get・put・cut のつづり、天気の It など）</span>
+      </button>
+      <button type="button" class="level-btn" data-level="2">
+        <span class="level-name">発展<span class="level-grade">中2〜中3レベル</span></span>
+        <span class="level-info">全30問 ・ 長い文と発展語彙（lie → lying、become → becoming など）</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="card hidden" id="quizCard" aria-live="polite">
     <div class="badge-row">
       <span class="type-badge" id="typeBadge">穴埋め</span>
       <span class="retry-badge hidden" id="retryBadge">↻ 復習問題</span>
@@ -341,11 +388,13 @@
 
   <section class="result-card hidden" id="resultCard">
     <p class="result-title">おつかれさま！ 結果発表</p>
-    <p class="result-score">初めて解いたときの正解は<span class="big"><span id="finalScore">0</span><small> / 50 問</small></span></p>
+    <p class="result-score">初めて解いたときの正解は<span class="big"><span id="finalScore">0</span><small> / <span id="finalTotal">50</span> 問</small></span></p>
     <p class="result-mastered" id="resultMastered"></p>
     <div class="stars" id="resultStars" aria-hidden="true"></div>
     <p class="result-comment" id="resultComment"></p>
     <button type="button" class="retry-btn" id="retryBtn">もう一度 はじめから</button>
+    <br>
+    <button type="button" class="change-level-btn" id="changeLevelBtn">レベルを選び直す</button>
   </section>
 </main>
 
@@ -545,6 +594,188 @@ var QUESTIONS = [
    exp:"sit は最後の t を重ねて sitting にします。「短い母音＋子音」で終わる動詞は、最後の文字を重ねるルールです。"}
 ];
 
+/* ================= 標準レベル（中1〜中2）30問 =================
+   基礎より文を長くし、語彙を広げたセット。
+   ==================================================== */
+var QUESTIONS_L2 = [
+  {t:"fill", before:"My friends", after:"basketball in the gym.", options:["am","is","are"], ans:2,
+   correctText:"My friends are playing basketball in the gym.",
+   exp:"My friends は複数（They と同じ）なので、be動詞は are です。play はそのまま ing を付けます。"},
+  {t:"input", before:"Our teacher is", after:"on the board.", hint:"write", ans:"writing",
+   exp:"write は最後の e を取って ing を付け、writing になります。"},
+  {t:"choice", prompt:"正しい文を選ぼう。",
+   options:["Ken and Yui is taking pictures.","Ken and Yui are taking pictures.","Ken and Yui am taking pictures.","Ken and Yui taking pictures."], ans:1,
+   exp:"「Ken and Yui」は2人なので複数扱いで are を使います。take は e を取って taking です。"},
+  {t:"reorder", jp:"私たちは今、宿題をしています。",
+   words:["doing","We","homework","our","are","now"], ansWords:["We","are","doing","our","homework","now"],
+   exp:"「We ＋ are ＋ doing」の順です。do はそのまま ing を付けます。"},
+  {t:"fill", before:"Listen! Someone", after:"playing the piano in the next room.", options:["am","is","are"], ans:1,
+   correctText:"Listen! Someone is playing the piano in the next room.",
+   exp:"Someone（だれか）は1人扱いなので、be動詞は is です。"},
+  {t:"input", before:"He is", after:"his bike to school today.", hint:"ride", ans:"riding",
+   exp:"ride は最後の e を取って ing を付け、riding になります。"},
+  {t:"choice", prompt:"正しい文を選ぼう。",
+   options:["She is geting on the train.","She is getting on the train.","She is gets on the train.","She getting on the train."], ans:1,
+   exp:"get は「短い母音＋子音」で終わるので、t を重ねて getting にします。"},
+  {t:"reorder", jp:"彼は電話で友だちと話しています。",
+   words:["talking","He","on","friend","is","the","phone","with","his"], ansWords:["He","is","talking","with","his","friend","on","the","phone"],
+   exp:"「He ＋ is ＋ talking」の順です。talk with 〜（〜と話す）、on the phone（電話で）の語順も確認しましょう。"},
+  {t:"fill", before:"The baby", after:"sleeping in the bedroom now.", options:["am","is","are"], ans:1,
+   correctText:"The baby is sleeping in the bedroom now.",
+   exp:"The baby は1人なので、be動詞は is です。sleep はそのまま ing を付けます。"},
+  {t:"input", before:"They are", after:"their room now.", hint:"clean", ans:"cleaning",
+   exp:"clean はそのまま ing を付けて cleaning になります。"},
+  {t:"choice", prompt:"正しい文を選ぼう。",
+   options:["I am puting the books on the desk.","I am putting the books on the desk.","I am puts the books on the desk.","I putting the books on the desk."], ans:1,
+   exp:"put は「短い母音＋子音」で終わるので、t を重ねて putting にします。get・cut と同じルールです。"},
+  {t:"reorder", jp:"彼女は明日のテストのために勉強しています。",
+   words:["studying","She","test","for","is","the","tomorrow"], ansWords:["She","is","studying","for","the","test","tomorrow"],
+   exp:"「She ＋ is ＋ studying」の順です。for the test（テストのために）のまとまりも覚えましょう。"},
+  {t:"fill", before:"Look! The cat", after:"up the tree.", options:["is climbing","are climbing","climbing"], ans:0,
+   correctText:"Look! The cat is climbing up the tree.",
+   exp:"The cat は1匹なので is を使います。現在進行形には be動詞が必ず必要です。climb はそのまま ing です。"},
+  {t:"input", before:"We are", after:"for the school festival.", hint:"practice", ans:"practicing",
+   exp:"practice は最後の e を取って ing を付け、practicing になります。"},
+  {t:"choice", prompt:"正しい文を選ぼう。",
+   options:["My sister and I am cooking dinner.","My sister and I is cooking dinner.","My sister and I are cooking dinner.","My sister and I cooking dinner."], ans:2,
+   exp:"「My sister and I」は「私たち」（We）と同じ複数なので、be動詞は are です。"},
+  {t:"reorder", jp:"雨が降っています。",
+   words:["raining","is","It","now"], ansWords:["It","is","raining","now"],
+   exp:"天気を表すとき、主語には It を使います。「It is raining.」は決まった言い方です。"},
+  {t:"fill", before:"It", after:"hard outside now.", options:["is raining","are raining","raining"], ans:0,
+   correctText:"It is raining hard outside now.",
+   exp:"天気の主語 It には is を使います。be動詞のない raining だけでは文になりません。"},
+  {t:"input", before:"My mother and her friends are", after:"lunch in the kitchen.", hint:"prepare", ans:"preparing",
+   exp:"prepare は最後の e を取って ing を付け、preparing になります。"},
+  {t:"choice", prompt:"正しい文を選ぼう。",
+   options:["He is cuting the paper.","He is cutting the paper.","He is cuttes the paper.","He cutting the paper."], ans:1,
+   exp:"cut は「短い母音＋子音」で終わるので、t を重ねて cutting にします。"},
+  {t:"reorder", jp:"その男の子たちは川で魚を釣っています。",
+   words:["fishing","boys","The","in","are","river","the"], ansWords:["The","boys","are","fishing","in","the","river"],
+   exp:"主語 The boys は複数なので are です。fish はそのまま ing を付けて fishing になります。"},
+  {t:"fill", before:"Ms. Tanaka is", after:"our questions now.", options:["answer","answering","answerring"], ans:1,
+   correctText:"Ms. Tanaka is answering our questions now.",
+   exp:"answer はそのまま ing を付けて answering です。r を重ねる必要はありません。"},
+  {t:"input", before:"I am", after:"for my keys in my bag.", hint:"look", ans:"looking",
+   exp:"look for 〜 で「〜を探す」という意味になります。look はそのまま ing を付けます。"},
+  {t:"choice", prompt:"正しい文を選ぼう。",
+   options:["They are wait for the bus.","They are waiting for the bus.","They are waitting for the bus.","They waiting for the bus."], ans:1,
+   exp:"wait はそのまま ing を付けて waiting です。wait for 〜（〜を待つ）の for も忘れずに。"},
+  {t:"reorder", jp:"私の父は車を洗っています。",
+   words:["washing","father","My","car","is","the"], ansWords:["My","father","is","washing","the","car"],
+   exp:"主語 My father は1人なので is です。wash はそのまま ing を付けます。"},
+  {t:"fill", before:"You and Tom", after:"too much noise in the library.", options:["am making","is making","are making"], ans:2,
+   correctText:"You and Tom are making too much noise in the library.",
+   exp:"「You and Tom」は複数なので are を使います。make は e を取って making です。"},
+  {t:"input", before:"She is", after:"a picture of the mountains.", hint:"take", ans:"taking",
+   exp:"take は最後の e を取って ing を付け、taking になります。take a picture（写真を撮る）も覚えましょう。"},
+  {t:"choice", prompt:"正しい文を選ぼう。",
+   options:["Watch out! You are droping your bag.","Watch out! You are dropping your bag.","Watch out! You are drops your bag.","Watch out! You dropping your bag."], ans:1,
+   exp:"drop は「短い母音＋子音」で終わるので、p を重ねて dropping にします。"},
+  {t:"reorder", jp:"私たちは駅で先生を待っています。",
+   words:["waiting","We","for","at","are","teacher","the","our","station"], ansWords:["We","are","waiting","for","our","teacher","at","the","station"],
+   exp:"「We ＋ are ＋ waiting」の順です。wait for our teacher（私たちの先生を待つ）、at the station（駅で）の場所の表現も確認しましょう。"},
+  {t:"fill", before:"The children", after:"in the park happily.", options:["am playing","is playing","are playing"], ans:2,
+   correctText:"The children are playing in the park happily.",
+   exp:"The children（子どもたち）は複数なので are を使います。child の複数形が children になる点もポイントです。"},
+  {t:"input", before:"It is", after:"colder and colder.", hint:"get", ans:"getting",
+   exp:"get は t を重ねて getting にします。「だんだん寒くなってきています」という変化も現在進行形で表せます。"}
+];
+
+/* ================= 発展レベル（中2〜中3）30問 =================
+   長い文・発展語彙（lie → lying など）を扱うセット。
+   ==================================================== */
+var QUESTIONS_L3 = [
+  {t:"fill", before:"More and more students", after:"their tablets for studying these days.", options:["am using","is using","are using"], ans:2,
+   correctText:"More and more students are using their tablets for studying these days.",
+   exp:"students は複数なので are を使います。use は e を取って using です。these days（このごろ）と現在進行形の組み合わせもよく出ます。"},
+  {t:"input", before:"She is", after:"hard to pass the entrance exam next spring.", hint:"try", ans:"trying",
+   exp:"try は y をそのままにして ing を付け、trying になります。try to 〜（〜しようとする）の形も中2・中3で大切です。"},
+  {t:"choice", prompt:"正しい文を選ぼう。",
+   options:["The number of tourists is increaseing every year.","The number of tourists is increasing every year.","The number of tourists are increasing every year.","The number of tourists increasing every year."], ans:1,
+   exp:"主語の中心は The number（数）で単数扱いなので is を使います。increase は e を取って increasing です。"},
+  {t:"reorder", jp:"彼は将来の夢についてクラスで発表しています。",
+   words:["giving","He","about","presentation","is","a","future","his","dreams"], ansWords:["He","is","giving","a","presentation","about","his","future","dreams"],
+   exp:"give a presentation（発表する）という言い方です。give は e を取って giving になります。"},
+  {t:"fill", before:"Look at the sky! Dark clouds", after:"from the west.", options:["am coming","is coming","are coming"], ans:2,
+   correctText:"Look at the sky! Dark clouds are coming from the west.",
+   exp:"Dark clouds は複数なので are を使います。come は e を取って coming です。"},
+  {t:"input", before:"Scientists are", after:"new ways to protect the environment.", hint:"look", ans:"looking for",
+   exp:"look for 〜 は「〜を探す・求める」という意味です。ここでは be動詞のあとに looking for と2語で答えます。"},
+  {t:"choice", prompt:"正しい文を選ぼう。",
+   options:["He is lieing on the grass.","He is lying on the grass.","He is lies on the grass.","He lying on the grass."], ans:1,
+   exp:"lie（横たわる）は ie を y に変えて lying になります。中3レベルの特別なつづりです。"},
+  {t:"reorder", jp:"私たちは文化祭の準備を手伝っています。",
+   words:["helping","We","with","are","for","preparations","the","festival","school","the"], ansWords:["We","are","helping","with","the","preparations","for","the","school","festival"],
+   exp:"help with 〜（〜を手伝う）の形です。長い文でも「主語＋be動詞＋ing形」の骨格は同じです。"},
+  {t:"fill", before:"My grandfather", after:"vegetables in his garden every morning these days.", options:["am growing","is growing","are growing"], ans:1,
+   correctText:"My grandfather is growing vegetables in his garden every morning these days.",
+   exp:"My grandfather は1人なので is を使います。grow はそのまま ing を付けます。these days が付くと「このごろ〜している」という意味になります。"},
+  {t:"input", before:"The baby birds are", after:"to fly for the first time.", hint:"learn", ans:"learning",
+   exp:"learn はそのまま ing を付けて learning です。learn to 〜（〜することを学ぶ）の形も覚えましょう。"},
+  {t:"choice", prompt:"正しい文を選ぼう。",
+   options:["Prices are riseing all over the world.","Prices are rising all over the world.","Prices is rising all over the world.","Prices rising all over the world."], ans:1,
+   exp:"Prices は複数なので are を使います。rise は e を取って rising です。"},
+  {t:"reorder", jp:"彼らは試合に勝つために一生懸命練習しています。",
+   words:["practicing","They","win","hard","are","to","the","game"], ansWords:["They","are","practicing","hard","to","win","the","game"],
+   exp:"to win the game（試合に勝つために）は目的を表します。practice は e を取って practicing です。"},
+  {t:"fill", before:"The train", after:"at the station now.", options:["is arriving","are arriving","arriving"], ans:0,
+   correctText:"The train is arriving at the station now.",
+   exp:"The train は単数なので is を使います。arrive は e を取って arriving です。be動詞のない文は不完全です。"},
+  {t:"input", before:"He is", after:"money to buy a new computer.", hint:"save", ans:"saving",
+   exp:"save は最後の e を取って ing を付け、saving になります。"},
+  {t:"choice", prompt:"正しい文を選ぼう。",
+   options:["Our town is becomeing more and more popular.","Our town is becoming more and more popular.","Our town are becoming more and more popular.","Our town becoming more and more popular."], ans:1,
+   exp:"become は e を取って becoming になります。Our town は単数なので is です。「だんだん〜になってきている」という変化も現在進行形で表せます。"},
+  {t:"reorder", jp:"世界中の人々がそのニュースについて話しています。",
+   words:["talking","People","about","are","world","the","all","over","news","the"], ansWords:["People","all","over","the","world","are","talking","about","the","news"],
+   exp:"People all over the world（世界中の人々）が主語で、複数扱いなので are です。talk about 〜（〜について話す）も大切な形です。"},
+  {t:"fill", before:"I", after:"my best to finish this report by tomorrow.", options:["am doing","is doing","are doing"], ans:0,
+   correctText:"I am doing my best to finish this report by tomorrow.",
+   exp:"主語 I には am を使います。do my best（ベストを尽くす）はよく使う表現です。"},
+  {t:"input", before:"They are", after:"a new bridge across the river.", hint:"build", ans:"building",
+   exp:"build はそのまま ing を付けて building になります。"},
+  {t:"choice", prompt:"正しい文を選ぼう。",
+   options:["She is planing her trip to Canada carefully.","She is planning her trip to Canada carefully.","She is plans her trip to Canada carefully.","She planning her trip to Canada carefully."], ans:1,
+   exp:"plan は「短い母音＋子音」で終わるので、n を重ねて planning にします。"},
+  {t:"reorder", jp:"私の兄は来月のマラソン大会に向けて練習しています。",
+   words:["training","brother","My","for","is","marathon","the","next","month"], ansWords:["My","brother","is","training","for","the","marathon","next","month"],
+   exp:"train for 〜（〜に向けて練習する）の形です。train はそのまま ing を付けます。"},
+  {t:"fill", before:"These days, many people", after:"from home instead of going to the office.", options:["am working","is working","are working"], ans:2,
+   correctText:"These days, many people are working from home instead of going to the office.",
+   exp:"many people は複数なので are を使います。work はそのまま ing を付けます。"},
+  {t:"input", before:"The water is", after:"in the pot. It's almost ready.", hint:"boil", ans:"boiling",
+   exp:"boil はそのまま ing を付けて boiling になります。The water は単数扱いで is です。"},
+  {t:"choice", prompt:"正しい文を選ぼう。",
+   options:["He is chatting with his friends online now.","He is chating with his friends online now.","He are chatting with his friends online now.","He chatting with his friends online now."], ans:0,
+   exp:"chat は「短い母音＋子音」で終わるので、t を重ねて chatting にします。"},
+  {t:"reorder", jp:"地球の気温は少しずつ上がっています。",
+   words:["rising","temperature","The","is","earth's","slowly"], ansWords:["The","earth's","temperature","is","rising","slowly"],
+   exp:"主語は The earth's temperature（単数）なので is です。rise は e を取って rising になります。"},
+  {t:"fill", before:"Our team", after:"better and better with every practice.", options:["is getting","are getting","getting"], ans:0,
+   correctText:"Our team is getting better and better with every practice.",
+   exp:"team は1つのチームとして単数扱いなので is を使います。get は t を重ねて getting です。"},
+  {t:"input", before:"He is", after:"heavy boxes into the truck.", hint:"carry", ans:"carrying",
+   exp:"carry は y をそのままにして ing を付け、carrying になります。study・try と同じで、y は変えません。"},
+  {t:"choice", prompt:"正しい文を選ぼう。",
+   options:["The baby is cry in her mother's arms.","The baby is crying in her mother's arms.","The baby are crying in her mother's arms.","The baby crying in her mother's arms."], ans:1,
+   exp:"cry は y をそのままにして ing を付け、crying になります。The baby は単数なので is です。"},
+  {t:"reorder", jp:"私たちは来週の遠足の計画を立てています。",
+   words:["making","We","for","are","plans","trip","the","next","school","week"], ansWords:["We","are","making","plans","for","the","school","trip","next","week"],
+   exp:"make plans（計画を立てる）という言い方です。make は e を取って making になります。"},
+  {t:"fill", before:"Listen! The birds", after:"in the trees outside the window.", options:["am singing","is singing","are singing"], ans:2,
+   correctText:"Listen! The birds are singing in the trees outside the window.",
+   exp:"The birds は複数なので are を使います。sing はそのまま ing を付けます。"},
+  {t:"input", before:"Technology is", after:"our lives in many ways these days.", hint:"change", ans:"changing",
+   exp:"change は最後の e を取って ing を付け、changing になります。Technology は単数扱いで is です。"}
+];
+
+var LEVELS = [
+  { name:"基礎（中1レベル）", data:QUESTIONS },
+  { name:"標準（中1〜中2レベル）", data:QUESTIONS_L2 },
+  { name:"発展（中2〜中3レベル）", data:QUESTIONS_L3 }
+];
+
 var TYPE_LABEL = { fill:"穴埋め", input:"入力", choice:"選択", reorder:"並べ替え" };
 var TYPE_INSTRUCTION = {
   fill:"文の（　）に入る正しいものを選ぼう。",
@@ -557,16 +788,19 @@ var TYPE_INSTRUCTION = {
    復習ルール：まちがえた問題は、3問後にもう一度出題される。
    復習でまちがえても、さらに3問後に再挑戦し、正解するまで続く。
    ==================================================== */
-var queue = [];       // 出題順（QUESTIONS の番号の列）。まちがえると3問後に同じ番号が入る
+var currentLevel = 0;         // 選んだレベル（LEVELS の index）
+var activeQ = QUESTIONS;      // 現在の問題セット
+var TOTAL = QUESTIONS.length; // 現在のセットの問題数
+var queue = [];       // 出題順（問題セット内の番号の列）。まちがえると3問後に同じ番号が入る
 var pos = 0;          // queue の現在位置
-var idx = 0;          // 現在の問題番号（QUESTIONS の index）
-var firstScore = 0;   // 初めて解いたときの正解数（50問中）
-var mastered = 0;     // 正解してマスターした問題数（全50問が目標）
+var idx = 0;          // 現在の問題番号（問題セット内の index）
+var firstScore = 0;   // 初めて解いたときの正解数
+var mastered = 0;     // 正解してマスターした問題数（全問が目標）
 var attempts = {};    // 問題番号 -> 挑戦した回数
 var lastRetrySteps = 0; // 直前に予約した復習が何問後か
 function resetQueue(){
   queue = [];
-  for(var i = 0; i < QUESTIONS.length; i++) queue.push(i);
+  for(var i = 0; i < activeQ.length; i++) queue.push(i);
   pos = 0; idx = queue[0];
   firstScore = 0; mastered = 0; attempts = {}; lastRetrySteps = 0;
 }
@@ -636,8 +870,8 @@ function updateStatus(){
   }
   retryNowEl.textContent = pending;
   retryPillEl.classList.toggle("hidden", pending === 0);
-  /* 進みぐあいは「マスターした問題数 / 50」で表示（復習が増えても後戻りしない） */
-  fillEl.style.width = (mastered / 50 * 100) + "%";
+  /* 進みぐあいは「マスターした問題数 / 全問題数」で表示（復習が増えても後戻りしない） */
+  fillEl.style.width = (mastered / TOTAL * 100) + "%";
   barEl.setAttribute("aria-valuenow", mastered);
 }
 function sentenceHTML(q, filledText){
@@ -661,7 +895,7 @@ function render(){
   selectedOpt = -1;
   picked = [];
   idx = queue[pos];
-  var q = QUESTIONS[idx];
+  var q = activeQ[idx];
   var isRetry = (attempts[idx] || 0) > 0;
   retryBadgeEl.classList.toggle("hidden", !isRetry);
   retryBannerEl.classList.toggle("hidden", !isRetry);
@@ -723,7 +957,7 @@ function render(){
       var all = areaEl.querySelectorAll("[data-opt]");
       for(var j = 0; j < all.length; j++) all[j].classList.remove("selected");
       this.classList.add("selected");
-      var q2 = QUESTIONS[idx];
+      var q2 = activeQ[idx];
       if(q2.t === "fill"){
         var s = areaEl.querySelector(".sentence");
         if(s) s.innerHTML = sentenceHTML(q2, q2.options[selectedOpt]).replace(/^<p class="sentence en">/,"").replace(/<\/p>$/,"");
@@ -758,7 +992,7 @@ function bindChips(){
   }
 }
 function refreshChips(){
-  var q = QUESTIONS[idx];
+  var q = activeQ[idx];
   var zone = el("answerZone");
   var bank = el("chipBank");
   if(!zone || !bank) return;
@@ -800,7 +1034,7 @@ function normalize(s){
   return String(s).toLowerCase().replace(/\./g," ").replace(/\s+/g," ").trim();
 }
 function doCheck(){
-  var q = QUESTIONS[idx];
+  var q = activeQ[idx];
   var ok = false, answered = true;
 
   if(q.t === "fill" || q.t === "choice"){
@@ -895,23 +1129,24 @@ function showResult(){
   el("introBox").classList.add("hidden");
   el("resultCard").classList.remove("hidden");
   el("finalScore").textContent = firstScore;
+  el("finalTotal").textContent = TOTAL;
   qNowEl.textContent = queue.length;
   qTotalEl.textContent = queue.length;
   retryPillEl.classList.add("hidden");
   fillEl.style.width = "100%";
-  barEl.setAttribute("aria-valuenow", 50);
+  barEl.setAttribute("aria-valuenow", TOTAL);
 
-  var retryCount = queue.length - 50;
-  el("resultMastered").textContent = retryCount === 0
-    ? "復習問題は 0 問 — 全50問を一度で正解してマスターしました！"
-    : "復習問題に " + retryCount + " 回挑戦して、全50問をマスターしました！（解いた問題は合計 " + queue.length + " 問）";
+  var retryCount = queue.length - TOTAL;
+  el("resultMastered").textContent = "【" + LEVELS[currentLevel].name + "】" + (retryCount === 0
+    ? "復習問題は 0 問 — 全" + TOTAL + "問を一度で正解してマスターしました！"
+    : "復習問題に " + retryCount + " 回挑戦して、全" + TOTAL + "問をマスターしました！（解いた問題は合計 " + queue.length + " 問）");
 
   var stars = "", comment = "";
-  if(firstScore === 50){ stars = "★★★"; comment = "全問、初めてで正解！ 現在進行形マスターだね。be動詞の使い分けも、ingのつづりもバッチリです。この調子でフリートークでも使ってみよう。"; }
-  else if(firstScore >= 40){ stars = "★★★"; comment = "とてもよくできました！ 初めてではまちがえた問題も、復習で全問正解できました。ingのつづりのルール（eを取る・最後の文字を重ねる）をもう一度確認すると、初めてでも解けるようになります。"; }
-  else if(firstScore >= 30){ stars = "★★☆"; comment = "よくがんばりました！ 復習で全50問をマスターできましたね。主語によって am / is / are が変わることと、ingのつづりのルールを意識すると、初めての正解がもっと増えます。"; }
-  else if(firstScore >= 20){ stars = "★☆☆"; comment = "復習をくり返して、全問マスターまでたどり着きました。ここからが伸びどころです。「主語＋am/is/are＋動詞のing形」の形を声に出して覚えてから、もう一度挑戦してみよう。"; }
-  else { stars = "★☆☆"; comment = "あきらめずに復習を続けて、全50問をマスターできました。大丈夫、最初はみんなここからスタートです。1問ごとの解説をゆっくり読みながら、もう一度はじめから挑戦してみよう。きっと初めてで解ける問題が増えます。"; }
+  if(firstScore === TOTAL){ stars = "★★★"; comment = "全問、初めてで正解！ 現在進行形マスターだね。be動詞の使い分けも、ingのつづりもバッチリです。この調子でフリートークでも使ってみよう。"; }
+  else if(firstScore >= Math.round(TOTAL * 0.8)){ stars = "★★★"; comment = "とてもよくできました！ 初めてではまちがえた問題も、復習で全問正解できました。ingのつづりのルール（eを取る・最後の文字を重ねる）をもう一度確認すると、初めてでも解けるようになります。"; }
+  else if(firstScore >= Math.round(TOTAL * 0.6)){ stars = "★★☆"; comment = "よくがんばりました！ 復習で全" + TOTAL + "問をマスターできましたね。主語によって am / is / are が変わることと、ingのつづりのルールを意識すると、初めての正解がもっと増えます。"; }
+  else if(firstScore >= Math.round(TOTAL * 0.4)){ stars = "★☆☆"; comment = "復習をくり返して、全問マスターまでたどり着きました。ここからが伸びどころです。「主語＋am/is/are＋動詞のing形」の形を声に出して覚えてから、もう一度挑戦してみよう。"; }
+  else { stars = "★☆☆"; comment = "あきらめずに復習を続けて、全" + TOTAL + "問をマスターできました。大丈夫、最初はみんなここからスタートです。1問ごとの解説をゆっくり読みながら、もう一度はじめから挑戦してみよう。きっと初めてで解ける問題が増えます。"; }
   el("resultStars").textContent = stars;
   el("resultComment").textContent = comment;
   window.scrollTo({top:0, behavior:"smooth"});
@@ -923,9 +1158,32 @@ el("retryBtn").addEventListener("click", function(){
   el("introBox").classList.remove("hidden");
   render();
 });
+el("changeLevelBtn").addEventListener("click", function(){
+  el("resultCard").classList.add("hidden");
+  el("introBox").classList.remove("hidden");
+  el("startCard").classList.remove("hidden");
+  window.scrollTo({top:0, behavior:"smooth"});
+});
 
-/* 初期表示 */
-render();
+/* ================= レベル選択 ================= */
+function startLevel(n){
+  currentLevel = n;
+  activeQ = LEVELS[n].data;
+  TOTAL = activeQ.length;
+  resetQueue();
+  el("scoreTotal").textContent = TOTAL;
+  barEl.setAttribute("aria-valuemax", TOTAL);
+  el("startCard").classList.add("hidden");
+  el("quizCard").classList.remove("hidden");
+  render();
+}
+var levelBtns = document.querySelectorAll("[data-level]");
+for(var li = 0; li < levelBtns.length; li++){
+  levelBtns[li].addEventListener("click", function(){
+    ensureAudio();
+    startLevel(parseInt(this.getAttribute("data-level"), 10));
+  });
+}
 </script>
 </body>
 </html>

@@ -94,6 +94,24 @@
   @media (prefers-color-scheme: dark){ .badge-nos{color:var(--teal)} }
   .rule-row p{margin:2px 0 0;font-size:.9rem;line-height:1.6;font-weight:600}
   .rule-row p b{font-weight:900}
+  .grade-select{margin:0 auto 14px;max-width:560px;text-align:left}
+  .grade-select-title{font-size:.95rem;font-weight:900;margin:0 0 8px;text-align:center}
+  .grade-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .grade-btn{
+    background:var(--panel);border:2px solid var(--line);color:var(--ink);border-radius:14px;
+    padding:10px 8px;font-size:1.02rem;font-weight:900;line-height:1.3;min-height:56px;
+  }
+  .grade-btn span{display:block;font-size:.74rem;font-weight:700;color:var(--muted);margin-top:2px}
+  .grade-btn.selected{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 4px 0 var(--teal-dark)}
+  .grade-btn.selected span{color:#eafff5}
+  @media (prefers-color-scheme: dark){ .grade-btn.selected{color:#0c1a13} .grade-btn.selected span{color:#0c1a13;opacity:.75} }
+  .grade-desc{font-size:.84rem;color:var(--muted);font-weight:700;line-height:1.6;margin:8px 2px 0;text-align:center}
+  .grade-tag{
+    display:none;margin:0 auto 8px;width:fit-content;background:var(--teal-soft);color:var(--teal-dark);
+    border:1.5px solid var(--teal);font-weight:900;font-size:.78rem;padding:4px 12px;border-radius:999px;
+  }
+  .grade-tag.show{display:block}
+  @media (prefers-color-scheme: dark){ .grade-tag{color:var(--teal)} }
   .specials{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 4px}
   .chip{font-size:.82rem;font-weight:800;background:var(--panel);border:1.5px solid var(--line);border-radius:999px;padding:6px 11px}
   .chip span{color:var(--teal)}
@@ -238,6 +256,17 @@
     <h1>三単現 <span class="s">-s</span> キャッチ</h1>
     <p class="lead">主語カードを見て、落ちてくる動詞を<br>「-s あり」か「-s なし」か、正しいカゴでキャッチしよう。<br>三単現の -s の付け忘れだけを集中特訓！</p>
 
+    <div class="grade-select">
+      <div class="grade-select-title">学年・レベルを選んでね</div>
+      <div class="grade-grid" role="group" aria-label="学年・レベル選択">
+        <button type="button" class="grade-btn selected" data-grade="g1">中1<span>基本の主語・動詞</span></button>
+        <button type="button" class="grade-btn" data-grade="g2">中2<span>Everyone・Each など</span></button>
+        <button type="button" class="grade-btn" data-grade="g3">中3<span>長い・複雑な主語</span></button>
+        <button type="button" class="grade-btn" data-grade="mix">全学年ミックス<span>全60問に挑戦</span></button>
+      </div>
+      <p class="grade-desc" id="gradeDesc">中1レベル：He / She / It や I / You / We / They など、基本の主語と動詞で -s の判断に慣れよう（全20問）。</p>
+    </div>
+
     <div class="rule-box">
       <h2>ルールはこれだけ</h2>
       <div class="rule-row">
@@ -262,13 +291,14 @@
     キーボードでも遊べます： <kbd>←</kbd> = -s あり　<kbd>→</kbd> = -s なし<br>
     間違えた問題は、3問後に「↻ 復習問題」としてもう一度出てきます。正解するまで繰り返し出題されます。</p>
 
-    <button class="btn-primary" id="startBtn" type="button">▶ スタート（全20問）</button>
+    <button class="btn-primary" id="startBtn" type="button">▶ スタート（中1・全20問）</button>
   </section>
 
   <!-- GAME -->
   <section class="card game" id="gameScreen">
     <div class="subject-area">
       <div class="review-pill" id="reviewPill">↻ 復習問題</div>
+      <div class="grade-tag" id="gradeTag">中1レベル</div>
       <div class="qnum" id="qNum">第 1 問</div>
       <div><span class="subject-card" id="subjectCard">He</span></div>
       <div class="subject-hint" id="subjectHint"></div>
@@ -368,6 +398,63 @@
     {id:19, subject:"Tom",         third:true,  verb:"read",  formS:"reads",   jp:"〜を読む", rest:"books every day.", restJp:"毎日 本"},
     {id:20, subject:"You and I",   third:false, verb:"read",  formS:"reads",   jp:"〜を読む", rest:"books every day.", restJp:"毎日 本"}
   ];
+  // ---------- Grade 2 bank: Everyone / Each / Nobody, longer subjects ----------
+  var BANK_G2 = [
+    {id:101, subject:"Everyone",          third:true,  verb:"enjoy",    formS:"enjoys",    jp:"〜を楽しむ",   rest:"music after school.",   restJp:"放課後 音楽"},
+    {id:102, subject:"My brothers",       third:false, verb:"enjoy",    formS:"enjoys",    jp:"〜を楽しむ",   rest:"music after school.",   restJp:"放課後 音楽"},
+    {id:103, subject:"Our teacher",       third:true,  verb:"help",     formS:"helps",     jp:"〜を助ける",   rest:"us with homework.",     restJp:"宿題"},
+    {id:104, subject:"Nobody",            third:true,  verb:"know",     formS:"knows",     jp:"〜を知っている", rest:"the answer.",         restJp:"答え"},
+    {id:105, subject:"My friends and I",  third:false, verb:"practice", formS:"practices", jp:"〜を練習する", rest:"soccer on Sundays.",    restJp:"日曜日にサッカー"},
+    {id:106, subject:"This cat",          third:true,  verb:"sleep",    formS:"sleeps",    jp:"眠る",         rest:"a lot.",                restJp:"よく（たくさん）"},
+    {id:107, subject:"Those cats",        third:false, verb:"sleep",    formS:"sleeps",    jp:"眠る",         rest:"a lot.",                restJp:"よく（たくさん）"},
+    {id:108, subject:"Each student",      third:true,  verb:"have",     formS:"has",       jp:"〜を持っている", rest:"a dictionary.",       restJp:"辞書"},
+    {id:109, subject:"All the students",  third:false, verb:"have",     formS:"has",       jp:"〜を持っている", rest:"a dictionary.",       restJp:"辞書"},
+    {id:110, subject:"Mr. Sato",          third:true,  verb:"cook",     formS:"cooks",     jp:"〜を作る",     rest:"dinner for his family.", restJp:"家族のために夕食"},
+    {id:111, subject:"My mother and father", third:false, verb:"cook", formS:"cooks",     jp:"〜を作る",     rest:"dinner together.",      restJp:"一緒に夕食"},
+    {id:112, subject:"The singer",        third:true,  verb:"sing",     formS:"sings",     jp:"〜を歌う",     rest:"very well.",            restJp:"とても上手に"},
+    {id:113, subject:"The singers",       third:false, verb:"sing",     formS:"sings",     jp:"〜を歌う",     rest:"very well.",            restJp:"とても上手に"},
+    {id:114, subject:"Someone",           third:true,  verb:"need",     formS:"needs",     jp:"〜を必要とする", rest:"help.",               restJp:"助け"},
+    {id:115, subject:"People",            third:false, verb:"need",     formS:"needs",     jp:"〜を必要とする", rest:"help.",               restJp:"助け"},
+    {id:116, subject:"The bus",           third:true,  verb:"arrive",   formS:"arrives",   jp:"到着する",     rest:"at eight.",             restJp:"8時に"},
+    {id:117, subject:"The buses",         third:false, verb:"arrive",   formS:"arrives",   jp:"到着する",     rest:"at eight.",             restJp:"8時に"},
+    {id:118, subject:"My uncle",          third:true,  verb:"visit",    formS:"visits",    jp:"〜を訪れる",   rest:"us every summer.",      restJp:"毎年夏に私たちを"},
+    {id:119, subject:"The library",       third:true,  verb:"open",     formS:"opens",     jp:"開く",         rest:"at nine.",              restJp:"9時に"},
+    {id:120, subject:"The shops",         third:false, verb:"open",     formS:"opens",     jp:"開く",         rest:"at nine.",              restJp:"9時に"}
+  ];
+
+  // ---------- Grade 3 bank: complex subjects (phrases, gerunds, uncountables) ----------
+  var BANK_G3 = [
+    {id:201, subject:"One of my friends",      third:true,  verb:"live",       formS:"lives",       jp:"〜に住んでいる", rest:"in Osaka.",            restJp:"大阪に"},
+    {id:202, subject:"The girl next door",     third:true,  verb:"play",       formS:"plays",       jp:"〜をする",     rest:"tennis very well.",      restJp:"テニス とても上手に"},
+    {id:203, subject:"Each of the players",    third:true,  verb:"have",       formS:"has",         jp:"〜を持っている", rest:"a uniform.",           restJp:"ユニフォーム"},
+    {id:204, subject:"The news",               third:true,  verb:"make",       formS:"makes",       jp:"〜を…にする",  rest:"me happy.",              restJp:"私をうれしく"},
+    {id:205, subject:"Everyone in this school", third:true, verb:"know",       formS:"knows",       jp:"〜を知っている", rest:"the school song.",     restJp:"校歌"},
+    {id:206, subject:"The students in Class 2", third:false, verb:"practice", formS:"practices",   jp:"〜を練習する", rest:"English every day.",     restJp:"毎日 英語"},
+    {id:207, subject:"Studying English",       third:true,  verb:"help",       formS:"helps",       jp:"〜を助ける",   rest:"us talk with people.",   restJp:"人と話すこと"},
+    {id:208, subject:"The water in this river", third:true, verb:"flow",       formS:"flows",       jp:"流れる",       rest:"to the sea.",            restJp:"海へ"},
+    {id:209, subject:"A lot of people",        third:false, verb:"visit",      formS:"visits",      jp:"〜を訪れる",   rest:"this town in spring.",   restJp:"春にこの町"},
+    {id:210, subject:"The man with glasses",   third:true,  verb:"teach",      formS:"teaches",     jp:"〜を教える",   rest:"math.",                  restJp:"数学"},
+    {id:211, subject:"Nobody in the class",    third:true,  verb:"understand", formS:"understands", jp:"〜が分かる",   rest:"the question.",          restJp:"その問題"},
+    {id:212, subject:"The children",           third:false, verb:"love",       formS:"loves",       jp:"〜が大好き",   rest:"animals.",               restJp:"動物"},
+    {id:213, subject:"The Internet",           third:true,  verb:"give",       formS:"gives",       jp:"〜を与える",   rest:"us a lot of information.", restJp:"たくさんの情報"},
+    {id:214, subject:"Technology",             third:true,  verb:"change",     formS:"changes",     jp:"〜を変える",   rest:"our lives.",             restJp:"私たちの生活"},
+    {id:215, subject:"Many people",            third:false, verb:"think",      formS:"thinks",      jp:"〜について考える", rest:"about the future.",   restJp:"未来について"},
+    {id:216, subject:"One of these pens",      third:true,  verb:"work",       formS:"works",       jp:"使える・動く", rest:"very well.",             restJp:"とてもよく"},
+    {id:217, subject:"The pens in the box",    third:false, verb:"work",       formS:"works",       jp:"使える・動く", rest:"very well.",             restJp:"とてもよく"},
+    {id:218, subject:"Teamwork",               third:true,  verb:"make",       formS:"makes",       jp:"〜を…にする",  rest:"our team stronger.",     restJp:"チームをより強く"},
+    {id:219, subject:"The members of the team", third:false, verb:"support",   formS:"supports",    jp:"〜を支える",   rest:"each other.",            restJp:"お互い"},
+    {id:220, subject:"My future plan",         third:true,  verb:"include",    formS:"includes",    jp:"〜を含む",     rest:"studying abroad.",       restJp:"留学"}
+  ];
+
+  var GRADES = {
+    g1:  { label:"中1", tag:"中1レベル", items:BANK, desc:"中1レベル：He / She / It や I / You / We / They など、基本の主語と動詞で -s の判断に慣れよう（全20問）。" },
+    g2:  { label:"中2", tag:"中2レベル", items:BANK_G2, desc:"中2レベル：Everyone / Nobody / Each など「1つ扱い」の主語や、少し長い主語が登場。主語の中心を見抜こう（全20問）。" },
+    g3:  { label:"中3", tag:"中3レベル", items:BANK_G3, desc:"中3レベル：One of my friends、Studying English、The water など複雑な主語。動詞と結びつく主語の中心語を探そう（全20問）。" },
+    mix: { label:"全学年ミックス", tag:"全学年ミックス", items:BANK.concat(BANK_G2, BANK_G3), desc:"全学年ミックス：中1〜中3の全60問。どのレベルの主語が出ても判断できるか挑戦しよう（全60問）。" }
+  };
+  var selectedGrade = "g1";
+  var fullItems = BANK;
+
   var TOTAL = BANK.length;
   var sessionTotal = TOTAL;
 
@@ -646,6 +733,9 @@
   function startGame(items){
     resetState();
     sessionTotal = items.length;
+    var tag = $("gradeTag");
+    tag.textContent = GRADES[selectedGrade].tag;
+    tag.classList.add("show");
     queue = shuffle(items.slice());
     startScreen.style.display="none";
     resultScreen.style.display="none";
@@ -654,8 +744,27 @@
     nextQuestion();
   }
 
-  $("startBtn").addEventListener("click", function(){ startGame(BANK); });
-  $("againBtn").addEventListener("click", function(){ startGame(BANK); });
+  // ---------- Grade selection ----------
+  var gradeBtns = document.querySelectorAll(".grade-btn");
+  function selectGrade(key){
+    selectedGrade = key;
+    for(var i=0;i<gradeBtns.length;i++){
+      gradeBtns[i].classList.toggle("selected", gradeBtns[i].getAttribute("data-grade") === key);
+    }
+    var g = GRADES[key];
+    $("gradeDesc").textContent = g.desc;
+    $("startBtn").textContent = "▶ スタート（" + g.label + "・全" + g.items.length + "問）";
+    sessionTotal = g.items.length;
+    updateCounters();
+  }
+  for(var gi=0; gi<gradeBtns.length; gi++){
+    gradeBtns[gi].addEventListener("click", function(){
+      selectGrade(this.getAttribute("data-grade"));
+    });
+  }
+
+  $("startBtn").addEventListener("click", function(){ fullItems = GRADES[selectedGrade].items; startGame(fullItems); });
+  $("againBtn").addEventListener("click", function(){ startGame(fullItems); });
   $("reviewOnlyBtn").addEventListener("click", function(){
     var items = Object.keys(missedEver).map(function(id){ return missedEver[id]; });
     if(items.length) startGame(items);

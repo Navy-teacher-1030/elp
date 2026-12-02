@@ -237,6 +237,13 @@
       .review-item .st { margin-left: auto; font-size: 12px; color: var(--ink-soft); font-weight: 800; white-space: nowrap; }
       .result-note { font-size: 13.5px; color: var(--ink-soft); font-weight: 700; text-align: center; line-height: 1.7; }
       .small-note { font-size: 12.5px; color: var(--ink-soft); font-weight: 700; text-align: center; margin-top: 14px; }
+      .grade-label { font-size: 13px; font-weight: 800; color: var(--ink-soft); margin: 0 0 8px; text-align: center; }
+      .grade-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 6px; }
+      .grade-btn { appearance: none; border: 2px solid var(--line); background: var(--surface-2); color: var(--ink); border-radius: 12px; padding: 10px 8px; font-family: inherit; font-weight: 800; font-size: 15px; cursor: pointer; min-height: 48px; }
+      .grade-btn small { display: block; font-size: 11.5px; font-weight: 700; color: var(--ink-soft); margin-top: 2px; }
+      .grade-btn.active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .grade-btn.active small { color: var(--accent-ink); opacity: .85; }
+      .grade-note { font-size: 12.5px; color: var(--ink-soft); font-weight: 700; text-align: center; margin: 6px 0 0; line-height: 1.6; }
     </style>
   </head>
   <body>
@@ -247,7 +254,7 @@
           <span class="ic" aria-hidden="true">🏆</span>
           <span>
             <span class="lab">マスター</span><br />
-            <span class="val"><span id="hudMaster">0</span><small> ／ <span id="hudTotal">13</span> ストーリー</small></span>
+            <span class="val"><span id="hudMaster">0</span><small> ／ <span id="hudTotal">23</span> ストーリー</small></span>
           </span>
         </div>
         <div class="pill review" id="hudReviewPill">
@@ -267,15 +274,23 @@
           <h1 class="title">ストーリーパズル</h1>
           <p class="subtitle">バラバラの文を ならべかえて、物語を完成させよう！</p>
           <div class="howto">
-            <p>📜 物語の文が <b class="hl">4〜5文</b> バラバラに出てきます。下の文をタップして、正しい順序に並べましょう。</p>
-            <p>🔍 ヒントは <b class="pop">代名詞（he / she / it）</b> がだれ・何をさすかと、<b class="pop">接続詞（then / but / so）</b> のつながりです。</p>
+            <p>📜 物語の文が <b class="hl">5〜6文</b> バラバラに出てきます。下の文をタップして、正しい順序に並べましょう。</p>
+            <p>🔍 ヒントは <b class="pop">代名詞（he / she / it）</b> がだれ・何をさすかと、<b class="pop">接続詞（then / but / so）</b> のつながりです。中2・中3では文法の時制や関係代名詞もカギになります。</p>
             <p>🎬 正しく並べると、物語がアニメーションで再生されます。</p>
             <p>↻ まちがえた問題は <b class="hl">3問後に「復習問題」</b> としてもう一度出てきます。正解するまでくり返し出題されます。</p>
           </div>
-          <div class="btn-row">
-            <button class="btn pop" id="btnStart" type="button">▶ スタート（全13ストーリー）</button>
+          <p class="grade-label">🎓 学年を選ぼう</p>
+          <div class="grade-grid" role="group" aria-label="学年選択">
+            <button type="button" class="grade-btn" data-grade="1">中1<small>13ストーリー・基本の文法</small></button>
+            <button type="button" class="grade-btn" data-grade="2">中2<small>5ストーリー・未来／比較／受動態</small></button>
+            <button type="button" class="grade-btn" data-grade="3">中3<small>5ストーリー・現在完了／関係代名詞</small></button>
+            <button type="button" class="grade-btn active" data-grade="mix">ミックス<small>全23ストーリー</small></button>
           </div>
-          <p class="small-note">NEW HORIZON 1（Unit 0〜7）の文法で作られています。</p>
+          <p class="grade-note" id="gradeNote">全学年の物語に挑戦します。中1の文法から中3の現在完了・関係代名詞まで入っています。</p>
+          <div class="btn-row">
+            <button class="btn pop" id="btnStart" type="button">▶ スタート（全23ストーリー）</button>
+          </div>
+          <p class="small-note">中1：基本文法 ／ 中2：過去進行形・未来・比較・must・不定詞・受動態 ／ 中3：現在完了・受動態・関係代名詞・仮定法入門・間接疑問</p>
         </div>
       </section>
 
@@ -330,17 +345,17 @@
         <div class="card">
           <div class="result-hero">
             <div class="big" aria-hidden="true">🎉</div>
-            <h2>全ストーリー完成！</h2>
-            <p class="verdict-sub" style="margin-bottom:0;">13の物語をすべて正しい順序に並べることができました。</p>
+            <h2 id="resHeading">全ストーリー完成！</h2>
+            <p class="verdict-sub" id="resSub" style="margin-bottom:0;">23の物語をすべて正しい順序に並べることができました。</p>
           </div>
           <div class="score-grid">
             <div class="score-box">
               <div class="lab">初回正解数（一度で正解）</div>
-              <div class="num"><span id="resFirst">0</span><small> ／ <span id="resTotal">13</span></small></div>
+              <div class="num"><span id="resFirst">0</span><small> ／ <span id="resTotal">23</span></small></div>
             </div>
             <div class="score-box">
               <div class="lab">マスター</div>
-              <div class="num"><span id="resMaster">0</span><small> ／ <span id="resTotal2">13</span></small></div>
+              <div class="num"><span id="resMaster">0</span><small> ／ <span id="resTotal2">23</span></small></div>
             </div>
             <div class="score-box">
               <div class="lab">挑戦した回数（合計）</div>
@@ -360,7 +375,7 @@
 <script>
 "use strict";
 
-/* ================= Story data (NEW HORIZON 1, Unit 0-7 level) ================= */
+/* ================= Story data (original stories, grades 1-3) ================= */
 var STORIES = [
 {
 id: "key", title: "The Lost Key", jp: "なくした鍵", icon: "🔑",
@@ -507,7 +522,7 @@ sentences: [
 ]
 },
 {
-id: "parknow", title: "At the Park Now", jp: "今、公園では", icon: "🌳",
+id: "parknow", title: "At the Park Now", jp: "今、公園では", icon: "🌳", grade: 1,
 hint: "ヒント：今〜している（現在進行形）の文が続きます。him は the boy（自転車の男の子）のことです。Everyone（みんな）の文はまとめとして最後に来ます。",
 explain: "<span class='ttl'>つながりの解説：</span>him = the boy on the bicycle です。「写真を見る → 男の子 → 近くの女の子たち → おじいさん → みんな」という、写真の説明の順序です。Everyone の文が全体のまとめになります。",
 sentences: [
@@ -517,13 +532,154 @@ sentences: [
 { en: "An old man is reading a book on a bench.", ja: "おじいさんがベンチで本を読んでいます。", scene: "👴📖"},
 { en: "Everyone is enjoying the sunny day.", ja: "みんな、晴れた日を楽しんでいます。", scene: "☀️😊🌳"}
 ]
+},
+{
+id: "festival2", title: "The School Festival", jp: "文化祭の準備", icon: "🎪", grade: 2,
+hint: "ヒント：will と be going to は未来のことです。must（しなければならない）は準備の文、最後は当日の気持ちの文です。",
+explain: "<span class='ttl'>つながりの解説：</span><b>will / be going to</b> は未来表現です。「明日は文化祭 → 歌う予定 → 練習しなければならない → ピアノ担当 → みんな楽しむだろう」と進みます。",
+sentences: [
+{ en: "Tomorrow, our school will have a big festival.", ja: "明日、私たちの学校で大きな文化祭があります。", scene: "🎪📅"},
+{ en: "Our class is going to sing English songs on the stage.", ja: "私たちのクラスはステージで英語の歌を歌う予定です。", scene: "🎤🎶"},
+{ en: "We must practice hard this afternoon.", ja: "私たちは今日の午後、一生懸命練習しなければなりません。", scene: "💪🎵"},
+{ en: "Ken will play the piano for us.", ja: "ケンが私たちのためにピアノを弾くでしょう。", scene: "🎹🧑"},
+{ en: "I think everyone will have a wonderful time.", ja: "みんな素晴らしい時間を過ごすと思います。", scene: "😊✨"}
+]
+},
+{
+id: "mountains", title: "A Trip to the Mountains", jp: "山への旅行", icon: "⛰️", grade: 2,
+hint: "ヒント：than（〜より）の文が比較級、the highest / the most が最上級です。町の話の後に山の話が来ます。",
+explain: "<span class='ttl'>つながりの解説：</span><b>cleaner than / more beautiful than</b> が比較級、<b>the highest / the most exciting</b> が最上級です。場所の説明がだんだん大きくなります。",
+sentences: [
+{ en: "Last Sunday, my family went to the mountains by train.", ja: "先週の日曜日、私の家族は電車で山へ行きました。", scene: "🚃⛰️"},
+{ en: "The air there was cleaner than in the city.", ja: "そこの空気は町よりきれいでした。", scene: "🌿✨"},
+{ en: "The tall mountain looked more beautiful than in pictures.", ja: "高い山は写真で見るより美しく見えました。", scene: "🏔️📸"},
+{ en: "We climbed the highest hill in the area.", ja: "私たちはその地域で一番高い丘に登りました。", scene: "🥾⛰️"},
+{ en: "It was the most exciting day of my summer.", ja: "それは私の夏で一番わくわくした日でした。", scene: "🌞🎉"},
+{ en: "I want to go there again next year.", ja: "来年またそこへ行きたいです。", scene: "📅💭"}
+]
+},
+{
+id: "vet", title: "To Be a Vet", jp: "獣医になるために", icon: "🐾", grade: 2,
+hint: "ヒント：to + 動詞の原形（不定詞）がカギです。wants to be の後に、学ぶための行動が続きます。",
+explain: "<span class='ttl'>つながりの解説：</span><b>to be / to learn / to study / to help</b> は不定詞です。「動物が好き → 獣医になりたい → 見学に行く → 勉強が大切 → 助けたい」と夢へのステップです。",
+sentences: [
+{ en: "Yui loves animals very much.", ja: "ユイは動物が大好きです。", scene: "👧🐶🐱"},
+{ en: "She wants to be a vet in the future.", ja: "彼女は将来、獣医になりたいと思っています。", scene: "🩺💭"},
+{ en: "She goes to the animal hospital to learn about the job.", ja: "彼女は仕事について学ぶために動物病院へ行きます。", scene: "🏥🐾"},
+{ en: "It is important for her to study science hard.", ja: "彼女にとって理科を一生懸命勉強することは大切です。", scene: "🔬📚"},
+{ en: "She hopes to help many animals someday.", ja: "彼女はいつかたくさんの動物を助けたいと願っています。", scene: "🐶❤️✨"}
+]
+},
+{
+id: "walking", title: "While I Was Walking", jp: "歩いているときに", icon: "🌦️", grade: 2,
+hint: "ヒント：was walking（歩いていた）は過去進行形です。While（〜している間に）の文の前が、歩き始めた文です。",
+explain: "<span class='ttl'>つながりの解説：</span><b>was walking / was getting</b> は過去進行形で、その最中に雨が降り始めます。<b>have to</b>（しなければならない）で傘を返す約束につながります。",
+sentences: [
+{ en: "Yesterday evening, I was walking home from school.", ja: "昨日の夕方、私は学校から歩いて帰っていました。", scene: "🌆🚶"},
+{ en: "The sky was getting dark quickly.", ja: "空は急速に暗くなっていました。", scene: "🌥️🌙"},
+{ en: "While I was crossing the bridge, it started to rain.", ja: "橋を渡っている間に、雨が降り始めました。", scene: "🌉🌧️"},
+{ en: "A kind woman gave me her umbrella.", ja: "親切な女性が私に傘をくれました。", scene: "👩☂️"},
+{ en: "I have to return it to her tomorrow.", ja: "私は明日、彼女にそれを返さなければなりません。", scene: "📅☂️"},
+{ en: "I will never forget her kindness.", ja: "私は彼女の親切を決して忘れません。", scene: "💖✨"}
+]
+},
+{
+id: "robot", title: "A Useful Invention", jp: "便利な発明", icon: "🤖", grade: 2,
+hint: "ヒント：was made / was designed / is used は受動態（〜される）です。作られた順序に注目しましょう。",
+explain: "<span class='ttl'>つながりの解説：</span><b>was made / was designed / is used / was shown</b> は受動態です。「作られた → 設計された → 使われている → できること → テレビで紹介された」の順です。",
+sentences: [
+{ en: "This robot was made by students in our science club.", ja: "このロボットは私たちの科学部の生徒たちによって作られました。", scene: "🤖🔧"},
+{ en: "It was designed to help old people at home.", ja: "それは家でお年寄りを助けるために設計されました。", scene: "👴🏠🤖"},
+{ en: "The robot is used in many houses now.", ja: "そのロボットは今、多くの家で使われています。", scene: "🏠🤖"},
+{ en: "It can carry heavy bags and clean rooms.", ja: "それは重いかばんを運んだり、部屋を掃除したりできます。", scene: "🛍️🧹"},
+{ en: "We were very happy when it was shown on TV.", ja: "それがテレビで紹介されたとき、私たちはとても嬉しかったです。", scene: "📺😊"}
+]
+},
+{
+id: "letter3", title: "A Letter from Abroad", jp: "海外からの手紙", icon: "✉️", grade: 3,
+hint: "ヒント：have known / have just received は現在完了です。since（〜以来）と just（ちょうど）が時間のカギです。",
+explain: "<span class='ttl'>つながりの解説：</span><b>have known since / have just received / have written</b> は現在完了です。間接疑問 <b>what school life is like</b> と <b>if she will come back</b> も入っています。",
+sentences: [
+{ en: "I have known Saki since we were in elementary school.", ja: "私は小学校のときからサキと知り合いです。", scene: "👧👧🏫"},
+{ en: "She moved to Australia two years ago.", ja: "彼女は2年前にオーストラリアへ引っ越しました。", scene: "✈️🇦🇺"},
+{ en: "I have just received a letter from her.", ja: "私はちょうど彼女から手紙を受け取ったところです。", scene: "✉️📬"},
+{ en: "She asked me what school life in Japan is like now.", ja: "彼女は私に、今の日本の学校生活はどんな様子か尋ねました。", scene: "💬🏫"},
+{ en: "I wonder if she will come back this winter.", ja: "彼女がこの冬に帰ってくるかどうか気になります。", scene: "❄️💭"},
+{ en: "I have written a long reply to her today.", ja: "私は今日、彼女への長い返事を書きました。", scene: "✏️✉️"}
+]
+},
+{
+id: "bridge3", title: "The Old Bridge", jp: "古い橋", icon: "🌉", grade: 3,
+hint: "ヒント：which / who は関係代名詞です。was built / was damaged / has been repaired は受動態の流れです。",
+explain: "<span class='ttl'>つながりの解説：</span><b>which was built / who live</b> が関係代名詞、<b>was damaged / has been repaired</b> が受動態です。橋の歴史が時間順に進みます。",
+sentences: [
+{ en: "There is an old bridge which was built 100 years ago.", ja: "100年前に建てられた古い橋があります。", scene: "🌉🕰️"},
+{ en: "It is loved by everyone in our town.", ja: "それは私たちの町の皆に愛されています。", scene: "❤️🌉"},
+{ en: "Last year, it was damaged by a big storm.", ja: "昨年、それは大きな嵐で被害を受けました。", scene: "⛈️🌉"},
+{ en: "Many people who live near the river helped to repair it.", ja: "川の近くに住む多くの人々が、それを修理するのを手伝いました。", scene: "👥🔨"},
+{ en: "Now it has been repaired and looks beautiful again.", ja: "今、それは修理され、再び美しく見えます。", scene: "🌉✨"},
+{ en: "It is a symbol that connects our past and future.", ja: "それは私たちの過去と未来をつなぐシンボルです。", scene: "🌉🌈"}
+]
+},
+{
+id: "fly3", title: "If I Could Fly", jp: "もし空を飛べたら", icon: "🕊️", grade: 3,
+hint: "ヒント：I wish / If I had は仮定法（現実ではない願い）です。But の後で現実に戻ります。",
+explain: "<span class='ttl'>つながりの解説：</span><b>I wish I could / If I had, I would</b> は仮定法の入門です。「願い → もし〜なら → したいこと → でも夢だと気づく → 現実の目標」へ進みます。",
+sentences: [
+{ en: "I wish I could fly like a bird.", ja: "鳥のように空を飛べたらいいのにと思います。", scene: "🕊️💭"},
+{ en: "If I had wings, I would travel around the world.", ja: "もし翼があったら、世界中を旅するでしょう。", scene: "🌍✈️"},
+{ en: "I would visit places that I have only seen in books.", ja: "本でしか見たことのない場所を訪れるでしょう。", scene: "📚🗺️"},
+{ en: "I could help people who live in faraway islands.", ja: "遠い島に住む人々を助けることができるでしょう。", scene: "🏝️🤝"},
+{ en: "But I know it is just a dream.", ja: "でも、それはただの夢だと分かっています。", scene: "💭😌"},
+{ en: "So I will study hard to become a pilot someday.", ja: "だからいつかパイロットになるために一生懸命勉強します。", scene: "✈️📚"}
+]
+},
+{
+id: "volunteer3", title: "Weekend Volunteers", jp: "週末のボランティア", icon: "🤝", grade: 3,
+hint: "ヒント：has cleaned for three years / have collected は現在完了（継続・完了）です。who は関係代名詞です。",
+explain: "<span class='ttl'>つながりの解説：</span><b>has cleaned for / have collected / have never felt</b> は現在完了です。<b>who joined us</b> が関係代名詞、<b>how important</b> が間接疑問です。",
+sentences: [
+{ en: "Our volunteer group has cleaned the park for three years.", ja: "私たちのボランティアグループは3年間、公園を掃除してきました。", scene: "🌳🧹"},
+{ en: "We have collected a lot of plastic bottles this month.", ja: "私たちは今月、たくさんのペットボトルを集めました。", scene: "♻️🧴"},
+{ en: "A man who joined us today is a teacher from another school.", ja: "今日私たちに加わった男性は、別の学校の先生です。", scene: "👨‍🏫🤝"},
+{ en: "He told us how important this activity is.", ja: "彼は私たちに、この活動がどれほど大切かを教えてくれました。", scene: "💬✨"},
+{ en: "I have never felt so proud of our town before.", ja: "私は今まで、これほど私たちの町を誇りに思ったことはありません。", scene: "😊🏘️"},
+{ en: "We will continue this work to protect nature.", ja: "私たちは自然を守るために、この活動を続けます。", scene: "🌿🌍"}
+]
+},
+{
+id: "space3", title: "Messages from Space", jp: "宇宙からのメッセージ", icon: "🛰️", grade: 3,
+hint: "ヒント：how far / what they eat は間接疑問です。has been used は現在完了の受動態、which は関係代名詞です。",
+explain: "<span class='ttl'>つながりの解説：</span><b>how far ... is / what they eat</b> が間接疑問、<b>has been used</b> が現在完了受動態、<b>which help us</b> が関係代名詞です。",
+sentences: [
+{ en: "Do you know how far the International Space Station is?", ja: "国際宇宙ステーションがどれほど遠いか知っていますか。", scene: "🛰️🌍"},
+{ en: "It has been used by astronauts from many countries.", ja: "それは多くの国の宇宙飛行士たちによって使われてきました。", scene: "👩‍🚀🛰️"},
+{ en: "They do experiments which help us on Earth.", ja: "彼らは地球の私たちを助ける実験をしています。", scene: "🔬🌍"},
+{ en: "I wonder what they eat in space every day.", ja: "彼らが宇宙で毎日何を食べているのか気になります。", scene: "🍽️🚀"},
+{ en: "I have read three books about space this year.", ja: "私は今年、宇宙についての本を3冊読みました。", scene: "📚🚀"},
+{ en: "I hope humans will live on the moon in the future.", ja: "将来、人間が月に住むことを願っています。", scene: "🌙🏠"}
+]
 }
 ];
 
-var TOTAL = STORIES.length;
+/* ================= Grade selection ================= */
+var selectedGrade = "mix"; // "1" | "2" | "3" | "mix"
+var GRADE_INFO = {
+  "1": { label: "中1", count: 13, note: "中1の物語だけに挑戦します。基本の文法と代名詞・接続詞のつながりを練習します。", btn: "▶ スタート（中1・13ストーリー）" },
+  "2": { label: "中2", count: 5, note: "中2の物語だけに挑戦します。未来表現・比較・不定詞・受動態などが入っています。", btn: "▶ スタート（中2・5ストーリー）" },
+  "3": { label: "中3", count: 5, note: "中3の物語だけに挑戦します。現在完了・関係代名詞・仮定法入門・間接疑問が入っています。", btn: "▶ スタート（中3・5ストーリー）" },
+  "mix": { label: "ミックス（全学年）", count: 23, note: "全学年の物語に挑戦します。中1の文法から中3の現在完了・関係代名詞まで入っています。", btn: "▶ スタート（全23ストーリー）" }
+};
+function getActiveStories() {
+  if (selectedGrade === "mix") return STORIES.slice();
+  var g = parseInt(selectedGrade, 10);
+  return STORIES.filter(function (s) { return (s.grade || 1) === g; });
+}
+var activeStories = getActiveStories();
+var TOTAL = activeStories.length;
 
 /* ================= State ================= */
-var queue = []; // story indices in play order (review items get inserted)
+var queue = []; // indices into activeStories in play order (review items get inserted)
 var qPos = 0; // position in queue
 var mastered = {}; // id -> true
 var masteredCount = 0;
@@ -583,8 +739,23 @@ function sndBad() { beep(220, 0.2, 0, "square"); beep(165, 0.28, 0.16, "square")
 function sndTap() { beep(520, 0.06, 0);}
 
 /* ================= Game flow ================= */
+function setGrade(g) {
+  selectedGrade = g;
+  var btns = document.querySelectorAll(".grade-btn");
+  btns.forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-grade") === g); });
+  var info = GRADE_INFO[g];
+  if (info) {
+    $("gradeNote").textContent = info.note;
+    $("btnStart").textContent = info.btn;
+  }
+  activeStories = getActiveStories();
+  TOTAL = activeStories.length;
+  updateHUD();
+}
 function startGame() {
-queue = shuffle(STORIES.map(function (_, i) { return i;}));
+activeStories = getActiveStories();
+TOTAL = activeStories.length;
+queue = shuffle(activeStories.map(function (_, i) { return i;}));
 qPos = 0;
 mastered = {}; masteredCount = 0;
 firstTry = {}; attempted = {}; pendingReview = {};
@@ -597,7 +768,7 @@ function nextQuestion() {
 stopPlayer();
 if (window.speechSynthesis) speechSynthesis.cancel();
 if (qPos >= queue.length) { showResult(); return;}
-var story = STORIES[queue[qPos]];
+var story = activeStories[queue[qPos]];
 var n = story.sentences.length;
 var order;
 do {
@@ -613,10 +784,11 @@ renderQuestion();
 showScreen("scrQuiz");
 }
 
+function gradeLabel(g) { return "中" + (g || 1); }
 function renderQuestion() {
 var story = current.story;
 $("qIcon").textContent = story.icon;
-$("qTitle").textContent = story.title + "（" + story.jp + "）";
+$("qTitle").textContent = story.title + "（" + story.jp + "）【" + gradeLabel(story.grade) + "】";
 $("qReviewBadge").classList.toggle("show", current.isReview);
 $("qCount").textContent = "マスター " + masteredCount + " / " + TOTAL;
 $("hintBox").classList.remove("show");
@@ -721,7 +893,7 @@ showFeedback(correct);
 function showFeedback(correct) {
 var story = current.story;
 $("pIcon").textContent = story.icon;
-$("pTitle").textContent = story.title + "（" + story.jp + "）";
+$("pTitle").textContent = story.title + "（" + story.jp + "）【" + gradeLabel(story.grade) + "】";
 $("pReviewBadge").classList.toggle("show", current.isReview);
 var v = $("verdict");
 if (correct) {
@@ -807,7 +979,10 @@ speechSynthesis.speak(u);
 /* ================= Result ================= */
 function showResult() {
 stopPlayer();
-var firstCount = STORIES.filter(function (s) { return firstTry[s.id];}).length;
+var firstCount = activeStories.filter(function (s) { return firstTry[s.id];}).length;
+var info = GRADE_INFO[selectedGrade] || GRADE_INFO["mix"];
+$("resHeading").textContent = info.label + " 全ストーリー完成！";
+$("resSub").textContent = TOTAL + "の物語をすべて正しい順序に並べることができました。（" + info.label + "）";
 $("resFirst").textContent = firstCount;
 $("resTotal").textContent = TOTAL;
 $("resMaster").textContent = masteredCount;
@@ -815,14 +990,14 @@ $("resTotal2").textContent = TOTAL;
 $("resTries").textContent = totalTries;
 var list = $("resList");
 list.innerHTML = "";
-STORIES.forEach(function (s) {
+activeStories.forEach(function (s) {
 var row = document.createElement("div");
 row.className = "review-item";
 var mark = document.createElement("span");
 mark.className = "mark";
 mark.textContent = firstTry[s.id]? "◎": "○";
 var name = document.createElement("span");
-name.textContent = s.icon + " " + s.title + "（" + s.jp + "）";
+name.textContent = s.icon + " " + s.title + "（" + s.jp + "）【" + gradeLabel(s.grade) + "】";
 var st = document.createElement("span");
 st.className = "st";
 st.textContent = firstTry[s.id]? "初回正解": "復習で正解";
@@ -839,6 +1014,9 @@ sndGood();
 }
 
 /* ================= Wire up ================= */
+document.querySelectorAll(".grade-btn").forEach(function (b) {
+  b.addEventListener("click", function () { setGrade(b.getAttribute("data-grade")); sndTap(); });
+});
 $("btnStart").addEventListener("click", startGame);
 $("btnAgain").addEventListener("click", startGame);
 $("btnCheck").addEventListener("click", checkAnswer);

@@ -368,7 +368,16 @@
       <!-- ======== モード選択 ======== -->
       <section id="screen-home" class="screen active">
         <p class="lead">練習する範囲をえらぼう</p>
-        <p class="lead-sub">日本語に合うように、単語チップをタップして正しい語順に並べ替えるトレーニングです。1回10問、まちがえた問題は3問後にもう一度出てきます。</p>
+        <p class="lead-sub">日本語に合うように、単語チップをタップして正しい語順に並べ替えるトレーニングです。中学校1年生〜3年生の文法に対応しています。1回10問、まちがえた問題は3問後にもう一度出てきます。</p>
+
+        <div class="card">
+          <h2><span class="num">✓</span>学年と難易度</h2>
+          <p class="desc">学年をえらぶと、その学年の文法項目が下に表示されます。難易度は文の長さ・複雑さの目安です。</p>
+          <p class="group-label">学年</p>
+          <div class="pick-grid types" id="grade-picks"></div>
+          <p class="group-label">難易度</p>
+          <div class="pick-grid types" id="diff-picks" style="grid-template-columns:repeat(4,1fr)"></div>
+        </div>
 
         <div class="card">
           <h2><span class="num">1</span>項目別モード</h2>
@@ -384,9 +393,9 @@
         </div>
 
         <div class="card">
-          <h2><span class="num">2</span>全て混合ランダムモード</h2>
-          <p class="desc">15項目すべてからランダムに10問出題します。実力チェックにおすすめです。</p>
-          <button class="start-btn mix" id="start-mix">全て混合でスタート</button>
+          <h2><span class="num">2</span>混合ランダムモード</h2>
+          <p class="desc" id="mix-desc">えらんだ学年の全項目からランダムに10問出題します。実力チェックにおすすめです。</p>
+          <button class="start-btn mix" id="start-mix">混合でスタート</button>
         </div>
       </section>
 
@@ -640,22 +649,188 @@
         { c: "past", t: "q", jp: "あなたは手紙を書きましたか。", en: "Did you write a letter?", note: "Did you write 〜? wrote ではなく原形 write を使います。" },
         { c: "past", t: "q", jp: "彼女はケーキを作りましたか。", en: "Did she make a cake?", note: "Did she make 〜? の語順です。Did があるので make は原形です。" },
         { c: "past", t: "q", jp: "彼らはその本を読みましたか。", en: "Did they read the book?", note: "Did they read 〜? Did のあとの read は原形（形は現在形と同じ）です。" },
-        { c: "past", t: "q", jp: "ケンは昨日泳ぎましたか。", en: "Did Ken swim yesterday?", note: "Did Ken swim 〜? Did のあとは原形 swim です。yesterday は最後に置きます。" }
+        { c: "past", t: "q", jp: "ケンは昨日泳ぎましたか。", en: "Did Ken swim yesterday?", note: "Did Ken swim 〜? Did のあとは原形 swim です。yesterday は最後に置きます。" },
+
+        /* ================= 中2 ================= */
+        /* ---------- 未来表現 ---------- */
+        { c: "future", g: 2, t: "aff", jp: "私は明日テニスをするつもりです。", en: "I will play tennis tomorrow.", note: "will のあとは動詞の原形です。「明日」は tomorrow として最後に置きます。" },
+        { c: "future", g: 2, t: "aff", jp: "彼は来週北海道へ行く予定です。", en: "He is going to visit Hokkaido next week.", note: "決まっている予定は be going to ＋原形で表します。主語が He なので is going to です。" },
+        { c: "future", g: 2, t: "aff", jp: "私たちは今晩映画を見るつもりです。", en: "We are going to watch a movie tonight.", note: "We なので are going to を使います。tonight（今晩）は最後に置きます。" },
+        { c: "future", g: 2, t: "aff", jp: "彼女は医者になるでしょう。", en: "She will be a doctor.", note: "will be ＋名詞で「〜になるでしょう」を表します。will のあとは原形 be です。" },
+        { c: "future", g: 2, t: "neg", jp: "私は明日忙しくないでしょう。", en: "I will not be busy tomorrow.", note: "will の否定は will not ＋原形です。will not be 〜. の語順です。" },
+        { c: "future", g: 2, t: "neg", jp: "彼はパーティーに来ないでしょう。", en: "He will not come to the party.", note: "He will not come 〜. will not のあとは原形 come です。" },
+        { c: "future", g: 2, t: "neg", jp: "私たちは今日泳がないつもりです。", en: "We are not going to swim today.", note: "be going to の否定は be動詞のあとに not を入れます。are not going to 〜. の語順です。" },
+        { c: "future", g: 2, t: "neg", jp: "彼女はその本を買わないでしょう。", en: "She will not buy the book.", note: "She will not buy 〜. will not のあとの動詞は原形です。" },
+        { c: "future", g: 2, t: "q", jp: "あなたは明日来ますか。", en: "Will you come tomorrow?", note: "will の疑問文は Will を文頭に出します。Will you 〜? のあとは原形です。" },
+        { c: "future", g: 2, t: "q", jp: "彼は宿題をするつもりですか。", en: "Is he going to do his homework?", note: "be going to の疑問文は be動詞を前に出します。Is he going to 〜? の語順です。" },
+        { c: "future", g: 2, t: "q", jp: "あなたたちは今晩料理をする予定ですか。", en: "Are you going to cook tonight?", note: "Are you going to 〜? you の be動詞 are を文頭に出します。" },
+        { c: "future", g: 2, t: "q", jp: "明日は晴れるでしょうか。", en: "Will it be sunny tomorrow?", note: "天気は it を主語にします。Will it be 〜? の語順です。" },
+        /* ---------- 不定詞 ---------- */
+        { c: "inf", g: 2, t: "aff", jp: "私は英語を勉強するためにここに来ました。", en: "I came here to study English.", note: "「〜するために」は to ＋原形で表します。to study が「勉強するために」です。" },
+        { c: "inf", g: 2, t: "aff", jp: "彼女は医者になりたいです。", en: "She wants to be a doctor.", note: "「〜したい」は want to ＋原形です。主語が She なので wants to be 〜. となります。" },
+        { c: "inf", g: 2, t: "aff", jp: "彼は読むための本をたくさん持っています。", en: "He has many books to read.", note: "「読むための本」は books to read のように、名詞のあとに to ＋原形を続けます。" },
+        { c: "inf", g: 2, t: "aff", jp: "私たちはその試合に勝つために一生懸命練習しました。", en: "We practiced hard to win the game.", note: "目的を表す to win は文の後ろに置きます。practiced hard（懸命に練習した）のあとに続きます。" },
+        { c: "inf", g: 2, t: "neg", jp: "私は遅れないように早く起きました。", en: "I got up early not to be late.", note: "「〜しないように」は not to ＋原形です。not は to の前に置きます。" },
+        { c: "inf", g: 2, t: "neg", jp: "彼は宿題をするのを忘れました。", en: "He forgot to do his homework.", note: "forget to ＋原形で「〜するのを忘れる」です。forgot は forget の過去形です。" },
+        { c: "inf", g: 2, t: "neg", jp: "彼女はそのケーキを食べたくありません。", en: "She doesn't want to eat the cake.", note: "want to の否定は主語の文を否定します。She doesn't want to 〜. の語順です。" },
+        { c: "inf", g: 2, t: "neg", jp: "私たちは雨の中で遊ばないことに決めました。", en: "We decided not to play in the rain.", note: "decide not to ＋原形で「〜しないことに決める」です。not の位置に注意しましょう。" },
+        { c: "inf", g: 2, t: "q", jp: "あなたは何を買いたいですか。", en: "What do you want to buy?", note: "「何を〜したいですか」は What do you want to 〜? の語順です。" },
+        { c: "inf", g: 2, t: "q", jp: "彼はサッカー選手になりたいですか。", en: "Does he want to be a soccer player?", note: "三単現の疑問文なので Does he want to 〜? となります。wants の s は Does に移ります。" },
+        { c: "inf", g: 2, t: "q", jp: "あなたはどこへ行くつもりですか。", en: "Where are you going to go?", note: "be going to の疑問に Where を付けた形です。Where are you going to 〜? の語順です。" },
+        { c: "inf", g: 2, t: "q", jp: "彼女はなぜ英語を勉強したいのですか。", en: "Why does she want to study English?", note: "Why does she want to 〜? does のあとの動詞は原形 want です。" },
+        /* ---------- 動名詞 ---------- */
+        { c: "ger", g: 2, t: "aff", jp: "泳ぐことは楽しいです。", en: "Swimming is fun.", note: "「泳ぐこと」は Swimming と動名詞を主語にします。Swimming is 〜. の語順です。" },
+        { c: "ger", g: 2, t: "aff", jp: "私は本を読むことが好きです。", en: "I like reading books.", note: "like ＋動名詞で「〜することが好き」です。reading books がひとかたまりです。" },
+        { c: "ger", g: 2, t: "aff", jp: "彼は走るのをやめました。", en: "He stopped running.", note: "stop ＋動名詞で「〜するのをやめる」です。run は n を重ねて running になります。" },
+        { c: "ger", g: 2, t: "aff", jp: "彼女は歌を歌うことを楽しみました。", en: "She enjoyed singing songs.", note: "enjoy のあとは動名詞を使います。enjoyed singing 〜. の語順です。" },
+        { c: "ger", g: 2, t: "neg", jp: "私は朝早く起きることが好きではありません。", en: "I don't like getting up early.", note: "I don't like ＋動名詞の語順です。getting up early が「朝早く起きること」です。" },
+        { c: "ger", g: 2, t: "neg", jp: "彼は宿題を終えていません。", en: "He hasn't finished doing his homework.", note: "finish のあとは動名詞です。ここでは現在完了と組み合わせた文です。" },
+        { c: "ger", g: 2, t: "neg", jp: "彼女は泳ぐことが得意ではありません。", en: "She is not good at swimming.", note: "be good at ＋動名詞で「〜が得意」です。否定は is not good at 〜. となります。" },
+        { c: "ger", g: 2, t: "neg", jp: "私たちはその映画を見るのをやめませんでした。", en: "We didn't stop watching the movie.", note: "didn't のあとは原形 stop、そのあとに動名詞 watching が続きます。" },
+        { c: "ger", g: 2, t: "q", jp: "あなたは料理をすることが好きですか。", en: "Do you like cooking?", note: "Do you like ＋動名詞? の語順です。cook は cooking になります。" },
+        { c: "ger", g: 2, t: "q", jp: "彼はピアノを弾くことが好きですか。", en: "Does he like playing the piano?", note: "Does he like playing 〜? 三単現なので Does を文頭に置きます。" },
+        { c: "ger", g: 2, t: "q", jp: "彼女は本を読むことが好きですか。", en: "Does she like reading books?", note: "Does she like reading 〜? like のあとは動名詞 reading です。" },
+        { c: "ger", g: 2, t: "q", jp: "あなたは泳ぐことが得意ですか。", en: "Are you good at swimming?", note: "Are you good at ＋動名詞? be動詞を前に出して疑問文にします。" },
+        /* ---------- 比較 ---------- */
+        { c: "comp", g: 2, t: "aff", jp: "この本はあの本より面白いです。", en: "This book is more interesting than that one.", note: "長い形容詞の比較級は more ＋形容詞です。「〜より」は than を使います。" },
+        { c: "comp", g: 2, t: "aff", jp: "彼は私より速く走ります。", en: "He runs faster than me.", note: "fast の比較級は faster です。He runs faster than 〜. の語順です。" },
+        { c: "comp", g: 2, t: "aff", jp: "今日は昨日より暑いです。", en: "It is hotter today than yesterday.", note: "hot の比較級は t を重ねて hotter になります。today（今日）は比較の前に置くのが自然です。" },
+        { c: "comp", g: 2, t: "aff", jp: "彼女はクラスで一番背が高いです。", en: "She is the tallest in her class.", note: "最上級は the ＋ -est です。「クラスで」は in her class と範囲を表します。" },
+        { c: "comp", g: 2, t: "neg", jp: "このかばんはあのかばんほど重くありません。", en: "This bag is not as heavy as that one.", note: "「〜ほど…ない」は not as ＋原形＋ as です。as heavy as の形を確認しましょう。" },
+        { c: "comp", g: 2, t: "neg", jp: "彼は私ほど速く走りません。", en: "He doesn't run as fast as me.", note: "doesn't run as fast as 〜. の語順です。原級 as fast as を使います。" },
+        { c: "comp", g: 2, t: "neg", jp: "今日は昨日ほど寒くありません。", en: "It is not as cold today as yesterday.", note: "not as cold as 〜 で「〜ほど寒くない」です。today は2つの as の間に入ります。" },
+        { c: "comp", g: 2, t: "neg", jp: "この問題はあの問題より難しくありません。", en: "This question is not more difficult than that one.", note: "is not more difficult than 〜. 比較級を使った否定文です。" },
+        { c: "comp", g: 2, t: "q", jp: "この本はあの本より面白いですか。", en: "Is this book more interesting than that one?", note: "be動詞を前に出して疑問文にします。比較級 more interesting はそのままです。" },
+        { c: "comp", g: 2, t: "q", jp: "彼はあなたより速く走りますか。", en: "Does he run faster than you?", note: "Does he run faster than 〜? Does のあとの動詞は原形 run です。" },
+        { c: "comp", g: 2, t: "q", jp: "どちらがより大きいですか、この犬とあの犬では。", en: "Which is bigger, this dog or that dog?", note: "「どちらが〜ですか」は Which is ＋比較級 〜? の語順です。" },
+        { c: "comp", g: 2, t: "q", jp: "彼女はクラスで一番若いですか。", en: "Is she the youngest in her class?", note: "最上級 the youngest を使った疑問文です。Is she 〜? の語順です。" },
+        /* ---------- 助動詞 must / have to ---------- */
+        { c: "must", g: 2, t: "aff", jp: "あなたは宿題をしなければなりません。", en: "You must do your homework.", note: "must のあとは動詞の原形です。You must do 〜. の語順です。" },
+        { c: "must", g: 2, t: "aff", jp: "彼は早く起きなければなりません。", en: "He has to get up early.", note: "主語が He のときは has to を使います。has to のあとは原形です。" },
+        { c: "must", g: 2, t: "aff", jp: "私たちは静かにしなければなりません。", en: "We must be quiet.", note: "must be ＋形容詞で「静かにしていなければならない」です。" },
+        { c: "must", g: 2, t: "aff", jp: "彼女は毎日練習しなければなりません。", en: "She has to practice every day.", note: "She なので has to practice 〜. every day は最後に置きます。" },
+        { c: "must", g: 2, t: "neg", jp: "あなたはここで走ってはいけません。", en: "You must not run here.", note: "must not ＋原形で「〜してはいけない（禁止）」です。don't have to（しなくてよい）と意味が違います。" },
+        { c: "must", g: 2, t: "neg", jp: "彼は明日早く起きる必要はありません。", en: "He doesn't have to get up early tomorrow.", note: "「〜する必要はない」は doesn't have to ＋原形です。禁止の must not と区別しましょう。" },
+        { c: "must", g: 2, t: "neg", jp: "私たちは今日宿題をする必要はありません。", en: "We don't have to do homework today.", note: "We don't have to 〜. don't のあとは have to の形そのままです。" },
+        { c: "must", g: 2, t: "neg", jp: "あなたはその本を買わなければいけないわけではありません。", en: "You don't have to buy the book.", note: "don't have to は「〜しなくてよい」です。must not（禁止）とは意味が異なります。" },
+        { c: "must", g: 2, t: "q", jp: "私は今行かなければなりませんか。", en: "Do I have to go now?", note: "have to の疑問文は Do を文頭に置きます。Do I have to 〜? の語順です。" },
+        { c: "must", g: 2, t: "q", jp: "彼は制服を着なければなりませんか。", en: "Does he have to wear a uniform?", note: "主語が he でも疑問文では Does he have to 〜? と have to の形に戻ります。" },
+        { c: "must", g: 2, t: "q", jp: "私たちは明日来なければなりませんか。", en: "Do we have to come tomorrow?", note: "Do we have to come 〜? の語順です。tomorrow は最後に置きます。" },
+        { c: "must", g: 2, t: "q", jp: "彼女は毎日料理をしなければなりませんか。", en: "Does she have to cook every day?", note: "Does she have to cook 〜? Does があるので has ではなく have to を使います。" },
+
+        /* ================= 中3 ================= */
+        /* ---------- 現在完了 ---------- */
+        { c: "perf", g: 3, t: "aff", jp: "私は3年間英語を勉強しています。", en: "I have studied English for three years.", note: "現在完了は have ＋過去分詞です。「3年間」は for three years と期間を表します。" },
+        { c: "perf", g: 3, t: "aff", jp: "彼はその映画をもう見ました。", en: "He has already seen the movie.", note: "主語が He なので has を使います。already は has と過去分詞の間に入ります。" },
+        { c: "perf", g: 3, t: "aff", jp: "彼女は一度も日本を訪れたことがありません。", en: "She has never visited Japan.", note: "経験がないことは has never ＋過去分詞で表します。never は has のあとです。" },
+        { c: "perf", g: 3, t: "aff", jp: "私たちは2019年からここに住んでいます。", en: "We have lived here since 2019.", note: "起点は since、期間は for を使います。have lived here since 〜. の語順です。" },
+        { c: "perf", g: 3, t: "neg", jp: "私はまだ宿題を終えていません。", en: "I have not finished my homework yet.", note: "否定文の yet は文末に置きます。have not ＋過去分詞＋ yet の語順です。" },
+        { c: "perf", g: 3, t: "neg", jp: "彼はその本をまだ読んでいません。", en: "He has not read the book yet.", note: "He なので has not を使います。read は過去分詞も同じ形です。" },
+        { c: "perf", g: 3, t: "neg", jp: "彼女は一度も寿司を食べたことがありません。", en: "She has never eaten sushi.", note: "has never eaten 〜. eat の過去分詞は eaten です。" },
+        { c: "perf", g: 3, t: "neg", jp: "私たちは彼に長い間会っていません。", en: "We have not seen him for a long time.", note: "have not seen him for 〜. 「長い間」は for a long time です。" },
+        { c: "perf", g: 3, t: "q", jp: "あなたはもう宿題を終えましたか。", en: "Have you finished your homework yet?", note: "現在完了の疑問文は Have を文頭に出します。yet は文末です。" },
+        { c: "perf", g: 3, t: "q", jp: "彼は北海道へ行ったことがありますか。", en: "Has he ever been to Hokkaido?", note: "経験をたずねるときは Has he ever been to 〜? ever は has と been の間です。" },
+        { c: "perf", g: 3, t: "q", jp: "彼女はその映画を見たことがありますか。", en: "Has she ever seen the movie?", note: "Has she ever seen 〜? see の過去分詞は seen です。" },
+        { c: "perf", g: 3, t: "q", jp: "あなたはどのくらいここに住んでいますか。", en: "How long have you lived here?", note: "期間をたずねる How long は文頭に置きます。How long have you 〜? の語順です。" },
+        /* ---------- 受動態 ---------- */
+        { c: "passive", g: 3, t: "aff", jp: "この本は多くの人に読まれています。", en: "This book is read by many people.", note: "受動態は be動詞＋過去分詞＋ by 〜 です。is read by 〜. の語順です。" },
+        { c: "passive", g: 3, t: "aff", jp: "英語は多くの国で話されています。", en: "English is spoken in many countries.", note: "speak の過去分詞は spoken です。「〜で」は in を使います。" },
+        { c: "passive", g: 3, t: "aff", jp: "この橋は1960年に建てられました。", en: "This bridge was built in 1960.", note: "過去の受動態は was ＋過去分詞です。build の過去分詞は built です。" },
+        { c: "passive", g: 3, t: "aff", jp: "その歌は彼女によって歌われました。", en: "The song was sung by her.", note: "was sung by her. sing の過去分詞は sung、by のあとは her（目的格）です。" },
+        { c: "passive", g: 3, t: "neg", jp: "この部屋は毎日掃除されていません。", en: "This room is not cleaned every day.", note: "受動態の否定は be動詞のあとに not を入れます。is not cleaned 〜. の語順です。" },
+        { c: "passive", g: 3, t: "neg", jp: "英語はその国では話されていません。", en: "English is not spoken in that country.", note: "is not spoken in 〜. not は be動詞のあとに置きます。" },
+        { c: "passive", g: 3, t: "neg", jp: "その窓は昨日壊されませんでした。", en: "The window was not broken yesterday.", note: "was not broken 〜. break の過去分詞は broken です。" },
+        { c: "passive", g: 3, t: "neg", jp: "この手紙は彼によって書かれませんでした。", en: "This letter was not written by him.", note: "was not written by him. write の過去分詞は written です。" },
+        { c: "passive", g: 3, t: "q", jp: "この本はケンによって書かれましたか。", en: "Was this book written by Ken?", note: "受動態の疑問文は be動詞を前に出します。Was this book written 〜? の語順です。" },
+        { c: "passive", g: 3, t: "q", jp: "英語はその国で話されていますか。", en: "Is English spoken in that country?", note: "Is English spoken 〜? be動詞＋主語＋過去分詞の順です。" },
+        { c: "passive", g: 3, t: "q", jp: "その歌は彼女によって歌われましたか。", en: "Was the song sung by her?", note: "Was the song sung by 〜? 過去の受動態の疑問文です。" },
+        { c: "passive", g: 3, t: "q", jp: "この橋はいつ建てられましたか。", en: "When was this bridge built?", note: "When was this bridge built? 疑問詞＋be動詞＋主語＋過去分詞の語順です。" },
+        /* ---------- 関係代名詞 ---------- */
+        { c: "rel", g: 3, t: "aff", jp: "向こうで走っている少年は私の兄です。", en: "The boy who is running over there is my brother.", note: "関係代名詞 who のあとに文が続き、先行詞 The boy を説明します。主節の is は最後の方です。" },
+        { c: "rel", g: 3, t: "aff", jp: "これは私が昨日買った本です。", en: "This is the book which I bought yesterday.", note: "モノが先行詞のときは which を使います。the book which I bought 〜. の語順です。" },
+        { c: "rel", g: 3, t: "aff", jp: "私には大阪に住んでいる友達がいます。", en: "I have a friend who lives in Osaka.", note: "a friend who lives in Osaka. who のあとの動詞は三単現 lives になります。" },
+        { c: "rel", g: 3, t: "aff", jp: "彼女は私が知っている先生です。", en: "She is the teacher that I know.", note: "that も関係代名詞として使えます。the teacher that I know の語順です。" },
+        { c: "rel", g: 3, t: "neg", jp: "これは私が探していた本ではありません。", en: "This is not the book which I was looking for.", note: "This is not the book which 〜. 否定は主節の is not で表します。" },
+        { c: "rel", g: 3, t: "neg", jp: "彼は英語を話す少年ではありません。", en: "He is not the boy who speaks English.", note: "He is not the boy who speaks 〜. who のあとは speaks（三単現）です。" },
+        { c: "rel", g: 3, t: "neg", jp: "私には海外に住んでいる友達はいません。", en: "I don't have a friend who lives abroad.", note: "I don't have a friend who 〜. don't のあとは原形 have です。" },
+        { c: "rel", g: 3, t: "neg", jp: "その店で売られている本は新しくありません。", en: "The book which is sold at the store is not new.", note: "関係詞節の中は受動態 is sold、主節の否定は is not new です。" },
+        { c: "rel", g: 3, t: "q", jp: "あれはあなたが昨日買った本ですか。", en: "Is that the book which you bought yesterday?", note: "Is that the book which you bought 〜? 主節を疑問文にした形です。" },
+        { c: "rel", g: 3, t: "q", jp: "向こうに立っている女性はあなたの先生ですか。", en: "Is the woman who is standing over there your teacher?", note: "長い主語 The woman who is standing over there のあとに is が来ます。" },
+        { c: "rel", g: 3, t: "q", jp: "あなたは英語を教えている先生を知っていますか。", en: "Do you know the teacher who teaches English?", note: "Do you know the teacher who teaches 〜? who のあとは teaches です。" },
+        { c: "rel", g: 3, t: "q", jp: "これは彼が書いた手紙ですか。", en: "Is this the letter which he wrote?", note: "Is this the letter which he wrote? wrote は write の過去形です。" },
+        /* ---------- 分詞の形容詞的用法 ---------- */
+        { c: "part", g: 3, t: "aff", jp: "眠っている赤ちゃんを見てください。", en: "Look at the sleeping baby.", note: "「眠っている赤ちゃん」は the sleeping baby と、現在分詞を名詞の前に置きます。" },
+        { c: "part", g: 3, t: "aff", jp: "壊れた窓は昨日直されました。", en: "The broken window was fixed yesterday.", note: "「壊れた窓」は the broken window。主文は受動態 was fixed です。" },
+        { c: "part", g: 3, t: "aff", jp: "英語で書かれたその本は有名です。", en: "The book written in English is famous.", note: "過去分詞句 written in English が The book の後ろから説明します。" },
+        { c: "part", g: 3, t: "aff", jp: "公園で遊んでいる子供たちは楽しそうです。", en: "The children playing in the park look happy.", note: "現在分詞句 playing in the park が The children を後ろから説明します。主節の動詞は look です。" },
+        { c: "part", g: 3, t: "neg", jp: "眠っている赤ちゃんはまだ起きていません。", en: "The sleeping baby is not awake yet.", note: "The sleeping baby is not awake yet. 現在分詞 sleeping が baby を修飾します。" },
+        { c: "part", g: 3, t: "neg", jp: "壊れた自転車はまだ使えません。", en: "The broken bike cannot be used yet.", note: "The broken bike cannot be used yet. 過去分詞 broken が bike を修飾します。" },
+        { c: "part", g: 3, t: "neg", jp: "英語で書かれた手紙は難しくありません。", en: "The letter written in English is not difficult.", note: "The letter written in English is not difficult. 分詞句は名詞の後ろです。" },
+        { c: "part", g: 3, t: "neg", jp: "走っている少年は私の兄ではありません。", en: "The running boy is not my brother.", note: "The running boy is not my brother. running が boy を修飾します。" },
+        { c: "part", g: 3, t: "q", jp: "あの眠っている犬はあなたの犬ですか。", en: "Is that sleeping dog your dog?", note: "Is that sleeping dog your dog? 現在分詞は名詞の前に置きます。" },
+        { c: "part", g: 3, t: "q", jp: "英語で書かれたその本を読みましたか。", en: "Did you read the book written in English?", note: "Did you read the book written in English? 過去分詞句が book を説明します。" },
+        { c: "part", g: 3, t: "q", jp: "公園で遊んでいる子供たちはあなたの生徒ですか。", en: "Are the children playing in the park your students?", note: "Are the children playing in the park 〜? 長い主語のあとに述語が続きます。" },
+        { c: "part", g: 3, t: "q", jp: "壊れた窓はもう直されましたか。", en: "Was the broken window fixed already?", note: "Was the broken window fixed already? 受動態の疑問文です。" },
+        /* ---------- 間接疑問文・接続詞 that ---------- */
+        { c: "ind", g: 3, t: "aff", jp: "私は彼が正直だと思います。", en: "I think that he is honest.", note: "think that ＋文で「〜だと思う」です。that のあとはふつうの文の語順です。" },
+        { c: "ind", g: 3, t: "aff", jp: "彼女は明日晴れることを願っています。", en: "She hopes that it will be sunny tomorrow.", note: "hope that ＋文の語順です。that 節の中は未来表現 will be です。" },
+        { c: "ind", g: 3, t: "aff", jp: "私は彼がどこに住んでいるか知っています。", en: "I know where he lives.", note: "間接疑問文では疑問詞のあとは「主語＋動詞」の語順です。where he lives となります。" },
+        { c: "ind", g: 3, t: "aff", jp: "彼はその知らせを聞いてうれしかったです。", en: "He was glad to hear the news.", note: "be glad to ＋原形で「〜してうれしい」です。不定詞の感情の原因を表す用法です。" },
+        { c: "ind", g: 3, t: "neg", jp: "私は彼が来るとは思いません。", en: "I don't think that he will come.", note: "I don't think that 〜. 否定は主節の don't think で表すのが英語の習慣です。" },
+        { c: "ind", g: 3, t: "neg", jp: "彼女はバスが何時に出るか知りません。", en: "She doesn't know what time the bus leaves.", note: "間接疑問文は what time the bus leaves と肯定文の語順です。doesn't know のあとに続きます。" },
+        { c: "ind", g: 3, t: "neg", jp: "私はその答えが正しいかどうか分かりません。", en: "I don't know if the answer is right.", note: "「〜かどうか」は if ＋文で表します。if the answer is right の語順です。" },
+        { c: "ind", g: 3, t: "neg", jp: "彼は彼女が忙しいことを知りませんでした。", en: "He didn't know that she was busy.", note: "He didn't know that she was busy. 時制の一致で that 節は was になります。" },
+        { c: "ind", g: 3, t: "q", jp: "あなたは彼がどこに住んでいるか知っていますか。", en: "Do you know where he lives?", note: "Do you know where he lives? 間接疑問の部分は肯定文の語順 he lives です。" },
+        { c: "ind", g: 3, t: "q", jp: "彼女が何時に来るか知っていますか。", en: "Do you know what time she will come?", note: "Do you know what time she will come? what time のあとは she will come の語順です。" },
+        { c: "ind", g: 3, t: "q", jp: "彼は明日来ると思いますか。", en: "Do you think that he will come tomorrow?", note: "Do you think that 〜? 主節を疑問文にした形です。" },
+        { c: "ind", g: 3, t: "q", jp: "駅がどこにあるか教えてください。", en: "Please tell me where the station is.", note: "tell me where the station is. 間接疑問は肯定文の語順 the station is です。" }
       ];
 
+      const GRADES = [
+        { id: 1, name: "中1", sub: "基礎" },
+        { id: 2, name: "中2", sub: "発展" },
+        { id: 3, name: "中3", sub: "入試基礎" }
+      ];
+      const DIFFS = [
+        { id: 0, name: "すべて" },
+        { id: 1, name: "かんたん", sub: "短い文" },
+        { id: 2, name: "ふつう", sub: "標準" },
+        { id: 3, name: "チャレンジ", sub: "長い文" }
+      ];
       const GRAMMARS = [
-        { id: "be", name: "be動詞", sub: "am / is / are" },
-        { id: "verb", name: "一般動詞", sub: "現在形" },
-        { id: "s", name: "一般動詞・三単現のs", sub: "he / she / it が主語" },
-        { id: "prog", name: "現在進行形", sub: "be動詞＋ing形" },
-        { id: "past", name: "過去形", sub: "ed / went / saw など" }
+        { id: "be", g: 1, name: "be動詞", sub: "am / is / are" },
+        { id: "verb", g: 1, name: "一般動詞", sub: "現在形" },
+        { id: "s", g: 1, name: "一般動詞・三単現のs", sub: "he / she / it が主語" },
+        { id: "prog", g: 1, name: "現在進行形", sub: "be動詞＋ing形" },
+        { id: "past", g: 1, name: "過去形", sub: "ed / went / saw など" },
+        { id: "future", g: 2, name: "未来表現", sub: "will / be going to" },
+        { id: "inf", g: 2, name: "不定詞", sub: "to＋動詞の原形" },
+        { id: "ger", g: 2, name: "動名詞", sub: "〜すること" },
+        { id: "comp", g: 2, name: "比較", sub: "比較級・最上級・原級" },
+        { id: "must", g: 2, name: "助動詞", sub: "must / have to" },
+        { id: "perf", g: 3, name: "現在完了", sub: "have＋過去分詞" },
+        { id: "passive", g: 3, name: "受動態", sub: "be＋過去分詞＋by" },
+        { id: "rel", g: 3, name: "関係代名詞", sub: "who / which / that" },
+        { id: "part", g: 3, name: "分詞", sub: "名詞を修飾する分詞" },
+        { id: "ind", g: 3, name: "間接疑問文・that節", sub: "I think that 〜 など" }
       ];
       const TYPES = [
         { id: "aff", name: "肯定文" },
         { id: "neg", name: "否定文" },
         { id: "q", name: "疑問文" }
       ];
-      QUESTIONS.forEach((q, i) => { q.id = i; q.words = q.en.split(" "); });
+      QUESTIONS.forEach((q, i) => {
+        q.id = i;
+        if (!q.g) q.g = 1;
+        q.words = q.en.split(" ");
+        /* 難易度は文の長さを目安に自動判定（1:〜5語 / 2:6〜8語 / 3:9語〜） */
+        q.d = q.words.length <= 5 ? 1 : (q.words.length <= 8 ? 2 : 3);
+      });
+      function applyDiff(pool) {
+        if (!selDiff) return pool;
+        const f = pool.filter((q) => q.d === selDiff);
+        return f.length ? f : pool;
+      }
 
       /* ================= 画面と状態 ================= */
       const $ = (id) => document.getElementById(id);
@@ -679,24 +854,80 @@
 
       /* ---------- モード選択 ---------- */
       let selGrammar = null, selType = null;
-      const grammarPicks = $("grammar-picks");
-      GRAMMARS.forEach((g) => {
+      let selGrade = 1, selDiff = 0;
+      let lastPool = null, lastLabel = "";
+
+      /* 学年ピック */
+      const gradePicks = $("grade-picks");
+      GRADES.forEach((gr) => {
         const b = document.createElement("button");
         b.type = "button";
-        b.className = "pick";
-        b.innerHTML = "";
-        b.textContent = g.name;
+        b.className = "pick" + (gr.id === selGrade ? " selected" : "");
+        b.textContent = gr.name;
         const sm = document.createElement("small");
-        sm.textContent = g.sub;
+        sm.textContent = gr.sub;
         b.appendChild(sm);
         b.addEventListener("click", () => {
-          selGrammar = g.id;
-          grammarPicks.querySelectorAll(".pick").forEach((p) => p.classList.remove("selected"));
+          selGrade = gr.id;
+          selGrammar = null;
+          gradePicks.querySelectorAll(".pick").forEach((p) => p.classList.remove("selected"));
           b.classList.add("selected");
+          renderGrammarPicks();
+          updateMixDesc();
           updateStartPick();
         });
-        grammarPicks.appendChild(b);
+        gradePicks.appendChild(b);
       });
+      /* 難易度ピック */
+      const diffPicks = $("diff-picks");
+      DIFFS.forEach((df) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "pick" + (df.id === selDiff ? " selected" : "");
+        b.textContent = df.name;
+        if (df.sub) {
+          const sm = document.createElement("small");
+          sm.textContent = df.sub;
+          b.appendChild(sm);
+        }
+        b.addEventListener("click", () => {
+          selDiff = df.id;
+          diffPicks.querySelectorAll(".pick").forEach((p) => p.classList.remove("selected"));
+          b.classList.add("selected");
+          updateMixDesc();
+        });
+        diffPicks.appendChild(b);
+      });
+      function gradeName() { const g = GRADES.find((x) => x.id === selGrade); return g ? g.name : ""; }
+      function diffName() { const d = DIFFS.find((x) => x.id === selDiff); return d && selDiff ? d.name : ""; }
+      function updateMixDesc() {
+        const dn = diffName();
+        $("mix-desc").textContent = gradeName() + "の全項目" + (dn ? "（難易度：" + dn + "）" : "") + "からランダムに10問出題します。実力チェックにおすすめです。";
+        $("start-mix").textContent = gradeName() + " 混合でスタート";
+      }
+
+      const grammarPicks = $("grammar-picks");
+      function renderGrammarPicks() {
+        grammarPicks.innerHTML = "";
+        GRAMMARS.filter((g) => g.g === selGrade).forEach((g) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "pick";
+          b.textContent = g.name;
+          const sm = document.createElement("small");
+          sm.textContent = g.sub;
+          b.appendChild(sm);
+          b.addEventListener("click", () => {
+            selGrammar = g.id;
+            grammarPicks.querySelectorAll(".pick").forEach((p) => p.classList.remove("selected"));
+            b.classList.add("selected");
+            updateStartPick();
+          });
+          grammarPicks.appendChild(b);
+        });
+      }
+      renderGrammarPicks();
+      updateMixDesc();
       const typePicks = $("type-picks");
       TYPES.forEach((t) => {
         const b = document.createElement("button");
@@ -717,11 +948,21 @@
       $("start-pick").addEventListener("click", () => {
         const g = GRAMMARS.find((x) => x.id === selGrammar);
         const t = TYPES.find((x) => x.id === selType);
-        const pool = QUESTIONS.filter((q) => q.c === selGrammar && q.t === selType);
-        startSession(pool, g.name + "・" + t.name);
+        let pool = QUESTIONS.filter((q) => q.c === selGrammar && q.t === selType);
+        pool = applyDiff(pool);
+        /* 難易度で絞って10問に満たない場合は同じ項目の他タイプで補う */
+        if (pool.length < 10) {
+          const extra = applyDiff(QUESTIONS.filter((q) => q.c === selGrammar && q.t !== selType));
+          pool = pool.concat(shuffle(extra));
+        }
+        const dn = diffName();
+        startSession(pool, gradeName() + "・" + g.name + "・" + t.name + (dn ? "（" + dn + "）" : ""));
       });
       $("start-mix").addEventListener("click", () => {
-        startSession(QUESTIONS.slice(), "全て混合ランダム");
+        let pool = QUESTIONS.filter((q) => q.g === selGrade);
+        pool = applyDiff(pool);
+        const dn = diffName();
+        startSession(pool, gradeName() + " 全て混合ランダム" + (dn ? "（" + dn + "）" : ""));
       });
 
       /* ---------- 効果音（Web Audio API） ---------- */
@@ -773,6 +1014,8 @@
       let S = null;
 
       function startSession(pool, label) {
+        lastPool = pool.slice();
+        lastLabel = label;
         const picked = shuffle(pool).slice(0, Math.min(SESSION_SIZE, pool.length));
         S = {
           label: label,
@@ -961,13 +1204,9 @@
       }
 
       $("btn-again").addEventListener("click", () => {
-        /* 同じモードでもう一度（問題は引き直す） */
-        if (S && S.label === "全て混合ランダム") {
-          startSession(QUESTIONS.slice(), S.label);
-        } else if (selGrammar && selType) {
-          const g = GRAMMARS.find((x) => x.id === selGrammar);
-          const t = TYPES.find((x) => x.id === selType);
-          startSession(QUESTIONS.filter((q) => q.c === selGrammar && q.t === selType), g.name + "・" + t.name);
+        /* 同じ条件でもう一度（問題は引き直す） */
+        if (lastPool && lastPool.length) {
+          startSession(lastPool, lastLabel);
         } else {
           showScreen("home");
         }

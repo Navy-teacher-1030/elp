@@ -14,7 +14,7 @@
       * { box-sizing: border-box; }
       :root{
         --bg:#f4f1ea; --panel:#fffdf8; --panel2:#efe9db; --ink:#2b2620; --ink-soft:#6b6154;
-        --line:#ddd3bf; --accent:#e4572e; --gold:#d97706; --gold-soft:#fdf0d5; --card:#ffffff; --slot:#f7f2e7; --danger:#b3261e;
+        --line:#ddd3bf; --accent:#e4572e; --accent-dark:#b23c17; --teal:#0d9488; --teal-soft:#d7f0ec; --gold:#d97706; --gold-soft:#fdf0d5; --card:#ffffff; --slot:#f7f2e7; --danger:#b3261e;
         --shadow:0 2px 0 rgba(43,38,32,.14);
       }
       @media (prefers-color-scheme: dark){
@@ -77,6 +77,17 @@
       .btn.sub{ background:var(--panel); color:var(--ink); border:2px solid var(--line); box-shadow:var(--shadow); }
       .btn.teal{ background:var(--teal); color:#fff; box-shadow:0 3px 0 rgba(0,0,0,.25); }
       .btn.big{ width:100%; font-size:1.15rem; }
+      .grade-select{ display:flex; gap:8px; flex-wrap:wrap; margin:14px 0 4px; }
+      .grade-btn{
+        flex:1 1 100px; appearance:none; cursor:pointer; font-family:inherit; font-weight:800; font-size:1rem;
+        border-radius:12px; padding:10px 8px; min-height:52px; background:var(--panel2); color:var(--ink);
+        border:2px solid var(--line); transition:transform .06s ease, background .15s, border-color .15s;
+      }
+      .grade-btn small{ display:block; font-size:.72rem; color:var(--ink-soft); font-weight:700; }
+      .grade-btn.sel{ background:var(--accent); border-color:var(--accent-dark); color:#fff; }
+      .grade-btn.sel small{ color:#ffe3d6; }
+      .grade-btn:active{ transform:translateY(2px); }
+      .grade-lbl{ font-size:.78rem; font-weight:800; letter-spacing:.08em; color:var(--ink-soft); margin-top:12px; }
       .howto{ font-size:.9rem; color:var(--ink-soft); margin-top:12px; }
       .howto li{ margin:.25em 0; }
 
@@ -197,6 +208,13 @@
           <div class="tools" aria-hidden="true">🔨 🧩 ✂️</div>
           <h1>英文クラフト工房</h1>
           <p>単語カードは「素材」。レシピ（文の型）に沿って素材を並べて合成すると、英文が完成します。はじめは「主語＋動詞＋目的語」の基本レシピから。形容詞・場所・時の素材が増えるほど、大きくて立派な「レア文」が作れます。</p>
+          <div class="grade-lbl">学年を選ぼう（各学年20問）</div>
+          <div class="grade-select" role="group" aria-label="学年選択">
+            <button type="button" class="grade-btn sel" data-grade="1">中1<small>基本の文・三単現</small></button>
+            <button type="button" class="grade-btn" data-grade="2">中2<small>未来・比較・不定詞</small></button>
+            <button type="button" class="grade-btn" data-grade="3">中3<small>現在完了・受動態・関係代名詞</small></button>
+          </div>
+          <p id="gradeDesc" style="font-size:.9rem;">中1：主語＋動詞＋目的語の基本文から、形容詞・場所・時で文を広げます。</p>
           <div class="recipes" id="recipeList"></div>
           <button class="btn big" id="startBtn">工房ではたらく（スタート）</button>
           <ul class="howto">
@@ -263,7 +281,7 @@
         <div class="collection" id="collection"></div>
       </section>
 
-      <footer>英文クラフト工房｜NEW HORIZON 1 Unit 0〜7 の範囲で作れます</footer>
+      <footer>英文クラフト工房｜中学校1〜3年生の文法の範囲で作れます（例文はすべてオリジナルです）</footer>
     </div>
 
     <script>
@@ -271,14 +289,16 @@
       /* ================= Data =================
          slots: [{part: スロット名, w: 正解カード, extra: 任意ではなく「広がり」スロット表示用}]
          レシピ4以降・形容詞/場所/時スロットは金色表示。5スロット以上でレア文。 */
-      var RECIPES = [
+      var GRADE_DATA = {
+      1: { desc:"中1：主語＋動詞＋目的語の基本文から、形容詞・場所・時で文を広げます。",
+      recipes: [
         { name:"基本レシピ", pat:["主語","動詞","目的語"] },
         { name:"形容詞レシピ", pat:["主語","動詞","形容詞","目的語"] },
         { name:"場所レシピ", pat:["主語","動詞","目的語","場所"] },
         { name:"時レシピ", pat:["主語","動詞","目的語","時"] },
         { name:"フルレシピ", pat:["主語","動詞","形容詞","目的語","場所・時"] }
-      ];
-      var QUESTIONS = [
+      ],
+      questions: [
         /* --- レシピ1：基本 SVO --- */
         { r:0, jp:"私はサッカーが好きです。",
           slots:[{p:"主語",w:"I"},{p:"動詞",w:"like"},{p:"目的語",w:"soccer"}],
@@ -368,7 +388,193 @@
           slots:[{p:"主語",w:"Ken"},{p:"動詞",w:"sings"},{p:"形容詞",w:"beautiful",x:1},{p:"目的語",w:"songs"},{p:"場所",w:"at home",x:1},{p:"時",w:"on Sundays",x:1}],
           dis:["sing","song"],
           point:"Ken は三人称単数なので sings。at home（家で）→ on Sundays（日曜日に）の順に付け足します。" }
-      ];
+      ] },
+      /* ================= 中2 ================= */
+      2: { desc:"中2：will や be going to の未来表現、must / have to、不定詞、比較級で文を広げます。",
+      recipes: [
+        { name:"未来レシピ", pat:["主語","未来表現","動詞","目的語"] },
+        { name:"助動詞レシピ", pat:["主語","助動詞","動詞","目的語"] },
+        { name:"不定詞レシピ", pat:["主語","動詞","to＋動詞","目的語"] },
+        { name:"比較レシピ", pat:["主語","be動詞","比較級","than ～"] },
+        { name:"広がりレシピ", pat:["主語","動詞","目的語","節・場所・時"] }
+      ],
+      questions: [
+        { r:0, jp:"私は明日、サッカーをするつもりです。",
+          slots:[{p:"主語",w:"I"},{p:"未来表現",w:"will"},{p:"動詞",w:"play"},{p:"目的語",w:"soccer"},{p:"時",w:"tomorrow",x:1}],
+          dis:["plays","yesterday"],
+          point:"will の後ろは動詞の<b>原形</b> play。tomorrow（明日）が未来の目印です。" },
+        { r:0, jp:"彼女は来週、京都を訪れるつもりです。",
+          slots:[{p:"主語",w:"She"},{p:"未来表現",w:"is going to"},{p:"動詞",w:"visit"},{p:"目的語",w:"Kyoto"},{p:"時",w:"next week",x:1}],
+          dis:["visits","last week"],
+          point:"<b>be going to ＋ 動詞の原形</b> で「〜するつもり」。She なので is going to です。" },
+        { r:0, jp:"私たちは今夜、英語を勉強するつもりです。",
+          slots:[{p:"主語",w:"We"},{p:"未来表現",w:"will"},{p:"動詞",w:"study"},{p:"目的語",w:"English"},{p:"時",w:"tonight",x:1}],
+          dis:["studies","last night"],
+          point:"will の後ろは原形 study。tonight は「今夜」です。" },
+        { r:0, jp:"彼は新しいかばんを買うつもりです。",
+          slots:[{p:"主語",w:"He"},{p:"未来表現",w:"is going to"},{p:"動詞",w:"buy"},{p:"目的語",w:"a new bag"}],
+          dis:["buys","an old bag"],
+          point:"is going to の後ろは原形 buy。a new bag で「新しいかばん」です。" },
+        { r:1, jp:"私は宿題をしなければなりません。",
+          slots:[{p:"主語",w:"I"},{p:"助動詞",w:"must"},{p:"動詞",w:"do"},{p:"目的語",w:"my homework"}],
+          dis:["does","your homework"],
+          point:"<b>must ＋ 動詞の原形</b> で「〜しなければならない」。do はそのままの形です。" },
+        { r:1, jp:"彼女は自分の部屋を掃除しなければなりません。",
+          slots:[{p:"主語",w:"She"},{p:"助動詞",w:"has to"},{p:"動詞",w:"clean"},{p:"目的語",w:"her room"}],
+          dis:["have to","cleans"],
+          point:"She のときは <b>has to</b>。後ろの動詞は原形 clean です。" },
+        { r:1, jp:"私たちは制服を着なければなりません。",
+          slots:[{p:"主語",w:"We"},{p:"助動詞",w:"have to"},{p:"動詞",w:"wear"},{p:"目的語",w:"uniforms"}],
+          dis:["has to","wears"],
+          point:"We のときは <b>have to</b>。has to は He / She のときの形です。" },
+        { r:1, jp:"ケンは今日、宿題を終えなければなりません。",
+          slots:[{p:"主語",w:"Ken"},{p:"助動詞",w:"must"},{p:"動詞",w:"finish"},{p:"目的語",w:"his homework"},{p:"時",w:"today",x:1}],
+          dis:["finishes","yesterday"],
+          point:"must の後ろは原形 finish。today（今日）は文の最後に置きます。" },
+        { r:2, jp:"私はサッカーをしたいです。",
+          slots:[{p:"主語",w:"I"},{p:"動詞",w:"want"},{p:"to＋動詞",w:"to play"},{p:"目的語",w:"soccer"}],
+          dis:["plays","to plays"],
+          point:"<b>want to ＋ 動詞の原形</b> で「〜したい」。to play soccer で「サッカーをすること」です。" },
+        { r:2, jp:"彼女は本を読むことが好きです。",
+          slots:[{p:"主語",w:"She"},{p:"動詞",w:"likes"},{p:"to＋動詞",w:"to read"},{p:"目的語",w:"books"}],
+          dis:["like","book"],
+          point:"<b>like to ＋ 動詞の原形</b> で「〜することが好き」。She なので likes です。" },
+        { r:2, jp:"彼は公園で走り始めました。",
+          slots:[{p:"主語",w:"He"},{p:"動詞",w:"started"},{p:"to＋動詞",w:"to run"},{p:"場所",w:"in the park",x:1}],
+          dis:["start","to runs"],
+          point:"<b>start to ＋ 動詞の原形</b> で「〜し始める」。場所 in the park は最後です。" },
+        { r:2, jp:"私たちは来年、京都を訪れたいと思っています。",
+          slots:[{p:"主語",w:"We"},{p:"動詞",w:"hope"},{p:"to＋動詞",w:"to visit"},{p:"目的語",w:"Kyoto"},{p:"時",w:"next year",x:1}],
+          dis:["hopes","last year"],
+          point:"<b>hope to ＋ 動詞の原形</b> で「〜したいと思う」。next year は「来年」です。" },
+        { r:3, jp:"この本はあの本より面白いです。",
+          slots:[{p:"主語",w:"This book"},{p:"be動詞",w:"is"},{p:"比較級",w:"more interesting"},{p:"than ～",w:"than that one"}],
+          dis:["interesting","from that one"],
+          point:"長い形容詞の比較級は <b>more ＋ 形容詞</b>。「〜より」は <b>than</b> です。" },
+        { r:3, jp:"ケンはトムより背が高いです。",
+          slots:[{p:"主語",w:"Ken"},{p:"be動詞",w:"is"},{p:"比較級",w:"taller"},{p:"than ～",w:"than Tom"}],
+          dis:["tall","than Toms"],
+          point:"tall の比較級は <b>taller</b>。比べる相手の前には than を置きます。" },
+        { r:3, jp:"サッカーは野球より人気があります。",
+          slots:[{p:"主語",w:"Soccer"},{p:"be動詞",w:"is"},{p:"比較級",w:"more popular"},{p:"than ～",w:"than baseball"}],
+          dis:["popular","baseballs"],
+          point:"popular の比較級は <b>more popular</b>。スポーツ名に s はつきません。" },
+        { r:3, jp:"私のかばんはあなたのかばんより大きいです。",
+          slots:[{p:"主語",w:"My bag"},{p:"be動詞",w:"is"},{p:"比較級",w:"bigger"},{p:"than ～",w:"than yours"}],
+          dis:["big","than your"],
+          point:"big の比較級は g を重ねて <b>bigger</b>。yours は「あなたのもの」です。" },
+        { r:4, jp:"私は友達とサッカーをして楽しみます。",
+          slots:[{p:"主語",w:"I"},{p:"動詞",w:"enjoy"},{p:"動名詞",w:"playing"},{p:"目的語",w:"soccer"},{p:"様子",w:"with my friends",x:1}],
+          dis:["play","plays"],
+          point:"<b>enjoy の後ろは動名詞（〜ing）</b>。enjoy playing で「〜して楽しむ」です。" },
+        { r:4, jp:"彼女は昨夜、その本を読み終えました。",
+          slots:[{p:"主語",w:"She"},{p:"動詞",w:"finished"},{p:"動名詞",w:"reading"},{p:"目的語",w:"the book"},{p:"時",w:"last night",x:1}],
+          dis:["read","reads"],
+          point:"<b>finish の後ろも動名詞</b>。finish reading で「読み終える」です。" },
+        { r:4, jp:"私たちは放課後、晴れているときサッカーをします。",
+          slots:[{p:"主語",w:"We"},{p:"動詞",w:"play"},{p:"目的語",w:"soccer"},{p:"時",w:"after school",x:1},{p:"when の節",w:"when it is sunny",x:1}],
+          dis:["plays","when it is rain"],
+          point:"<b>when ＋ 文</b> で「〜のとき」。時の句のあとに when の節を足した特大レア文です。" },
+        { r:4, jp:"彼は英語を勉強するために図書館へ行きました。",
+          slots:[{p:"主語",w:"He"},{p:"動詞",w:"went"},{p:"場所",w:"to the library"},{p:"目的",w:"to study English",x:1}],
+          dis:["goes","to studies English"],
+          point:"文の最後の <b>to ＋ 動詞の原形</b> は「〜するために」という目的を表します。" }
+      ] },
+      /* ================= 中3 ================= */
+      3: { desc:"中3：現在完了、受動態、関係代名詞、分詞の修飾で、文がぐっと豊かになります。",
+      recipes: [
+        { name:"現在完了レシピ", pat:["主語","have / has","過去分詞","目的語"] },
+        { name:"受動態レシピ", pat:["主語","be動詞","過去分詞","by ～・場所"] },
+        { name:"関係代名詞レシピ", pat:["主語","動詞","名詞","関係代名詞の節"] },
+        { name:"分詞レシピ", pat:["主語","動詞","目的語","分詞の句"] },
+        { name:"フルレシピ", pat:["主語","動詞","目的語","節・場所・時"] }
+      ],
+      questions: [
+        { r:0, jp:"私は京都を2回訪れたことがあります。",
+          slots:[{p:"主語",w:"I"},{p:"have / has",w:"have"},{p:"過去分詞",w:"visited"},{p:"目的語",w:"Kyoto"},{p:"回数",w:"twice",x:1}],
+          dis:["visit","three time"],
+          point:"<b>have ＋ 過去分詞</b> で経験を表します。visited が visit の過去分詞、twice は「2回」です。" },
+        { r:0, jp:"彼女はこの本を前に読んだことがあります。",
+          slots:[{p:"主語",w:"She"},{p:"have / has",w:"has"},{p:"過去分詞",w:"read"},{p:"目的語",w:"this book"},{p:"時",w:"before",x:1}],
+          dis:["have","reads"],
+          point:"She のときは <b>has</b>。read の過去分詞も read（読み方は「レッド」）です。" },
+        { r:0, jp:"私たちは2020年から愛媛に住んでいます。",
+          slots:[{p:"主語",w:"We"},{p:"have / has",w:"have"},{p:"過去分詞",w:"lived"},{p:"場所",w:"in Ehime"},{p:"期間",w:"since 2020",x:1}],
+          dis:["has","at Ehime"],
+          point:"<b>since ＋ 始まりの時</b> で「〜からずっと」。have lived で継続を表します。" },
+        { r:0, jp:"彼はちょうど宿題を終えたところです。",
+          slots:[{p:"主語",w:"He"},{p:"have / has",w:"has"},{p:"副詞",w:"just"},{p:"過去分詞",w:"finished"},{p:"目的語",w:"his homework"}],
+          dis:["have","finishes"],
+          point:"<b>has just ＋ 過去分詞</b> で「ちょうど〜したところ」。just は has の後ろです。" },
+        { r:1, jp:"この本は有名な作家によって書かれました。",
+          slots:[{p:"主語",w:"This book"},{p:"be動詞",w:"was"},{p:"過去分詞",w:"written"},{p:"by ～",w:"by a famous writer"}],
+          dis:["wrote","by a famous writers"],
+          point:"受動態は <b>be動詞 ＋ 過去分詞</b>。write の過去分詞は written です。" },
+        { r:1, jp:"英語は多くの国で話されています。",
+          slots:[{p:"主語",w:"English"},{p:"be動詞",w:"is"},{p:"過去分詞",w:"spoken"},{p:"場所",w:"in many countries",x:1}],
+          dis:["speaks","at many countries"],
+          point:"<b>is spoken</b> で「話されている」。speak の過去分詞は spoken です。" },
+        { r:1, jp:"その窓はボールによって割られました。",
+          slots:[{p:"主語",w:"The window"},{p:"be動詞",w:"was"},{p:"過去分詞",w:"broken"},{p:"by ～",w:"by the ball"}],
+          dis:["broke","by the balls"],
+          point:"was broken で「割られた」。break の過去分詞は broken です。" },
+        { r:1, jp:"この橋は昔、多くの人々によって建てられました。",
+          slots:[{p:"主語",w:"This bridge"},{p:"be動詞",w:"was"},{p:"過去分詞",w:"built"},{p:"by ～",w:"by many people"},{p:"時",w:"long ago",x:1}],
+          dis:["builded","by many person"],
+          point:"build の過去分詞は <b>built</b>。long ago は「昔」です。" },
+        { r:2, jp:"私はサッカーが上手な少年を知っています。",
+          slots:[{p:"主語",w:"I"},{p:"動詞",w:"know"},{p:"目的語",w:"a boy"},{p:"関係代名詞の節",w:"who plays soccer well",x:1}],
+          dis:["which plays soccer well","a boys"],
+          point:"人を説明するときは <b>who</b>。who plays soccer well が a boy を後ろから説明します。" },
+        { r:2, jp:"彼女にはカナダに住んでいる友達がいます。",
+          slots:[{p:"主語",w:"She"},{p:"動詞",w:"has"},{p:"目的語",w:"a friend"},{p:"関係代名詞の節",w:"who lives in Canada",x:1}],
+          dis:["which lives in Canada","have"],
+          point:"who lives in Canada が a friend の説明。節の中の動詞は lives です。" },
+        { r:2, jp:"私が買った本はとても面白かったです。",
+          slots:[{p:"主語＋節",w:"The book that I bought"},{p:"be動詞",w:"was"},{p:"様子",w:"very interesting"}],
+          dis:["which I buy","were"],
+          point:"<b>that I bought</b> が The book を後ろから説明します。主語は The book（単数）なので was です。" },
+        { r:2, jp:"私たちはミカンで有名な町を訪れました。",
+          slots:[{p:"主語",w:"We"},{p:"動詞",w:"visited"},{p:"目的語",w:"a town"},{p:"関係代名詞の節",w:"which is famous for oranges",x:1}],
+          dis:["who is famous for oranges","visit"],
+          point:"町（もの・場所）の説明には <b>which</b>。be famous for 〜 で「〜で有名」です。" },
+        { r:3, jp:"私は公園で走っている女の子を見ました。",
+          slots:[{p:"主語",w:"I"},{p:"動詞",w:"saw"},{p:"目的語",w:"a girl"},{p:"分詞の句",w:"running in the park",x:1}],
+          dis:["run in the park","see"],
+          point:"<b>running in the park</b> が a girl を後ろから説明する現在分詞の句です。" },
+        { r:3, jp:"彼女は英語で書かれた手紙を私にくれました。",
+          slots:[{p:"主語",w:"She"},{p:"動詞",w:"gave me"},{p:"目的語",w:"a letter"},{p:"分詞の句",w:"written in English",x:1}],
+          dis:["writing in English","give me"],
+          point:"<b>written in English</b> は過去分詞の句で「英語で書かれた」という意味です。" },
+        { r:3, jp:"私は次に何をすべきか分かりません。",
+          slots:[{p:"主語",w:"I"},{p:"動詞",w:"do not know"},{p:"疑問詞＋to",w:"what to do"},{p:"時",w:"next",x:1}],
+          dis:["what do","knows"],
+          point:"<b>what to do</b> で「何をすべきか」。疑問詞 ＋ to ＋ 動詞の原形の形です。" },
+        { r:3, jp:"彼は駅がどこにあるか私にたずねました。",
+          slots:[{p:"主語",w:"He"},{p:"動詞",w:"asked"},{p:"目的語",w:"me"},{p:"間接疑問の節",w:"where the station was",x:1}],
+          dis:["where was the station","asks"],
+          point:"間接疑問では語順が「主語＋動詞」に戻ります。where the station <b>was</b> が正しい並びです。" },
+        { r:4, jp:"私は今まで寿司を食べたことがありません。",
+          slots:[{p:"主語",w:"I"},{p:"have / has",w:"have"},{p:"副詞",w:"never"},{p:"過去分詞",w:"tried"},{p:"目的語",w:"sushi"},{p:"時",w:"before",x:1}],
+          dis:["has","tries"],
+          point:"<b>have never ＋ 過去分詞</b> で「一度も〜したことがない」。never は have の後ろです。" },
+        { r:4, jp:"生徒たちによって歌われたその歌はとても美しかったです。",
+          slots:[{p:"主語",w:"The song"},{p:"分詞の句",w:"sung by the students",x:1},{p:"be動詞",w:"was"},{p:"様子",w:"very beautiful"}],
+          dis:["sing by the students","were"],
+          point:"<b>sung by 〜</b> は過去分詞の句で The song を説明します。主語が単数なので was です。" },
+        { r:4, jp:"母は夕食の後、私にゲームをさせてくれました。",
+          slots:[{p:"主語",w:"My mother"},{p:"動詞",w:"let"},{p:"目的語",w:"me"},{p:"動詞",w:"play games"},{p:"時",w:"after dinner",x:1}],
+          dis:["lets","played games"],
+          point:"<b>let ＋ 人 ＋ 動詞の原形</b> で「（人）に〜させてあげる」。play は原形のままです。" },
+        { r:4, jp:"私たちはそのニュースを聞いて驚きました。",
+          slots:[{p:"主語",w:"We"},{p:"be動詞＋形容詞",w:"were surprised"},{p:"to＋動詞",w:"to hear"},{p:"目的語",w:"the news"}],
+          dis:["surprising","hears"],
+          point:"<b>be surprised to ＋ 動詞の原形</b> で「〜して驚く」。hear は原形です。" }
+      ] }
+      };
+      var currentGrade = 1;
+      var RECIPES = GRADE_DATA[1].recipes;
+      var QUESTIONS = GRADE_DATA[1].questions;
       var TOTAL = QUESTIONS.length;
 
       /* ================= State ================= */
@@ -462,7 +668,7 @@
         }
 
         $("recipeName").textContent = RECIPES[q.r].name;
-        $("stageBadge").textContent = "あと " + (queue.length - ptr) + " 問";
+        $("stageBadge").textContent = "中" + currentGrade + " ・ あと " + (queue.length - ptr) + " 問";
         $("reviewBadge").classList.toggle("hidden", !item.review);
         $("rareBadge").classList.toggle("hidden", !isRare(q));
 
@@ -604,13 +810,31 @@
       }
 
       /* ================= Init ================= */
-      var rl = $("recipeList");
-      RECIPES.forEach(function(r,i){
-        var d=document.createElement("div"); d.className="r";
-        d.innerHTML = "<b>レシピ"+(i+1)+"「"+r.name+"」</b><span class='pat'>"+r.pat.join(" ＋ ")+"</span>" +
-          (i===RECIPES.length-1 ? "<span class='rare'>★ レア文が作れる</span>" : "");
-        rl.appendChild(d);
+      function renderRecipes(){
+        var rl = $("recipeList"); rl.innerHTML="";
+        RECIPES.forEach(function(r,i){
+          var d=document.createElement("div"); d.className="r";
+          d.innerHTML = "<b>レシピ"+(i+1)+"「"+r.name+"」</b><span class='pat'>"+r.pat.join(" ＋ ")+"</span>" +
+            (i===RECIPES.length-1 ? "<span class='rare'>★ レア文が作れる</span>" : "");
+          rl.appendChild(d);
+        });
+      }
+      function selectGrade(g){
+        currentGrade = g;
+        RECIPES = GRADE_DATA[g].recipes;
+        QUESTIONS = GRADE_DATA[g].questions;
+        TOTAL = QUESTIONS.length;
+        $("gradeDesc").textContent = GRADE_DATA[g].desc;
+        Array.prototype.forEach.call(document.querySelectorAll(".grade-btn"), function(b){
+          b.classList.toggle("sel", Number(b.getAttribute("data-grade"))===g);
+        });
+        renderRecipes();
+        buildQueue(QUESTIONS.map(function(_,i){return i;}));
+      }
+      Array.prototype.forEach.call(document.querySelectorAll(".grade-btn"), function(b){
+        b.addEventListener("click", function(){ selectGrade(Number(b.getAttribute("data-grade"))); });
       });
+      renderRecipes();
       $("startBtn").addEventListener("click", function(){ ac(); startGame(); });
       $("craftBtn").addEventListener("click", craft);
       $("undoBtn").addEventListener("click", undo);

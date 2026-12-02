@@ -181,6 +181,34 @@
       .btn-primary { background: var(--sea); color: #fff; box-shadow: 0 3px 0 var(--sea-dark); }
       .btn-primary:active { transform: translateY(2px); box-shadow: none; }
       @media (prefers-color-scheme: dark) { .btn-primary { color: #062a30; } }
+      .btn-ghost {
+        background: var(--card); color: var(--sea-dark);
+        border: 2.5px solid var(--sea);
+      }
+
+      /* ===== grade select ===== */
+      .grade-select { margin: 0 auto 16px; max-width: 540px; }
+      .grade-label { font-weight: 800; margin: 0 0 8px; font-size: 1rem; }
+      .grade-btns { display: grid; gap: 8px; }
+      @media (min-width: 560px) { .grade-btns { grid-template-columns: repeat(3, 1fr); } }
+      .grade-btn {
+        font-family: inherit; cursor: pointer;
+        background: var(--card); color: var(--ink);
+        border: 2.5px solid var(--card-line); border-radius: 14px;
+        padding: 10px 8px; font-size: 1.15rem; font-weight: 800;
+        min-height: 52px;
+      }
+      .grade-btn span {
+        display: block; font-size: .72rem; font-weight: 700;
+        color: var(--ink-soft); margin-top: 3px; line-height: 1.45;
+      }
+      .grade-btn.selected { background: var(--sea); border-color: var(--sea-dark); color: #fff; }
+      .grade-btn.selected span { color: #eaf7f8; }
+      @media (prefers-color-scheme: dark) {
+        .grade-btn.selected { color: #062a30; }
+        .grade-btn.selected span { color: #0a3d44; }
+      }
+      .result-btns { display: grid; gap: 10px; justify-items: center; }
 
       /* ===== game ===== */
       .q-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
@@ -191,6 +219,7 @@
       .badge-stage { background: var(--sea); color: #fff; }
       @media (prefers-color-scheme: dark) { .badge-stage { color: #062a30; } }
       .badge-review { background: var(--review-bg); color: var(--review); border: 2px solid var(--review); }
+      .badge-grade { background: var(--gold-soft); color: var(--ink); border: 2px solid var(--gold); }
       .badge-count { background: var(--path); color: var(--ink-soft); border: 2px solid var(--path-line); }
 
       .story-card {
@@ -302,6 +331,14 @@
       <section class="screen hero" id="screenStart">
         <h1>読解トレジャーハント</h1>
         <p class="sub">英文を読んでクイズに答え、宝島をめざそう！</p>
+        <div class="grade-select">
+          <p class="grade-label">🎓 学年をえらぼう</p>
+          <div class="grade-btns" role="group" aria-label="学年の選択">
+            <button type="button" class="grade-btn selected" data-grade="0">中1<span>be動詞・一般動詞・can・現在進行形</span></button>
+            <button type="button" class="grade-btn" data-grade="1">中2<span>過去形・未来・比較・不定詞・受け身</span></button>
+            <button type="button" class="grade-btn" data-grade="2">中3<span>現在完了・関係代名詞・仮定法</span></button>
+          </div>
+        </div>
         <ul class="howto">
           <li>📖 短い英文を読んで、内容についての問いに答えます。
             <span class="stage-line">ステージが進むと英文は 3文 → 4文 → 5文 と少しずつ長くなります。</span></li>
@@ -315,6 +352,7 @@
       <!-- game screen -->
       <section class="screen hidden" id="screenGame">
         <div class="q-meta">
+          <span class="badge badge-grade" id="gradeBadge">中1</span>
           <span class="badge badge-stage" id="stageBadge">ステージ1</span>
           <span class="badge badge-review hidden" id="reviewBadge">↻ 復習問題</span>
           <span class="badge badge-count" id="countBadge">1問目</span>
@@ -354,7 +392,10 @@
             </div>
           </div>
           <div class="missed" id="missedBox"></div>
-          <button class="btn btn-primary" id="btnRetry" type="button">↻ もう一度挑戦する</button>
+          <div class="result-btns">
+            <button class="btn btn-primary" id="btnRetry" type="button">↻ もう一度挑戦する</button>
+            <button class="btn btn-ghost" id="btnGrade" type="button">🎓 学年を変える</button>
+          </div>
         </div>
       </section>
 
@@ -364,9 +405,11 @@
       "use strict";
 
       /* ================= data =================
-         NEW HORIZON 1 (Unit 0-7) level passages.
+         All passages are original short texts written for this app
+         (no textbook text). Three grade sets (中1 / 中2 / 中3),
+         20 stories each. Within a set:
          Stage 1: 3 sentences / Stage 2: 4 / Stage 3: 5 */
-      var STORIES = [
+      var SET_G1 = [
         { stage: 1, title: "ケンとサッカー",
           text: "Ken is a student. He lives in Matsuyama. He likes soccer.",
           q: "Where does Ken live?", qj: "ケンはどこに住んでいますか。",
@@ -470,6 +513,223 @@
           choices: ["Every day", "On Mondays and Thursdays", "On Tuesdays and Fridays", "On the weekend"], answer: 2,
           exp: "2文目「He practices on Tuesdays and Fridays.」が答えです。this Sunday は試合の日です。" }
       ];
+
+      /* ===== 中2: 過去形・未来・比較・不定詞・動名詞・助動詞・接続詞・受け身 ===== */
+      var SET_G2 = [
+        { stage: 1, title: "ユイの京都旅行",
+          text: "Yui went to Kyoto last Sunday. She visited a famous temple. She took many pictures there.",
+          q: "Where did Yui go last Sunday?", qj: "ユイはこの前の日曜日にどこへ行きましたか。",
+          choices: ["To Nara", "To Kyoto", "To Osaka", "To Kobe"], answer: 1,
+          exp: "1文目「Yui went to Kyoto last Sunday.」が答えです。went は go の過去形です。" },
+        { stage: 1, title: "雨の日のソウタ",
+          text: "It rained yesterday. Sota stayed at home all day. He watched a movie with his sister.",
+          q: "What did Sota do yesterday?", qj: "ソウタは昨日、何をしましたか。",
+          choices: ["He played soccer.", "He went shopping.", "He watched a movie.", "He studied math."], answer: 2,
+          exp: "3文目「He watched a movie with his sister.」が答えです。" },
+        { stage: 1, title: "図書室のリン",
+          text: "Rin was studying in the library at five. Her friend called her then. She went home at six.",
+          q: "Where was Rin at five?", qj: "5時のとき、リンはどこにいましたか。",
+          choices: ["At home", "In the library", "At school", "In the park"], answer: 1,
+          exp: "1文目「Rin was studying in the library」が答えです。was studying は過去進行形です。" },
+        { stage: 1, title: "明日の遠足",
+          text: "We will go on a school trip tomorrow. We will visit a museum in the morning. I will take my camera.",
+          q: "What will the writer take?", qj: "書いた人は何を持っていきますか。",
+          choices: ["A notebook", "A camera", "An umbrella", "A lunch box"], answer: 1,
+          exp: "3文目「I will take my camera.」が答えです。will は未来を表します。" },
+        { stage: 1, title: "ハルカの夏休み",
+          text: "Haruka is going to study English in Canada this summer. She is going to stay with a host family. She is very excited.",
+          q: "Where is Haruka going to study English?", qj: "ハルカはどこで英語を勉強する予定ですか。",
+          choices: ["In America", "In Australia", "In Canada", "In England"], answer: 2,
+          exp: "1文目「study English in Canada」が答えです。be going to は「〜する予定」です。" },
+        { stage: 1, title: "図書室のルール",
+          text: "You must be quiet in the library. You must not eat or drink there. Please return books on time.",
+          q: "What must you do in the library?", qj: "図書室では何をしなければなりませんか。",
+          choices: ["Be quiet", "Eat lunch", "Run fast", "Speak loudly"], answer: 0,
+          exp: "1文目「You must be quiet in the library.」が答えです。must は「〜しなければならない」です。" },
+        { stage: 1, title: "ダイキの夢",
+          text: "Daiki wants to be a soccer player. He practices hard every day. He wants to play in the World Cup one day.",
+          q: "What does Daiki want to be?", qj: "ダイキは何になりたいですか。",
+          choices: ["A baseball player", "A doctor", "A teacher", "A soccer player"], answer: 3,
+          exp: "1文目「Daiki wants to be a soccer player.」が答えです。want to は「〜したい」です。" },
+
+        { stage: 2, title: "トムの家族",
+          text: "Tom is tall. His brother Jack is taller than Tom. Their father is the tallest in the family. They all like basketball.",
+          q: "Who is the tallest in the family?", qj: "家族の中でいちばん背が高いのは誰ですか。",
+          choices: ["Tom", "Jack", "Their father", "Their mother"], answer: 2,
+          exp: "3文目「Their father is the tallest」が答えです。the tallest は最上級です。" },
+        { stage: 2, title: "いちばん好きな季節",
+          text: "I like summer the best of all seasons. I can swim in the sea in summer. Winter is the coldest season in my town. It snows a lot in January.",
+          q: "Which season does the writer like the best?", qj: "書いた人がいちばん好きな季節はどれですか。",
+          choices: ["Spring", "Summer", "Fall", "Winter"], answer: 1,
+          exp: "1文目「I like summer the best」が答えです。" },
+        { stage: 2, title: "遅れたアオイ",
+          text: "Aoi was late for school this morning. She got up at seven thirty. The bus was late, so she ran to school. Her teacher was not angry.",
+          q: "Why did Aoi run to school?", qj: "アオイはなぜ走って学校へ行きましたか。",
+          choices: ["Because she likes running.", "Because the bus was late.", "Because she was hungry.", "Because it was raining."], answer: 1,
+          exp: "3文目「The bus was late, so she ran」が理由です。so は「だから」という結果を表します。" },
+        { stage: 2, title: "帰宅したとき",
+          text: "When I got home, my mother was cooking dinner. I helped her in the kitchen. We made curry and salad. It was very delicious.",
+          q: "What was the mother doing when the writer got home?", qj: "書いた人が帰宅したとき、お母さんは何をしていましたか。",
+          choices: ["She was sleeping.", "She was watching TV.", "She was cooking dinner.", "She was reading a book."], answer: 2,
+          exp: "1文目「my mother was cooking dinner」が答えです。when は「〜したとき」です。" },
+        { stage: 2, title: "メイの誕生日",
+          text: "Yesterday was Mei's birthday. Her friends gave her nice presents. Ken gave her a book about stars. She was very happy.",
+          q: "What did Ken give Mei?", qj: "ケンはメイに何をあげましたか。",
+          choices: ["A book about stars", "A pen", "Some flowers", "A CD"], answer: 0,
+          exp: "3文目「Ken gave her a book about stars.」が答えです。give 人 もの の語順に注目しましょう。" },
+        { stage: 2, title: "リョウとギター",
+          text: "Ryo enjoys playing the guitar. He started it two years ago. He practices it every day after school. He wants to join a band someday.",
+          q: "What does Ryo enjoy doing?", qj: "リョウは何をするのを楽しんでいますか。",
+          choices: ["Playing the piano", "Playing the guitar", "Singing songs", "Dancing"], answer: 1,
+          exp: "1文目「Ryo enjoys playing the guitar.」が答えです。enjoy の後ろは 〜ing の形になります。" },
+        { stage: 2, title: "週末のお手伝い",
+          text: "I have to help my father this weekend. We have to clean the garden. My sister has to wash the car. We will finish everything by noon.",
+          q: "What does the writer have to do this weekend?", qj: "書いた人は週末に何をしなければなりませんか。",
+          choices: ["Wash the car", "Cook lunch", "Help his father", "Study English"], answer: 2,
+          exp: "1文目「I have to help my father」が答えです。have to は「〜しなければならない」です。" },
+
+        { stage: 3, title: "古い橋",
+          text: "This bridge is very old. It was built in 1920. It is loved by the people in this town. Many tourists visit it every year. Photos of the bridge are taken every day.",
+          q: "When was this bridge built?", qj: "この橋はいつ建てられましたか。",
+          choices: ["In 1902", "In 1920", "In 2012", "In 2000"], answer: 1,
+          exp: "2文目「It was built in 1920.」が答えです。was built は受け身（受動態）です。" },
+        { stage: 3, title: "動物園の一日",
+          text: "I went to the zoo last Friday. I saw elephants, giraffes, and pandas. The elephants were as big as a small car. The baby panda was the cutest animal for me. I took many pictures of it.",
+          q: "What was the cutest animal for the writer?", qj: "書いた人にとって、いちばんかわいかった動物はどれですか。",
+          choices: ["The elephant", "The giraffe", "The baby panda", "The lion"], answer: 2,
+          exp: "4文目「The baby panda was the cutest animal」が答えです。the cutest は最上級、as big as は「〜と同じくらい大きい」です。" },
+        { stage: 3, title: "明日の天気と試合",
+          text: "The weather news says it will rain tomorrow. If it rains, our soccer game will be canceled. We will practice in the gym then. I hope it will be sunny. I want to play outside.",
+          q: "What will happen if it rains tomorrow?", qj: "明日雨が降ったら、どうなりますか。",
+          choices: ["The game will be canceled.", "They will play in the rain.", "They will go home early.", "The game will start late."], answer: 0,
+          exp: "2文目「If it rains, our soccer game will be canceled.」が答えです。if は「もし〜なら」です。" },
+        { stage: 3, title: "駅前の新しい店",
+          text: "There is a new shop near the station. I went there to buy a birthday card for my mother. I found something nice to give her. The shop sells many cute cards. I bought a card with flowers on it.",
+          q: "Why did the writer go to the shop?", qj: "書いた人はなぜその店へ行きましたか。",
+          choices: ["To meet a friend", "To buy a birthday card", "To buy flowers", "To see the station"], answer: 1,
+          exp: "2文目「I went there to buy a birthday card」が理由です。to buy は「買うために」という目的を表します。" },
+        { stage: 3, title: "昨夜の電話",
+          text: "I was doing my homework at eight last night. Then my friend Kaito called me. We talked about our school trip. While we were talking, my mother brought me some tea. I finished my homework at nine thirty.",
+          q: "What was the writer doing at eight last night?", qj: "昨夜8時のとき、書いた人は何をしていましたか。",
+          choices: ["Watching TV", "Talking with Kaito", "Doing his homework", "Drinking tea"], answer: 2,
+          exp: "1文目「I was doing my homework at eight」が答えです。電話がかかってきたのはその後です。" },
+        { stage: 3, title: "美術館のルール",
+          text: "We visited an art museum yesterday. A guide told us the rules there. We must not touch the pictures. We may take photos in some rooms. We should walk quietly and enjoy the art.",
+          q: "What may visitors do in some rooms?", qj: "いくつかの部屋では、見学者は何をしてもよいですか。",
+          choices: ["Touch the pictures", "Take photos", "Run around", "Eat lunch"], answer: 1,
+          exp: "4文目「We may take photos in some rooms.」が答えです。may は「〜してもよい」です。" }
+      ];
+
+      /* ===== 中3: 現在完了・受動態・関係代名詞・分詞・間接疑問・仮定法 ===== */
+      var SET_G3 = [
+        { stage: 1, title: "ミサキとロンドン",
+          text: "Misaki has visited London twice. She went there with her family last year. She has also eaten fish and chips there.",
+          q: "How many times has Misaki visited London?", qj: "ミサキはロンドンを何回訪れましたか。",
+          choices: ["Once", "Twice", "Three times", "Never"], answer: 1,
+          exp: "1文目「Misaki has visited London twice.」が答えです。has visited は現在完了（経験）です。" },
+        { stage: 1, title: "タクミの犬ポチ",
+          text: "Takumi has had a dog for five years. The dog's name is Pochi. They have lived together since Takumi was eight.",
+          q: "How long has Takumi had a dog?", qj: "タクミはどれくらいの間、犬を飼っていますか。",
+          choices: ["For three years", "For eight years", "For five years", "Since last year"], answer: 2,
+          exp: "1文目「has had a dog for five years」が答えです。for は期間を表します。" },
+        { stage: 1, title: "宿題が終わったユナ",
+          text: "Yuna has just finished her homework. She is going to watch TV now. Her brother has not finished his yet.",
+          q: "Who has not finished the homework yet?", qj: "まだ宿題が終わっていないのは誰ですか。",
+          choices: ["Yuna", "Her brother", "Her mother", "Her friend"], answer: 1,
+          exp: "3文目「Her brother has not finished his yet.」が答えです。yet は「まだ」という意味です。" },
+        { stage: 1, title: "世界中で歌われる歌",
+          text: "This song is loved by many people around the world. It was written about fifty years ago. It is often sung at school concerts.",
+          q: "When was this song written?", qj: "この歌はいつ書かれましたか。",
+          choices: ["Ten years ago", "About fifty years ago", "Last year", "A hundred years ago"], answer: 1,
+          exp: "2文目「It was written about fifty years ago.」が答えです。was written は受け身です。" },
+        { stage: 1, title: "ブラウン先生",
+          text: "We have a new teacher who came from Australia. His name is Mr. Brown. He teaches us English songs.",
+          q: "Where did Mr. Brown come from?", qj: "ブラウン先生はどこの出身ですか。",
+          choices: ["Canada", "America", "Australia", "England"], answer: 2,
+          exp: "1文目「a new teacher who came from Australia」が答えです。who は人を説明する関係代名詞です。" },
+        { stage: 1, title: "父にもらった自転車",
+          text: "I have a bike which my father gave me. It is red and very fast. I ride it to school every day.",
+          q: "Who gave the bike to the writer?", qj: "書いた人に自転車をくれたのは誰ですか。",
+          choices: ["His mother", "His friend", "His brother", "His father"], answer: 3,
+          exp: "1文目「a bike which my father gave me」が答えです。which はものを説明する関係代名詞です。" },
+        { stage: 1, title: "早起きのサキ",
+          text: "It is important to get up early. Saki gets up at five thirty every morning. She studies English before breakfast.",
+          q: "What does Saki do before breakfast?", qj: "サキは朝食の前に何をしますか。",
+          choices: ["She studies English.", "She plays soccer.", "She watches TV.", "She cooks breakfast."], answer: 0,
+          exp: "3文目「She studies English before breakfast.」が答えです。It is important to 〜 は「〜することが大切だ」です。" },
+
+        { stage: 2, title: "ハワイへの旅",
+          text: "Have you ever been to Hawaii? I have been there once. I swam in the beautiful sea. I want to go there again someday.",
+          q: "How many times has the writer been to Hawaii?", qj: "書いた人はハワイへ何回行ったことがありますか。",
+          choices: ["Never", "Once", "Twice", "Many times"], answer: 1,
+          exp: "2文目「I have been there once.」が答えです。once は「1回」です。" },
+        { stage: 2, title: "エミとピアノ",
+          text: "Emi has played the piano since she was six. She practices it for two hours every day. She has joined many concerts. Her dream is to become a pianist.",
+          q: "When did Emi start playing the piano?", qj: "エミはいつピアノを始めましたか。",
+          choices: ["Two years ago", "Last year", "When she was six", "When she was ten"], answer: 2,
+          exp: "1文目「since she was six」が答えです。since は「〜以来」という起点を表します。" },
+        { stage: 2, title: "宇宙の少年の本",
+          text: "The book that I read last week was very interesting. It was about a boy in space. I borrowed it from the library. I have already returned it.",
+          q: "Where did the writer borrow the book?", qj: "書いた人はその本をどこで借りましたか。",
+          choices: ["From a friend", "From the library", "From a bookstore", "From his teacher"], answer: 1,
+          exp: "3文目「I borrowed it from the library.」が答えです。that I read は関係代名詞です。" },
+        { stage: 2, title: "姉の写真",
+          text: "Look at the bird singing in the tree. It has beautiful blue feathers. The picture taken by my sister won a prize. She is good at taking photos.",
+          q: "Who took the picture that won a prize?", qj: "賞を取った写真を撮ったのは誰ですか。",
+          choices: ["The writer", "The writer's sister", "The writer's mother", "A friend"], answer: 1,
+          exp: "3文目「The picture taken by my sister」が答えです。taken by 〜 で「〜によって撮られた」です。" },
+        { stage: 2, title: "駅をたずねた観光客",
+          text: "A tourist asked me a question yesterday. He asked where the station was. I showed him the way on my map. He thanked me with a smile.",
+          q: "What did the tourist ask?", qj: "観光客は何をたずねましたか。",
+          choices: ["Where the station was", "What time it was", "How much the ticket was", "When the train came"], answer: 0,
+          exp: "2文目「He asked where the station was.」が答えです。間接疑問文では語順が「疑問詞＋主語＋動詞」になります。" },
+        { stage: 2, title: "お母さんのお願い",
+          text: "My mother asked me to clean my room. I cleaned it this morning. She also told my brother to wash the dishes. He did it after lunch.",
+          q: "What did the mother tell the brother to do?", qj: "お母さんは弟に何をするよう言いましたか。",
+          choices: ["To clean his room", "To wash the dishes", "To cook lunch", "To study English"], answer: 1,
+          exp: "3文目「told my brother to wash the dishes」が答えです。tell 人 to 〜 は「人に〜するよう言う」です。" },
+        { stage: 2, title: "雨の午後",
+          text: "It has been raining since this morning. The river is getting higher. We have been watching the news all afternoon. I hope the rain will stop soon.",
+          q: "How long has it been raining?", qj: "雨はどれくらいの間、降り続いていますか。",
+          choices: ["Since this morning", "For two days", "Since last night", "All week"], answer: 0,
+          exp: "1文目「It has been raining since this morning.」が答えです。has been raining は現在完了進行形です。" },
+
+        { stage: 3, title: "泳ぎたいレン",
+          text: "Ren is not good at swimming. He wishes he could swim fast like his friends. He practices at the pool every Sunday. His coach says he is getting better. He wants to join the school swim team next year.",
+          q: "What does Ren wish?", qj: "レンはどんな願いを持っていますか。",
+          choices: ["He could run fast.", "He could swim fast.", "He could play soccer well.", "He could speak English well."], answer: 1,
+          exp: "2文目「He wishes he could swim fast」が答えです。wish＋仮定法で「〜ならいいのに」という願いを表します。" },
+        { stage: 3, title: "もし鳥だったら",
+          text: "If I were a bird, I would fly to many countries. I would visit famous cities around the world. I would see the sea from the sky. But I am a student now. I will travel a lot when I grow up.",
+          q: "What would the writer do if he were a bird?", qj: "もし鳥だったら、書いた人は何をしますか。",
+          choices: ["Sing songs", "Build a house", "Fly to many countries", "Swim in the sea"], answer: 2,
+          exp: "1文目「I would fly to many countries.」が答えです。If I were 〜 は仮定法です。" },
+        { stage: 3, title: "村の小さな図書館",
+          text: "There is a small library in my village. The woman who works there knows many books. She often recommends books that children can enjoy. I have read many books which she chose for me. Reading has changed my life.",
+          q: "Who works at the library?", qj: "その図書館で働いているのは誰ですか。",
+          choices: ["A man from the city", "A woman who knows many books", "The writer's teacher", "The writer's mother"], answer: 1,
+          exp: "2文目「The woman who works there」が答えです。who works there は関係代名詞の文です。" },
+        { stage: 3, title: "新しい橋の完成",
+          text: "A new bridge has been built across the river. It was opened to the public last month. Many people use it to go to school or work. It is called the Rainbow Bridge by everyone. I am proud of my town.",
+          q: "When was the new bridge opened?", qj: "新しい橋はいつ開通しましたか。",
+          choices: ["Last year", "Last month", "Yesterday", "Two years ago"], answer: 1,
+          exp: "2文目「It was opened to the public last month.」が答えです。has been built は現在完了の受け身です。" },
+        { stage: 3, title: "祖母との料理",
+          text: "My grandmother often lets me help her in the kitchen. Yesterday she let me make miso soup. She said it was delicious. Cooking with her makes me happy. I want to learn more recipes from her.",
+          q: "What did the grandmother let the writer make yesterday?", qj: "昨日、おばあさんは書いた人に何を作らせてくれましたか。",
+          choices: ["Curry", "Salad", "Miso soup", "A cake"], answer: 2,
+          exp: "2文目「she let me make miso soup」が答えです。let 人＋動詞の原形で「人に〜させてあげる」です。" },
+        { stage: 3, title: "カナダのペンパル",
+          text: "I have a pen pal in Canada. We have known each other for three years. We have exchanged many letters and photos. She has never been to Japan. I hope she will visit me next spring.",
+          q: "How long have they known each other?", qj: "2人はどれくらいの間、知り合いですか。",
+          choices: ["For one year", "For three years", "Since last spring", "For ten years"], answer: 1,
+          exp: "2文目「We have known each other for three years.」が答えです。現在完了（継続）です。" }
+      ];
+
+      var STORY_SETS = [SET_G1, SET_G2, SET_G3];
+      var GRADE_NAMES = ["中1", "中2", "中3"];
+      var selectedGrade = 0;
+      var STORIES = SET_G1;
       var TOTAL = STORIES.length;
       var STAGE_NAMES = { 1: "ステージ1（3文）", 2: "ステージ2（4文）", 3: "ステージ3（5文）" };
 
@@ -592,6 +852,7 @@
         current = next;
         answered = false;
         var s = STORIES[next.qi];
+        el("gradeBadge").textContent = GRADE_NAMES[selectedGrade];
         el("stageBadge").textContent = STAGE_NAMES[s.stage];
         el("reviewBadge").classList.toggle("hidden", !next.isReview);
         el("countBadge").textContent = presentedCount + "問目";
@@ -686,6 +947,10 @@
       /* ================= wiring ================= */
       el("btnStart").addEventListener("click", function () {
         ac(); sndClick();
+        STORIES = STORY_SETS[selectedGrade];
+        TOTAL = STORIES.length;
+        resetState();
+        renderBoard(false);
         el("screenStart").classList.add("hidden");
         el("screenResult").classList.add("hidden");
         el("screenGame").classList.remove("hidden");
@@ -703,6 +968,27 @@
         el("screenGame").classList.remove("hidden");
         renderBoard(false);
         showQuestion();
+      });
+
+      /* grade select buttons */
+      var gradeBtns = document.querySelectorAll(".grade-btn");
+      gradeBtns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          sndClick();
+          selectedGrade = parseInt(b.getAttribute("data-grade"), 10);
+          gradeBtns.forEach(function (x) { x.classList.toggle("selected", x === b); });
+        });
+      });
+      el("btnGrade").addEventListener("click", function () {
+        sndClick();
+        STORIES = STORY_SETS[selectedGrade];
+        TOTAL = STORIES.length;
+        resetState();
+        renderBoard(false);
+        el("screenResult").classList.add("hidden");
+        el("screenGame").classList.add("hidden");
+        el("screenStart").classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
 
       resetState();
