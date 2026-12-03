@@ -36,7 +36,8 @@
         --note-1: #ffefa8; --note-2: #ffd9e4; --note-3: #cdeffd;
         /* 技能カラー（バッジと共通） */
         --sk-listening: #1c7fc4; --sk-reading: #178a4c; --sk-writing: #9c5a08;
-        --sk-speaking: #c13a6d; --sk-other: #756c5b;
+        --sk-speaking: #c13a6d;
+        --sk-literature: #7a4fa3; --sk-other: #756c5b;
       }
       @media (prefers-color-scheme: dark) {
         :root {
@@ -61,7 +62,8 @@
           --t4-acc: #ff9ec2; --t4-btn: #b83e6c; --t4-btnink: #ffffff; --t4-soft: #40222f;
           --note-1: #57491c; --note-2: #57303f; --note-3: #24485c;
           --sk-listening: #7cc4f5; --sk-reading: #6fdc9d; --sk-writing: #ffcf5c;
-          --sk-speaking: #ff9ec2; --sk-other: #c9c2b2;
+          --sk-speaking: #ff9ec2;
+          --sk-literature: #c9a6f5; --sk-other: #c9c2b2;
         }
       }
       * { box-sizing: border-box; }
@@ -370,6 +372,7 @@
       .chip.skill-jump[data-jump="writing"] { --skc: var(--sk-writing); }
       .chip.skill-jump[data-jump="other"] { --skc: var(--sk-other); }
       .chip.skill-jump[data-jump="speaking"] { --skc: var(--sk-speaking); }
+      .chip.skill-jump[data-jump="literature"] { --skc: var(--sk-literature); }
 
       /* ---------- Skill sections（技能別セクション） ---------- */
       .skill-section { margin-top: 42px; }
@@ -390,6 +393,7 @@
       .skill-heading.sk-writing { --skc: var(--sk-writing); }
       .skill-heading.sk-other { --skc: var(--sk-other); }
       .skill-heading.sk-speaking { --skc: var(--sk-speaking); }
+      .skill-heading.sk-literature { --skc: var(--sk-literature); }
       .skill-heading-icon {
         width: 42px; height: 42px;
         border-radius: 12px;
@@ -767,6 +771,16 @@
           </div>
         </div>
         <div class="filter-group">
+          <p class="filter-label">SKILL（技能）― ボタンを押すと、その技能の教材へジャンプします</p>
+          <div class="chips" id="skill-nav">
+            <button type="button" class="chip skill-jump" data-jump="listening">リスニング</button>
+            <button type="button" class="chip skill-jump" data-jump="speaking">スピーキング</button>
+            <button type="button" class="chip skill-jump" data-jump="reading">リーディング</button>
+            <button type="button" class="chip skill-jump" data-jump="writing">ライティング</button>
+            <button type="button" class="chip skill-jump" data-jump="other">その他</button>
+            <button type="button" class="chip skill-jump" data-jump="literature">リテラチャー・サークル</button>
+          </div>
+        </div><div class="filter-group">
           <p class="filter-label">TYPE（種類）― ボタンを押すと、その種類の教材だけが表示されます</p>
           <div class="chips" id="type-chips">
             <button type="button" class="chip" data-type="all" aria-pressed="true">すべて</button>
@@ -776,6 +790,8 @@
             <button type="button" class="chip" data-type="語順ドリル" aria-pressed="false">語順ドリル</button>
             <button type="button" class="chip" data-type="ゲーム" aria-pressed="false">ゲーム</button>
             <button type="button" class="chip" data-type="チャット" aria-pressed="false">チャット</button>
+            <button type="button" class="chip" data-type="話し合い" aria-pressed="false">話し合い</button>
+            <button type="button" class="chip" data-type="役割シート" aria-pressed="false">役割シート</button>
             <button type="button" class="chip" data-type="ライティング支援" aria-pressed="false">ライティング支援</button>
             <button type="button" class="chip" data-type="語形変化" aria-pressed="false">語形変化</button>
             <button type="button" class="chip" data-type="読解ゲーム" aria-pressed="false">読解ゲーム</button>
@@ -783,16 +799,7 @@
             <button type="button" class="chip" data-type="情報検索" aria-pressed="false">情報検索</button>
           </div>
         </div>
-        <div class="filter-group">
-          <p class="filter-label">SKILL（技能）― ボタンを押すと、その技能の教材へジャンプします</p>
-          <div class="chips" id="skill-nav">
-            <button type="button" class="chip skill-jump" data-jump="listening">リスニング</button>
-            <button type="button" class="chip skill-jump" data-jump="reading">リーディング</button>
-            <button type="button" class="chip skill-jump" data-jump="writing">ライティング</button>
-            <button type="button" class="chip skill-jump" data-jump="other">その他</button>
-            <button type="button" class="chip skill-jump" data-jump="speaking">スピーキング</button>
-          </div>
-        </div>
+        
         <p class="count" id="count" aria-live="polite"></p>
         <button type="button" class="filters-close-bottom" id="filters-close-bottom">
           閉じて教材を見る
@@ -815,6 +822,10 @@
         更新情報
       </h2>
       <div class="log">
+        <div class="log-item">
+          <span class="log-date">2026.12.03</span>
+          <p><span class="log-tag">NEW</span>リテラチャー・サークルの項目を新設し、「LCサポーター」「役割シート作成サポーター」を追加しました。</p>
+        </div>
         <div class="log-item">
           <span class="log-date">2026.12.03</span>
           <p><span class="log-tag">NEW</span>リーディングに読解アプリ3本を追加しました（読解アドベンチャー／読解ミステリー探偵／読解インフォハンター）。</p>
@@ -1291,6 +1302,36 @@
             { icon: "user", text: "1人で" }
           ],
           url: "my-hero-tiyatuto.html"
+        },
+        {
+          title: "LCサポーター",
+          grade: ["1", "2", "3"],
+          gradeLabel: "1年・2年・3年",
+          type: "speaking",
+          typeLabel: "話し合い",
+          skill: "literature",
+          skillLabel: "リテラチャー・サークル",
+          isNew: true,
+          desc: "リテラチャー・サークルの進行ナビ、リアクション表現、タイマー（1〜20分）で、グループの話し合いをサポートします。",
+          meta: [
+            { icon: "user", text: "グループで" }
+          ],
+          url: "lcsapota.html"
+        },
+        {
+          title: "役割シート作成サポーター",
+          grade: ["1", "2", "3"],
+          gradeLabel: "1年・2年・3年",
+          type: "speaking",
+          typeLabel: "役割シート",
+          skill: "literature",
+          skillLabel: "リテラチャー・サークル",
+          isNew: true,
+          desc: "リテラチャー・サークルの4つの役割（Summarizer／Illustrator／Questioner／Connector）の役割シート作りを、学年別の型とヒントで支援します。",
+          meta: [
+            { icon: "user", text: "1人で" }
+          ],
+          url: "yi-ge-sitozuo-cheng-sapota.html"
         }
       ];
 
@@ -1315,10 +1356,11 @@
       */
       var SKILLS = [
         { key: "listening", label: "リスニング", en: "Listening", icon: "listening" },
+        { key: "speaking", label: "スピーキング", en: "Speaking", icon: "speaking" },
         { key: "reading", label: "リーディング", en: "Reading", icon: "reading" },
         { key: "writing", label: "ライティング", en: "Writing", icon: "writing" },
         { key: "other", label: "その他", en: "Other", icon: "other" },
-        { key: "speaking", label: "スピーキング", en: "Speaking", icon: "speaking" }
+        { key: "literature", label: "リテラチャー・サークル", en: "Literature Circle", icon: "speaking" }
       ];
 
       var state = { grade: "all", type: "all" };

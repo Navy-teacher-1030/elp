@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light"/>
+<link rel="icon" href="data:,"/>
+<title>役割シート作成サポーター</title>
+<style>
+:root{
+  --bg:#FFF7E6; --card:#fff; --ink:#1E2430; --muted:#5B6577; --line:#E8DDC8;
+  --orange:#FF7A29; --orange-bg:#FFF0E3; --teal:#009E8E; --teal-bg:#E0F5F1;
+  --blue:#3B6FE0; --blue-bg:#E6EEFF; --pink:#E84E7A; --pink-bg:#FFE8EF;
+  --yellow:#FFC531; --green:#2FA84F; --radius:18px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;line-height:1.6}
+button,input,textarea,select{font:inherit}
+button{min-height:44px;cursor:pointer}
+.wrap{max-width:1020px;margin:0 auto;padding:14px 14px 40px}
+.topbar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:3px solid var(--yellow);padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.topbar strong{font-size:18px}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:13px;font-weight:800;padding:6px 10px;border-radius:999px;background:#FFF3C4;border:1.5px solid #E8C87A}
+.pill.role-pill{background:#111827;color:#fff;border-color:#111827}
+.hero{background:#fff;border:2px solid var(--line);border-radius:20px;padding:18px;margin-top:14px}
+.hero h1{margin:0;font-size:28px;line-height:1.2;letter-spacing:.02em}
+.hero p{margin:8px 0 0;color:var(--muted);font-size:15px}
+.grid{display:grid;gap:14px}
+@media(min-width:760px){.grid2{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr 1fr 1fr}}
+.card{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);padding:16px}
+.card h2{margin:0 0 6px;font-size:19px}
+.card h3{margin:14px 0 6px;font-size:16px}
+.label{font-size:12px;font-weight:900;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.seg button{flex:1;min-width:96px;border:2px solid var(--line);background:#fff;border-radius:999px;padding:10px 8px;font-weight:800;font-size:15px}
+.seg button.active{background:#111827;color:#fff;border-color:#111827}
+.seg button.active.g1{background:#FF7A29;border-color:#FF7A29}
+.seg button.active.g2{background:#009E8E;border-color:#009E8E}
+.seg button.active.g3{background:#3B6FE0;border-color:#3B6FE0}
+.role-grid{display:grid;gap:10px}
+@media(min-width:700px){.role-grid{grid-template-columns:1fr 1fr}}
+.role-btn{text-align:left;border-radius:16px;padding:14px;border:2.5px solid var(--line);background:#fff;display:flex;gap:12px;align-items:flex-start}
+.role-btn .icon{font-size:28px;line-height:1}
+.role-btn b{font-size:17px;display:block}
+.role-btn span{font-size:13px;color:var(--muted);display:block;line-height:1.5}
+.role-btn.active[data-role="summarizer"]{border-color:var(--orange);background:var(--orange-bg)}
+.role-btn.active[data-role="illustrator"]{border-color:var(--teal);background:var(--teal-bg)}
+.role-btn.active[data-role="questioner"]{border-color:var(--blue);background:var(--blue-bg)}
+.role-btn.active[data-role="connector"]{border-color:var(--pink);background:var(--pink-bg)}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.steps span{font-size:12px;font-weight:800;padding:6px 10px;border-radius:999px;background:#fff;border:1.5px solid var(--line)}
+.steps span.on{background:var(--yellow);border-color:#D9A400}
+.slot{border:1.5px dashed #CFC4A8;border-radius:14px;padding:12px;margin-top:10px;background:#FFFEF8}
+.slot label{font-weight:800;font-size:14px;display:block}
+.slot .en{font-size:18px;font-weight:800}
+.slot input[type="text"],.slot textarea{width:100%;margin-top:8px;padding:12px;border:2px solid #D9D0B8;border-radius:12px;background:#fff;font-size:17px;min-height:48px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:1.5px solid #111827;background:#fff;border-radius:999px;padding:7px 11px;font-size:14px;font-weight:700;min-height:36px}
+.chip:active{background:#FFF3C4}
+.help-grid{display:grid;gap:8px}
+@media(min-width:700px){.help-grid{grid-template-columns:1fr 1fr}}
+.help-btn{text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px;font-weight:800}
+.help-btn.active{border-color:#111827;background:#FFF8D6}
+.help-panel{margin-top:10px;background:#FFF8D6;border:2px solid #E8C87A;border-radius:14px;padding:14px;font-size:15px}
+.help-panel ul{margin:6px 0;padding-left:18px}
+.bank{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.bank span{background:#fff;border:1px solid #D9C98A;border-radius:999px;padding:4px 9px;font-size:13px;font-weight:700}
+.btn{border:none;border-radius:999px;padding:11px 18px;font-weight:900;font-size:15px;background:#111827;color:#fff}
+.btn.sub{background:#fff;color:#111827;border:2px solid #111827}
+.btn.yellow{background:var(--yellow);color:#111827}
+.btn:disabled{opacity:.45}
+.preview{font-size:19px;line-height:1.9;background:#F8FAFF;border:2px solid #C9D6FF;border-radius:14px;padding:16px;white-space:pre-wrap;min-height:120px}
+.preview:empty::before{content:"ここに発表原稿ができます。上の空欄をうめていこう。";color:var(--muted);font-size:15px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1.5px solid var(--line);border-radius:12px;margin-top:8px;background:#fff;cursor:pointer}
+.check input{width:22px;height:22px;margin-top:2px;flex-shrink:0}
+.check b{font-size:15px}
+.progress{height:12px;background:#EEE6D0;border-radius:999px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--green);transition:width .3s}
+.small{font-size:13px;color:var(--muted)}
+.kbd{background:#111827;color:#fff;padding:2px 7px;border-radius:6px;font-size:12px;font-weight:800}
+.hintbox{background:#EAF7EC;border:2px solid #8FD19A;border-radius:14px;padding:12px;margin-top:10px}
+.hintbox li{margin:6px 0;font-size:15px}
+.print-sheet{display:none}
+@media print{
+  body{background:#fff}
+  .no-print{display:none!important}
+  .print-sheet{display:block!important}
+  .print-sheet h1{font-size:24px;border-bottom:3px solid #000;padding-bottom:8px}
+  .print-sheet .meta{font-size:14px;color:#333}
+  .print-sheet .body{font-size:18px;line-height:2;border:1.5px solid #999;padding:16px;border-radius:8px;white-space:pre-wrap}
+}
+textarea.memo{width:100%;padding:10px;border:2px solid #D9D0B8;border-radius:12px;min-height:64px;font-size:15px}
+select.typeSel{width:100%;padding:10px;border-radius:10px;border:2px solid #D9D0B8;font-weight:700;background:#fff}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:#111827;color:#fff;padding:10px 16px;border-radius:999px;font-weight:800;font-size:14px;display:none;z-index:50}
+</style>
+</head>
+<body>
+<div class="topbar no-print">
+  <strong>📚 役割シート作成サポーター</strong>
+  <div class="pills"><span class="pill" id="pillGrade">中1</span><span class="pill" id="pillUnit">物語文</span><span class="pill role-pill" id="pillRole">Summarizer</span><span class="pill" id="pillProgress">0% 完成</span></div>
+</div>
+
+<div class="wrap">
+  <!-- HERO -->
+  <div class="hero no-print">
+    <div class="label">Literature Circle • Role Sheet Builder</div>
+    <h1>自分の言葉で、<br>役割シートを作ろう。</h1>
+    <p>答えを丸写しするアプリではありません。<b>型＋穴埋め</b>で1文ずつ組み立て、ヒントは1つずつ、最後は自分でチェックして完成させます。困ったら「困ったときメニュー」から助けの種類を選んでください。</p>
+    <div class="steps"><span class="on">STEP 0 選ぶ</span><span>STEP 1 作る</span><span>STEP 2 声に出す</span><span>STEP 3 チェックして完成</span></div>
+  </div>
+
+  <!-- STEP 0 -->
+  <section class="card no-print" style="margin-top:14px">
+    <h2>STEP 0｜学年・タイプ・役割を選ぼう</h2>
+    <p class="small" style="background:#FFF8D6;border:1.5px solid #E8C87A;border-radius:10px;padding:10px 12px">この版はELP公開用の汎用版です。教科書の本文・物語の内容・固有の単元名は入れていません。授業で読んだ文章については、本文を写さず、自分の言葉で短く入力してください。</p>
+    <div class="grid grid3">
+      <div>
+        <div class="label">学年 Grade</div>
+        <div class="seg" id="gradeSeg">
+          <button data-grade="1" class="g1">中1 🌱</button>
+          <button data-grade="2" class="g2">中2 🌿</button>
+          <button data-grade="3" class="g3">中3 🌳</button>
+        </div>
+        <p class="small" id="gradeDesc"></p>
+      </div>
+      <div>
+        <div class="label">読み物のタイプ Type</div>
+        <div class="seg" id="unitSeg">
+          <button data-unit="fiction">物語文</button>
+          <button data-unit="nonfiction">説明文</button>
+        </div>
+        <p class="small" id="unitDesc"></p>
+      </div>
+      <div>
+        <div class="label">今日の目標</div>
+        <p id="goalText" style="font-weight:800;margin:8px 0 0"></p>
+        <p class="small">学年が上がると、文の数・理由づけ・自分の考えが増えます。</p>
+      </div>
+    </div>
+
+    <h3>役割 Role — 4つから1つ選ぶ</h3>
+    <div class="role-grid" id="roleGrid">
+      <button class="role-btn" data-role="summarizer"><span class="icon">📖</span><span><b>Summarizer 要約する人</b><span>物語の流れを短く伝える。First → Then → Finally で組み立てる。</span></span></button>
+      <button class="role-btn" data-role="illustrator"><span class="icon">🎨</span><span><b>Illustrator 絵を説明する人</b><span>選んだ場面の絵を見せながら、人・物・様子・気持ちを伝える。</span></span></button>
+      <button class="role-btn" data-role="questioner"><span class="icon">❓</span><span><b>Questioner 質問する人</b><span>みんなに聞きたい質問を4つ作る。内容・気持ち・意見・経験の4タイプ。</span></span></button>
+      <button class="role-btn" data-role="connector"><span class="icon">🔗</span><span><b>Connector つなぐ人</b><span>物語と自分の経験・社会・別の本をつなげて、自分の考えまで伝える。</span></span></button>
+    </div>
+  </section>
+
+  <!-- STEP 1 BUILDER -->
+  <section class="card no-print" style="margin-top:14px">
+    <h2 id="builderTitle">STEP 1｜型を見ながら作ろう</h2>
+    <p class="small" id="builderLead"></p>
+    <div id="extraControls"></div>
+    <div id="slots"></div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+      <button class="btn yellow" id="hintBtn">💡 ヒントを1つ見る</button>
+      <button class="btn sub" id="modelBtn">👀 短いモデル例を見る</button>
+      <span class="small" style="align-self:center" id="hintCount"></span>
+    </div>
+    <div class="hintbox" id="hintBox" style="display:none"><b>ヒント（1つずつ出ます）</b><ul id="hintList"></ul></div>
+    <div class="help-panel" id="modelBox" style="display:none"></div>
+
+    <h3>🆘 困ったときメニュー — 助けの種類を自分で選ぼう</h3>
+    <div class="help-grid" id="helpGrid">
+      <button class="help-btn" data-help="idea">① 内容が思いつかない</button>
+      <button class="help-btn" data-help="english">② 英語にできない</button>
+      <button class="help-btn" data-help="connect">③ 文をつなげたい</button>
+      <button class="help-btn" data-help="longer">④ もっと長く・詳しくしたい</button>
+      <button class="help-btn" data-help="unsure">⑤ 相手に伝わるか不安</button>
+    </div>
+    <div class="help-panel" id="helpPanel" style="display:none"></div>
+
+    <h3>📚 テーマ語彙バンク</h3>
+    <div class="bank" id="vocabBank"></div>
+    <p class="small" id="themeFrame" style="margin-top:8px;font-weight:700"></p>
+  </section>
+
+  <!-- STEP 2 PREVIEW -->
+  <section class="card no-print" style="margin-top:14px">
+    <h2>STEP 2｜発表原稿プレビュー</h2>
+    <p class="small">入力した文がつながります。声に出して練習しましょう。英語だけ読み上げます。</p>
+    <div class="preview" id="preview"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <button class="btn" id="speakBtn">🔊 読み上げて練習</button>
+      <button class="btn sub" id="stopBtn">⏹ 止める</button>
+      <button class="btn sub" id="copyBtn">📋 原稿をコピー</button>
+    </div>
+    <div id="questionerExtra"></div>
+  </section>
+
+  <!-- STEP 3 CHECK -->
+  <section class="card no-print" style="margin-top:14px">
+    <h2>STEP 3｜チェックして完成</h2>
+    <p class="small">AIや友達の言うことを鵜呑みにせず、自分の目で確かめてから完成にしましょう。</p>
+    <div class="progress"><i id="progBar" style="width:0%"></i></div>
+    <div id="checks"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+      <button class="btn" id="printBtn">🖨 印刷用シートを表示する</button>
+      <button class="btn sub" id="clearBtn">🗑 この役割をリセット</button>
+    </div>
+    <div id="sheetPreview" style="display:none;margin-top:14px;border:2px solid #111827;border-radius:14px;padding:16px;background:#fff">
+      <h3 style="margin:0 0 6px" id="sheetTitle">役割シート</h3>
+      <p class="small" id="sheetMeta"></p>
+      <p><b>名前：</b>＿＿＿＿＿＿＿＿＿＿　<b>クラス：</b>＿＿＿＿　<b>日付：</b>＿＿＿＿＿＿</p>
+      <div style="font-size:18px;line-height:1.9;border:1.5px solid #999;border-radius:10px;padding:14px;white-space:pre-wrap" id="sheetBody"></div>
+      <p class="small" style="margin-top:10px">この表示をブラウザの印刷機能で印刷できます。チェック：声に出して練習した □ ／ 友達に聞いてもらった □</p>
+    </div>
+    <p class="small" id="doneMsg" style="font-weight:800;color:var(--green)"></p>
+    <p class="small">※ 入力はこの端末に自動保存されます（localStorage）。別の端末では引き継がれません。</p>
+  </section>
+
+  <p class="small no-print" style="text-align:center;margin-top:18px">Literature Circle Role Sheet Supporter — 型は補助輪です。最後は自分の言葉で発表しよう。</p>
+</div>
+
+<!-- PRINT SHEET -->
+<div class="print-sheet">
+  <h1 id="printTitle">役割シート</h1>
+  <p class="meta" id="printMeta"></p>
+  <p><b>名前：</b>＿＿＿＿＿＿＿＿＿＿　<b>クラス：</b>＿＿＿＿　<b>日付：</b>＿＿＿＿＿＿</p>
+  <div class="body" id="printBody"></div>
+  <p style="margin-top:14px;font-size:14px">チェック：声に出して練習した □ ／ 友達に聞いてもらった □ ／ 自分の言葉で言える □</p>
+</div>
+
+<div class="toast" id="toast">保存しました</div>
+
+<script>
+var UNIT={
+ fiction:{name:"物語文（汎用）",desc:"物語全般に使える汎用フレームです。登場人物や場面は、読んだ文章に合わせて自分の言葉で入力してください。",keywords:["character","friend","family","school","town","problem","change"],vocab:["character","friend","family","happy","sad","surprised","important","remember","help","learn","change","future"],theme:"意見フレーム： I think ~ is important. ／ I learned that ~.",aboutChips:["a boy and his friend","a girl and her family","a student in a small town"],firstChips:["the main character had a normal day","they met a new friend at school"],thenChips:["a problem happened","they had a difficult time"],finallyChips:["they solved the problem together","they learned something important"],model:"This story is about a boy and his friend. First, they had a normal day. Then, a problem happened. Finally, they learned something important."},
+ nonfiction:{name:"説明文（汎用）",desc:"自然・くらし・社会など説明文全般に使える汎用フレームです。具体例は、読んだ文章に合わせて自分の言葉で入力してください。",keywords:["nature","animals","people","place","problem","idea","future"],vocab:["nature","animal","forest","sea","clean","important","problem","change","protect","future","people","life"],theme:"意見フレーム： It's necessary for us to ~. ／ I want everyone to know that ~.",aboutChips:["animals in nature","people and nature","our town and the environment"],firstChips:["many animals lived in nature","people lived in the town"],thenChips:["a problem happened in nature","people found a problem"],finallyChips:["people started to help","people made a better place"],model:"This text is about animals in nature. First, many animals lived in nature. Then, people found a problem. Finally, people started to help."}
+};
+var GRADE_DESC={1:"日本語の補助多め・ほぼ完成形の型で穴埋め中心。短い文中心で、文数は少なめでOK。物語の出来事は過去の文で伝えます。",2:"型＋理由づけ because が目標。Have you ever ~? や気持ちの表現、つなぎ言葉 First / Also / So を使う。",3:"引用 In the story, ~ や「意見＋根拠＋まとめ」の構成に挑戦。友情・自然など抽象的なテーマの語彙も使う。"};
+var GOALS={summarizer:{1:"目標：テーマ1文＋流れ3文＝全4文で伝える",2:"目標：テーマ＋流れ＋気持ちで5〜6文",3:"目標：要約＋解釈・引用まで入れる"},illustrator:{1:"目標：絵の人・物を3文で紹介",2:"目標：〜ing で様子＋気持ちを加える",3:"目標：選んだ理由＋気持ちの根拠まで説明"},questioner:{1:"目標：質問を4つ作る（やさしい疑問文）",2:"目標：質問4つ＋理由を聞く質問を入れる",3:"目標：質問4つ＋follow-up で深掘りする"},connector:{1:"目標：短い経験文を2〜3文",2:"目標：reminds me of 〜 で経験とつなぐ",3:"目標：社会とつなぎ、自分の考え（we should）まで"}};
+var HINTS={
+ summarizer:["まず読んだ文章のキーワードを3つ選ぼう。最初・次・最後に1つずつ置くと流れになります。","出来事の順番に迷ったら：ふだんの様子 → 大きな出来事 → その後、の順に並べてみよう。","主語をそろえよう。boy / girl / people など、誰の話かをはっきりさせると伝わります。","最後の1文は『今どうなったか』で閉じると、聞く人が安心します。"],
+ illustrator:["場面選びの基準は3つ：①心に残った ②大切 ③気持ちが変わる。まず1つ決めよう。","絵の中の『人 → 物 → 場所 → 様子』の順でメモすると、文の順番が決まります。","色は red / green / dark など短い単語で十分。完璧な絵の説明より、選んだ理由が大切です。"],
+ questioner:["質問は『答える人が考えやすい順』に並べよう：内容確認 → 気持ち → 意見 → 経験。","疑問詞で迷ったら：What（何）Why（なぜ）How（どう）When（いつ）Where（どこ）から選ぼう。","良い質問は Yes/No で終わらない質問。Why / What do you think を1つ入れよう。"],
+ connector:["経験を引き出す4つの問いを1つずつ：いつ？ どこで？ だれと？ どう感じた？","経験が浮かばない人は『ニュース・社会』か『他の物語』とのつなぎに切り替えてOK。","最後に So I think ~ で自分の考えを1文足すと、ただの思い出話で終わりません。"]
+};
+var HELP={
+ idea:{t:"① 内容が思いつかないとき",body:"<ul><li>キーワードチップを眺めて、最初に目に入ったものを1つ選ぼう。</li><li>『いちばん心に残った場面は？』『気持ちが動いたのはどこ？』と自分に聞いてみよう。</li><li>思いつかないときは、まず日本語でメモしてから英語に直してOK。</li></ul>"},
+ english:{t:"② 英語にできないとき",body:"<ul><li>長い文にしない。短い文を2つに分けよう。</li><li>主語＋動詞から始める： I / She / They + 動詞。</li><li>分からない単語は語彙バンクから探すか、知っている簡単な言葉に言い換えよう。</li></ul>",bank:["I think ~.","I like ~.","She was ~.","They went to ~.","It was ~."]},
+ connect:{t:"③ 文をつなげたいとき",body:"<p>つなぎ言葉を文の頭に置くだけで、流れがぐっと良くなります。</p>",bank:["First,","Then,","After that,","Also,","So,","But,","Finally,","For example,"]},
+ longer:{t:"④ もっと長く・詳しくしたいとき",body:"<ul><li>理由を足す： <b>because ~</b></li><li>気持ちを足す： I felt ~. / She looked ~.</li><li>例を足す： For example, ~</li><li>様子を足す：場所・色・様子の言葉を1つ入れる</li></ul>",bank:["because ~","when ~","with my friends","at school","very sad / happy"]},
+ unsure:{t:"⑤ 相手に伝わるか不安なとき",body:"<ul><li>STEP 2で読み上げて、自分の耳で聞いてみよう。つっかえる場所が直す場所です。</li><li>発表後の応答フレーム： <b>Thank you. / I see. / For example, ~ / Let me see...</b></li><li>友達に1回聞いてもらい、『どこが分かったか』を聞くのが一番のチェックです。</li></ul>"}
+};
+var CHECKS={
+ summarizer:["出来事の順番が First → Then → Finally で伝わる","誰の話か（主語）がはっきりしている","最後まで言い切れる長さになっている"],
+ illustrator:["どの場面の絵か、最初に伝えている","人・物・場所が分かるように説明した","なぜこの場面を選んだかが入っている"],
+ questioner:["質問が4つそろっている","タイプの違う質問が入っている（内容だけになっていない）","答えの予想を考えた"],
+ connector:["物語と何をつないだかが分かる","自分の経験・考えが自分の言葉で入っている","最後に自分の考え（I think ~）で閉じている"]
+};
+var COMMON_CHECKS=["声に出して練習した","友達に聞いてもらった"];
+
+var state={grade:1,unit:'fiction',role:'summarizer',inputs:{},hintIdx:{},checks:{},connType:'experience',qTypes:['content','feeling','opinion','experience'],showModel:false};
+try{var s=localStorage.getItem('lc-role-sheet-v2'); if(s){var p=JSON.parse(s); if(p&&p.grade) state=Object.assign(state,p);}}catch(e){}
+if(!UNIT[state.unit]) state.unit='fiction';
+function save(){try{localStorage.setItem('lc-role-sheet-v2',JSON.stringify(state));}catch(e){} showToast();}
+var toastTimer=null;
+function showToast(){var t=document.getElementById('toast'); t.style.display='block'; clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.style.display='none'},900);}
+function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+
+function getSlots(){
+  var u=UNIT[state.unit], g=state.grade, r=state.role, slots=[];
+  if(r==='summarizer'){
+    slots.push({id:'s_about',label:'① テーマ（一文で）',prefix: state.unit==='fiction'?'This story is about ':'This text is about ',suffix:'.',ph: state.unit==='fiction'?'a boy and his friend':'animals in nature',chips:u.aboutChips});
+    slots.push({id:'s_first',label:'② 最初に',prefix:'First, ',suffix:'.',ph:'',chips:u.firstChips});
+    slots.push({id:'s_then',label:'③ 次に・大きな出来事',prefix:'Then, ',suffix:'.',ph:'',chips:u.thenChips});
+    if(g>=2||true) slots.push({id:'s_finally',label:'④ 最後に',prefix:'Finally, ',suffix:'.',ph:'',chips:u.finallyChips});
+    if(g>=2) slots.push({id:'s_feel',label:'⑤ 気持ちの変化（because を使おう）',prefix:'',suffix:'',ph:'He was happy because he met his friend.',chips:['was happy because','was sad because','was surprised because']});
+    if(g>=3) slots.push({id:'s_think',label:'⑥ 自分の読み（解釈）',prefix:'I think this story tells us that ',suffix:'.',ph:'friendship is important.',chips:['friendship is important','helping others is important','nature is important']});
+    if(g>=3) slots.push({id:'s_quote',label:'⑦ 引用（物語から根拠を1つ）',prefix:'In the story, ',suffix:'.',ph:'',chips:u.keywords});
+  }
+  if(r==='illustrator'){
+    slots.push({id:'i_look',label:'① 呼びかけ（固定）',prefix:'Look at this picture. This is ',suffix:'.',ph: state.unit==='fiction'?'the scene in the park':'animals in nature',chips:u.aboutChips});
+    slots.push({id:'i_see',label:'② 見えるもの',prefix:'I can see ',suffix:'.',ph:'a boy and his friends',chips:u.keywords.concat(['the sky','trees','a park'])});
+    if(g>=2) slots.push({id:'i_ing',label:'③ 様子（〜ing）',prefix:'',suffix:'',ph:'The boy is playing with his friends.',chips:['is playing','is smiling','are talking','are walking']});
+    slots.push({id:'i_feel',label: g>=3?'④ 気持ち＋理由':'③ 気持ち',prefix:'',suffix:'',ph: g>=3?'She looks sad because she lost her bag.':'She looks happy.',chips:['looks happy','looks sad','looks tired','feels warm']});
+    if(g>=2) slots.push({id:'i_why',label:'⑤ 選んだ理由',prefix:'I chose this scene because ',suffix:'.',ph:'it is important.',chips:['it is important','I was moved','it shows friendship','it shows the problem']});
+  }
+  if(r==='questioner'){
+    var starters = g===1?["What did ~ do?","Do you like ~?","Who is ~?","Where did ~ go?"] : g===2?["Why do you think ~?","Have you ever ~?","How did you feel when ~?","What did ~ do?"] : ["What do you think about ~?","What is important for us to ~?","Why do you think ~?","How can we ~?"];
+    for(var i=1;i<=4;i++){
+      slots.push({id:'q'+i,label:'質問 '+i+'（タイプを選んでから書く）',prefix:'',suffix:'',ph:'質問を英語で書こう',chips:starters,isQ:true,idx:i-1});
+    }
+  }
+  if(r==='connector'){
+    if(state.connType==='experience'){
+      slots.push({id:'c_open',label:'① つなぎの入り口',prefix: g>=2?'This story reminds me of ':'I like ',suffix: g>=2?'.':' too.',ph: g>=2?'my family':'this story',chips:['my family','my school life','a school trip']});
+      slots.push({id:'c_exp',label:'② 自分の経験',prefix: g>=2?'I had a similar experience. When I was ':'I went to ',suffix:'.',ph:'',chips:['in elementary school','last summer','with my family']});
+      slots.push({id:'c_feel',label:'③ そのときの気持ち',prefix:'I felt ',suffix:'.',ph:'happy / sad / surprised',chips:['happy','sad','surprised','proud']});
+    }else if(state.connType==='news'){
+      slots.push({id:'c_open',label:'① ニュースとのつなぎ',prefix:'This story reminds me of the news about ',suffix:'.',ph:'nature / school events',chips:['nature in our town','a school event','sports news']});
+      slots.push({id:'c_soc',label:'② 社会のこと',prefix:'In our society, ',suffix:'.',ph:'',chips:['many people help each other','we need clean places','we learn new things every day']});
+    }else{
+      slots.push({id:'c_open',label:'① 他の物語とのつなぎ',prefix:'This story reminds me of ',suffix:'.',ph:'another story / a book I read',chips:['a book I read before','a movie I watched','another story I know']});
+      slots.push({id:'c_sim',label:'② 似ているところ',prefix:'Both stories tell us that ',suffix:'.',ph:'',chips:['friends are important','nature is important','family is important']});
+    }
+    if(g>=3) slots.push({id:'c_think',label:'最後｜自分の考え',prefix:'So I think we should ',suffix:'.',ph:'help others / learn new things',chips:['help my friends','learn new things','tell this story to others']});
+    else if(g>=2) slots.push({id:'c_think',label:'最後｜自分の考え',prefix:'So I think ',suffix:'.',ph:'',chips:['friendship is important','we must help them']});
+  }
+  return slots;
+}
+
+function render(){
+  document.querySelectorAll('#gradeSeg button').forEach(function(b){b.classList.toggle('active',+b.dataset.grade===state.grade)});
+  document.querySelectorAll('#unitSeg button').forEach(function(b){b.classList.toggle('active',b.dataset.unit===state.unit)});
+  document.querySelectorAll('.role-btn').forEach(function(b){b.classList.toggle('active',b.dataset.role===state.role)});
+  document.getElementById('pillGrade').textContent='中'+state.grade;
+  document.getElementById('pillUnit').textContent= state.unit==='fiction'?"物語文":"説明文";
+  document.getElementById('pillRole').textContent=state.role.charAt(0).toUpperCase()+state.role.slice(1);
+  document.getElementById('gradeDesc').textContent=GRADE_DESC[state.grade];
+  document.getElementById('unitDesc').textContent=UNIT[state.unit].desc;
+  document.getElementById('goalText').textContent=GOALS[state.role][state.grade];
+  var titles={summarizer:'STEP 1｜Summarizer — 流れを組み立てよう',illustrator:'STEP 1｜Illustrator — 絵の場面を言葉にしよう',questioner:'STEP 1｜Questioner — 質問を4つ作ろう',connector:'STEP 1｜Connector — 物語と自分をつなごう'};
+  document.getElementById('builderTitle').textContent=titles[state.role];
+  document.getElementById('builderLead').textContent= state.grade===1?'型はほぼ完成しています。空欄に言葉を入れるだけでOK。チップを押すと入力欄に入ります。': state.grade===2?'型＋自分で考える部分が増えます。because やつなぎ言葉を意識しよう。':'引用と自分の考えまで入れて、聞く人を納得させる原稿にしよう。';
+  // extra controls
+  var ex=document.getElementById('extraControls'); ex.innerHTML='';
+  if(state.role==='illustrator'){
+    ex.innerHTML='<div class="card" style="background:#E0F5F1;border-color:#9ADCD2"><b>場面の選び方ガイド</b><p class="small" style="margin:4px 0">心に残った場面／大切な場面／気持ちが変わる場面 — この3つのどれかに当てはまる場面を選ぼう。色・場所・様子の言葉：</p><div class="bank"><span>red / blue / green</span><span>in the park</span><span>at school</span><span>quiet</span><span>dark</span><span>beautiful</span><span>big / small</span></div></div>';
+  }
+  if(state.role==='connector'){
+    ex.innerHTML='<div class="label">つなぎ方を1つ選ぶ</div><div class="seg" id="connSeg"><button data-conn="experience">① 自分の経験</button><button data-conn="news">② ニュース・社会</button><button data-conn="book">③ 他の物語・本</button></div><p class="small">経験を引き出す問いを1つずつ思い出そう：いつ？ → どこで？ → だれと？ → どう感じた？</p>';
+    ex.querySelectorAll('button').forEach(function(b){ b.classList.toggle('active',b.dataset.conn===state.connType); b.onclick=function(){state.connType=b.dataset.conn; save(); render();};});
+  }
+  // slots
+  var slots=getSlots(), html='';
+  slots.forEach(function(s){
+    var val=state.inputs[s.id]||'';
+    html+='<div class="slot"><label>'+esc(s.label)+'</label>';
+    if(s.isQ){
+      var types=[['content','① 内容確認'],['feeling','② 気持ち'],['opinion','③ 意見'],['experience','④ 経験']];
+      html+='<select class="typeSel" data-qtype="'+s.idx+'">'+types.map(function(t){return '<option value="'+t[0]+'"'+(state.qTypes[s.idx]===t[0]?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select>';
+    }
+    if(s.prefix) html+='<div class="en">'+esc(s.prefix)+'<span style="color:#B77900">＿＿＿＿</span>'+esc(s.suffix)+'</div>';
+    html+='<input type="text" data-slot="'+s.id+'" value="'+esc(val)+'" placeholder="'+esc(s.ph||'ここに入力')+'"/>';
+    if(s.chips&&s.chips.length) html+='<div class="chips">'+s.chips.map(function(c){return '<button class="chip" data-chip="'+s.id+'" data-val="'+esc(c)+'">'+esc(c)+'</button>'}).join('')+'</div>';
+    html+='</div>';
+  });
+  if(state.role==='questioner'){
+    html+='<div class="slot"><label>答えの予想メモ（日本語でOK）＋判定フレーム</label><textarea class="memo" id="qMemo" placeholder="例：たぶん悲しいと答えると思う。理由は…">'+esc(state.inputs['q_memo']||'')+'</textarea><div class="bank"><span>That\'s right.</span><span>Close.</span><span>That\'s wrong.</span><span>Why do you think so?</span><span>For example?</span></div><p class="small">中3は follow-up（Why do you think so? / For example?）を1つは用意しよう。</p></div>';
+  }
+  document.getElementById('slots').innerHTML=html;
+  document.querySelectorAll('[data-slot]').forEach(function(inp){ inp.addEventListener('input',function(){ state.inputs[inp.dataset.slot]=inp.value; save(); updatePreview();});});
+  document.querySelectorAll('[data-chip]').forEach(function(btn){ btn.addEventListener('click',function(){ var id=btn.dataset.chip; var inp=document.querySelector('[data-slot="'+id+'"]'); if(inp){ inp.value=btn.dataset.val; state.inputs[id]=inp.value; inp.focus(); save(); updatePreview(); }});});
+  document.querySelectorAll('[data-qtype]').forEach(function(sel){ sel.addEventListener('change',function(){ state.qTypes[+sel.dataset.qtype]=sel.value; save();});});
+  var memo=document.getElementById('qMemo'); if(memo) memo.addEventListener('input',function(){ state.inputs['q_memo']=memo.value; save();});
+  // vocab
+  document.getElementById('vocabBank').innerHTML=UNIT[state.unit].vocab.map(function(v){return '<span>'+esc(v)+'</span>'}).join('');
+  document.getElementById('themeFrame').textContent=UNIT[state.unit].theme;
+  // hints
+  var idx=state.hintIdx[state.role]||0, hints=HINTS[state.role];
+  document.getElementById('hintCount').textContent='ヒント '+idx+' / '+hints.length;
+  document.getElementById('hintBtn').disabled= idx>=hints.length;
+  var hb=document.getElementById('hintBox');
+  if(idx>0){ hb.style.display='block'; document.getElementById('hintList').innerHTML=hints.slice(0,idx).map(function(h){return '<li>'+esc(h)+'</li>'}).join(''); } else hb.style.display='none';
+  // model
+  var mb=document.getElementById('modelBox');
+  if(state.showModel){ mb.style.display='block'; mb.innerHTML='<b>短いモデル例（丸写しではなく、型の確認用）</b><p style="font-size:17px;margin:6px 0">'+esc(UNIT[state.unit].model)+'</p><p class="small">自分の単語に置き換えて使おう。</p>'; } else mb.style.display='none';
+  // checks
+  var allChecks=CHECKS[state.role].concat(COMMON_CHECKS);
+  var chtml='';
+  allChecks.forEach(function(c,i){ var key=state.role+'_'+i; var on=!!state.checks[key]; chtml+='<label class="check"><input type="checkbox" data-check="'+key+'" '+(on?'checked':'')+'><b>'+esc(c)+'</b></label>';});
+  document.getElementById('checks').innerHTML=chtml;
+  document.querySelectorAll('[data-check]').forEach(function(cb){ cb.addEventListener('change',function(){ state.checks[cb.dataset.check]=cb.checked; save(); updateProgress();});});
+  updatePreview(); updateProgress();
+}
+function buildScript(){
+  var slots=getSlots(), lines=[];
+  slots.forEach(function(s){ var v=(state.inputs[s.id]||'').trim(); if(v){ lines.push((s.prefix||'')+v+(s.suffix||'')); } else if(s.prefix&&s.id==='i_look'){ /* skip */ } });
+  if(state.role==='illustrator' && lines.length) { /* Look prefix already included */ }
+  return lines.join(' ');
+}
+function updatePreview(){
+  var txt=buildScript();
+  document.getElementById('preview').textContent=txt;
+  document.getElementById('printBody').textContent=txt||'（まだ入力がありません）';
+  document.getElementById('printTitle').textContent='役割シート — '+state.role.charAt(0).toUpperCase()+state.role.slice(1);
+  document.getElementById('printMeta').textContent='学年：中学'+state.grade+'年生 ／ タイプ：'+UNIT[state.unit].name+' ／ 役割：'+state.role;
+  var qe=document.getElementById('questionerExtra');
+  if(state.role==='questioner' && state.inputs['q_memo']) qe.innerHTML='<p class="small" style="margin-top:10px"><b>答えの予想メモ：</b>'+esc(state.inputs['q_memo'])+'</p>'; else qe.innerHTML='';
+}
+function updateProgress(){
+  var all=CHECKS[state.role].concat(COMMON_CHECKS), done=all.filter(function(_,i){return state.checks[state.role+'_'+i]}).length;
+  var pct=Math.round(done/all.length*100);
+  document.getElementById('progBar').style.width=pct+'%';
+  document.getElementById('pillProgress').textContent=pct+'% 完成';
+  document.getElementById('doneMsg').textContent= pct===100?'🎉 チェック完了！印刷して、グループで発表しよう。':'';
+}
+// events
+document.querySelectorAll('#gradeSeg button').forEach(function(b){ b.onclick=function(){state.grade=+b.dataset.grade; save(); render();};});
+document.querySelectorAll('#unitSeg button').forEach(function(b){ b.onclick=function(){state.unit=b.dataset.unit; save(); render();};});
+document.querySelectorAll('.role-btn').forEach(function(b){ b.onclick=function(){state.role=b.dataset.role; save(); render();};});
+document.getElementById('hintBtn').onclick=function(){ var hints=HINTS[state.role]; var idx=state.hintIdx[state.role]||0; if(idx<hints.length){ state.hintIdx[state.role]=idx+1; save(); render(); }};
+document.getElementById('modelBtn').onclick=function(){ state.showModel=!state.showModel; save(); render();};
+document.querySelectorAll('.help-btn').forEach(function(b){ b.onclick=function(){ document.querySelectorAll('.help-btn').forEach(function(x){x.classList.remove('active')}); b.classList.add('active'); var h=HELP[b.dataset.help]; var p=document.getElementById('helpPanel'); p.style.display='block'; p.innerHTML='<b>'+esc(h.t)+'</b>'+h.body+(h.bank?'<div class="bank">'+h.bank.map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div>':''); };});
+document.getElementById('speakBtn').onclick=function(){ var txt=buildScript(); if(!txt) return; try{ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(txt); u.lang='en-US'; u.rate=0.92; speechSynthesis.speak(u);}catch(e){} };
+document.getElementById('stopBtn').onclick=function(){ try{speechSynthesis.cancel();}catch(e){} };
+document.getElementById('copyBtn').onclick=function(){ var txt=buildScript(); if(navigator.clipboard&&txt) navigator.clipboard.writeText(txt); showToast(); };
+document.getElementById('printBtn').onclick=function(){ var sp=document.getElementById('sheetPreview'); var show=sp.style.display==='none'; sp.style.display=show?'block':'none'; if(show){ document.getElementById('sheetTitle').textContent='役割シート — '+state.role.charAt(0).toUpperCase()+state.role.slice(1); document.getElementById('sheetMeta').textContent='学年：中学'+state.grade+'年生 ／ タイプ：'+UNIT[state.unit].name+' ／ 役割：'+state.role; document.getElementById('sheetBody').textContent=buildScript()||'（まだ入力がありません）'; sp.scrollIntoView({behavior:'smooth',block:'start'}); } };
+document.getElementById('clearBtn').onclick=function(){ var slots=getSlots(); slots.forEach(function(s){delete state.inputs[s.id]}); delete state.inputs['q_memo']; state.hintIdx[state.role]=0; Object.keys(state.checks).forEach(function(k){ if(k.indexOf(state.role+'_')===0) delete state.checks[k];}); save(); render(); };
+render();
+</script>
+</body>
+</html>

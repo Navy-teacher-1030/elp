@@ -1,0 +1,1054 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>LCサポーター</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#F2F8FF; --card:#FFFFFF; --ink:#1F2A44; --ink-soft:#5A6B8C;
+    --line:#D9E7F7; --shadow:#1F2A44;
+    --blue:#2E7CF6; --coral:#FF6B5E; --green:#25B368; --amber:#F5A300;
+    --pink:#F4527B; --teal:#0FA8A0; --violet:#7C6BD9;
+    --chip:#EAF3FF; --good:#25B368; --bad:#E5484D;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0F1828; --card:#1B2942; --ink:#EDF3FF; --ink-soft:#A9BCDD;
+      --line:#2E425F; --shadow:#000000;
+      --chip:#24365A;
+      color-scheme: dark;
+    }
+  }
+  *{ box-sizing:border-box; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif;
+    font-size:17px; line-height:1.55;
+  }
+  button{ font-family:inherit; cursor:pointer; }
+  button, [role="button"], select, summary, input:not([type="checkbox"],[type="radio"]), textarea{ min-height:2.75rem; }
+  :focus-visible{ outline:3px solid var(--amber); outline-offset:2px; border-radius:8px; }
+
+  .wrap{ max-width:920px; margin:0 auto; padding:0 14px 56px; }
+
+  /* ---------- tabs ---------- */
+  .tabs{
+    position:sticky; top:0; z-index:20; background:var(--bg);
+    display:flex; gap:8px; flex-wrap:wrap; padding:12px 0 10px;
+  }
+  .tab-btn{
+    flex:1 1 auto; border:2.5px solid var(--shadow); border-radius:999px;
+    background:var(--card); color:var(--ink); font-weight:800; font-size:1rem;
+    padding:8px 12px; box-shadow:0 3px 0 var(--shadow); white-space:nowrap;
+  }
+  .tab-btn[aria-selected="true"]{ background:var(--ink); color:var(--bg); }
+  .tab-btn:active{ transform:translateY(2px); box-shadow:0 1px 0 var(--shadow); }
+  @media (max-width:560px){ .tab-btn{ font-size:.92rem; padding:8px 8px; } }
+
+  section.panel{ display:none; }
+  section.panel.active{ display:block; }
+  h2.sec{
+    font-size:1.35rem; font-weight:800; margin:20px 0 6px;
+    display:flex; align-items:center; gap:10px;
+  }
+  h2.sec .dot{ width:16px; height:16px; border-radius:5px; border:2.5px solid var(--shadow); flex:none; }
+  .lead{ color:var(--ink-soft); font-weight:700; margin:0 0 14px; font-size:.98rem; }
+
+  .card{
+    background:var(--card); border:2.5px solid var(--shadow); border-radius:18px;
+    box-shadow:0 4px 0 var(--shadow); padding:16px;
+  }
+
+  /* ---------- timer ---------- */
+  .timer{
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--ink); color:var(--bg); border-radius:18px; padding:12px 16px;
+    border:2.5px solid var(--shadow); box-shadow:0 4px 0 var(--shadow);
+  }
+  .timer .label{ font-weight:800; font-size:1rem; }
+  .timer .clock{ font-size:2.3rem; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:.04em; line-height:1; }
+  .timer .clock.done{ color:var(--amber); animation:blink 1s steps(2) infinite; }
+  @keyframes blink{ 50%{ opacity:.35; } }
+  .timer .tbtns{ margin-left:auto; display:flex; gap:8px; }
+  .timer .tset{ display:flex; align-items:center; gap:8px; flex-basis:100%; margin-top:2px; flex-wrap:wrap; }
+  .timer .tset .set-label{ font-weight:800; font-size:.95rem; }
+  .timer .tset .mins{ font-weight:800; font-size:1.15rem; font-variant-numeric:tabular-nums; min-width:3.2em; text-align:center; }
+  .step-btn{
+    width:44px; height:44px; border-radius:50%; border:2.5px solid var(--bg);
+    background:transparent; color:var(--bg); font-weight:800; font-size:1.3rem; line-height:1;
+  }
+  .step-btn:disabled{ opacity:.35; }
+  .tbtn{
+    border:2.5px solid var(--bg); background:transparent; color:var(--bg);
+    border-radius:999px; font-weight:800; font-size:1rem; padding:6px 18px; min-height:2.75rem;
+  }
+  .tbtn.main{ background:var(--amber); border-color:var(--amber); color:#1F2A44; }
+  .timer-bar{ height:10px; background:var(--line); border-radius:99px; margin-top:10px; overflow:hidden; }
+  .timer-bar i{ display:block; height:100%; background:var(--amber); width:100%; transition:width 1s linear; }
+
+  /* ---------- flow stepper ---------- */
+  .step-chips{ display:flex; gap:8px; flex-wrap:wrap; margin:16px 0 12px; }
+  .step-chip{
+    border:2.5px solid var(--shadow); border-radius:999px; background:var(--card);
+    font-weight:800; font-size:.95rem; padding:6px 14px; color:var(--ink);
+  }
+  .step-chip[aria-current="true"]{ color:#fff; }
+  .step-head{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:4px; }
+  .step-head .no{ font-weight:800; color:var(--ink-soft); }
+  .step-head h3{ font-size:1.5rem; margin:0; font-weight:800; }
+  .step-head .ja{ font-weight:700; color:var(--ink-soft); }
+  .rec-badge{
+    display:inline-block; font-weight:800; font-size:.9rem; border-radius:8px;
+    padding:3px 10px; background:var(--bad); color:#fff; margin:6px 0 2px;
+  }
+  .rec-badge.stop{ background:var(--ink-soft); }
+  .line-row{
+    display:flex; align-items:center; gap:12px; padding:13px 4px;
+    border-bottom:2px dashed var(--line);
+  }
+  .line-row:last-child{ border-bottom:none; }
+  .who{
+    flex:none; font-size:.8rem; font-weight:800; color:#fff; border-radius:8px;
+    padding:4px 9px; min-width:86px; text-align:center; border:2px solid var(--shadow);
+  }
+  .line-main{ flex:1; min-width:0; }
+  .line-en{ font-size:1.32rem; font-weight:800; line-height:1.35; }
+  .line-en .goal-text{ color:var(--coral); }
+  .line-ja{ font-size:.88rem; color:var(--ink-soft); font-weight:700; }
+  .judge-row{ display:flex; gap:8px; flex-wrap:wrap; margin-top:4px; }
+  .speak-btn{
+    flex:none; width:52px; height:52px; border-radius:50%;
+    border:2.5px solid var(--shadow); background:var(--amber); color:#1F2A44;
+    font-size:1.35rem; box-shadow:0 3px 0 var(--shadow); line-height:1;
+  }
+  .speak-btn:active{ transform:translateY(2px); box-shadow:0 1px 0 var(--shadow); }
+  .speak-btn.small{ width:46px; height:46px; font-size:1.15rem; }
+  .step-nav{ display:flex; gap:10px; margin-top:16px; }
+  .nav-btn{
+    flex:1; border:3px solid var(--shadow); border-radius:14px; font-weight:800;
+    font-size:1.15rem; padding:12px; background:var(--card); color:var(--ink);
+    box-shadow:0 4px 0 var(--shadow);
+  }
+  .nav-btn.next{ background:var(--blue); color:#fff; }
+  .nav-btn:disabled{ opacity:.35; box-shadow:none; }
+  .nav-btn:not(:disabled):active{ transform:translateY(3px); box-shadow:0 1px 0 var(--shadow); }
+  .goal-missing{
+    margin-top:10px; background:var(--chip); border-radius:12px; padding:10px 12px;
+    font-weight:700; font-size:.95rem;
+  }
+  .goal-missing button{
+    border:none; background:none; color:var(--blue); font-weight:800; font-size:.95rem;
+    text-decoration:underline; min-height:2rem; padding:0 4px;
+  }
+
+  /* ---------- goals ---------- */
+  .now-goal{
+    border:3px solid var(--shadow); border-radius:16px; padding:14px 16px;
+    background:var(--amber); color:#1F2A44; box-shadow:0 4px 0 var(--shadow); margin-bottom:14px;
+  }
+  .now-goal .cap{ font-weight:800; font-size:.85rem; }
+  .now-goal .txt{ font-size:1.3rem; font-weight:800; line-height:1.35; }
+  .now-goal .txt:empty::after{ content:"まだ選ばれていません。下のリストからタップして選ぼう。"; font-size:1rem; }
+  .goal-list{ display:grid; gap:10px; }
+  .goal-item{
+    display:flex; align-items:center; gap:12px; text-align:left; width:100%;
+    background:var(--card); border:2.5px solid var(--shadow); border-radius:14px;
+    padding:13px 14px; box-shadow:0 3px 0 var(--shadow); color:var(--ink);
+  }
+  .goal-item:active{ transform:translateY(2px); box-shadow:0 1px 0 var(--shadow); }
+  .goal-item .num{
+    flex:none; width:34px; height:34px; border-radius:50%; border:2.5px solid var(--shadow);
+    display:grid; place-items:center; font-weight:800; background:var(--chip);
+  }
+  .goal-item .en{ font-size:1.12rem; font-weight:800; line-height:1.35; }
+  .goal-item.picked{ background:#FFF3D6; }
+  @media (prefers-color-scheme: dark){ .goal-item.picked{ background:#4A3A10; } }
+  .goal-item.picked .num{ background:var(--amber); }
+  .goal-item .pick-tag{ flex:none; font-size:.78rem; font-weight:800; color:var(--coral); }
+
+  /* ---------- reactions ---------- */
+  .cat-chips{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+  .cat-chip{
+    border:2.5px solid var(--shadow); border-radius:999px; background:var(--card);
+    font-weight:800; font-size:.95rem; padding:6px 14px; color:var(--ink);
+  }
+  .cat-chip[aria-pressed="true"]{ background:var(--ink); color:var(--bg); }
+  .phrase-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  @media (max-width:640px){ .phrase-grid{ grid-template-columns:1fr; } }
+  .phrase{
+    background:var(--card); border:2.5px solid var(--shadow); border-radius:14px;
+    box-shadow:0 3px 0 var(--shadow); padding:12px 12px 10px; display:flex; flex-direction:column; gap:2px;
+  }
+  .phrase .en{ font-size:1.18rem; font-weight:800; line-height:1.35; }
+  .phrase .ja{ font-size:.85rem; color:var(--ink-soft); font-weight:700; min-height:1.2em; }
+  .phrase .cat-tag{ font-size:.72rem; font-weight:800; color:var(--ink-soft); }
+  .phrase .acts{ display:flex; gap:8px; margin-top:8px; align-items:center; }
+  .memo-btn{
+    border:2.5px solid var(--shadow); background:var(--chip); color:var(--ink);
+    border-radius:999px; font-weight:800; font-size:.9rem; padding:4px 14px;
+  }
+  .memo-btn.saved{ background:var(--green); color:#fff; }
+  .phrase .speak-btn{ margin-left:auto; }
+
+  /* ---------- retell ---------- */
+  .seg{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .seg button{
+    border:2.5px solid var(--shadow); border-radius:999px; background:var(--card);
+    font-weight:800; font-size:1rem; padding:6px 18px; color:var(--ink);
+  }
+  .seg button[aria-pressed="true"]{ background:var(--ink); color:var(--bg); }
+  .built-area{
+    min-height:64px; border:3px dashed var(--line); border-radius:14px; padding:10px;
+    display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px;
+    font-weight:800; font-size:1.15rem;
+  }
+  .built-area .ph{ color:var(--ink-soft); font-size:.95rem; font-weight:700; }
+  .chunk{
+    border:2.5px solid var(--shadow); border-radius:12px; background:var(--card);
+    font-weight:800; font-size:1.12rem; padding:10px 14px; color:var(--ink);
+    box-shadow:0 3px 0 var(--shadow);
+  }
+  .chunk:active{ transform:translateY(2px); box-shadow:0 1px 0 var(--shadow); }
+  .chunk.placed{ background:var(--green); color:#fff; box-shadow:none; cursor:default; }
+  .chunk.wrong{ animation:shake .35s; background:var(--bad); color:#fff; }
+  @keyframes shake{ 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  .pool-area{ display:flex; flex-wrap:wrap; gap:10px; margin-bottom:6px; }
+  .model-box{
+    display:none; margin-top:14px; background:#E9F9F0; border:2.5px solid var(--shadow);
+    border-radius:14px; padding:14px;
+  }
+  @media (prefers-color-scheme: dark){ .model-box{ background:#123324; } }
+  .model-box.show{ display:block; }
+  .model-box .cap{ font-weight:800; font-size:.85rem; color:var(--green); }
+  .model-box .full{ font-size:1.3rem; font-weight:800; line-height:1.4; margin:4px 0 10px; }
+  .big-btn{
+    border:3px solid var(--shadow); border-radius:14px; font-weight:800; font-size:1.1rem;
+    padding:11px 20px; background:var(--blue); color:#fff; box-shadow:0 4px 0 var(--shadow);
+  }
+  .big-btn.sub{ background:var(--card); color:var(--ink); }
+  .big-btn:active{ transform:translateY(3px); box-shadow:0 1px 0 var(--shadow); }
+  .prog{ font-weight:800; color:var(--ink-soft); margin:0 0 8px; }
+
+  /* ---------- flashcards ---------- */
+  .fc{
+    background:var(--card); border:2.5px solid var(--shadow); border-radius:16px;
+    box-shadow:0 4px 0 var(--shadow); padding:16px; margin-bottom:12px;
+  }
+  .fc .q{ font-size:1.3rem; font-weight:800; line-height:1.4; display:flex; gap:12px; align-items:flex-start; }
+  .fc .q span{ flex:1; }
+  .fc .a{
+    display:none; margin-top:12px; padding:12px; border-radius:12px;
+    background:var(--chip); font-size:1.2rem; font-weight:800; line-height:1.4;
+  }
+  .fc.open .a{ display:flex; gap:12px; align-items:flex-start; }
+  .fc .a span{ flex:1; }
+  .fc .reveal{
+    margin-top:12px; border:2.5px solid var(--shadow); background:var(--amber); color:#1F2A44;
+    border-radius:999px; font-weight:800; padding:6px 18px; font-size:1rem;
+  }
+  .fc.open .reveal{ background:var(--card); color:var(--ink); }
+
+  .frame-row{
+    display:flex; align-items:center; gap:12px; padding:12px 4px; border-bottom:2px dashed var(--line);
+  }
+  .frame-row:last-child{ border-bottom:none; }
+  .frame-row .txt{ flex:1; }
+  .frame-row .en{ font-size:1.25rem; font-weight:800; line-height:1.35; }
+  .frame-row .ja{ font-size:.88rem; color:var(--ink-soft); font-weight:700; }
+  .lv-tag{
+    flex:none; font-size:.78rem; font-weight:800; color:#fff; background:var(--violet);
+    border:2px solid var(--shadow); border-radius:8px; padding:3px 9px;
+  }
+
+  /* ---------- memo ---------- */
+  .memo-add{ display:flex; gap:8px; margin-bottom:14px; }
+  .memo-add textarea{
+    flex:1; font-family:inherit; font-size:1.05rem; font-weight:700; padding:10px 12px;
+    border:2.5px solid var(--shadow); border-radius:12px; background:var(--card); color:var(--ink);
+    resize:vertical; min-height:3rem;
+  }
+  .memo-list{ display:grid; gap:10px; }
+  .memo-item{
+    display:flex; align-items:center; gap:10px; background:var(--card);
+    border:2.5px solid var(--shadow); border-radius:12px; padding:10px 12px;
+    box-shadow:0 3px 0 var(--shadow);
+  }
+  .memo-item .txt{ flex:1; font-weight:800; font-size:1.08rem; line-height:1.35; word-break:break-word; }
+  .memo-item .del{
+    flex:none; border:2.5px solid var(--shadow); background:var(--card); color:var(--bad);
+    border-radius:999px; font-weight:800; padding:4px 14px; font-size:.92rem;
+  }
+  .memo-empty{ color:var(--ink-soft); font-weight:700; }
+  .clear-btn{
+    border:none; background:none; color:var(--bad); font-weight:800; text-decoration:underline;
+    font-size:.95rem; min-height:2.25rem;
+  }
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed; left:50%; bottom:22px; transform:translate(-50%,80px); z-index:50;
+    background:var(--ink); color:var(--bg); font-weight:800; font-size:1rem;
+    padding:12px 22px; border-radius:999px; box-shadow:0 6px 18px rgba(0,0,0,.3);
+    transition:transform .25s ease; pointer-events:none; max-width:92vw; text-align:center;
+  }
+  .toast.show{ transform:translate(-50%,0); }
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- tabs -->
+  <nav class="tabs" role="tablist" aria-label="メニュー">
+    <button type="button" class="tab-btn" role="tab" data-tab="flow" aria-selected="true">進行ナビ</button>
+    <button type="button" class="tab-btn" role="tab" data-tab="goals" aria-selected="false">問いリスト</button>
+    <button type="button" class="tab-btn" role="tab" data-tab="react" aria-selected="false">リアクション</button>
+    <button type="button" class="tab-btn" role="tab" data-tab="retell" aria-selected="false">リテル＆質問</button>
+    <button type="button" class="tab-btn" role="tab" data-tab="report" aria-selected="false">報告会・ふりかえり</button>
+  </nav>
+
+  <!-- ============ 1. 進行ナビ ============ -->
+  <section class="panel active" id="panel-flow" role="tabpanel">
+    <div class="timer" aria-label="LCタイマー">
+      <span class="label">LCタイマー</span>
+      <span class="clock" id="clock">15:00</span>
+      <div class="tbtns">
+        <button type="button" class="tbtn main" id="timer-toggle">スタート</button>
+        <button type="button" class="tbtn" id="timer-reset">リセット</button>
+      </div>
+      <div class="tset">
+        <span class="set-label">時間設定（1〜20分）</span>
+        <button type="button" class="step-btn" id="timer-minus" aria-label="1分短くする">−</button>
+        <span class="mins" id="timer-mins">15分</span>
+        <button type="button" class="step-btn" id="timer-plus" aria-label="1分長くする">＋</button>
+      </div>
+      <div class="timer-bar" style="flex-basis:100%"><i id="timer-fill"></i></div>
+    </div>
+
+    <div class="step-chips" id="step-chips"></div>
+
+    <div class="card" id="step-card"></div>
+
+    <div class="step-nav">
+      <button type="button" class="nav-btn" id="step-prev">← 前へ</button>
+      <button type="button" class="nav-btn next" id="step-next">次へ →</button>
+    </div>
+  </section>
+
+  <!-- ============ 2. 問いリスト ============ -->
+  <section class="panel" id="panel-goals" role="tabpanel">
+    <h2 class="sec"><span class="dot" style="background:var(--amber)"></span>今日のゴールを選ぼう</h2>
+    <p class="lead">班で話し合って、今日のゴールを1つタップ。進行ナビの Opening で読み上げられるよ。</p>
+    <div class="now-goal">
+      <div class="cap">TODAY'S GOAL</div>
+      <div class="txt" id="now-goal-txt"></div>
+    </div>
+    <div class="goal-list" id="goal-list"></div>
+  </section>
+
+  <!-- ============ 3. リアクション ============ -->
+  <section class="panel" id="panel-react" role="tabpanel">
+    <h2 class="sec"><span class="dot" style="background:var(--pink)"></span>リアクション表現</h2>
+    <p class="lead">使いたい表現をタップすると音声で聞けるよ。言いたかったのに言えなかった表現は「＋メモ」で残しておこう。</p>
+    <div class="cat-chips" id="cat-chips"></div>
+    <div class="phrase-grid" id="phrase-grid"></div>
+  </section>
+
+  <!-- ============ 4. リテル＆質問 ============ -->
+  <section class="panel" id="panel-retell" role="tabpanel">
+    <div id="retell-zone">
+      <h2 class="sec"><span class="dot" style="background:var(--green)"></span>リテル（再話）に挑戦</h2>
+      <p class="lead">カードを正しい順番にタップして、文を完成させよう。レベルが上がるとヒントが少なくなるよ。</p>
+      <p class="prog" style="margin-bottom:4px">題材</p>
+      <div class="seg" id="retell-topic"></div>
+      <p class="prog" style="margin-bottom:4px">レベル</p>
+      <div class="seg" id="retell-level">
+        <button type="button" data-lv="0" aria-pressed="true">Lev.1 塊がほぼ文の形</button>
+        <button type="button" data-lv="1" aria-pressed="false">Lev.2 キーワードのみ</button>
+        <button type="button" data-lv="2" aria-pressed="false">Lev.3 キーワード最小</button>
+      </div>
+      <div class="card">
+        <p class="prog" id="retell-prog"></p>
+        <div class="built-area" id="built-area"><span class="ph">ここに文が組み立てられるよ</span></div>
+        <div class="pool-area" id="pool-area"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+          <button type="button" class="big-btn sub" id="retell-undo">1つ戻す</button>
+          <button type="button" class="big-btn sub" id="retell-shuffle">シャッフル</button>
+        </div>
+        <div class="model-box" id="model-box">
+          <div class="cap">MODEL ― 完成！</div>
+          <div class="full" id="model-full"></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button type="button" class="big-btn" id="model-speak">🔊 モデルを聞く</button>
+            <button type="button" class="big-btn sub" id="model-next">次の文へ →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <h2 class="sec"><span class="dot" style="background:var(--blue)"></span>内容確認の質問</h2>
+    <p class="lead">物語の内容を確認するときの質問の型。班の話し合いで、内容を確かめたいときに使おう。🔊 で発音もチェック。</p>
+    <div id="review-list"></div>
+
+    <h2 class="sec"><span class="dot" style="background:var(--violet)"></span>意見の型</h2>
+    <p class="lead">意見を言うときの型。〜 に自分の考えを入れよう。</p>
+    <div class="card" id="frame-list"></div>
+  </section>
+
+  <!-- ============ 5. 報告会・ふりかえり ============ -->
+  <section class="panel" id="panel-report" role="tabpanel">
+    <h2 class="sec"><span class="dot" style="background:var(--teal)"></span>報告会フレーム</h2>
+    <p class="lead">報告会ではこの型で発表しよう。〜 に班で話した内容を入れるよ。</p>
+    <div class="card" id="report-frames"></div>
+
+    <h2 class="sec"><span class="dot" style="background:var(--coral)"></span>ふりかえり作文フレーム</h2>
+    <p class="lead">ポイント1：物語や文章の内容を引用する。ポイント2：自分にできることや、これからしたいことを具体的に書く。</p>
+    <div class="card" id="writing-frames"></div>
+
+    <h2 class="sec"><span class="dot" style="background:var(--amber)"></span>言えなかった表現メモ</h2>
+    <p class="lead">「言いたかったのに言えなかった表現」を残しておこう。ふりかえりシートに書くときに使えるよ。この端末に保存されます。</p>
+    <div class="memo-add">
+      <textarea id="memo-input" rows="2" placeholder="言えなかった表現を入力（英語でも日本語でもOK）"></textarea>
+      <button type="button" class="big-btn" id="memo-add-btn">追加</button>
+    </div>
+    <div class="memo-list" id="memo-list"></div>
+    <p style="text-align:right"><button type="button" class="clear-btn" id="memo-clear">メモをすべて消す</button></p>
+  </section>
+
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= DATA（LCの進行・表現フレーム） ================= */
+
+/* 今日のゴール候補：どの物語・題材でも使える話し合いの問い */
+var GOALS = [
+  "What is the main message of the story?",
+  "What was the most impressive scene in the story?",
+  "What did the story remind you of?",
+  "What can we learn from the story?",
+  "Who is your favorite character? Why?",
+  "What would you do if you were the main character?",
+  "How did the main character change in the story?",
+  "What is the most important word in the story? Why?",
+  "What do you want to ask the author?",
+  "What will happen after the story? Let's guess.",
+  "How did you feel about your friends' opinions?"
+];
+
+/* 進行台本（Let's start Literature Circle!） */
+var FLOW = [
+  { key:"opening", title:"Opening", ja:"オープニング", color:"var(--amber)", rec:"start",
+    lines:[
+      { who:"みんな", wc:"var(--amber)", en:"Let's start our Literature circle!", ja:"元気よく盛り上げよう" },
+      { who:"司会", wc:"var(--blue)", en:"Today's goal is", goal:true, ja:"今日のゴールを英語で言う（問いリストで選べるよ）" }
+    ]},
+  { key:"summarizer", title:"Summarizer", ja:"要約の発表", color:"var(--blue)",
+    lines:[
+      { who:"Summarizer", wc:"var(--blue)", en:"First, I'll summarize today's reading point.", ja:"今日読んだところを要約します" },
+      { who:"司会", wc:"var(--amber)", en:"Any comments or questions?", ja:"聞き手はコメントや質問を言おう" }
+    ]},
+  { key:"illustrator", title:"Illustrator", ja:"絵の発表", color:"var(--pink)",
+    lines:[
+      { who:"司会", wc:"var(--amber)", en:"Next, Illustrator, please.", ja:"次の人を呼ぼう" },
+      { who:"Illustrator", wc:"var(--pink)", en:"Sure. Look at this picture.", ja:"描いた絵を見せよう" },
+      { who:"司会", wc:"var(--amber)", en:"Thank you. Any comments or questions?", ja:"お礼を言って、コメントや質問をつのろう" }
+    ]},
+  { key:"questioner", title:"Questioner", ja:"質問の発表", color:"var(--green)",
+    lines:[
+      { who:"司会", wc:"var(--amber)", en:"Next, Questioner, please.", ja:"次の人を呼ぼう" },
+      { who:"Questioner", wc:"var(--green)", en:"Sure. I'll ask you four questions.", ja:"4つの質問をします" },
+      { who:"Questioner", wc:"var(--green)", en:"Please open page ~.", ja:"ページを開いてもらおう" },
+      { who:"Questioner", wc:"var(--green)", en:"That's right.", ja:"判定：正解", judge:true },
+      { who:"Questioner", wc:"var(--green)", en:"Close.", ja:"判定：惜しい", judge:true },
+      { who:"Questioner", wc:"var(--green)", en:"That's wrong.", ja:"判定：違います", judge:true },
+      { who:"司会", wc:"var(--amber)", en:"Thank you.", ja:"お礼を言おう" }
+    ]},
+  { key:"connector", title:"Connector", ja:"自分の生活とつなぐ発表", color:"var(--teal)",
+    lines:[
+      { who:"司会", wc:"var(--amber)", en:"Next, Connector, please.", ja:"次の人を呼ぼう" },
+      { who:"Connector", wc:"var(--teal)", en:"Sure. I'll connect the story and my life.", ja:"物語と自分の生活をつなげて話します" },
+      { who:"司会", wc:"var(--amber)", en:"Thank you. Any comments or questions?", ja:"お礼を言って、コメントや質問をつのろう" }
+    ]},
+  { key:"developing", title:"Developing", ja:"今日のゴールについて話し合う", color:"var(--coral)", rec:"stop",
+    lines:[
+      { who:"司会", wc:"var(--amber)", en:"Now let's talk about today's goal.", ja:"本時の目標について意見を述べ合おう" },
+      { who:"司会", wc:"var(--amber)", en:"We still have time. Let's talk about ~.", ja:"まだ時間があるときは、別の話題について話そう" },
+      { who:"みんな", wc:"var(--coral)", en:"Let me give you my opinion.", ja:"自分の考えを述べ合おう" }
+    ]}
+];
+
+/* リアクションシート */
+var REACT_COMMON = [
+  { cat:"相づち", items:[
+    ["Yes.",""],["Yeah.",""],["Uh-huh.",""],["OK.",""],["All right.",""],
+    ["I see.","なるほど"],["Sure.",""],["Really?","本当？"],["I got it.","わかった"],["That's right.","その通り"]
+  ]},
+  { cat:"驚き・喜び", items:[
+    ["Oh!",""],["Wow!",""],["Great!",""],
+    ["How exciting!","なんてわくわくするんだ！"],["That's interesting.","それっておもしろいね"],["That's great.","すごいね"]
+  ]},
+  { cat:"間つなぎ", items:[
+    ["Well...","ええと"],["Let me see.","考えさせて"],["Let me think.","考えさせて"]
+  ]},
+  { cat:"聞き返し", items:[
+    ["Sorry?","もう一度お願いできますか"],["Pardon?","もう一度お願いできますか"],
+    ["Could you say that again?","もう一度言っていただけますか"],
+    ["Could you repeat the first part?","初めの部分を繰り返してもらえますか"],
+    ["What do you mean?","どういう意味ですか"]
+  ]},
+  { cat:"依頼", items:[
+    ["Could you speak more slowly?","もう少しゆっくり話していただけますか"],
+    ["Could you speak a little louder?","もう少し大きな声で話してもらえますか"]
+  ]},
+  { cat:"賛成", items:[
+    ["I think so, too.","私もそう思うよ"],["I agree with you.","君に賛成だよ"]
+  ]},
+  { cat:"反対", items:[
+    ["I don't think so.","私は、そう思いません"],["I don't agree with you.","君の意見には賛成できない"]
+  ]},
+  { cat:"理由づけ", items:[
+    ["I have one reason. First, ~. So I think that ~.","理由は1つ。1つ目は〜。だから私は〜と思います"],
+    ["I think that ~ because ~.","私は〜と思います。理由は〜"],
+    ["I felt that ~ because ~.","私は〜と感じました。理由は〜"]
+  ]},
+  { cat:"気持ち・考え", items:[
+    ["I'm happy (that) ~.","〜で幸せ／嬉しい"],["I'm sad (that) ~.","〜で悲しい"],
+    ["I want to ~.","〜したい"],["The story shows us that ~.","物語は〜だと示しています"],
+    ["Your idea was interesting.","あなたの考えは興味深かったです"]
+  ]},
+  { cat:"伝え方コメント", items:[
+    ["You looked at all of us.","みんなの方を見ていましたね"],
+    ["Your voice was loud and clear.","あなたの声は大きくてはっきりしていましたね"],
+    ["You made good eye contact.","いいアイコンタクトができていましたね"],
+    ["You spoke clearly.","君ははっきりと話していましたね"],
+    ["Your English is easy to understand.","あなたの英語はわかりやすかったですよ"],
+    ["You spoke nice and slow.","上手にゆっくりと話していましたね"]
+  ]},
+  { cat:"内容コメント", items:[
+    ["I really like your picture.","私は君の絵が気に入っているよ"],
+    ["Your picture is very colorful.","あなたの絵はカラフルですね"],
+    ["You talked about many things.","あなたはたくさんのことについて話しましたね"],
+    ["The content was interesting.","内容が興味深かったです"],
+    ["I enjoyed listening to your content.","私はあなたの内容を聞いて楽しめましたよ"]
+  ]},
+  { cat:"質問", items:[
+    ["What do you think about ~?","〜についてあなたはどう思いますか"],
+    ["How about you?","あなたはどうですか"],
+    ["Anything else?","他に何かありますか"],
+    ["Please tell me more.","もっと教えてください"],
+    ["What's the meaning of that word?","その単語の意味は何ですか"],
+    ["What is this picture about?","これは何の絵ですか"]
+  ]}
+];
+/* 内容について聞く質問（どの物語でも使える汎用の型） */
+var REACT_CONTENT = [
+  ["What happened in this part?","この場面では何が起きましたか"],
+  ["Who is your favorite character? Why?","好きな登場人物は誰ですか。なぜですか"],
+  ["What will happen next, do you think?","このあとどうなると思いますか"],
+  ["Which scene do you like best?","どの場面が一番好きですか"],
+  ["What does the main character want to do?","主人公は何をしたいのですか"],
+  ["How did the main character feel?","主人公はどんな気持ちでしたか"]
+];
+
+/* リテル（再話練習用のオリジナル短文） */
+var RETELL = {
+  garden: { label:"みかの花だん", sentences:[
+    { full:"Mika waters the flowers in her garden every morning.",
+      lv:[["Mika waters","the flowers","in her garden","every morning."],
+          ["waters","flowers","garden","morning"],
+          ["flowers","morning"]] },
+    { full:"One morning, she found a small seed by the door.",
+      lv:[["One morning,","she found","a small seed","by the door."],
+          ["found","small seed","door"],
+          ["seed","door"]] },
+    { full:"She planted the seed in the soft soil.",
+      lv:[["She planted","the seed","in the soft soil."],
+          ["planted","seed","soil"],
+          ["planted","soil"]] },
+    { full:"Two weeks later, a tiny green leaf came out.",
+      lv:[["Two weeks later,","a tiny green leaf","came out."],
+          ["Two weeks later","green leaf","came out"],
+          ["leaf","came out"]] }
+  ]},
+  rainy: { label:"雨の日のできごと", sentences:[
+    { full:"It rained hard on the way home from school.",
+      lv:[["It rained hard","on the way home","from school."],
+          ["rained","way home","school"],
+          ["rained","school"]] },
+    { full:"Ken shared his umbrella with a younger student.",
+      lv:[["Ken shared","his umbrella","with a younger student."],
+          ["shared","umbrella","younger student"],
+          ["umbrella","student"]] },
+    { full:"They walked slowly and talked about soccer.",
+      lv:[["They walked slowly","and talked","about soccer."],
+          ["walked slowly","talked","soccer"],
+          ["walked","soccer"]] },
+    { full:"Ken was happy to help his new friend.",
+      lv:[["Ken was happy","to help","his new friend."],
+          ["happy","help","new friend"],
+          ["happy","friend"]] }
+  ]}
+};
+
+/* 内容確認の質問の型（どの物語でも使える汎用の型） */
+var QUESTIONS = [
+  ["Who is the main character?","主人公は誰ですか"],
+  ["Where does the story take place?","物語の舞台はどこですか"],
+  ["What happened first?","最初に何が起きましたか"],
+  ["What happened next?","そのあと何が起きましたか"],
+  ["Why did the main character do that?","主人公はなぜそうしたのですか"],
+  ["How did the story end?","物語はどう終わりましたか"],
+  ["What is the most important scene? Why?","いちばん大切な場面はどれですか。なぜですか"],
+  ["Which character do you like? Why?","どの登場人物が好きですか。なぜですか"]
+];
+
+/* 意見の型 */
+var OPINION_FRAMES = [
+  { lv:"Lev.1", en:"It's necessary for us to ~.", ja:"私たちが〜することが必要です" },
+  { lv:"Lev.1", en:"It's important for us to ~.", ja:"私たちが〜することが大切です" },
+  { lv:"Lev.2", en:"I want everyone to know that ~.", ja:"みんなに〜だと知ってほしいです" }
+];
+
+/* 報告会フレーム */
+var REPORT_FRAMES = [
+  ["In our group, we talked about ~.","私たちのグループでは、「〜」という話をしました"],
+  ["I think that ~.","私は〜と思います"],
+  ["I felt that ~.","私は〜と感じました"],
+  ["The story tells us that ~.","その物語は〜を伝えています"]
+];
+/* ふりかえり作文フレーム */
+var WRITING_FRAMES = [
+  ["In the story, ~.","ポイント1：物語・文章の内容を引用する"],
+  ["I want to ~. For example, ~.","ポイント2：自分のできることを具体的に書く"]
+];
+
+/* ================= STATE ================= */
+var state = {
+  step: 0,
+  goal: null,
+  cat: "すべて",
+  topic: "garden",
+  lv: 0,
+  sentIdx: 0,
+  built: []
+};
+try {
+  var savedGoal = localStorage.getItem("lc_goal");
+  if (savedGoal) state.goal = savedGoal;
+} catch(e){}
+
+function saveGoal(){ try{ localStorage.setItem("lc_goal", state.goal || ""); }catch(e){} }
+
+/* ================= HELPERS ================= */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2200);
+}
+function speak(text){
+  try{
+    var clean = String(text).replace(/~/g, " ").replace(/…/g, " ").replace(/\s+/g, " ").trim();
+    if (!clean) return;
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(clean);
+    u.lang = "en-US"; u.rate = 0.92;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function speakBtn(text, small){
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "speak-btn" + (small ? " small" : "");
+  b.setAttribute("aria-label", "音声を聞く: " + text);
+  b.textContent = "🔊";
+  b.addEventListener("click", function(ev){ ev.stopPropagation(); speak(text); });
+  return b;
+}
+
+/* ================= TABS ================= */
+var tabBtns = document.querySelectorAll(".tab-btn");
+tabBtns.forEach(function(btn){
+  btn.addEventListener("click", function(){ showTab(btn.getAttribute("data-tab")); });
+});
+function showTab(name){
+  tabBtns.forEach(function(b){ b.setAttribute("aria-selected", b.getAttribute("data-tab") === name ? "true" : "false"); });
+  document.querySelectorAll("section.panel").forEach(function(p){ p.classList.remove("active"); });
+  $("panel-" + name).classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ================= TIMER（1〜20分で設定可能） ================= */
+var timerMins = 15, remain = timerMins * 60, timerId = null;
+function timerTotal(){ return timerMins * 60; }
+function fmt(s){ var m = Math.floor(s/60), r = s%60; return (m<10?"0":"")+m+":"+(r<10?"0":"")+r; }
+function drawTimer(){
+  $("clock").textContent = fmt(remain);
+  $("timer-fill").style.width = (remain / timerTotal() * 100) + "%";
+  $("clock").classList.toggle("done", remain === 0);
+  $("timer-mins").textContent = timerMins + "分";
+  $("timer-minus").disabled = timerMins <= 1;
+  $("timer-plus").disabled = timerMins >= 20;
+}
+function setTimerMins(n){
+  timerMins = Math.max(1, Math.min(20, n));
+  stopTimer();
+  remain = timerTotal();
+  drawTimer();
+}
+$("timer-minus").addEventListener("click", function(){ setTimerMins(timerMins - 1); });
+$("timer-plus").addEventListener("click", function(){ setTimerMins(timerMins + 1); });
+function beep(){
+  try{
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    var ctx = beep.ctx || (beep.ctx = new Ctx());
+    if (ctx.state === "suspended") ctx.resume();
+    [0, 0.25, 0.5].forEach(function(off){
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.value = 880;
+      g.gain.setValueAtTime(0.0001, ctx.currentTime + off);
+      g.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + off + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + off + 0.2);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(ctx.currentTime + off); o.stop(ctx.currentTime + off + 0.22);
+    });
+  }catch(e){}
+}
+function stopTimer(){
+  if (timerId){ clearInterval(timerId); timerId = null; }
+  $("timer-toggle").textContent = "スタート";
+}
+$("timer-toggle").addEventListener("click", function(){
+  if (timerId){ stopTimer(); return; }
+  if (remain <= 0) remain = timerTotal();
+  timerId = setInterval(function(){
+    remain--;
+    if (remain <= 0){ remain = 0; drawTimer(); stopTimer(); beep(); toast("時間です！ Developing に進もう"); return; }
+    drawTimer();
+  }, 1000);
+  $("timer-toggle").textContent = "一時停止";
+  drawTimer();
+});
+$("timer-reset").addEventListener("click", function(){ stopTimer(); remain = timerTotal(); drawTimer(); });
+drawTimer();
+
+/* ================= FLOW ================= */
+function renderStepChips(){
+  var box = $("step-chips"); box.innerHTML = "";
+  FLOW.forEach(function(st, i){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "step-chip";
+    b.textContent = (i+1) + ". " + st.title;
+    b.setAttribute("aria-current", i === state.step ? "true" : "false");
+    if (i === state.step){ b.style.background = st.color; b.style.color = "#fff"; }
+    b.addEventListener("click", function(){ state.step = i; renderStep(); });
+    box.appendChild(b);
+  });
+}
+function renderStep(){
+  renderStepChips();
+  var st = FLOW[state.step];
+  var card = $("step-card"); card.innerHTML = "";
+  var head = document.createElement("div"); head.className = "step-head";
+  head.innerHTML = '<span class="no">STEP ' + (state.step+1) + ' / ' + FLOW.length + '</span>' +
+    '<h3 style="color:' + st.color + '">' + esc(st.title) + '</h3><span class="ja">' + esc(st.ja) + '</span>';
+  card.appendChild(head);
+  if (st.rec === "start"){
+    var rb = document.createElement("div");
+    rb.innerHTML = '<span class="rec-badge">● REC Start recording（録画スタート）</span>';
+    card.appendChild(rb);
+  }
+  st.lines.forEach(function(ln){
+    var row = document.createElement("div"); row.className = "line-row";
+    var who = document.createElement("span"); who.className = "who";
+    who.style.background = ln.wc; who.textContent = ln.who;
+    var main = document.createElement("div"); main.className = "line-main";
+    var en = document.createElement("div"); en.className = "line-en";
+    var speakText = ln.en;
+    if (ln.goal){
+      var g = state.goal;
+      if (g){ en.innerHTML = esc(ln.en) + ' <span class="goal-text">"' + esc(g) + '"</span>'; speakText = ln.en + " " + g; }
+      else { en.textContent = ln.en + " ~."; }
+    } else {
+      en.textContent = ln.en;
+    }
+    var ja = document.createElement("div"); ja.className = "line-ja"; ja.textContent = ln.ja;
+    main.appendChild(en); main.appendChild(ja);
+    row.appendChild(who); row.appendChild(main); row.appendChild(speakBtn(speakText));
+    card.appendChild(row);
+    if (ln.goal && !state.goal){
+      var miss = document.createElement("div"); miss.className = "goal-missing";
+      miss.innerHTML = '今日のゴールが未設定です。<button type="button">問いリストで選ぶ →</button>';
+      miss.querySelector("button").addEventListener("click", function(){ showTab("goals"); });
+      card.appendChild(miss);
+    }
+  });
+  if (st.rec === "stop"){
+    var sb = document.createElement("div");
+    sb.innerHTML = '<span class="rec-badge stop">■ Stop recording（録画終了）</span>';
+    card.appendChild(sb);
+  }
+  $("step-prev").disabled = state.step === 0;
+  $("step-next").disabled = state.step === FLOW.length - 1;
+  $("step-next").textContent = state.step === FLOW.length - 1 ? "おわり" : "次へ →";
+}
+$("step-prev").addEventListener("click", function(){ if (state.step > 0){ state.step--; renderStep(); } });
+$("step-next").addEventListener("click", function(){ if (state.step < FLOW.length - 1){ state.step++; renderStep(); } });
+
+/* ================= GOALS ================= */
+function renderGoals(){
+  var g = state.goal;
+  $("now-goal-txt").textContent = g || "";
+  var list = $("goal-list"); list.innerHTML = "";
+  GOALS.forEach(function(q, i){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "goal-item" + (g === q ? " picked" : "");
+    b.innerHTML = '<span class="num">' + (i+1) + '</span><span class="en">' + esc(q) + '</span>' +
+      (g === q ? '<span class="pick-tag">今日のゴール</span>' : '');
+    b.addEventListener("click", function(){
+      state.goal = q; saveGoal();
+      renderGoals(); renderStep();
+      toast("今日のゴールを設定しました");
+      speak(q);
+    });
+    list.appendChild(b);
+  });
+}
+
+/* ================= REACTIONS ================= */
+function allCats(){
+  var cats = REACT_COMMON.map(function(c){ return c.cat; });
+  cats.push("内容について聞く");
+  return cats;
+}
+function renderCatChips(){
+  var box = $("cat-chips"); box.innerHTML = "";
+  ["すべて"].concat(allCats()).forEach(function(c){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "cat-chip"; b.textContent = c;
+    b.setAttribute("aria-pressed", state.cat === c ? "true" : "false");
+    b.addEventListener("click", function(){ state.cat = c; renderCatChips(); renderPhrases(); });
+    box.appendChild(b);
+  });
+}
+function memoHas(text){
+  return loadMemo().some(function(m){ return m.text === text; });
+}
+function renderPhrases(){
+  var grid = $("phrase-grid"); grid.innerHTML = "";
+  var groups = REACT_COMMON.map(function(c){ return { cat: c.cat, items: c.items }; });
+  groups.push({ cat: "内容について聞く", items: REACT_CONTENT });
+  groups.forEach(function(gr){
+    if (state.cat !== "すべて" && state.cat !== gr.cat) return;
+    gr.items.forEach(function(it){
+      var en = it[0], ja = it[1];
+      var d = document.createElement("div"); d.className = "phrase";
+      var tag = document.createElement("div"); tag.className = "cat-tag"; tag.textContent = gr.cat;
+      var e = document.createElement("div"); e.className = "en"; e.textContent = en;
+      var j = document.createElement("div"); j.className = "ja"; j.textContent = ja || "";
+      var acts = document.createElement("div"); acts.className = "acts";
+      var mb = document.createElement("button");
+      mb.type = "button"; mb.className = "memo-btn" + (memoHas(en) ? " saved" : "");
+      mb.textContent = memoHas(en) ? "✓ メモ済み" : "＋メモ";
+      mb.addEventListener("click", function(){
+        if (memoHas(en)){ toast("もうメモに入っています"); return; }
+        addMemo(en); renderPhrases();
+        toast("「言えなかった表現メモ」に保存しました");
+      });
+      acts.appendChild(mb);
+      acts.appendChild(speakBtn(en, true));
+      d.appendChild(tag); d.appendChild(e); d.appendChild(j); d.appendChild(acts);
+      grid.appendChild(d);
+    });
+  });
+}
+
+/* ================= RETELL ================= */
+function currentSentence(){ return RETELL[state.topic].sentences[state.sentIdx]; }
+function shuffle(arr){
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function startSentence(){
+  state.built = [];
+  renderRetell();
+}
+function renderRetell(){
+  var topicBox = $("retell-topic"); topicBox.innerHTML = "";
+  Object.keys(RETELL).forEach(function(k){
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = RETELL[k].label;
+    b.setAttribute("aria-pressed", state.topic === k ? "true" : "false");
+    b.addEventListener("click", function(){ state.topic = k; state.sentIdx = 0; startSentence(); });
+    topicBox.appendChild(b);
+  });
+  document.querySelectorAll("#retell-level button").forEach(function(b){
+    b.setAttribute("aria-pressed", Number(b.getAttribute("data-lv")) === state.lv ? "true" : "false");
+  });
+  var s = currentSentence();
+  var answer = s.lv[state.lv];
+  $("retell-prog").textContent = RETELL[state.topic].label + " ― 文 " + (state.sentIdx + 1) + " / " + RETELL[state.topic].sentences.length +
+    "（Lev." + (state.lv + 1) + "）";
+  var built = $("built-area"); built.innerHTML = "";
+  if (state.built.length === 0){
+    built.innerHTML = '<span class="ph">下のカードを順番にタップしよう</span>';
+  } else {
+    state.built.forEach(function(c){
+      var sp = document.createElement("span"); sp.className = "chunk placed"; sp.textContent = c;
+      built.appendChild(sp);
+    });
+  }
+  var pool = $("pool-area"); pool.innerHTML = "";
+  /* 残りカード = 正解列のうち、まだ置かれていない分をシャッフル */
+  var rest = answer.slice(state.built.length);
+  var shuffled = shuffle(rest);
+  if (shuffled.length > 1 && shuffled.join("|") === rest.join("|")) shuffled = shuffle(rest);
+  shuffled.forEach(function(c){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "chunk"; b.textContent = c;
+    b.addEventListener("click", function(){
+      var expected = answer[state.built.length];
+      if (c === expected){
+        state.built.push(c); renderRetell(); checkRetellDone();
+      } else {
+        b.classList.add("wrong");
+        setTimeout(function(){ b.classList.remove("wrong"); }, 380);
+      }
+    });
+    pool.appendChild(b);
+  });
+  var done = state.built.length === answer.length;
+  $("model-box").classList.toggle("show", done);
+  if (done) $("model-full").textContent = s.full;
+  $("model-next").textContent = state.sentIdx >= RETELL[state.topic].sentences.length - 1 ? "最初からもう一度" : "次の文へ →";
+}
+function checkRetellDone(){
+  var s = currentSentence();
+  if (state.built.length === s.lv[state.lv].length){
+    speak(s.full);
+  }
+}
+document.querySelectorAll("#retell-level button").forEach(function(b){
+  b.addEventListener("click", function(){ state.lv = Number(b.getAttribute("data-lv")); startSentence(); });
+});
+$("retell-undo").addEventListener("click", function(){ state.built.pop(); renderRetell(); });
+$("retell-shuffle").addEventListener("click", function(){ renderRetell(); });
+$("model-speak").addEventListener("click", function(){ speak(currentSentence().full); });
+$("model-next").addEventListener("click", function(){
+  var n = RETELL[state.topic].sentences.length;
+  state.sentIdx = (state.sentIdx + 1) % n;
+  startSentence();
+});
+
+/* ================= 内容確認の質問 ================= */
+function renderReview(){
+  var box = $("review-list"); box.innerHTML = "";
+  var card = document.createElement("div"); card.className = "card";
+  QUESTIONS.forEach(function(q){
+    card.appendChild(frameRow(q[0], q[1]));
+  });
+  box.appendChild(card);
+}
+
+/* 意見の型 */
+(function renderFrames(){
+  var box = $("frame-list"); box.innerHTML = "";
+  OPINION_FRAMES.forEach(function(f){
+    var row = document.createElement("div"); row.className = "frame-row";
+    var tag = document.createElement("span"); tag.className = "lv-tag"; tag.textContent = f.lv;
+    var txt = document.createElement("div"); txt.className = "txt";
+    txt.innerHTML = '<div class="en">' + esc(f.en) + '</div><div class="ja">' + esc(f.ja) + '</div>';
+    row.appendChild(tag); row.appendChild(txt); row.appendChild(speakBtn(f.en));
+    box.appendChild(row);
+  });
+})();
+
+/* ================= REPORT ================= */
+function frameRow(en, ja){
+  var row = document.createElement("div"); row.className = "frame-row";
+  var txt = document.createElement("div"); txt.className = "txt";
+  txt.innerHTML = '<div class="en">' + esc(en) + '</div><div class="ja">' + esc(ja) + '</div>';
+  row.appendChild(txt); row.appendChild(speakBtn(en));
+  return row;
+}
+function renderReport(){
+  var box = $("report-frames"); box.innerHTML = "";
+  REPORT_FRAMES.forEach(function(f){ box.appendChild(frameRow(f[0], f[1])); });
+  var wb = $("writing-frames"); wb.innerHTML = "";
+  WRITING_FRAMES.forEach(function(f){ wb.appendChild(frameRow(f[0], f[1])); });
+}
+
+/* ================= MEMO (localStorage) ================= */
+function loadMemo(){
+  try{ return JSON.parse(localStorage.getItem("lc_memo") || "[]"); }catch(e){ return []; }
+}
+function saveMemo(list){ try{ localStorage.setItem("lc_memo", JSON.stringify(list)); }catch(e){} }
+function addMemo(text){
+  var list = loadMemo();
+  list.unshift({ text: text, date: new Date().toLocaleDateString("ja-JP") });
+  saveMemo(list); renderMemo();
+}
+function renderMemo(){
+  var box = $("memo-list"); box.innerHTML = "";
+  var list = loadMemo();
+  if (list.length === 0){
+    box.innerHTML = '<p class="memo-empty">まだメモはありません。リアクション画面の「＋メモ」からも追加できます。</p>';
+    return;
+  }
+  list.forEach(function(m, i){
+    var d = document.createElement("div"); d.className = "memo-item";
+    var t = document.createElement("div"); t.className = "txt"; t.textContent = m.text;
+    var sb = speakBtn(m.text, true);
+    var del = document.createElement("button");
+    del.type = "button"; del.className = "del"; del.textContent = "削除";
+    del.addEventListener("click", function(){
+      var l = loadMemo(); l.splice(i, 1); saveMemo(l);
+      renderMemo(); renderPhrases();
+      toast("メモを削除しました");
+    });
+    d.appendChild(t); d.appendChild(sb); d.appendChild(del);
+    box.appendChild(d);
+  });
+}
+$("memo-add-btn").addEventListener("click", function(){
+  var v = $("memo-input").value.trim();
+  if (!v){ toast("メモを入力してください"); return; }
+  addMemo(v); $("memo-input").value = "";
+  toast("メモに保存しました");
+});
+$("memo-clear").addEventListener("click", function(){
+  if (loadMemo().length === 0) return;
+  saveMemo([]); renderMemo(); renderPhrases();
+  toast("メモをすべて消しました");
+});
+
+/* ================= INIT ================= */
+renderCatChips();
+renderStep();
+renderGoals();
+renderPhrases();
+renderReview();
+renderReport();
+startSentence();
+renderMemo();
+</script>
+</body>
+</html>
