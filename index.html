@@ -738,40 +738,21 @@
         <h1 class="wordmark">ELP<span class="dot">.</span></h1>
         <p class="full-name">English Learning Portal</p>
         <p class="tagline">活動を選んで、<em>はじめよう。</em></p>
-        <p class="lead">授業や家庭学習で使う英語教材がここに集まっています。下の「学年・種類・技能で探す」を開くと、技能の教材へジャンプしたり、学年・種類で絞り込んだりできます。閉じれば、教材カードが大きく見えます。</p>
+        <p class="lead">授業や家庭学習で使う英語教材がここに集まっています。探し方は2つだけ。スキル（技能）のボタンか、タイプ（種類）のボタンを押すと、その教材だけが出てきます。</p>
       </header>
 
       <!-- ===== How to（付箋） ===== -->
       <div class="howto" aria-label="使い方">
-        <div class="step"><span class="num">1</span>技能ボタンでジャンプ／学年・種類で絞り込む</div>
+        <div class="step"><span class="num">1</span>スキルかタイプのボタンを押す</div>
         <div class="step"><span class="num">2</span>教材カードをタップ</div>
         <div class="step"><span class="num">3</span>活動スタート！</div>
       </div>
 
-      <!-- ===== Filters（開閉バー） ===== -->
-      <div class="filters is-collapsed" id="filters" role="group" aria-label="教材の絞り込み">
-        <div class="filters-bar">
-          <button type="button" class="filters-toggle" id="filters-toggle" aria-expanded="false" aria-controls="filters-body">
-            <span class="filters-toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.4" fill="currentColor" stroke="none"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2.4" fill="currentColor" stroke="none"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="7" cy="17" r="2.4" fill="currentColor" stroke="none"/></svg></span>
-            <span class="filters-toggle-main">
-              <span class="filters-toggle-title">学年・種類・技能で探す</span>
-              <span class="filters-summary" id="filters-summary">学年：すべて ・ 種類：すべて</span>
-            </span>
-            <span class="filters-toggle-action"><span id="filters-toggle-action-text">開く</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
-          </button>
-        </div>
+      <!-- ===== 探し方（スキル／タイプのボタンだけ） ===== -->
+      <div class="filters" id="filters" role="group" aria-label="教材の探し方">
         <div class="filters-body" id="filters-body">
         <div class="filter-group">
-          <p class="filter-label">GRADE（学年）</p>
-          <div class="chips" id="grade-chips">
-            <button type="button" class="chip" data-grade="all" aria-pressed="true">すべて</button>
-            <button type="button" class="chip" data-grade="1" aria-pressed="false">1年</button>
-            <button type="button" class="chip" data-grade="2" aria-pressed="false">2年</button>
-            <button type="button" class="chip" data-grade="3" aria-pressed="false">3年</button>
-          </div>
-        </div>
-        <div class="filter-group">
-          <p class="filter-label">SKILL（技能）― ボタンを押すと、その技能の教材へジャンプします</p>
+          <p class="filter-label">SKILL（スキル）― ボタンを押すと、そのスキルの教材が出てきます</p>
           <div class="chips" id="skill-nav">
             <button type="button" class="chip skill-jump" data-jump="listening">リスニング</button>
             <button type="button" class="chip skill-jump" data-jump="speaking">スピーキング</button>
@@ -781,9 +762,8 @@
             <button type="button" class="chip skill-jump" data-jump="literature">リテラチャー・サークル</button>
           </div>
         </div><div class="filter-group">
-          <p class="filter-label">TYPE（種類）― ボタンを押すと、その種類の教材だけが表示されます</p>
+          <p class="filter-label">TYPE（タイプ）― ボタンを押すと、そのタイプの教材が出てきます</p>
           <div class="chips" id="type-chips">
-            <button type="button" class="chip" data-type="all" aria-pressed="true">すべて</button>
             <button type="button" class="chip" data-type="ドリル" aria-pressed="false">ドリル</button>
             <button type="button" class="chip" data-type="文法" aria-pressed="false">文法</button>
             <button type="button" class="chip" data-type="文法ドリル" aria-pressed="false">文法ドリル</button>
@@ -801,18 +781,17 @@
         </div>
         
         <p class="count" id="count" aria-live="polite"></p>
-        <button type="button" class="filters-close-bottom" id="filters-close-bottom">
-          閉じて教材を見る
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
-        </button>
         </div>
       </div>
 
       <!-- ===== Cards ===== -->
       <main>
+        <div class="empty show" id="guide">
+          上の「スキル」か「タイプ」のボタンを押してください。<br />選んだ教材だけが、ここに出てきます。
+        </div>
         <div id="sections"></div>
         <div class="empty" id="empty">
-          この条件の教材は、まだありません。<br />別の学年・種類を選んでみてください。
+          このタイプの教材は、まだありません。<br />別のボタンを選んでみてください。
         </div>
       </main>
 
@@ -822,6 +801,10 @@
         更新情報
       </h2>
       <div class="log">
+        <div class="log-item">
+          <span class="log-date">2026.12.03</span>
+          <p><span class="log-tag">NEW</span>ホーム画面をシンプルにしました。スキルかタイプのボタンを押すと、選んだ教材だけが出てきます。</p>
+        </div>
         <div class="log-item">
           <span class="log-date">2026.12.03</span>
           <p><span class="log-tag">NEW</span>リテラチャー・サークルの項目を新設し、「LCサポーター」「役割シート作成サポーター」を追加しました。</p>
@@ -1363,59 +1346,19 @@
         { key: "literature", label: "リテラチャー・サークル", en: "Literature Circle", icon: "speaking" }
       ];
 
-      var state = { grade: "all", type: "all" };
+      /* 表示モード：最初は何も選ばれていない（教材は出さない）。
+         スキルボタン → そのスキルの教材だけ／タイプボタン → そのタイプの教材だけ */
+      var view = { kind: null, key: null };
       var sections = document.getElementById("sections");
       var empty = document.getElementById("empty");
+      var guide = document.getElementById("guide");
       var count = document.getElementById("count");
       var filtersBar = document.querySelector(".filters");
 
-      /* ---------- フィルターの開閉 ---------- */
-      var filtersToggle = document.getElementById("filters-toggle");
-      var filtersToggleText = document.getElementById("filters-toggle-action-text");
-      var filtersSummary = document.getElementById("filters-summary");
-      var filtersCloseBottom = document.getElementById("filters-close-bottom");
-
-      function isNarrow() {
-        return window.matchMedia("(max-width: 640px)").matches;
-      }
-      function setFiltersOpen(open) {
-        if (!filtersBar || !filtersToggle) return;
-        filtersBar.classList.toggle("is-collapsed", !open);
-        filtersToggle.setAttribute("aria-expanded", open ? "true" : "false");
-        if (filtersToggleText) filtersToggleText.textContent = open ? "閉じる" : "開く";
-      }
-      function isFiltersOpen() {
-        return filtersBar && !filtersBar.classList.contains("is-collapsed");
-      }
-      function collapseOnNarrow() {
-        if (isNarrow()) setFiltersOpen(false);
-      }
-      function updateSummary(total) {
-        if (!filtersSummary) return;
-        var g = state.grade === "all" ? "すべて" : state.grade + "年";
-        var t = state.type === "all" ? "すべて" : state.type;
-        var text = "学年：" + g + " ・ 種類：" + t;
-        if (typeof total === "number") text += " ・ " + total + "件";
-        filtersSummary.textContent = text;
-      }
-      if (filtersToggle) {
-        filtersToggle.addEventListener("click", function () {
-          setFiltersOpen(!isFiltersOpen());
-        });
-      }
-      if (filtersCloseBottom) {
-        filtersCloseBottom.addEventListener("click", function () {
-          setFiltersOpen(false);
-          scrollToListTop();
-        });
-      }
-      /* 初期状態：スマホでは閉じて教材をすぐ見せる／PCでは開いておく */
-      setFiltersOpen(!isNarrow());
-
       function matches(m) {
-        var gOk = state.grade === "all" || m.grade.indexOf(state.grade) !== -1;
-        var tOk = state.type === "all" || m.typeLabel === state.type;
-        return gOk && tOk;
+        if (view.kind === "skill") return m.skill === view.key;
+        if (view.kind === "type") return m.typeLabel === view.key;
+        return false;
       }
 
       function cardHTML(m, i) {
@@ -1473,9 +1416,11 @@
           html += "</section>";
         });
         sections.innerHTML = html;
-        empty.classList.toggle("show", total === 0);
-        count.innerHTML = "教材は <strong>" + total + "件</strong> あります";
-        updateSummary(total);
+        guide.classList.toggle("show", view.kind === null);
+        empty.classList.toggle("show", view.kind !== null && total === 0);
+        count.innerHTML = view.kind === null
+          ? "教材はぜんぶで <strong>" + MATERIALS.length + "件</strong> あります。上のボタンで選んでください"
+          : "教材は <strong>" + total + "件</strong> あります";
       }
 
       /* 教材一覧の先頭が見える位置までスクロールする
@@ -1487,41 +1432,44 @@
         window.scrollTo({ top: Math.max(y, 0), behavior: reduce ? "auto" : "smooth" });
       }
 
-      function wireChips(containerId, key, attr, after) {
-        var box = document.getElementById(containerId);
-        box.addEventListener("click", function (e) {
-          var btn = e.target.closest("button.chip");
-          if (!btn) return;
-          state[key] = btn.getAttribute(attr);
-          var chips = box.querySelectorAll("button.chip");
-          for (var i = 0; i < chips.length; i++) {
-            chips[i].setAttribute("aria-pressed", chips[i] === btn ? "true" : "false");
-          }
-          render();
-          if (after) after();
-        });
+      /* ボタンの選択状態をそろえる（スキルとタイプは同時には選ばない） */
+      function markPressed(boxId, btn) {
+        var box = document.getElementById(boxId);
+        if (!box) return;
+        var chips = box.querySelectorAll("button.chip");
+        for (var i = 0; i < chips.length; i++) {
+          chips[i].setAttribute("aria-pressed", chips[i] === btn ? "true" : "false");
+        }
       }
-      wireChips("grade-chips", "grade", "data-grade");
-      /* TYPEボタンは、押した瞬間に絞り込んで一覧の先頭までスクロールする
-         スマホでは先にフィルターを閉じてからスクロールし、教材が隠れないようにする */
-      wireChips("type-chips", "type", "data-type", function () {
-        collapseOnNarrow();
-        scrollToListTop();
-      });
+      function clearPressed(boxId) {
+        var box = document.getElementById(boxId);
+        if (!box) return;
+        var chips = box.querySelectorAll("button.chip");
+        for (var i = 0; i < chips.length; i++) {
+          chips[i].setAttribute("aria-pressed", "false");
+        }
+      }
 
-      /* 技能ボタン：対応するセクションの見出し位置までスムーズスクロール
-         （固定表示のフィルターバーの高さ分だけ手前に止める） */
+      /* スキルボタン：そのスキルの教材だけを表示して先頭へスクロール */
       document.getElementById("skill-nav").addEventListener("click", function (e) {
         var btn = e.target.closest("button.chip");
         if (!btn) return;
-        var target = document.getElementById("sec-" + btn.getAttribute("data-jump"));
-        if (!target) return;
-        /* スマホではジャンプ前にフィルターを閉じ、閉じたバーの高さで位置を計算する */
-        collapseOnNarrow();
-        var offset = filtersBar ? filtersBar.offsetHeight : 0;
-        var y = target.getBoundingClientRect().top + window.pageYOffset - offset - 10;
-        var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        window.scrollTo({ top: Math.max(y, 0), behavior: reduce ? "auto" : "smooth" });
+        view = { kind: "skill", key: btn.getAttribute("data-jump") };
+        markPressed("skill-nav", btn);
+        clearPressed("type-chips");
+        render();
+        scrollToListTop();
+      });
+
+      /* タイプボタン：そのタイプの教材だけを表示して先頭へスクロール */
+      document.getElementById("type-chips").addEventListener("click", function (e) {
+        var btn = e.target.closest("button.chip");
+        if (!btn) return;
+        view = { kind: "type", key: btn.getAttribute("data-type") };
+        markPressed("type-chips", btn);
+        clearPressed("skill-nav");
+        render();
+        scrollToListTop();
       });
 
       render();
