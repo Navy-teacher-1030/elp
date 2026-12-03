@@ -1450,22 +1450,38 @@
         }
       }
 
-      /* スキルボタン：そのスキルの教材だけを表示して先頭へスクロール */
+      /* スキルボタン：そのスキルの教材だけを表示して先頭へスクロール
+         （同じボタンをもう一度押すと選択解除して案内表示に戻る） */
       document.getElementById("skill-nav").addEventListener("click", function (e) {
         var btn = e.target.closest("button.chip");
         if (!btn) return;
-        view = { kind: "skill", key: btn.getAttribute("data-jump") };
+        var key = btn.getAttribute("data-jump");
+        if (view.kind === "skill" && view.key === key) {
+          view = { kind: null, key: null };
+          clearPressed("skill-nav");
+          render();
+          return;
+        }
+        view = { kind: "skill", key: key };
         markPressed("skill-nav", btn);
         clearPressed("type-chips");
         render();
         scrollToListTop();
       });
 
-      /* タイプボタン：そのタイプの教材だけを表示して先頭へスクロール */
+      /* タイプボタン：そのタイプの教材だけを表示して先頭へスクロール
+         （同じボタンをもう一度押すと選択解除して案内表示に戻る） */
       document.getElementById("type-chips").addEventListener("click", function (e) {
         var btn = e.target.closest("button.chip");
         if (!btn) return;
-        view = { kind: "type", key: btn.getAttribute("data-type") };
+        var key = btn.getAttribute("data-type");
+        if (view.kind === "type" && view.key === key) {
+          view = { kind: null, key: null };
+          clearPressed("type-chips");
+          render();
+          return;
+        }
+        view = { kind: "type", key: key };
         markPressed("type-chips", btn);
         clearPressed("skill-nav");
         render();
