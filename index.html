@@ -8,7 +8,7 @@
     <title>ELP｜English Learning Portal</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Baloo+2:wght@600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet" />
     <style>
       :root {
         --bg: #fff6e0;
@@ -85,12 +85,16 @@
       /* ---------- Hero（黒板） ---------- */
       .hero {
         position: relative;
-        background: linear-gradient(160deg, #1e7046, #14512f 72%);
-        border: 12px solid #bd8a58;
+        background:
+          radial-gradient(rgba(255,255,255,.055) 1px, transparent 1.7px) 0 0 / 22px 22px,
+          radial-gradient(rgba(255,255,255,.04) 1px, transparent 1.7px) 11px 13px / 26px 26px,
+          linear-gradient(160deg, #216b47, #15462c 75%);
+        border: 14px solid #9c6b3f;
         border-radius: 20px;
-        box-shadow: inset 0 0 0 3px rgba(0,0,0,.18), inset 0 0 46px rgba(0,0,0,.22), var(--shadow);
-        padding: 40px 36px 36px;
+        box-shadow: inset 0 0 0 3px rgba(60,35,10,.30), inset 0 0 70px rgba(0,0,0,.38), 0 0 0 3px #7c4f27, var(--shadow);
+        padding: 44px 36px 40px;
         color: #ffffff;
+        text-align: center;
       }
       .hero::before {
         content: "";
@@ -114,24 +118,27 @@
       }
       .wordmark {
         position: relative;
-        font-family: "Baloo 2", "M PLUS Rounded 1c", sans-serif;
-        font-size: clamp(64px, 16vw, 118px);
-        font-weight: 800;
-        line-height: .95;
-        letter-spacing: .01em;
+        font-family: "Caveat", "Baloo 2", sans-serif;
+        font-size: clamp(92px, 20vw, 158px);
+        font-weight: 700;
+        line-height: .9;
+        letter-spacing: .02em;
         margin: 0;
         color: #ffffff;
-        text-shadow: 2px 3px 0 rgba(0,0,0,.22);
+        transform: rotate(-2deg);
+        text-shadow: 0 0 2px rgba(255,255,255,.55), 2px 3px 0 rgba(0,0,0,.20);
       }
       .wordmark .dot { color: var(--sun); }
       .hero .full-name {
         position: relative;
-        margin: 4px 0 0;
-        font-family: "Baloo 2", "M PLUS Rounded 1c", sans-serif;
-        font-weight: 700;
-        font-size: 1.05rem;
-        letter-spacing: .14em;
-        color: #bfe6cc;
+        margin: 2px 0 0;
+        font-family: "Caveat", "Baloo 2", sans-serif;
+        font-weight: 600;
+        font-size: 2rem;
+        letter-spacing: .05em;
+        color: #d9f2e0;
+        transform: rotate(-1deg);
+        text-shadow: 0 0 2px rgba(255,255,255,.35);
       }
       .hero .creator {
         position: relative;
@@ -156,14 +163,25 @@
       .d-star1  { top: 22px; right: 292px; width: 20px; }
       .d-star2  { top: 96px; right: 272px; width: 15px; }
       .d-star3  { top: 200px; right: 282px; width: 16px; }
+      /* 左側の余白にもチョークイラスト（タイトル中央寄せに合わせて両側配置） */
+      .d2-note   { top: 24px; left: 168px; width: 46px; transform: rotate(-6deg); }
+      .d2-rocket { top: 100px; left: 176px; width: 58px; transform: rotate(5deg); }
+      .d2-apple  { top: 182px; left: 170px; width: 52px; transform: rotate(-3deg); }
+      .d2-spark  { top: 252px; left: 184px; width: 26px; }
+      .d2-plane  { top: 108px; left: 28px; width: 88px; transform: scaleX(-1) rotate(4deg); }
+      .d2-book   { top: 26px; left: 34px; width: 84px; transform: rotate(-4deg); }
       @media (max-width: 900px) {
         .doodle { opacity: .6; }
+        .d2-note { width: 36px; } .d2-rocket { width: 44px; } .d2-apple { width: 40px; }
+        .d2-plane { width: 64px; } .d2-book { width: 62px; }
         .d-bubble { width: 90px; } .d-abc { width: 78px; } .d-book { width: 66px; }
         .d-pencil { width: 46px; } .d-globe { width: 56px; } .d-plane { width: 64px; }
         .d-bulb { width: 40px; } .d-trophy { width: 50px; }
       }
       @media (max-width: 620px) {
         .doodle { opacity: .5; }
+        .d2-rocket, .d2-apple, .d2-spark, .d2-book { display: none; }
+        .d2-note { width: 30px; left: 118px; } .d2-plane { width: 52px; }
         .d-bubble { width: 72px; right: 118px; } .d-abc { width: 62px; right: 124px; }
         .d-globe { width: 44px; } .d-plane { width: 52px; }
         .d-book, .d-pencil, .d-bulb, .d-trophy, .d-star2, .d-star3 { display: none; }
@@ -379,6 +397,26 @@
       }
       @media (prefers-color-scheme: dark) {
         .chip[aria-pressed="true"] { color: #0d2018; }
+      }
+      /* スキルボタン：色チョークのような少し傾いたボタン */
+      #skill-nav .chip { box-shadow: 0 3px 0 var(--line); }
+      #skill-nav .chip:nth-child(odd) { transform: rotate(-1.1deg); }
+      #skill-nav .chip:nth-child(even) { transform: rotate(1deg); }
+      #skill-nav .chip:hover { transform: rotate(0deg); }
+      /* タイプボタン：木の看板風 */
+      #type-chips .chip {
+        background: linear-gradient(180deg, #b57e49, #8f5e30);
+        border-color: #7c4f27;
+        color: #ffffff;
+        box-shadow: 0 3px 0 #6f4525;
+        text-shadow: 0 1px 0 rgba(0,0,0,.25);
+      }
+      #type-chips .chip:hover { border-color: #54341a; }
+      #type-chips .chip[aria-pressed="true"] {
+        background: linear-gradient(180deg, #7c4f27, #65401f);
+        border-color: #54341a;
+        box-shadow: inset 0 2px 7px rgba(0,0,0,.45);
+        color: #ffe9a8;
       }
       .count {
         margin: 14px 2px 0;
@@ -770,6 +808,12 @@
       <!-- ===== Hero（黒板） ===== -->
       <header class="hero">
         <div class="doodles" aria-hidden="true">
+          <span class="doodle d2-note"><svg viewBox="0 0 60 72"><text x="30" y="52" text-anchor="middle" font-family="'Baloo 2',sans-serif" font-size="52" font-weight="700" fill="#ffd9e8">♪</text></svg></span>
+          <span class="doodle d2-rocket"><svg viewBox="0 0 72 96" fill="none" stroke="#ffcf9e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M36 6c10 8 15 20 15 34l-15 14L21 40c0-14 5-26 15-34z"/><circle cx="36" cy="30" r="7"/><path d="M21 40l-9 16 12-4M51 40l9 16-12-4M30 62c0 8 3 14 6 20 3-6 6-12 6-20"/></svg></span>
+          <span class="doodle d2-apple"><svg viewBox="0 0 84 84" fill="none" stroke="#ffb3a7" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M42 26c-6-7-20-8-26 2-7 11 1 30 10 40 5 6 11 4 16 0 5 4 11 6 16 0 9-10 17-29 10-40-6-10-20-9-26-2z"/><path d="M42 26c0-8 4-14 12-16 1 8-4 14-12 16z"/></svg></span>
+          <span class="doodle d2-spark"><svg viewBox="0 0 40 40"><path d="M20 2l4 14 14 4-14 4-4 14-4-14-14-4 14-4z" fill="#ffe9a8"/></svg></span>
+          <span class="doodle d2-plane"><svg viewBox="0 0 96 72" fill="none" stroke="#bfe3ff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M88 8 L34 42 L52 48 L62 66 L68 42 Z"/><path d="M52 48 L88 8"/></svg></span>
+          <span class="doodle d2-book"><svg viewBox="0 0 96 72" fill="none" stroke="#cdeac0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M48 18c-8-6-20-8-32-6v48c12-2 24 0 32 6 8-6 20-8 32-6V12c-12-2-24 0-32 6z"/><path d="M48 18v48"/></svg></span>
           <span class="doodle d-bubble"><svg viewBox="0 0 120 84"><path d="M14 8h92a10 10 0 0 1 10 10v34a10 10 0 0 1-10 10H52l-20 16v-16H14a10 10 0 0 1-10-10V18A10 10 0 0 1 14 8z" fill="none" stroke="#bfe3ff" stroke-width="3" stroke-linejoin="round"/><text x="60" y="45" text-anchor="middle" font-family="'Baloo 2',sans-serif" font-size="24" font-weight="700" fill="#bfe3ff">Hello!</text></svg></span>
           <span class="doodle d-abc"><svg viewBox="0 0 120 44"><text x="60" y="33" text-anchor="middle" font-family="'Baloo 2',sans-serif" font-size="34" font-weight="800"><tspan fill="#ffe9a8">A</tspan><tspan fill="#ffd9e8">B</tspan><tspan fill="#ffcf9e">C</tspan></text></svg></span>
           <span class="doodle d-book"><svg viewBox="0 0 96 72" fill="none" stroke="#ffd9e8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M48 18c-8-6-20-8-32-6v44c12-2 24 0 32 6 8-6 20-8 32-6V12c-12-2-24 0-32 6z"/><path d="M48 18v44"/><path d="M24 25c6-1 11 0 15 2M24 35c6-1 11 0 15 2M57 27c4-2 9-3 15-2M57 37c4-2 9-3 15-2" stroke-width="2.2"/></svg></span>
