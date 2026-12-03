@@ -140,6 +140,28 @@
         letter-spacing: .08em;
         color: rgba(255, 255, 255, .62);
       }
+      /* ---------- 黒板のチョーク風イラスト（余白に配置） ---------- */
+      .doodles { position: absolute; inset: 0; pointer-events: none; }
+      .doodle { position: absolute; opacity: .92; }
+      .doodle svg { display: block; width: 100%; height: auto; }
+      .d-bubble { top: 16px; left: 20px; width: 118px; transform: rotate(-4deg); }
+      .d-abc    { top: 106px; left: 28px; width: 102px; transform: rotate(-2deg); }
+      .d-book   { top: 160px; left: 30px; width: 88px; transform: rotate(3deg); }
+      .d-pencil { top: 240px; left: 40px; width: 62px; }
+      .d-globe  { top: 14px; right: 22px; width: 76px; }
+      .d-plane  { top: 102px; right: 30px; width: 88px; transform: rotate(4deg); }
+      .d-bulb   { top: 172px; right: 36px; width: 54px; }
+      .d-trophy { top: 252px; right: 30px; width: 68px; transform: rotate(-3deg); }
+      .d-star1  { top: 22px; left: 158px; width: 20px; }
+      .d-star2  { top: 128px; right: 138px; width: 15px; }
+      .d-star3  { bottom: 20px; left: 128px; width: 16px; }
+      @media (max-width: 900px) {
+        .doodles { transform: scale(.8); transform-origin: center; opacity: .85; }
+      }
+      @media (max-width: 620px) {
+        .doodles { transform: scale(.62); opacity: .75; }
+        .d-book, .d-pencil, .d-bulb, .d-trophy, .d-star3 { display: none; }
+      }
       .tagline {
         position: relative;
         font-size: clamp(1.25rem, 4.6vw, 1.7rem);
@@ -741,6 +763,19 @@
 
       <!-- ===== Hero（黒板） ===== -->
       <header class="hero">
+        <div class="doodles" aria-hidden="true">
+          <span class="doodle d-bubble"><svg viewBox="0 0 120 84"><path d="M14 8h92a10 10 0 0 1 10 10v34a10 10 0 0 1-10 10H52l-20 16v-16H14a10 10 0 0 1-10-10V18A10 10 0 0 1 14 8z" fill="none" stroke="#bfe3ff" stroke-width="3" stroke-linejoin="round"/><text x="60" y="45" text-anchor="middle" font-family="'Baloo 2',sans-serif" font-size="24" font-weight="700" fill="#bfe3ff">Hello!</text></svg></span>
+          <span class="doodle d-abc"><svg viewBox="0 0 120 44"><text x="60" y="33" text-anchor="middle" font-family="'Baloo 2',sans-serif" font-size="34" font-weight="800"><tspan fill="#ffe9a8">A</tspan><tspan fill="#ffd9e8">B</tspan><tspan fill="#ffcf9e">C</tspan></text></svg></span>
+          <span class="doodle d-book"><svg viewBox="0 0 96 72" fill="none" stroke="#ffd9e8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M48 18c-8-6-20-8-32-6v44c12-2 24 0 32 6 8-6 20-8 32-6V12c-12-2-24 0-32 6z"/><path d="M48 18v44"/><path d="M24 25c6-1 11 0 15 2M24 35c6-1 11 0 15 2M57 27c4-2 9-3 15-2M57 37c4-2 9-3 15-2" stroke-width="2.2"/></svg></span>
+          <span class="doodle d-pencil"><svg viewBox="0 0 84 84"><g transform="rotate(35 42 42)"><rect x="31" y="16" width="22" height="40" fill="#ffe9a8" stroke="#e8b64c" stroke-width="2.5"/><path d="M31 56h22l-11 16z" fill="#fff3d6" stroke="#e8b64c" stroke-width="2.5" stroke-linejoin="round"/><path d="M38.5 65h7L42 72z" fill="#555"/><rect x="31" y="8" width="22" height="9" rx="3" fill="#ffd9e8" stroke="#e58bb1" stroke-width="2.5"/></g></svg></span>
+          <span class="doodle d-globe"><svg viewBox="0 0 84 84" fill="none" stroke="#bfe3ff" stroke-width="3" stroke-linecap="round"><circle cx="42" cy="34" r="23"/><ellipse cx="42" cy="34" rx="10.5" ry="23"/><path d="M19.5 34h45M24 22c11 4 25 4 36 0M24 46c11-4 25-4 36 0" stroke-width="2.2"/><path d="M42 57v7M30 70h24M34 64h16v6H34z" stroke-width="2.5"/></svg></span>
+          <span class="doodle d-plane"><svg viewBox="0 0 96 72" fill="none" stroke="#ffcf9e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M88 8 L34 42 L52 48 L62 66 L68 42 Z"/><path d="M52 48 L88 8"/></svg></span>
+          <span class="doodle d-bulb"><svg viewBox="0 0 72 96" fill="none" stroke="#ffe9a8" stroke-width="3" stroke-linecap="round"><circle cx="36" cy="36" r="21"/><path d="M28 61h16M29.5 69h13M31 77h10"/><path d="M36 6v6M12 14l4 4M60 14l-4 4M6 36h7M59 36h7" stroke-width="2.4"/></svg></span>
+          <span class="doodle d-trophy"><svg viewBox="0 0 84 84" fill="none" stroke="#ffe9a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 10h36v14a18 18 0 0 1-36 0z"/><path d="M24 16H12c0 10 5 15 13 16M60 16h12c0 10-5 15-13 16"/><path d="M42 42v10M33 62h18M36 52h12v10H36z"/></svg></span>
+          <span class="doodle d-star1"><svg viewBox="0 0 24 24"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" fill="#ffffff" opacity=".9"/></svg></span>
+          <span class="doodle d-star2"><svg viewBox="0 0 24 24"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" fill="#ffe9a8" opacity=".9"/></svg></span>
+          <span class="doodle d-star3"><svg viewBox="0 0 24 24"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" fill="#ffd9e8" opacity=".9"/></svg></span>
+        </div>
         <span class="school">英語学習ポータル</span>
         <h1 class="wordmark">ELP<span class="dot">.</span></h1>
         <p class="full-name">English Learning Portal</p>
