@@ -843,18 +843,26 @@
 
       <!-- ===== ページ末尾：来場者数と利用上の注意（邪魔にならないよう小さく表示） ===== -->
       <div class="site-end">
-        <div class="visitor" aria-label="来場者数">
-          <span class="visitor-label">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.3 3-5.2 6.5-5.2s6.5 1.9 6.5 5.2"/><path d="M16 5a3.5 3.5 0 0 1 0 6.6M17.8 15.2c2.2.7 3.7 2.3 3.7 4.8"/></svg>
-            来場者数
-          </span>
-          <span class="visitor-num">累計 <strong id="visitor-total">―</strong> 人</span>
-          <span class="visitor-num">本日（<span id="visitor-today-date">―</span>） <strong id="visitor-today">―</strong> 人</span>
-          <span class="visitor-note">※ このブラウザに記録された来場回数です。端末やブラウザを変えると数え直しになります。</span>
-          <details>
-            <summary>日ごとの内訳を見る</summary>
-            <ul class="visitor-days" id="visitor-days"></ul>
-          </details>
+        <div class="history">
+          <h2>更新履歴</h2>
+          <div class="log">
+          <div class="log-item"><span class="log-date">2026.12.03</span><p><span class="log-tag">NEW</span>サイトの「更新履歴」を再公開しました。</p></div>
+          <div class="log-item"><span class="log-date">2026.12.03</span><p><span class="log-tag">NEW</span>教材の単元表記を「Unit」から文法名（現在進行形・三単現など）に変更しました。聞き取りキャッチャーにスピード3段階ボタンを追加しました。</p></div>
+          <div class="log-item"><span class="log-date">2026.12.03</span><p><span class="log-tag">NEW</span>タイプを「ゲーム」「ドリル」「準備サポート」の3つに整理しました。</p></div>
+          <div class="log-item"><span class="log-date">2026.12.03</span><p><span class="log-tag">NEW</span>ホーム画面をシンプルにしました。スキルかタイプのボタンを押すと、選んだ教材だけが出てきます。</p></div>
+          <div class="log-item"><span class="log-date">2026.12.03</span><p><span class="log-tag">NEW</span>リテラチャー・サークルの項目を新設し、「LCサポーター」「役割シート作成サポーター」を追加しました。</p></div>
+          <div class="log-item"><span class="log-date">2026.12.03</span><p><span class="log-tag">NEW</span>リーディングに読解アプリ3本を追加しました（読解アドベンチャー／読解ミステリー探偵／読解インフォハンター）。</p></div>
+          <div class="log-item"><span class="log-date">2026.12.02</span><p><span class="log-tag">NEW</span>その他に「動詞変化マスター」を追加しました。</p></div>
+          <div class="log-item"><span class="log-date">2026.12.02</span><p><span class="log-tag">NEW</span>ライティングに「ライティング支援アプリ」を追加しました。</p></div>
+          <div class="log-item"><span class="log-date">2026.12.01</span><p><span class="log-tag">NEW</span>スピーキングに「My Hero チャット」を追加しました。</p></div>
+          <div class="log-item"><span class="log-date">2026.12.01</span><p><span class="log-tag">NEW</span>リーディング・ライティング・リスニングのゲーム教材を6つ追加し、デザインを教室風にリニューアルしました。</p></div>
+          <div class="log-item"><span class="log-date">2026.12.01</span><p><span class="log-tag">NEW</span>ゲーム教材を5つ追加しました（語順シューティング／動詞ソート工場／疑問詞レーダー／現在進行形スナップ／三単現 -s キャッチ）。</p></div>
+          <div class="log-item"><span class="log-date">2026.11.26</span><p><span class="log-tag">NEW</span>「現在進行形マスター 50（否定文・疑問文）」を追加しました。</p></div>
+          <div class="log-item"><span class="log-date">2026.11.25</span><p><span class="log-tag">お知らせ</span>サイト名を「ETO」から「ELP（English Learning Portal）」に変更しました。</p></div>
+          <div class="log-item"><span class="log-date">2026.11.25</span><p><span class="log-tag">NEW</span>「動詞キャッチ！」と「語順トレーニング」を追加しました。</p></div>
+          <div class="log-item"><span class="log-date">2026.11.25</span><p><span class="log-tag">NEW</span>「現在進行形 肯定文の作り方」と「現在進行形マスター 50」を追加しました。</p></div>
+          <div class="log-item"><span class="log-date">2026.11.22</span><p><span class="log-tag">NEW</span>「英語重要表現マスター 100+」を公開しました。ETOがスタートしました。</p></div>
+          </div>
         </div>
 
         <div class="legal">
@@ -1468,63 +1476,6 @@
 
       render();
 
-      /* ---------- 来場者カウンター（累計・日毎） ----------
-         静的ページのためサーバーはなく、来場回数はこのブラウザ内に記録します。
-         同じタブでの再読み込みでは二重に数えず、1回の訪問を1回として数えます。 */
-      (function () {
-        var STORE_KEY = "elp_visitor_counter_v1";
-        var SESSION_KEY = "elp_visitor_counted_v1";
-
-        function todayKey(d) {
-          var m = String(d.getMonth() + 1).padStart(2, "0");
-          var day = String(d.getDate()).padStart(2, "0");
-          return d.getFullYear() + "-" + m + "-" + day;
-        }
-        function todayLabel(d) {
-          return (d.getMonth() + 1) + "/" + d.getDate();
-        }
-
-        var now = new Date();
-        var tKey = todayKey(now);
-        var data = { total: 0, days: {} };
-
-        try {
-          var raw = window.localStorage.getItem(STORE_KEY);
-          if (raw) {
-            var parsed = JSON.parse(raw);
-            if (parsed && typeof parsed.total === "number" && parsed.days) data = parsed;
-          }
-        } catch (e) { /* 記録が読めない場合は0から数える */ }
-
-        var alreadyCounted = false;
-        try { alreadyCounted = window.sessionStorage.getItem(SESSION_KEY) === "1"; } catch (e) {}
-
-        if (!alreadyCounted) {
-          data.total += 1;
-          data.days[tKey] = (data.days[tKey] || 0) + 1;
-          try {
-            window.localStorage.setItem(STORE_KEY, JSON.stringify(data));
-            window.sessionStorage.setItem(SESSION_KEY, "1");
-          } catch (e) { /* 保存できない環境では今回の表示のみ */ }
-        }
-
-        var totalEl = document.getElementById("visitor-total");
-        var todayEl = document.getElementById("visitor-today");
-        var todayDateEl = document.getElementById("visitor-today-date");
-        var daysEl = document.getElementById("visitor-days");
-        if (totalEl) totalEl.textContent = data.total.toLocaleString("ja-JP");
-        if (todayEl) todayEl.textContent = (data.days[tKey] || 0).toLocaleString("ja-JP");
-        if (todayDateEl) todayDateEl.textContent = todayLabel(now);
-        if (daysEl) {
-          var keys = Object.keys(data.days).sort().reverse().slice(0, 14);
-          if (keys.length === 0) keys = [tKey];
-          daysEl.innerHTML = keys.map(function (k) {
-            var parts = k.split("-");
-            var label = parts[0] + "年" + Number(parts[1]) + "月" + Number(parts[2]) + "日" + (k === tKey ? "（本日）" : "");
-            return "<li><span>" + label + '</span><span class="d-count">' + (data.days[k] || 0).toLocaleString("ja-JP") + " 人</span></li>";
-          }).join("");
-        }
-      })();
     </script>
   </body>
 </html>
