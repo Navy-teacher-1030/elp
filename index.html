@@ -764,19 +764,9 @@
         </div><div class="filter-group">
           <p class="filter-label">TYPE（タイプ）― ボタンを押すと、そのタイプの教材が出てきます</p>
           <div class="chips" id="type-chips">
-            <button type="button" class="chip" data-type="ドリル" aria-pressed="false">ドリル</button>
-            <button type="button" class="chip" data-type="文法" aria-pressed="false">文法</button>
-            <button type="button" class="chip" data-type="文法ドリル" aria-pressed="false">文法ドリル</button>
-            <button type="button" class="chip" data-type="語順ドリル" aria-pressed="false">語順ドリル</button>
             <button type="button" class="chip" data-type="ゲーム" aria-pressed="false">ゲーム</button>
-            <button type="button" class="chip" data-type="チャット" aria-pressed="false">チャット</button>
-            <button type="button" class="chip" data-type="話し合い" aria-pressed="false">話し合い</button>
-            <button type="button" class="chip" data-type="役割シート" aria-pressed="false">役割シート</button>
-            <button type="button" class="chip" data-type="ライティング支援" aria-pressed="false">ライティング支援</button>
-            <button type="button" class="chip" data-type="語形変化" aria-pressed="false">語形変化</button>
-            <button type="button" class="chip" data-type="読解ゲーム" aria-pressed="false">読解ゲーム</button>
-            <button type="button" class="chip" data-type="推理" aria-pressed="false">推理</button>
-            <button type="button" class="chip" data-type="情報検索" aria-pressed="false">情報検索</button>
+            <button type="button" class="chip" data-type="ドリル" aria-pressed="false">ドリル</button>
+            <button type="button" class="chip" data-type="準備サポート" aria-pressed="false">準備サポート</button>
           </div>
         </div>
         
@@ -801,6 +791,10 @@
         更新情報
       </h2>
       <div class="log">
+        <div class="log-item">
+          <span class="log-date">2026.12.03</span>
+          <p><span class="log-tag">NEW</span>タイプを「ゲーム」「ドリル」「準備サポート」の3つに整理しました。</p>
+        </div>
         <div class="log-item">
           <span class="log-date">2026.12.03</span>
           <p><span class="log-tag">NEW</span>ホーム画面をシンプルにしました。スキルかタイプのボタンを押すと、選んだ教材だけが出てきます。</p>
@@ -919,7 +913,7 @@
           grade: ["1", "2", "3"],
           gradeLabel: "1年・2年・3年",
           type: "drill",
-          typeLabel: "文法",
+          typeLabel: "準備サポート",
           skill: "other",
           skillLabel: "その他",
           isNew: true,
@@ -936,7 +930,7 @@
           grade: ["1", "2", "3"],
           gradeLabel: "1年・2年・3年",
           type: "drill",
-          typeLabel: "文法ドリル",
+          typeLabel: "ドリル",
           skill: "other",
           skillLabel: "その他",
           isNew: true,
@@ -970,7 +964,7 @@
           grade: ["1", "2", "3"],
           gradeLabel: "1年・2年・3年",
           type: "drill",
-          typeLabel: "語順ドリル",
+          typeLabel: "ドリル",
           skill: "other",
           skillLabel: "その他",
           isNew: true,
@@ -987,7 +981,7 @@
           grade: ["1", "2", "3"],
           gradeLabel: "1年・2年・3年",
           type: "drill",
-          typeLabel: "文法ドリル",
+          typeLabel: "ドリル",
           skill: "other",
           skillLabel: "その他",
           isNew: true,
@@ -1089,7 +1083,7 @@
           grade: ["1", "2", "3"],
           gradeLabel: "1年・2年・3年",
           type: "drill",
-          typeLabel: "語形変化",
+          typeLabel: "ドリル",
           skill: "other",
           skillLabel: "その他",
           isNew: true,
@@ -1140,7 +1134,7 @@
           grade: ["1", "2", "3"],
           gradeLabel: "1年・2年・3年",
           type: "other",
-          typeLabel: "読解ゲーム",
+          typeLabel: "ゲーム",
           skill: "reading",
           skillLabel: "リーディング",
           isNew: true,
@@ -1157,7 +1151,7 @@
           grade: ["1", "2", "3"],
           gradeLabel: "1年・2年・3年",
           type: "other",
-          typeLabel: "推理",
+          typeLabel: "ゲーム",
           skill: "reading",
           skillLabel: "リーディング",
           isNew: true,
@@ -1173,7 +1167,7 @@
           grade: ["1", "2", "3"],
           gradeLabel: "1年・2年・3年",
           type: "other",
-          typeLabel: "情報検索",
+          typeLabel: "ゲーム",
           skill: "reading",
           skillLabel: "リーディング",
           isNew: true,
@@ -1224,7 +1218,7 @@
           grade: ["1", "2", "3"],
           gradeLabel: "1年・2年・3年",
           type: "writing",
-          typeLabel: "ライティング支援",
+          typeLabel: "準備サポート",
           skill: "writing",
           skillLabel: "ライティング",
           isNew: true,
@@ -1274,7 +1268,7 @@
           grade: ["1", "2", "3"],
           gradeLabel: "1年・2年・3年",
           type: "speaking",
-          typeLabel: "チャット",
+          typeLabel: "準備サポート",
           skill: "speaking",
           skillLabel: "スピーキング",
           isNew: true,
@@ -1291,7 +1285,7 @@
           grade: ["1", "2", "3"],
           gradeLabel: "1年・2年・3年",
           type: "speaking",
-          typeLabel: "話し合い",
+          typeLabel: "準備サポート",
           skill: "literature",
           skillLabel: "リテラチャー・サークル",
           isNew: true,
@@ -1306,7 +1300,7 @@
           grade: ["1", "2", "3"],
           gradeLabel: "1年・2年・3年",
           type: "speaking",
-          typeLabel: "役割シート",
+          typeLabel: "準備サポート",
           skill: "literature",
           skillLabel: "リテラチャー・サークル",
           isNew: true,
