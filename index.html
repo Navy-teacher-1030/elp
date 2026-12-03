@@ -144,17 +144,18 @@
       .doodles { position: absolute; inset: 0; pointer-events: none; }
       .doodle { position: absolute; opacity: .92; }
       .doodle svg { display: block; width: 100%; height: auto; }
-      .d-bubble { top: 16px; left: 20px; width: 118px; transform: rotate(-4deg); }
-      .d-abc    { top: 106px; left: 28px; width: 102px; transform: rotate(-2deg); }
-      .d-book   { top: 160px; left: 30px; width: 88px; transform: rotate(3deg); }
-      .d-pencil { top: 240px; left: 40px; width: 62px; }
+      /* ヒーローの文字は左寄せなので、イラストは右側の余白に2列で置く */
+      .d-bubble { top: 18px; right: 158px; width: 118px; transform: rotate(-4deg); }
+      .d-abc    { top: 112px; right: 166px; width: 102px; transform: rotate(-2deg); }
+      .d-book   { top: 168px; right: 170px; width: 88px; transform: rotate(3deg); }
+      .d-pencil { top: 244px; right: 182px; width: 62px; }
       .d-globe  { top: 14px; right: 22px; width: 76px; }
       .d-plane  { top: 102px; right: 30px; width: 88px; transform: rotate(4deg); }
       .d-bulb   { top: 172px; right: 36px; width: 54px; }
       .d-trophy { top: 252px; right: 30px; width: 68px; transform: rotate(-3deg); }
-      .d-star1  { top: 22px; left: 158px; width: 20px; }
-      .d-star2  { top: 128px; right: 138px; width: 15px; }
-      .d-star3  { bottom: 20px; left: 128px; width: 16px; }
+      .d-star1  { top: 22px; right: 292px; width: 20px; }
+      .d-star2  { top: 96px; right: 272px; width: 15px; }
+      .d-star3  { top: 200px; right: 282px; width: 16px; }
       @media (max-width: 900px) {
         .doodle { opacity: .6; }
         .d-bubble { width: 90px; } .d-abc { width: 78px; } .d-book { width: 66px; }
@@ -163,9 +164,9 @@
       }
       @media (max-width: 620px) {
         .doodle { opacity: .5; }
-        .d-bubble { width: 72px; } .d-abc { width: 62px; }
+        .d-bubble { width: 72px; right: 118px; } .d-abc { width: 62px; right: 124px; }
         .d-globe { width: 44px; } .d-plane { width: 52px; }
-        .d-book, .d-pencil, .d-bulb, .d-trophy, .d-star3 { display: none; }
+        .d-book, .d-pencil, .d-bulb, .d-trophy, .d-star2, .d-star3 { display: none; }
       }
       .tagline {
         position: relative;
@@ -999,7 +1000,7 @@
           skill: "other",
           skillLabel: "その他",
           isNew: true,
-          desc: "落ちてくる英単語の中から、お題の意味に合う動詞をタップして消すゲーム。NEW HORIZON 1の動詞68語、速さは5段階から選べます。",
+          desc: "落ちてくる英単語の中から、お題の意味に合う動詞をタップして消すゲーム。中1の動詞68語、速さは5段階から選べます。",
           meta: [
             { icon: "list", text: "全68語" },
             { icon: "book", text: "文法全般（動詞）" },
