@@ -165,6 +165,20 @@
       }
       .next-btn:active { transform: translateY(2px); }
 
+      /* ---------- in-game speed switch ---------- */
+      .speed-switch {
+        display: flex; align-items: center; gap: 8px; margin-top: 12px;
+        background: var(--card); border: 2px solid var(--line); border-radius: 14px;
+        padding: 8px 10px; box-shadow: var(--shadow);
+      }
+      .speed-switch-label { font-weight: 800; font-size: 14px; color: var(--ink-soft); white-space: nowrap; }
+      .spd {
+        flex: 1; min-height: 48px; border-radius: 10px; border: 3px solid var(--line);
+        background: var(--card); color: var(--ink); font-size: 16px; font-weight: 800; padding: 6px 4px;
+      }
+      .spd.sel { border-color: var(--accent); background: #fff1e8; color: var(--accent-dark); }
+      @media (prefers-color-scheme: dark) { .spd.sel { background: #3d2417; color: #ffb894; } }
+
       /* ---------- screens ---------- */
       .screen { display: none; }
       .screen.on { display: block; }
@@ -227,6 +241,17 @@
       }
       .again-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--accent-dark); }
       .foot { text-align: center; margin-top: 18px; font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+      .home-link {
+        position: fixed; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 9999;
+        display: inline-flex; align-items: center; gap: 7px;
+        background: #173b26; color: #ffffff; text-decoration: none;
+        font-size: 14px; font-weight: 800; line-height: 1;
+        padding: 11px 16px; border-radius: 999px;
+        border: 2px solid #ffffff;
+        box-shadow: 0 4px 14px rgba(0,0,0,.28);
+      }
+      .home-link svg { width: 18px; height: 18px; flex: none; }
+      .home-link:active { transform: translateY(1px); }
       @media (prefers-reduced-motion: reduce) {
         * { transition: none !important; }
       }
@@ -249,6 +274,7 @@
             <li>3つの選択肢が上から落ちてきます。正しいものをタップ！</li>
             <li>地面に落ちる前にキャッチしないとミスになります</li>
             <li>まちがえた問題は、3問後に「↻ 復習問題」として もう一度出ます</li>
+            <li>スピードはプレー中も、ステージ下のボタンでいつでも変えられます</li>
             <li>plays と play のような、音とつづりのちがいに注目！</li>
           </ul>
         </div>
@@ -323,6 +349,13 @@
           </div>
         </div>
 
+        <div class="speed-switch" id="game-speed-row" role="group" aria-label="スピード（落ちる速さ）を変える">
+          <span class="speed-switch-label">スピード</span>
+          <button type="button" class="spd" data-speed="slow">ゆっくり</button>
+          <button type="button" class="spd sel" data-speed="normal">ふつう</button>
+          <button type="button" class="spd" data-speed="fast">はやい</button>
+        </div>
+
         <div class="feedback" id="feedback" role="status">
           <div class="fb-head" id="fb-head"></div>
           <div class="fb-answer" id="fb-answer"></div>
@@ -357,6 +390,11 @@
       </section>
 
     </div>
+
+    <a class="home-link" href="https://navy-teacher-1030.github.io/elp/" aria-label="ELPホームへ戻る">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10.5V20h13v-9.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 20v-5h5v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      ELPホームへ戻る
+    </a>
 
     <script>
       "use strict";
@@ -408,7 +446,7 @@
         // --- sentences: can / can't ---
         { say: "I can swim.", choices: ["I can swim.", "I can't swim.", "I can swimming."], note: "can の後ろは動詞の原形。「泳げる」は I can swim. です。" },
         { say: "She can't play the piano.", choices: ["She can play the piano.", "She can't play the piano.", "She cans play the piano."], note: "「〜できない」は can't。can に -s はつきません。can't の t の音に注目！" },
-        // --- sentences: present progressive (Unit 7) ---
+        // --- sentences: present progressive ---
         { say: "He is running now.", choices: ["He is run now.", "He is running now.", "He running now."], note: "「今〜している」は be動詞 + -ing。run → running です。" },
         { say: "They are playing soccer.", choices: ["They is playing soccer.", "They are playing soccer.", "They are play soccer."], note: "主語が They のとき be動詞は are。play → playing です。" },
         { say: "Look! The cat is sleeping.", choices: ["Look! The cat is sleep.", "Look! The cat are sleeping.", "Look! The cat is sleeping."], note: "The cat（= it）の be動詞は is。sleep → sleeping です。" }
@@ -450,7 +488,7 @@
       /* ================= 中3 (grade 3) ================= */
       var QUESTIONS_G3 = [
         // --- words ---
-        { say: "been",      choices: ["be", "been", "bean"],            note: "been は be の過去分詞。現在完了で have been to 〜「〜に行ったことがある」。" },
+        { say: "been",      choices: ["be", "been", "being"],           note: "been は be の過去分詞。現在完了で have been to 〜「〜に行ったことがある」。" },
         { say: "written",   choices: ["write", "wrote", "written"],     note: "write の過去分詞は written。t を重ねるつづりに注目。" },
         { say: "broken",    choices: ["break", "broke", "broken"],      note: "break → broke（過去形）→ broken（過去分詞）の順に変わります。" },
         { say: "seen",      choices: ["see", "saw", "seen"],            note: "see の過去分詞は seen。過去形 saw と区別しよう。" },
@@ -635,7 +673,12 @@
           var w = el.offsetWidth;
           var x = laneW * i + Math.max(4, (laneW - w) / 2);
           el.style.left = x + "px";
-          var chip = { el: el, text: text, y: -70 - i * 26, correct: text === q.say };
+          // All chips start with their bottoms aligned at the same height
+          // (just above the stage), so every choice reaches the ground at
+          // the same moment and the miss judgment is the same no matter
+          // which lane the correct answer is in.
+          var chip = { el: el, text: text, y: -30 - el.offsetHeight, correct: text === q.say };
+          el.style.transform = "translateY(" + chip.y + "px)";
           el.addEventListener("pointerdown", function (ev) {
             ev.preventDefault();
             pickChip(chip);
@@ -769,8 +812,27 @@
       }
       bindOptions("grade-row", "data-grade", function (v) { selGrade = v; updatePoolLabel(); });
       bindOptions("level-row", "data-level", function (v) { selLevel = v; updatePoolLabel(); });
-      bindOptions("speed-row", "data-speed", function (v) { selSpeed = v; });
       bindOptions("count-row", "data-count", function (v) { selCount = v; });
+
+      /* Speed: one shared setting for the start screen and the in-game
+         switch. fallLoop reads SPEEDS[selSpeed] on every frame, so a tap
+         during play changes the falling speed immediately. */
+      function setSpeed(v) {
+        selSpeed = v;
+        ["speed-row", "game-speed-row"].forEach(function (rowId) {
+          var row = document.getElementById(rowId);
+          if (!row) return;
+          row.querySelectorAll("[data-speed]").forEach(function (b) {
+            b.classList.toggle("sel", b.getAttribute("data-speed") === v);
+          });
+        });
+      }
+      ["speed-row", "game-speed-row"].forEach(function (rowId) {
+        document.getElementById(rowId).addEventListener("click", function (e) {
+          var btn = e.target.closest("[data-speed]");
+          if (btn) setSpeed(btn.getAttribute("data-speed"));
+        });
+      });
       updatePoolLabel();
 
       document.getElementById("test-voice").addEventListener("click", function () {
@@ -803,8 +865,5 @@
         }
       });
     </script>
-  
-<!-- ELP home button -->
-<a href="index.html" aria-label="ELPホームへ戻る" style="position:fixed;right:14px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:8px;background:#173b26;color:#ffffff;font-family:sans-serif;font-size:15px;font-weight:700;padding:11px 18px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.35);border:2px solid #ffffff;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>ELPホームへ戻る</a>
-</body>
+  </body>
 </html>
