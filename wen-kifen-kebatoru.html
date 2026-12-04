@@ -1,0 +1,1015 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>聞き分けバトル</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#FFF6E0;
+    --dot:#F5DFA8;
+    --ink:#33302A;
+    --ink-soft:#6B6353;
+    --card:#FFFFFF;
+    --teal:#0FA3A3;
+    --teal-dark:#0B7A7A;
+    --teal-soft:#DFF6F2;
+    --coral:#FF6B5E;
+    --coral-dark:#E04A3E;
+    --coral-soft:#FFE7E2;
+    --yellow:#FFC53D;
+    --yellow-soft:#FFF1CC;
+    --green:#37B24D;
+    --green-soft:#E2F6E6;
+    --dark-green:#173B26;
+    --line:#EFE3C8;
+    --shadow:0 4px 0 rgba(51,48,42,.12);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#122B26;
+      --dot:#1C3D34;
+      --ink:#F4EFE2;
+      --ink-soft:#C9C2AE;
+      --card:#1D3A32;
+      --teal-soft:#173F3A;
+      --coral-soft:#4A2A26;
+      --yellow-soft:#4A3D17;
+      --green-soft:#1E4028;
+      --line:#2C5044;
+      --shadow:0 4px 0 rgba(0,0,0,.35);
+    }
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
+    background-color:var(--bg);
+    background-image:radial-gradient(var(--dot) 2.2px, transparent 2.4px);
+    background-size:26px 26px;
+    color:var(--ink);
+    -webkit-tap-highlight-color:transparent;
+  }
+  button{ font-family:inherit; cursor:pointer; }
+  .wrap{ max-width:680px; margin:0 auto; padding:18px 14px 150px; }
+
+  /* ---------- 共通 ---------- */
+  .card{
+    background:var(--card);
+    border:3px solid var(--line);
+    border-radius:22px;
+    box-shadow:var(--shadow);
+    padding:18px;
+  }
+  .hidden{ display:none !important; }
+  .chip{
+    display:inline-flex; align-items:center; gap:6px;
+    background:var(--yellow-soft); color:var(--ink);
+    border:2px solid var(--yellow);
+    font-weight:700; font-size:14px;
+    padding:6px 14px; border-radius:999px;
+  }
+
+  /* ---------- スタート画面 ---------- */
+  .title-area{ text-align:center; padding:6px 4px 2px; }
+  .game-title{
+    font-size:clamp(34px,8.6vw,52px); font-weight:900; line-height:1.15;
+    margin:4px 0 2px; letter-spacing:.02em;
+  }
+  .game-title .t-teal{ color:var(--teal-dark); }
+  .game-title .t-coral{ color:var(--coral-dark); }
+  @media (prefers-color-scheme: dark){
+    .game-title .t-teal{ color:#4FD8D2; }
+    .game-title .t-coral{ color:#FF9A8F; }
+  }
+  .subtitle{ font-size:15px; font-weight:700; color:var(--ink-soft); margin:0 0 8px; }
+  .howto{ margin-top:10px; text-align:left; }
+  .howto h2{ font-size:18px; margin:0 0 6px; font-weight:900; }
+  .howto ol{ margin:0; padding-left:22px; font-size:14.5px; line-height:1.62; font-weight:500; }
+  .grade-label{ font-size:18px; font-weight:900; margin:14px 0 8px; text-align:center; }
+  .grade-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .grade-btn{
+    border:3px solid var(--line); background:var(--card); color:var(--ink);
+    border-radius:18px; padding:10px 6px 9px; min-height:78px;
+    box-shadow:var(--shadow);
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+  }
+  .grade-btn .g-name{ font-size:24px; font-weight:900; }
+  .grade-btn .g-desc{ font-size:12px; font-weight:700; color:var(--ink-soft); line-height:1.4; text-align:center; }
+  .grade-btn.selected{ border-color:var(--teal); background:var(--teal-soft); }
+  .grade-btn.selected .g-name{ color:var(--teal-dark); }
+  @media (prefers-color-scheme: dark){ .grade-btn.selected .g-name{ color:#4FD8D2; } }
+  .best-row{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:14px; }
+  .best-chip{
+    background:var(--card); border:2px solid var(--line); border-radius:999px;
+    font-size:13px; font-weight:700; padding:6px 12px; color:var(--ink-soft);
+  }
+  .best-chip b{ color:var(--coral-dark); font-size:15px; }
+  @media (prefers-color-scheme: dark){ .best-chip b{ color:#FF9A8F; } }
+  .start-btn{
+    display:block; width:100%; margin-top:14px; margin-bottom:76px;
+    background:var(--coral); color:#fff; border:none;
+    border-bottom:6px solid var(--coral-dark);
+    font-size:24px; font-weight:900; border-radius:999px;
+    padding:16px 10px; min-height:64px;
+  }
+  .start-btn:active{ transform:translateY(3px); border-bottom-width:3px; }
+
+  /* ---------- バトル画面 ---------- */
+  .hud{
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    margin-bottom:10px;
+  }
+  .hud-progress{ font-weight:900; font-size:16px; }
+  .hud-progress .q-now{ color:var(--coral-dark); font-size:20px; }
+  @media (prefers-color-scheme: dark){ .hud-progress .q-now{ color:#FF9A8F; } }
+  .progress-track{
+    flex:1 1 140px; height:14px; border-radius:999px;
+    background:var(--card); border:2px solid var(--line); overflow:hidden;
+  }
+  .progress-fill{
+    height:100%; width:0%; background:var(--teal);
+    border-radius:999px; transition:width .5s ease;
+  }
+  .quit-btn{
+    border:2px solid var(--line); background:var(--card); color:var(--ink-soft);
+    border-radius:999px; font-weight:700; font-size:13px;
+    padding:8px 14px; min-height:40px;
+  }
+  .review-badge{
+    display:none;
+    background:var(--yellow); color:#5A4300;
+    font-weight:900; font-size:14px;
+    padding:6px 14px; border-radius:999px;
+    box-shadow:var(--shadow);
+  }
+  .review-badge.on{ display:inline-block; animation:pop .35s ease; }
+  @keyframes pop{ 0%{ transform:scale(.6);} 100%{ transform:scale(1);} }
+
+  .stage{
+    position:relative;
+    border:3px solid var(--line); border-radius:22px;
+    background:linear-gradient(180deg,#BDEBFF 0%,#DFF9EC 62%,#BDEBBD 62.2%,#9EDB9E 100%);
+    overflow:hidden; min-height:300px;
+    box-shadow:var(--shadow);
+  }
+  @media (prefers-color-scheme: dark){
+    .stage{ background:linear-gradient(180deg,#173F52 0%,#1D4A3A 62%,#1E4028 62.2%,#173A20 100%); }
+  }
+  .stage.boss-stage{ background:linear-gradient(180deg,#FFD9C9 0%,#FFEBC9 62%,#CBB27A 62.2%,#B89B5E 100%); }
+  @media (prefers-color-scheme: dark){
+    .stage.boss-stage{ background:linear-gradient(180deg,#4A2A26 0%,#4A3D17 62%,#3A2F14 62.2%,#2E250E 100%); }
+  }
+  .cloud{ position:absolute; background:#fff; opacity:.85; border-radius:999px; }
+  .cloud::before,.cloud::after{ content:""; position:absolute; background:#fff; border-radius:50%; }
+  .cloud.c1{ width:74px; height:22px; top:26px; left:8%; }
+  .cloud.c1::before{ width:32px; height:32px; top:-16px; left:10px; }
+  .cloud.c1::after{ width:24px; height:24px; top:-10px; left:38px; }
+  .cloud.c2{ width:56px; height:18px; top:52px; right:10%; }
+  .cloud.c2::before{ width:26px; height:26px; top:-13px; left:8px; }
+  .cloud.c2::after{ width:18px; height:18px; top:-8px; left:30px; }
+  @media (prefers-color-scheme: dark){ .cloud,.cloud::before,.cloud::after{ background:#9DB8AD; } }
+
+  .monster-zone{
+    position:relative; z-index:2;
+    display:flex; flex-direction:column; align-items:center;
+    padding:34px 10px 6px;
+  }
+  .monster-name{
+    background:rgba(255,255,255,.92); color:#33302A;
+    font-weight:900; font-size:16px;
+    padding:4px 16px; border-radius:999px; margin-bottom:6px;
+    border:2px solid rgba(51,48,42,.15);
+  }
+  .monster-name .boss-tag{ color:var(--coral-dark); }
+  .monster-hp-track{
+    width:min(300px,78%); height:16px; border-radius:999px;
+    background:rgba(255,255,255,.92); border:2px solid rgba(51,48,42,.2);
+    overflow:hidden; margin-bottom:8px;
+  }
+  .monster-hp-fill{
+    height:100%; width:100%; background:linear-gradient(90deg,#FF8A5E,#FF6B5E);
+    transition:width .45s ease;
+  }
+  .monster-svg{ width:170px; height:150px; filter:drop-shadow(0 6px 6px rgba(0,0,0,.18)); }
+  .monster-svg.boss{ width:220px; height:190px; }
+  .monster-svg.hit{ animation:shake .45s ease; }
+  .monster-svg.defeat{ animation:defeat .7s ease forwards; }
+  @keyframes shake{
+    0%,100%{ transform:translateX(0) rotate(0); }
+    20%{ transform:translateX(-12px) rotate(-4deg); }
+    40%{ transform:translateX(10px) rotate(4deg); }
+    60%{ transform:translateX(-8px) rotate(-3deg); }
+    80%{ transform:translateX(6px) rotate(2deg); }
+  }
+  @keyframes defeat{
+    0%{ transform:scale(1); opacity:1; }
+    40%{ transform:scale(1.12) rotate(6deg); opacity:1; }
+    100%{ transform:scale(.2) translateY(50px); opacity:0; }
+  }
+  .dmg-float{
+    position:absolute; z-index:5;
+    font-size:34px; font-weight:900; color:#FF3D2E;
+    text-shadow:2px 2px 0 #fff, -1px -1px 0 #fff;
+    animation:dmgup 1s ease forwards; pointer-events:none;
+  }
+  @keyframes dmgup{
+    0%{ transform:translateY(6px) scale(.6); opacity:0; }
+    20%{ transform:translateY(-6px) scale(1.25); opacity:1; }
+    100%{ transform:translateY(-64px) scale(1); opacity:0; }
+  }
+  .hero-zone{
+    position:relative; z-index:2;
+    display:flex; align-items:flex-end; gap:10px;
+    padding:0 16px 12px;
+  }
+  .hero-svg{ width:74px; height:74px; filter:drop-shadow(0 4px 4px rgba(0,0,0,.15)); }
+  .hero-svg.hurt{ animation:shake .45s ease; }
+  .hero-info{ flex:1; padding-bottom:4px; }
+  .hero-name{ font-weight:900; font-size:14px; color:#173B26; text-shadow:0 1px 0 rgba(255,255,255,.7); margin-bottom:4px; }
+  @media (prefers-color-scheme: dark){ .hero-name{ color:#EAF7EE; text-shadow:none; } }
+  .player-hp-track{
+    height:16px; border-radius:999px;
+    background:rgba(255,255,255,.92); border:2px solid rgba(51,48,42,.2); overflow:hidden;
+  }
+  .player-hp-fill{
+    height:100%; width:100%; background:linear-gradient(90deg,#51CF66,#37B24D);
+    transition:width .45s ease;
+  }
+  .player-hp-fill.low{ background:linear-gradient(90deg,#FF8A5E,#FF6B5E); }
+  .hp-num{ font-size:12px; font-weight:900; color:#173B26; text-shadow:0 1px 0 rgba(255,255,255,.7); }
+  @media (prefers-color-scheme: dark){ .hp-num{ color:#EAF7EE; text-shadow:none; } }
+  .defeated-count{
+    background:rgba(255,255,255,.92); color:#33302A;
+    border:2px solid rgba(51,48,42,.15); border-radius:12px;
+    font-weight:900; font-size:13px; padding:6px 10px; text-align:center; line-height:1.35;
+  }
+  .defeated-count b{ color:var(--coral-dark); font-size:18px; }
+  .stage.flash-hurt{ animation:stagehurt .45s ease; }
+  @keyframes stagehurt{
+    0%,100%{ box-shadow:var(--shadow); }
+    40%{ box-shadow:inset 0 0 0 6px rgba(255,80,60,.75), var(--shadow); }
+  }
+
+  /* ---------- 出題パネル ---------- */
+  .listen-panel{ margin-top:12px; text-align:center; }
+  .listen-q{ font-size:19px; font-weight:900; margin:0 0 12px; }
+  .frame-text{
+    font-size:clamp(20px,5.4vw,27px); font-weight:900; line-height:1.5;
+    background:var(--yellow-soft); border:2px dashed var(--yellow);
+    border-radius:14px; padding:10px 12px; margin:0 0 14px;
+    word-break:break-word;
+  }
+  .frame-text .blank{ color:var(--coral-dark); letter-spacing:.08em; }
+  .listen-btns{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  .listen-btn{
+    background:var(--teal); color:#fff; border:none; border-bottom:5px solid var(--teal-dark);
+    border-radius:999px; font-size:19px; font-weight:900;
+    padding:13px 26px; min-height:58px;
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .listen-btn:active{ transform:translateY(3px); border-bottom-width:2px; }
+  .listen-btn.replay{ background:var(--card); color:var(--teal-dark); border:2px solid var(--teal); border-bottom:5px solid var(--teal); font-size:16px; padding:11px 20px; }
+  @media (prefers-color-scheme: dark){ .listen-btn.replay{ color:#4FD8D2; } }
+  .choices{ display:grid; gap:10px; margin-top:14px; }
+  .choices.cols-2{ grid-template-columns:1fr 1fr; }
+  .choices.cols-1{ grid-template-columns:1fr; }
+  .choice-btn{
+    background:var(--card); color:var(--ink);
+    border:3px solid var(--line); border-bottom:6px solid var(--line);
+    border-radius:18px; font-weight:900;
+    padding:14px 12px; min-height:64px;
+    font-size:clamp(20px,5.6vw,26px); line-height:1.35;
+    word-break:break-word;
+  }
+  .choice-btn.sentence{ font-size:clamp(16px,4.6vw,20px); text-align:left; padding:14px 16px; }
+  .choice-btn:active{ transform:translateY(3px); }
+  .choice-btn.correct{ background:var(--green-soft); border-color:var(--green); border-bottom-color:var(--green); color:#1E6B2A; }
+  @media (prefers-color-scheme: dark){ .choice-btn.correct{ color:#8CE99A; } }
+  .choice-btn.wrong{ background:var(--coral-soft); border-color:var(--coral); border-bottom-color:var(--coral); color:var(--coral-dark); }
+  @media (prefers-color-scheme: dark){ .choice-btn.wrong{ color:#FF9A8F; } }
+  .choice-btn:disabled{ cursor:default; opacity:1; }
+  .feedback{
+    margin-top:12px; border-radius:16px; padding:12px 14px;
+    font-weight:700; font-size:15px; line-height:1.7; text-align:left;
+    display:none;
+  }
+  .feedback.show{ display:block; animation:pop .3s ease; }
+  .feedback.ok{ background:var(--green-soft); border:2px solid var(--green); }
+  .feedback.ng{ background:var(--coral-soft); border:2px solid var(--coral); }
+  .feedback .fb-title{ font-size:19px; font-weight:900; }
+  .feedback .fb-word{ font-size:19px; font-weight:900; }
+
+  /* ---------- 結果画面 ---------- */
+  .result-title{ text-align:center; font-size:clamp(30px,8vw,42px); font-weight:900; margin:10px 0 2px; }
+  .result-sub{ text-align:center; font-weight:700; color:var(--ink-soft); margin:0 0 16px; font-size:15px; }
+  .result-main{
+    text-align:center; background:var(--teal-soft);
+    border:3px solid var(--teal); border-radius:20px; padding:16px 10px; margin-bottom:12px;
+  }
+  .result-main .rm-label{ font-weight:900; font-size:15px; color:var(--teal-dark); }
+  @media (prefers-color-scheme: dark){ .result-main .rm-label{ color:#4FD8D2; } }
+  .result-main .rm-num{ font-size:52px; font-weight:900; line-height:1.1; }
+  .result-main .rm-num small{ font-size:24px; color:var(--ink-soft); }
+  .new-record{
+    display:none; text-align:center; font-weight:900; color:#8A6100;
+    background:var(--yellow-soft); border:2px solid var(--yellow);
+    border-radius:999px; padding:8px 10px; margin-bottom:12px; font-size:16px;
+  }
+  .new-record.on{ display:block; animation:pop .4s ease; }
+  @media (prefers-color-scheme: dark){ .new-record{ color:#FFD43B; } }
+  .stat-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .stat-box{
+    background:var(--card); border:3px solid var(--line); border-radius:16px;
+    padding:12px 8px; text-align:center; box-shadow:var(--shadow);
+  }
+  .stat-box .s-num{ font-size:30px; font-weight:900; }
+  .stat-box .s-label{ font-size:13px; font-weight:700; color:var(--ink-soft); line-height:1.45; }
+  .missed-box{ margin-top:12px; text-align:left; }
+  .missed-box h3{ margin:0 0 8px; font-size:16px; font-weight:900; }
+  .missed-box ul{ margin:0; padding-left:20px; font-size:14px; line-height:1.9; font-weight:500; }
+  .result-btns{ display:grid; gap:10px; margin-top:18px; }
+  .again-btn{
+    background:var(--coral); color:#fff; border:none; border-bottom:6px solid var(--coral-dark);
+    font-size:21px; font-weight:900; border-radius:999px; padding:14px; min-height:60px;
+  }
+  .again-btn:active{ transform:translateY(3px); border-bottom-width:3px; }
+  .home-screen-btn{
+    background:var(--card); color:var(--ink); border:3px solid var(--line); border-bottom:6px solid var(--line);
+    font-size:17px; font-weight:900; border-radius:999px; padding:12px; min-height:56px;
+  }
+
+  /* ---------- ELPホームボタン ---------- */
+  .elp-home{
+    position:fixed; right:14px; bottom:14px; z-index:50;
+    display:inline-flex; align-items:center; gap:8px;
+    background:#173B26; color:#fff; text-decoration:none;
+    border:2px solid #fff; border-radius:999px;
+    font-weight:900; font-size:15px;
+    padding:12px 18px; min-height:48px;
+    box-shadow:0 6px 16px rgba(0,0,0,.3);
+  }
+  .elp-home svg{ flex:0 0 auto; }
+  .confetti{
+    position:fixed; top:-12px; z-index:60; width:10px; height:16px;
+    border-radius:3px; pointer-events:none;
+    animation:fall linear forwards;
+  }
+  @keyframes fall{
+    to{ transform:translateY(105vh) rotate(560deg); opacity:.85; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .monster-svg.hit,.hero-svg.hurt,.stage.flash-hurt,.dmg-float,.confetti{ animation:none !important; }
+    .monster-svg.defeat{ animation:none !important; opacity:.25; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= スタート画面 ================= -->
+  <section id="screen-start">
+    <div class="title-area">
+      <div><span class="chip">⏱ 目安：約10分</span></div>
+      <h1 class="game-title"><span class="t-teal">聞き分け</span><span class="t-coral">バトル</span></h1>
+      <p class="subtitle">にている音を聞き分けて、モンスターをたおそう！</p>
+    </div>
+
+    <div class="card howto">
+      <h2>🎮 あそびかた</h2>
+      <ol>
+        <li>音声ボタンを押して、英語をよく聞こう。</li>
+        <li>聞こえた単語（または文）を、選択肢から選ぼう。</li>
+        <li>正解するとモンスターに攻撃！ まちがえると自分がダメージを受けるよ。</li>
+        <li>まちがえた問題は、あとで「↻ 復習問題」としてもう一度出てくるよ。</li>
+        <li>10問クリアで結果発表。HPが0になるとゲームオーバーだよ。</li>
+      </ol>
+    </div>
+
+    <p class="grade-label">学年をえらんでね</p>
+    <div class="grade-row" role="group" aria-label="学年選択">
+      <button type="button" class="grade-btn selected" data-grade="1">
+        <span class="g-name">中1</span>
+        <span class="g-desc">単語中心<br>聞き分け入門</span>
+      </button>
+      <button type="button" class="grade-btn" data-grade="2">
+        <span class="g-name">中2</span>
+        <span class="g-desc">単語＋短い文<br>文の中で聞き分け</span>
+      </button>
+      <button type="button" class="grade-btn" data-grade="3">
+        <span class="g-name">中3</span>
+        <span class="g-desc">文中心<br>2つの文を聞き分け</span>
+      </button>
+    </div>
+
+    <div class="best-row" id="best-row"></div>
+
+    <button type="button" class="start-btn" id="btn-start">▶ バトルスタート！</button>
+  </section>
+
+  <!-- ================= バトル画面 ================= -->
+  <section id="screen-battle" class="hidden">
+    <div class="hud">
+      <span class="hud-progress">クリア <span class="q-now" id="hud-resolved">0</span> / 10 問</span>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      <span class="review-badge" id="review-badge">↻ 復習問題</span>
+      <button type="button" class="quit-btn" id="btn-quit">やめる</button>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="cloud c1"></div>
+      <div class="cloud c2"></div>
+      <div class="monster-zone">
+        <div class="monster-name" id="monster-name">スライム</div>
+        <div class="monster-hp-track"><div class="monster-hp-fill" id="monster-hp-fill"></div></div>
+        <div id="monster-slot"></div>
+      </div>
+      <div class="hero-zone">
+        <div id="hero-slot"></div>
+        <div class="hero-info">
+          <div class="hero-name">ゆうしゃ（あなた）</div>
+          <div class="player-hp-track"><div class="player-hp-fill" id="player-hp-fill"></div></div>
+          <div class="hp-num">HP <span id="player-hp-num">100</span> / 100</div>
+        </div>
+        <div class="defeated-count">たおした数<br><b id="defeated-num">0</b> たい</div>
+      </div>
+    </div>
+
+    <div class="card listen-panel">
+      <p class="listen-q" id="listen-q">なんて聞こえた？</p>
+      <p class="frame-text hidden" id="frame-text"></p>
+      <div class="listen-btns">
+        <button type="button" class="listen-btn" id="btn-listen">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#fff"/><path d="M16 9c1.2 1.6 1.2 4.4 0 6M18.5 6.5c2.3 3 2.3 8 0 11" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+          きく
+        </button>
+        <button type="button" class="listen-btn replay" id="btn-replay">↻ もう一度聞く</button>
+      </div>
+      <div class="choices cols-2" id="choices"></div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+  </section>
+
+  <!-- ================= 結果画面 ================= -->
+  <section id="screen-result" class="hidden">
+    <h2 class="result-title" id="result-title">🎉 クリア！</h2>
+    <p class="result-sub" id="result-sub"></p>
+    <div class="result-main">
+      <div class="rm-label">初めて解いたときの正解数</div>
+      <div class="rm-num"><span id="result-first">0</span><small> / 10 問</small></div>
+    </div>
+    <div class="new-record" id="new-record">🏆 ベスト記録こうしん！</div>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="s-num" id="stat-review-solved">0</div><div class="s-label">復習で正解できた<br>問題の数</div></div>
+      <div class="stat-box"><div class="s-num" id="stat-review-tries">0</div><div class="s-label">復習問題に<br>ちょうせんした回数</div></div>
+      <div class="stat-box"><div class="s-num" id="stat-monsters">0</div><div class="s-label">たおした<br>モンスターの数</div></div>
+      <div class="stat-box"><div class="s-num" id="stat-best">0</div><div class="s-label">ベスト記録<br>（初見の正解数）</div></div>
+    </div>
+    <div class="card missed-box hidden" id="missed-box">
+      <h3>📝 まちがえたペア（もう一度聞いてみよう）</h3>
+      <ul id="missed-list"></ul>
+    </div>
+    <div class="result-btns">
+      <button type="button" class="again-btn" id="btn-again">⚔ もう一度たたかう</button>
+      <button type="button" class="home-screen-btn" id="btn-tostart">スタート画面にもどる</button>
+    </div>
+  </section>
+</div>
+
+<a class="elp-home" href="index.html" target="_top" rel="noopener">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 11.5 12 3l9 8.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10.5V21h13V10.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 21v-6h5v6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  ELPホームへ戻る
+</a>
+
+<script>
+"use strict";
+/* =========================================================
+   問題データ：すべて自作のオリジナル文によるミニマルペア集
+   a / b = ペア単語, jaA / jaB = 意味, sa / sb = 各単語を使った例文
+   ========================================================= */
+var PAIRS = [
+ {a:"ship", b:"sheep", jaA:"船", jaB:"羊（ひつじ）", sa:"I see a ship near the sea.", sb:"I see a sheep on the hill."},
+ {a:"right", b:"light", jaA:"右に／正しい", jaB:"明かり・光", sa:"Turn right at the corner.", sb:"Turn on the light, please."},
+ {a:"cap", b:"cup", jaA:"ぼうし", jaB:"カップ", sa:"He put his cap on the table.", sb:"He put his cup on the table."},
+ {a:"glass", b:"grass", jaA:"グラス・ガラス", jaB:"草・芝生", sa:"The glass is green.", sb:"The grass is green."},
+ {a:"sing", b:"thing", jaA:"歌う", jaB:"もの・こと", sa:"I sing a song every morning.", sb:"I need one thing from the store."},
+ {a:"mouth", b:"mouse", jaA:"口", jaB:"ねずみ", sa:"Open your mouth, please.", sb:"A mouse is under the chair."},
+ {a:"bat", b:"bet", jaA:"バット", jaB:"〜に賭ける・きっと〜だ", sa:"He hit the ball with a bat.", sb:"I bet he will win the game."},
+ {a:"fan", b:"van", jaA:"ファン・扇風機", jaB:"バン（車）", sa:"I am a big fan of soccer.", sb:"A white van is parked outside."},
+ {a:"berry", b:"very", jaA:"ベリー（木の実）", jaB:"とても", sa:"She ate a sweet berry.", sb:"She is very kind to everyone."},
+ {a:"walk", b:"work", jaA:"歩く", jaB:"働く・仕事をする", sa:"I walk to school every day.", sb:"I work at a small shop."},
+ {a:"rice", b:"lice", jaA:"米・ごはん", jaB:"シラミ", sa:"We eat rice every day.", sb:"The nurse checked the boy for lice."},
+ {a:"road", b:"load", jaA:"道路", jaB:"荷物・積み荷", sa:"This road is very long.", sb:"The truck has a heavy load."},
+ {a:"pray", b:"play", jaA:"祈る", jaB:"遊ぶ・（スポーツを）する", sa:"They pray at the shrine in the morning.", sb:"They play soccer after school."},
+ {a:"long", b:"wrong", jaA:"長い", jaB:"まちがった", sa:"The movie is long and fun.", sb:"Your answer is wrong this time."},
+ {a:"fly", b:"fry", jaA:"飛ぶ", jaB:"揚げる・炒める", sa:"Birds fly in the blue sky.", sb:"We fry potatoes for dinner."},
+ {a:"clown", b:"crown", jaA:"ピエロ", jaB:"王冠", sa:"The clown made us laugh.", sb:"The king wears a golden crown."},
+ {a:"think", b:"sink", jaA:"〜と思う・考える", jaB:"沈む", sa:"I think this is a good idea.", sb:"The small boat began to sink."},
+ {a:"three", b:"tree", jaA:"3（数）", jaB:"木", sa:"I have three brothers.", sb:"A tall tree stands in the park."},
+ {a:"pass", b:"path", jaA:"渡す・通る", jaB:"小道", sa:"Please pass me the salt.", sb:"We walked along the narrow path."},
+ {a:"sick", b:"thick", jaA:"病気の", jaB:"厚い", sa:"He is sick and stays home today.", sb:"The book is thick and heavy."},
+ {a:"vest", b:"best", jaA:"ベスト（服）", jaB:"一番よい", sa:"He wore a warm vest.", sb:"This is the best cake in town."},
+ {a:"safe", b:"save", jaA:"安全な", jaB:"貯める・救う", sa:"This place is safe for children.", sb:"Save your money for a new bike."},
+ {a:"park", b:"bark", jaA:"公園", jaB:"（犬が）ほえる", sa:"We play baseball in the park.", sb:"Dogs bark loudly at night."},
+ {a:"pig", b:"big", jaA:"ブタ", jaB:"大きい", sa:"The pig is sleeping in the yard.", sb:"The box is big and heavy."},
+ {a:"send", b:"sand", jaA:"送る", jaB:"砂", sa:"Please send me a letter.", sb:"The children play in the sand."},
+ {a:"coat", b:"goat", jaA:"コート", jaB:"ヤギ", sa:"Wear your coat today. It is cold.", sb:"I see a goat on the farm."},
+ {a:"ship", b:"chip", jaA:"船", jaB:"ポテトチップス", sa:"The ship is in the harbor now.", sb:"I ate a potato chip."},
+ {a:"share", b:"chair", jaA:"分け合う・共有する", jaB:"いす", sa:"Please share your book with me.", sb:"Sit on the chair by the window."},
+ {a:"watch", b:"wash", jaA:"見る・時計", jaB:"洗う", sa:"I watch TV with my family at night.", sb:"I wash my hands before lunch."},
+ {a:"back", b:"bag", jaA:"背中・後ろ", jaB:"かばん", sa:"My back hurts a little today.", sb:"Put your books in your bag."},
+ {a:"heart", b:"hard", jaA:"心・心臓", jaB:"難しい・一生懸命", sa:"He has a kind heart.", sb:"This question is hard for me."},
+ {a:"card", b:"cart", jaA:"カード", jaB:"カート・台車", sa:"I got a birthday card from my friend.", sb:"Push the cart slowly, please."},
+ {a:"horse", b:"house", jaA:"馬", jaB:"家", sa:"I see a horse over there.", sb:"I see a house over there."},
+ {a:"cloud", b:"crowd", jaA:"雲", jaB:"人混み・群衆", sa:"A white cloud is in the sky.", sb:"A big crowd gathered at the station."},
+ {a:"lane", b:"rain", jaA:"小道・車線", jaB:"雨", sa:"We walked down the quiet lane.", sb:"Rain is falling now."},
+ {a:"lock", b:"rock", jaA:"鍵をかける", jaB:"岩・ロック", sa:"Please lock the door before you leave.", sb:"The rock by the river is very big."},
+ {a:"alive", b:"arrive", jaA:"生きている", jaB:"到着する", sa:"The fish is still alive.", sb:"We arrive at school at eight."},
+ {a:"bed", b:"bad", jaA:"ベッド", jaB:"悪い", sa:"Go to bed early tonight.", sb:"That is a bad idea."},
+ {a:"hot", b:"hat", jaA:"暑い・熱い", jaB:"帽子", sa:"Today is very hot and sunny.", sb:"He wears a red hat every day."},
+ {a:"cut", b:"cat", jaA:"切る", jaB:"猫", sa:"Be careful not to cut your finger.", sb:"The cat is sleeping on the sofa."},
+ {a:"bus", b:"boss", jaA:"バス", jaB:"上司・ボス", sa:"I take the bus to school.", sb:"My boss is very kind to us."},
+ {a:"sit", b:"seat", jaA:"座る", jaB:"席・座席", sa:"Please sit down here.", sb:"Take your seat, please."},
+ {a:"live", b:"leave", jaA:"住む・生きる", jaB:"出発する・去る", sa:"I live in a small town.", sb:"We leave at seven tomorrow morning."},
+ {a:"bit", b:"beat", jaA:"少し", jaB:"打つ・打ち負かす", sa:"Wait a bit, please.", sb:"Beat the eggs well with a fork."},
+ {a:"pull", b:"pool", jaA:"引く", jaB:"プール", sa:"Pull the door toward you.", sb:"We swim in the pool in summer."},
+ {a:"man", b:"men", jaA:"男性（1人）", jaB:"男性たち（複数）", sa:"The man is my English teacher.", sb:"The men are playing soccer now."},
+ {a:"pen", b:"pan", jaA:"ペン", jaB:"フライパン", sa:"I write my name with a pen.", sb:"Heat the pan before cooking."},
+ {a:"king", b:"ring", jaA:"王様", jaB:"指輪", sa:"The king lives in a big castle.", sb:"She wears a silver ring."},
+ {a:"cold", b:"called", jaA:"寒い・冷たい", jaB:"〜と呼ばれた／電話した", sa:"It is cold outside today.", sb:"He called me last night."}
+];
+
+/* =========================================================
+   モンスター & ゆうしゃ のSVG
+   ========================================================= */
+var MONSTERS = [
+ { name:"スライム", svg:'<svg class="monster-svg" viewBox="0 0 200 170" aria-hidden="true"><path d="M100 18 C150 18 178 78 178 118 C178 142 160 152 100 152 C40 152 22 142 22 118 C22 78 50 18 100 18Z" fill="#4FD8A5" stroke="#2B9E74" stroke-width="5"/><ellipse cx="72" cy="96" rx="11" ry="15" fill="#233"/><ellipse cx="128" cy="96" rx="11" ry="15" fill="#233"/><path d="M82 126 Q100 140 118 126" stroke="#233" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="52" cy="118" rx="10" ry="6" fill="#FFB3A7" opacity=".8"/><ellipse cx="148" cy="118" rx="10" ry="6" fill="#FFB3A7" opacity=".8"/></svg>' },
+ { name:"コウモリ", svg:'<svg class="monster-svg" viewBox="0 0 200 170" aria-hidden="true"><path d="M62 70 L14 46 L26 84 L8 92 L40 108 C44 88 52 76 62 70Z" fill="#8B7BD8" stroke="#5E4FA3" stroke-width="4"/><path d="M138 70 L186 46 L174 84 L192 92 L160 108 C156 88 148 76 138 70Z" fill="#8B7BD8" stroke="#5E4FA3" stroke-width="4"/><ellipse cx="100" cy="98" rx="42" ry="48" fill="#A794E8" stroke="#5E4FA3" stroke-width="5"/><path d="M78 56 L72 34 L92 48Z" fill="#A794E8" stroke="#5E4FA3" stroke-width="4"/><path d="M122 56 L128 34 L108 48Z" fill="#A794E8" stroke="#5E4FA3" stroke-width="4"/><ellipse cx="84" cy="94" rx="7" ry="10" fill="#233"/><ellipse cx="116" cy="94" rx="7" ry="10" fill="#233"/><path d="M90 122 L96 132 L102 122 L108 132 L112 122" stroke="#233" stroke-width="4" fill="none" stroke-linecap="round"/></svg>' },
+ { name:"おばけ", svg:'<svg class="monster-svg" viewBox="0 0 200 170" aria-hidden="true"><path d="M100 14 C140 14 158 48 158 92 L158 150 L138 134 L120 150 L100 134 L80 150 L62 134 L42 150 L42 92 C42 48 60 14 100 14Z" fill="#FFFFFF" stroke="#B9C6D8" stroke-width="5"/><ellipse cx="76" cy="84" rx="10" ry="14" fill="#233"/><ellipse cx="124" cy="84" rx="10" ry="14" fill="#233"/><ellipse cx="100" cy="112" rx="9" ry="12" fill="#233"/><ellipse cx="56" cy="106" rx="10" ry="6" fill="#FFB3A7" opacity=".9"/><ellipse cx="144" cy="106" rx="10" ry="6" fill="#FFB3A7" opacity=".9"/></svg>' },
+ { name:"きのこモンスター", svg:'<svg class="monster-svg" viewBox="0 0 200 170" aria-hidden="true"><path d="M100 8 C152 8 182 40 184 74 C184 84 176 88 164 88 L36 88 C24 88 16 84 16 74 C18 40 48 8 100 8Z" fill="#FF6B5E" stroke="#D84A3E" stroke-width="5"/><circle cx="66" cy="44" r="11" fill="#FFF3E0"/><circle cx="126" cy="34" r="8" fill="#FFF3E0"/><circle cx="146" cy="58" r="7" fill="#FFF3E0"/><path d="M68 88 L132 88 L126 146 C124 158 76 158 74 146Z" fill="#FFE8C9" stroke="#D9B380" stroke-width="5"/><ellipse cx="86" cy="112" rx="7" ry="10" fill="#233"/><ellipse cx="114" cy="112" rx="7" ry="10" fill="#233"/><path d="M90 134 Q100 128 110 134" stroke="#233" stroke-width="4" fill="none" stroke-linecap="round"/></svg>' },
+ { name:"ロボモンスター", svg:'<svg class="monster-svg" viewBox="0 0 200 170" aria-hidden="true"><line x1="100" y1="34" x2="100" y2="12" stroke="#7A8699" stroke-width="6" stroke-linecap="round"/><circle cx="100" cy="10" r="7" fill="#FFC53D" stroke="#D9A41B" stroke-width="3"/><rect x="48" y="34" width="104" height="96" rx="16" fill="#B9C6D8" stroke="#7A8699" stroke-width="5"/><rect x="64" y="58" width="72" height="30" rx="10" fill="#233"/><circle cx="86" cy="73" r="7" fill="#4FD8D2"/><circle cx="114" cy="73" r="7" fill="#FF6B5E"/><rect x="78" y="102" width="44" height="10" rx="5" fill="#7A8699"/><rect x="30" y="66" width="16" height="40" rx="8" fill="#8FA0B5"/><rect x="154" y="66" width="16" height="40" rx="8" fill="#8FA0B5"/><rect x="66" y="132" width="22" height="22" rx="6" fill="#8FA0B5"/><rect x="112" y="132" width="22" height="22" rx="6" fill="#8FA0B5"/></svg>' },
+ { name:"サボテンモンスター", svg:'<svg class="monster-svg" viewBox="0 0 200 170" aria-hidden="true"><path d="M38 60 C38 44 58 44 58 60 L58 92 C58 104 70 104 74 96 L74 156 L50 156 C40 156 38 148 38 138Z" fill="#37B24D" stroke="#24803A" stroke-width="5"/><path d="M162 60 C162 44 142 44 142 60 L142 92 C142 104 130 104 126 96 L126 156 L150 156 C160 156 162 148 162 138Z" fill="#37B24D" stroke="#24803A" stroke-width="5"/><rect x="72" y="26" width="56" height="130" rx="26" fill="#45C65C" stroke="#24803A" stroke-width="5"/><path d="M100 14 L106 28 L92 28Z" fill="#FF8FB1"/><circle cx="100" cy="20" r="7" fill="#FF8FB1"/><ellipse cx="88" cy="84" rx="6" ry="10" fill="#233"/><ellipse cx="112" cy="84" rx="6" ry="10" fill="#233"/><path d="M88 116 Q100 106 112 116" stroke="#233" stroke-width="4" fill="none" stroke-linecap="round"/><line x1="84" y1="52" x2="92" y2="60" stroke="#24803A" stroke-width="3"/><line x1="112" y1="52" x2="104" y2="60" stroke="#24803A" stroke-width="3"/></svg>' }
+];
+var BOSS_SVG = '<svg class="monster-svg boss" viewBox="0 0 220 190" aria-hidden="true"><path d="M52 66 C20 50 12 20 22 8 C40 22 58 26 66 44Z" fill="#FFC53D" stroke="#D9A41B" stroke-width="4"/><path d="M168 66 C200 50 208 20 198 8 C180 22 162 26 154 44Z" fill="#FFC53D" stroke="#D9A41B" stroke-width="4"/><path d="M110 22 C156 22 182 66 182 108 C182 152 156 168 110 168 C64 168 38 152 38 108 C38 66 64 22 110 22Z" fill="#E05252" stroke="#A83232" stroke-width="6"/><path d="M38 96 C14 88 4 70 8 56 C24 66 36 68 44 76Z" fill="#B83A3A"/><path d="M182 96 C206 88 216 70 212 56 C196 66 184 68 176 76Z" fill="#B83A3A"/><ellipse cx="82" cy="98" rx="11" ry="16" fill="#233"/><ellipse cx="138" cy="98" rx="11" ry="16" fill="#233"/><circle cx="85" cy="92" r="4" fill="#fff"/><circle cx="141" cy="92" r="4" fill="#fff"/><path d="M76 138 L88 124 L98 140 L110 122 L122 140 L132 124 L144 138" stroke="#233" stroke-width="5" fill="#fff" stroke-linejoin="round"/><path d="M84 30 L92 12 L104 26 L116 8 L126 26 L138 14 L140 34 C120 26 100 26 84 30Z" fill="#FFC53D" stroke="#D9A41B" stroke-width="4"/></svg>';
+var HERO_SVG = '<svg class="hero-svg" id="hero-svg" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="54" r="34" fill="#FFD9B3" stroke="#D9A05B" stroke-width="4"/><path d="M16 46 C16 20 34 10 50 10 C66 10 84 20 84 46 C70 34 60 40 50 34 C40 40 28 36 16 46Z" fill="#0FA3A3"/><rect x="14" y="38" width="72" height="10" rx="5" fill="#FF6B5E"/><circle cx="38" cy="58" r="4.5" fill="#233"/><circle cx="62" cy="58" r="4.5" fill="#233"/><path d="M40 72 Q50 80 60 72" stroke="#233" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="28" cy="68" rx="6" ry="4" fill="#FFB3A7"/><ellipse cx="72" cy="68" rx="6" ry="4" fill="#FFB3A7"/></svg>';
+
+/* =========================================================
+   効果音（Web Audio API で生成）
+   ========================================================= */
+var audioCtx = null;
+function ac(){
+  if(!audioCtx){
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(AC) audioCtx = new AC();
+  }
+  if(audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+function tone(freq, start, dur, type, vol, slideTo){
+  var ctx = ac(); if(!ctx) return;
+  var t0 = ctx.currentTime + start;
+  var o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type || "sine";
+  o.frequency.setValueAtTime(freq, t0);
+  if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol || 0.18, t0 + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(t0); o.stop(t0 + dur + 0.05);
+}
+function soundCorrect(){ tone(523,0,0.12,"square",0.10); tone(659,0.07,0.12,"square",0.10); tone(784,0.14,0.22,"square",0.12); tone(220,0,0.16,"sawtooth",0.10,90); }
+function soundWrong(){ tone(196,0,0.28,"sawtooth",0.14,120); tone(147,0.1,0.3,"sawtooth",0.12,90); }
+function soundDefeat(){ tone(392,0,0.12,"triangle",0.16); tone(523,0.1,0.12,"triangle",0.16); tone(659,0.2,0.12,"triangle",0.16); tone(1046,0.3,0.3,"triangle",0.18); }
+function soundClear(){ var n=[523,659,784,1046,784,1046]; for(var i=0;i<n.length;i++) tone(n[i],i*0.13,0.24,"triangle",0.16); }
+function soundOver(){ var n=[392,330,262,196]; for(var i=0;i<n.length;i++) tone(n[i],i*0.18,0.3,"triangle",0.15); }
+
+/* =========================================================
+   音声読み上げ（speechSynthesis）
+   ========================================================= */
+var enVoice = null;
+function pickVoice(){
+  if(!("speechSynthesis" in window)) return;
+  var vs = speechSynthesis.getVoices();
+  var en = [];
+  for(var i=0;i<vs.length;i++){ if(/^en/i.test(vs[i].lang)) en.push(vs[i]); }
+  if(!en.length) return;
+  var pick = null, i;
+  for(i=0;i<en.length;i++){ if(/google us english/i.test(en[i].name)){ pick = en[i]; break; } }
+  if(!pick){ for(i=0;i<en.length;i++){ if(/en[-_]US/i.test(en[i].lang)){ pick = en[i]; break; } } }
+  enVoice = pick || en[0];
+}
+if("speechSynthesis" in window){
+  pickVoice();
+  speechSynthesis.onvoiceschanged = pickVoice;
+}
+function speak(text, slow){
+  if(!("speechSynthesis" in window)) return;
+  try{
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US";
+    if(enVoice) u.voice = enVoice;
+    u.rate = slow ? 0.82 : 0.95;
+    speechSynthesis.speak(u);
+  }catch(e){ /* 音声が使えない環境では無視 */ }
+}
+
+/* =========================================================
+   ゲーム状態
+   ========================================================= */
+var BEST_KEY = "kikiwakeBattleBest";
+var state = null;
+var selectedGrade = 1;
+
+function $(id){ return document.getElementById(id); }
+function shuffle(arr){
+  var a = arr.slice();
+  for(var i=a.length-1;i>0;i--){
+    var j = Math.floor(Math.random()*(i+1));
+    var t=a[i]; a[i]=a[j]; a[j]=t;
+  }
+  return a;
+}
+function loadBest(){
+  try{
+    var raw = localStorage.getItem(BEST_KEY);
+    if(raw){ var o = JSON.parse(raw); if(o && typeof o === "object") return o; }
+  }catch(e){}
+  return {};
+}
+function saveBest(grade, score){
+  var best = loadBest();
+  var prev = (typeof best[grade] === "number") ? best[grade] : -1;
+  if(score > prev){ best[grade] = score; try{ localStorage.setItem(BEST_KEY, JSON.stringify(best)); }catch(e){} return true; }
+  return false;
+}
+function renderBestRow(){
+  var best = loadBest();
+  var names = {1:"中1", 2:"中2", 3:"中3"};
+  var html = "";
+  for(var g=1; g<=3; g++){
+    if(typeof best[g] === "number"){
+      html += '<span class="best-chip">🏆 ' + names[g] + ' ベスト：初見 <b>' + best[g] + ' / 10</b></span>';
+    }
+  }
+  $("best-row").innerHTML = html;
+}
+
+function newGame(grade){
+  var picked = shuffle(PAIRS).slice(0,10);
+  var queue = [];
+  for(var i=0;i<picked.length;i++){
+    var mode;
+    if(grade === 1) mode = "word";
+    else if(grade === 3) mode = "sentence";
+    else mode = (i % 2 === 0) ? "word" : "sentenceWord";
+    queue.push({ pair: picked[i], target: Math.random() < 0.5 ? "a" : "b", mode: mode, isReview:false });
+  }
+  state = {
+    grade: grade,
+    queue: queue,
+    qi: 0,
+    playerHP: 100,
+    monsterHP: 50,
+    monsterMaxHP: 50,
+    monsterCount: 0,
+    defeated: 0,
+    firstCorrect: 0,
+    firstAnswered: 0,
+    reviewSolved: 0,
+    reviewTries: 0,
+    resolved: 0,
+    missedPairs: [],
+    busy: false,
+    currentText: "",
+    finished: false
+  };
+  spawnMonster(true);
+}
+
+function isBossTurn(){ return (state.monsterCount % 5 === 0); }
+
+function spawnMonster(first){
+  state.monsterCount++;
+  var boss = isBossTurn();
+  state.monsterMaxHP = 50;
+  state.monsterHP = state.monsterMaxHP;
+  var slot = $("monster-slot");
+  if(boss){
+    slot.innerHTML = BOSS_SVG;
+    $("monster-name").innerHTML = '<span class="boss-tag">👑 ボス</span> ドラゴンキング';
+  }else{
+    var m = MONSTERS[(state.monsterCount - 1) % MONSTERS.length];
+    slot.innerHTML = m.svg;
+    $("monster-name").textContent = m.name;
+  }
+  $("stage").classList.toggle("boss-stage", boss);
+  updateMonsterHP();
+}
+function updateMonsterHP(){
+  var pct = Math.max(0, state.monsterHP / state.monsterMaxHP * 100);
+  $("monster-hp-fill").style.width = pct + "%";
+}
+function updatePlayerHP(){
+  $("player-hp-fill").style.width = Math.max(0, state.playerHP) + "%";
+  $("player-hp-fill").classList.toggle("low", state.playerHP <= 40);
+  $("player-hp-num").textContent = Math.max(0, state.playerHP);
+}
+function updateHUD(){
+  $("hud-resolved").textContent = state.resolved;
+  $("progress-fill").style.width = (state.resolved / 10 * 100) + "%";
+  $("defeated-num").textContent = state.defeated;
+  $("review-badge").classList.toggle("on", !!(state.queue[state.qi] && state.queue[state.qi].isReview));
+}
+
+function targetWord(q){ return q.target === "a" ? q.pair.a : q.pair.b; }
+function targetJa(q){ return q.target === "a" ? q.pair.jaA : q.pair.jaB; }
+function targetSentence(q){ return q.target === "a" ? q.pair.sa : q.pair.sb; }
+
+function blankFrame(q){
+  var s = targetSentence(q);
+  var w = targetWord(q);
+  var re = new RegExp("\\b" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i");
+  if(re.test(s)){
+    return s.replace(re, '<span class="blank">＿＿＿</span>');
+  }
+  return "（文を聞いて、当てはまる単語を選ぼう）";
+}
+
+function buildChoices(q){
+  var p = q.pair;
+  if(q.mode === "sentence"){
+    return shuffle([
+      { label: p.sa, value: "a", sentence:true },
+      { label: p.sb, value: "b", sentence:true }
+    ]);
+  }
+  var base = [
+    { label: p.a, value: "a", sentence:false },
+    { label: p.b, value: "b", sentence:false }
+  ];
+  /* 単語モードは半分の問題で4択にする */
+  if(q.mode === "word" && Math.random() < 0.5){
+    var others = shuffle(PAIRS.filter(function(x){ return x !== p; }));
+    var extra = [];
+    for(var i=0;i<others.length && extra.length<2;i++){
+      extra.push({ label: others[i].a, value: "x" + i + "a", sentence:false });
+      if(extra.length < 2) extra.push({ label: others[i].b, value: "x" + i + "b", sentence:false });
+    }
+    base = base.concat(extra.slice(0,2));
+  }
+  return shuffle(base);
+}
+
+function renderQuestion(){
+  var q = state.queue[state.qi];
+  if(!q){ finishGame(true); return; }
+  state.busy = false;
+  updateHUD();
+  var fb = $("feedback");
+  fb.className = "feedback"; fb.innerHTML = "";
+
+  var frame = $("frame-text");
+  if(q.mode === "word"){
+    state.currentText = targetWord(q);
+    $("listen-q").textContent = "なんて聞こえた？";
+    frame.classList.add("hidden"); frame.innerHTML = "";
+  }else if(q.mode === "sentenceWord"){
+    state.currentText = targetSentence(q);
+    $("listen-q").textContent = "文の中で、どちらの単語が聞こえた？";
+    frame.innerHTML = blankFrame(q);
+    frame.classList.remove("hidden");
+  }else{
+    state.currentText = targetSentence(q);
+    $("listen-q").textContent = "どちらの文が聞こえた？";
+    frame.classList.add("hidden"); frame.innerHTML = "";
+  }
+
+  var choices = buildChoices(q);
+  var box = $("choices");
+  box.innerHTML = "";
+  box.className = "choices " + ((choices.length >= 4 || q.mode === "sentence") ? "cols-1" : "cols-2");
+  if(choices.length === 4) box.className = "choices cols-2";
+  choices.forEach(function(c){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "choice-btn" + (c.sentence ? " sentence" : "");
+    b.textContent = c.label;
+    b.addEventListener("click", function(){ answer(c, b); });
+    box.appendChild(b);
+  });
+
+  var txt = state.currentText;
+  setTimeout(function(){ speak(txt, q.mode === "word"); }, 350);
+}
+
+function floatDamage(text){
+  var stage = $("stage");
+  var s = document.createElement("span");
+  s.className = "dmg-float";
+  s.textContent = text;
+  s.style.left = (38 + Math.random() * 24) + "%";
+  s.style.top = "96px";
+  stage.appendChild(s);
+  setTimeout(function(){ if(s.parentNode) s.parentNode.removeChild(s); }, 1050);
+}
+
+function answer(choice, btn){
+  if(state.busy || state.finished) return;
+  state.busy = true;
+  var q = state.queue[state.qi];
+  var correct = (choice.value === q.target);
+
+  var btns = $("choices").querySelectorAll(".choice-btn");
+  for(var i=0;i<btns.length;i++){
+    btns[i].disabled = true;
+    if(btns[i].textContent === (q.mode === "sentence" ? targetSentence(q) : targetWord(q))) btns[i].classList.add("correct");
+  }
+
+  var fb = $("feedback");
+  var wordTxt = targetWord(q), jaTxt = targetJa(q);
+
+  if(q.isReview) state.reviewTries++;
+
+  if(correct){
+    if(!q.isReview){
+      state.firstAnswered++;
+      state.firstCorrect++;
+    }else{
+      state.reviewSolved++;
+    }
+    state.resolved++;
+    soundCorrect();
+    /* モンスターへ攻撃 */
+    state.monsterHP -= 25;
+    updateMonsterHP();
+    floatDamage("-25");
+    var msvg = $("monster-slot").querySelector("svg");
+    if(msvg){ msvg.classList.remove("hit"); void msvg.getBoundingClientRect(); msvg.classList.add("hit"); }
+    fb.className = "feedback show ok";
+    fb.innerHTML = '<span class="fb-title">⭕ 正解！</span> モンスターに 25 のダメージ！<br>答えは <span class="fb-word">' + wordTxt + '</span>（' + jaTxt + '）';
+    if(q.mode !== "word") fb.innerHTML += '<br>文：' + targetSentence(q);
+  }else{
+    btn.classList.add("wrong");
+    if(!q.isReview){
+      state.firstAnswered++;
+      if(state.missedPairs.indexOf(q.pair) === -1) state.missedPairs.push(q.pair);
+    }
+    state.playerHP -= 20;
+    updatePlayerHP();
+    soundWrong();
+    var hero = $("hero-svg");
+    if(hero){ hero.classList.remove("hurt"); void hero.getBoundingClientRect(); hero.classList.add("hurt"); }
+    var st = $("stage");
+    st.classList.remove("flash-hurt"); void st.getBoundingClientRect(); st.classList.add("flash-hurt");
+    /* 3問後に復習として再出題 */
+    var reviewItem = { pair: q.pair, target: q.target, mode: q.mode, isReview: true };
+    var insertAt = Math.min(state.qi + 4, state.queue.length);
+    state.queue.splice(insertAt, 0, reviewItem);
+    fb.className = "feedback show ng";
+    fb.innerHTML = '<span class="fb-title">❌ ざんねん…</span> 自分に 20 のダメージ。<br>正解は <span class="fb-word">' + wordTxt + '</span>（' + jaTxt + '）だよ。この問題は あとで「↻ 復習問題」で もう一度出てくるよ。';
+    if(q.mode !== "word") fb.innerHTML += '<br>文：' + targetSentence(q);
+  }
+  updateHUD();
+
+  var defeatedNow = false;
+  if(correct && state.monsterHP <= 0){
+    defeatedNow = true;
+    state.defeated++;
+    $("defeated-num").textContent = state.defeated;
+    var msvg2 = $("monster-slot").querySelector("svg");
+    if(msvg2) msvg2.classList.add("defeat");
+    setTimeout(soundDefeat, 250);
+  }
+
+  setTimeout(function(){
+    if(state.playerHP <= 0){ finishGame(false); return; }
+    if(defeatedNow) spawnMonster(false);
+    state.qi++;
+    if(state.qi >= state.queue.length){ finishGame(true); return; }
+    renderQuestion();
+  }, defeatedNow ? 1500 : 1750);
+}
+
+function finishGame(cleared){
+  if(state.finished) return;
+  state.finished = true;
+  if("speechSynthesis" in window){ try{ speechSynthesis.cancel(); }catch(e){} }
+  var isNew = saveBest(state.grade, state.firstCorrect);
+  var best = loadBest();
+  var bestVal = (typeof best[state.grade] === "number") ? best[state.grade] : state.firstCorrect;
+
+  $("result-title").textContent = cleared ? "🎉 バトルクリア！" : "💥 ゲームオーバー…";
+  var gradeName = "中" + state.grade;
+  $("result-sub").textContent = cleared
+    ? gradeName + "コースの10問をすべてクリアしたよ！おつかれさま！"
+    : gradeName + "コースにちょうせん中、HPが0になってしまった…。復習して もう一度ちょうせんしよう！";
+  $("result-first").textContent = state.firstCorrect;
+  $("new-record").classList.toggle("on", isNew);
+  $("stat-review-solved").textContent = state.reviewSolved;
+  $("stat-review-tries").textContent = state.reviewTries;
+  $("stat-monsters").textContent = state.defeated;
+  $("stat-best").textContent = bestVal;
+
+  var mbox = $("missed-box");
+  if(state.missedPairs.length){
+    var ul = $("missed-list");
+    ul.innerHTML = "";
+    state.missedPairs.forEach(function(p){
+      var li = document.createElement("li");
+      li.textContent = p.a + "（" + p.jaA + "） ⇔ " + p.b + "（" + p.jaB + "）";
+      ul.appendChild(li);
+    });
+    mbox.classList.remove("hidden");
+  }else{
+    mbox.classList.add("hidden");
+  }
+
+  showScreen("result");
+  if(cleared){ soundClear(); confetti(); } else { soundOver(); }
+  renderBestRow();
+}
+
+function confetti(){
+  if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var colors = ["#FF6B5E","#0FA3A3","#FFC53D","#37B24D","#FF8FB1"];
+  for(var i=0;i<36;i++){
+    var d = document.createElement("div");
+    d.className = "confetti";
+    d.style.left = Math.random()*100 + "vw";
+    d.style.background = colors[i % colors.length];
+    d.style.animationDuration = (1.6 + Math.random()*1.6) + "s";
+    d.style.animationDelay = (Math.random()*0.5) + "s";
+    document.body.appendChild(d);
+    (function(el){ setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 4200); })(d);
+  }
+}
+
+function showScreen(name){
+  $("screen-start").classList.toggle("hidden", name !== "start");
+  $("screen-battle").classList.toggle("hidden", name !== "battle");
+  $("screen-result").classList.toggle("hidden", name !== "result");
+  window.scrollTo(0,0);
+}
+
+function startBattle(){
+  ac();
+  newGame(selectedGrade);
+  $("hero-slot").innerHTML = HERO_SVG;
+  updatePlayerHP();
+  updateHUD();
+  showScreen("battle");
+  renderQuestion();
+}
+
+/* ---------- イベント ---------- */
+var gradeBtns = document.querySelectorAll(".grade-btn");
+gradeBtns.forEach(function(b){
+  b.addEventListener("click", function(){
+    gradeBtns.forEach(function(x){ x.classList.remove("selected"); });
+    b.classList.add("selected");
+    selectedGrade = parseInt(b.getAttribute("data-grade"), 10);
+    ac();
+    tone(660, 0, 0.08, "sine", 0.08);
+  });
+});
+$("btn-start").addEventListener("click", startBattle);
+$("btn-again").addEventListener("click", startBattle);
+$("btn-tostart").addEventListener("click", function(){ showScreen("start"); });
+$("btn-quit").addEventListener("click", function(){
+  if(state) state.finished = true;
+  if("speechSynthesis" in window){ try{ speechSynthesis.cancel(); }catch(e){} }
+  showScreen("start");
+});
+$("btn-listen").addEventListener("click", function(){
+  if(state) speak(state.currentText, state.queue[state.qi] && state.queue[state.qi].mode === "word");
+});
+$("btn-replay").addEventListener("click", function(){
+  if(state) speak(state.currentText, state.queue[state.qi] && state.queue[state.qi].mode === "word");
+});
+
+renderBestRow();
+</script>
+  <!-- ELP learning log (anonymous stats only) -->
+<script>
+(function(){
+  var LOG_URL = "https://script.google.com/macros/s/AKfycbzhX3corSbDcHMCK2pUojfVKf8sVNVj-kGoB4p0dDRRzhhiHLPuWvVZWyI3rcuC8bdNLg/exec";
+  window.ELP_LOG = function(params){
+    try {
+      var q = ["log=1"];
+      for (var k in params) { q.push(encodeURIComponent(k) + "=" + encodeURIComponent(params[k])); }
+      var img = new Image();
+      img.src = LOG_URL + "?" + q.join("&");
+    } catch (e) {}
+  };
+  window.ELP_LOG({ type: "open", app: "wen-kifen-kebatoru" });
+})();
+</script>
+</body>
+</html>

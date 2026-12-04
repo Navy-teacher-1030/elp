@@ -1,0 +1,1142 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>ストーリーリレー</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#FFF6E3;
+    --dot:rgba(14,159,138,.14);
+    --card:#FFFFFF;
+    --ink:#2B2B26;
+    --ink-soft:#5C5A4E;
+    --teal:#0E9F8A;
+    --teal-dark:#0B7A68;
+    --teal-soft:#DFF6F1;
+    --coral:#FF6B5B;
+    --coral-dark:#E04A3A;
+    --coral-soft:#FFE9E5;
+    --yellow:#FFC93C;
+    --yellow-soft:#FFF3D1;
+    --line:#EADFC6;
+    --chip:#FFFFFF;
+    --shadow:0 4px 0 rgba(43,43,38,.10), 0 10px 24px rgba(43,43,38,.08);
+    --radius:20px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14231E;
+      --dot:rgba(255,255,255,.07);
+      --card:#1E332B;
+      --ink:#F4EFE2;
+      --ink-soft:#C9C4B2;
+      --teal:#2BC4AB;
+      --teal-dark:#5ED6C2;
+      --teal-soft:#173F35;
+      --coral:#FF8577;
+      --coral-dark:#FF9A8D;
+      --coral-soft:#402825;
+      --yellow:#FFD35C;
+      --yellow-soft:#3D3419;
+      --line:#335146;
+      --chip:#27463B;
+      --shadow:0 4px 0 rgba(0,0,0,.35), 0 10px 24px rgba(0,0,0,.3);
+    }
+  }
+  *{ box-sizing:border-box; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0;
+    font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
+    background-color:var(--bg);
+    background-image:radial-gradient(var(--dot) 2.2px, transparent 2.3px);
+    background-size:26px 26px;
+    color:var(--ink);
+    padding:16px 14px 110px;
+    line-height:1.6;
+  }
+  button, [role="button"], select, input:not([type="checkbox"],[type="radio"]){ min-height:2.75rem; }
+  button{ font-family:inherit; cursor:pointer; }
+  .wrap{ max-width:880px; margin:0 auto; }
+  .hidden{ display:none !important; }
+
+  /* ---------- 共通 ---------- */
+  .card{
+    background:var(--card);
+    border:3px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:20px;
+  }
+  .btn{
+    border:none; border-radius:999px; font-weight:900; font-size:1rem;
+    padding:10px 22px; transition:transform .08s ease, filter .15s ease;
+    display:inline-flex; align-items:center; gap:8px; justify-content:center;
+  }
+  .btn:active{ transform:scale(.96); }
+  .btn-teal{ background:var(--teal); color:#fff; box-shadow:0 4px 0 var(--teal-dark); }
+  .btn-coral{ background:var(--coral); color:#fff; box-shadow:0 4px 0 var(--coral-dark); }
+  .btn-ghost{ background:var(--card); color:var(--ink); border:3px solid var(--line); box-shadow:0 3px 0 var(--line); }
+  .btn-yellow{ background:var(--yellow); color:#4A3800; box-shadow:0 4px 0 #D9A400; }
+  .btn:disabled{ opacity:.45; cursor:not-allowed; }
+  .tag{
+    display:inline-block; font-size:.78rem; font-weight:700; padding:2px 10px;
+    border-radius:999px; background:var(--teal-soft); color:var(--teal-dark);
+  }
+  .tag.coral{ background:var(--coral-soft); color:var(--coral-dark); }
+  .tag.yellow{ background:var(--yellow-soft); color:#8A6D00; }
+  @media (prefers-color-scheme: dark){ .tag.yellow{ color:var(--yellow); } .btn-yellow{ color:#2B2100; } }
+
+  /* ---------- スタート画面 ---------- */
+  .lead{
+    text-align:center; margin:6px auto 18px; max-width:640px;
+  }
+  .lead h1{ font-size:1.65rem; font-weight:900; margin:0 0 6px; letter-spacing:.02em; }
+  .lead p{ margin:0; color:var(--ink-soft); font-weight:500; }
+  .meta-chips{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:12px; }
+  .meta-chip{
+    background:var(--card); border:2.5px solid var(--line); border-radius:999px;
+    padding:6px 14px; font-weight:700; font-size:.9rem; box-shadow:0 3px 0 var(--line);
+  }
+  .howto{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:0 auto 22px; max-width:760px;
+  }
+  .howto .step{
+    background:var(--card); border:3px solid var(--line); border-radius:16px;
+    padding:12px; text-align:center; font-size:.88rem; font-weight:700; box-shadow:var(--shadow);
+  }
+  .howto .step .num{
+    display:inline-flex; width:30px; height:30px; border-radius:50%;
+    background:var(--coral); color:#fff; align-items:center; justify-content:center;
+    font-weight:900; margin-bottom:6px;
+  }
+  .howto .step:nth-child(2) .num{ background:var(--teal); }
+  .howto .step:nth-child(3) .num{ background:var(--yellow); color:#4A3800; }
+  @media (max-width:560px){ .howto{ grid-template-columns:1fr; } .howto .step{ text-align:left; } .howto .step .num{ margin:0 8px 0 0; } }
+
+  .grade-tabs{ display:flex; gap:10px; justify-content:center; margin:4px 0 18px; flex-wrap:wrap; }
+  .grade-tab{
+    border:3px solid var(--line); background:var(--card); color:var(--ink);
+    border-radius:999px; padding:10px 30px; font-size:1.1rem; font-weight:900;
+    box-shadow:0 3px 0 var(--line);
+  }
+  .grade-tab.active{ background:var(--teal); border-color:var(--teal-dark); color:#fff; box-shadow:0 4px 0 var(--teal-dark); }
+
+  .story-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; }
+  .story-card{
+    background:var(--card); border:3px solid var(--line); border-radius:var(--radius);
+    padding:18px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:8px;
+  }
+  .story-card .emoji{ font-size:2.4rem; line-height:1; }
+  .story-card h3{ margin:0; font-size:1.2rem; font-weight:900; }
+  .story-card .opening{ margin:0; font-size:.88rem; color:var(--ink-soft); font-weight:500; }
+  .story-card .targets{ display:flex; flex-wrap:wrap; gap:5px; }
+  .story-card .btn{ margin-top:auto; }
+
+  .collection-bar{ text-align:center; margin-top:22px; }
+
+  /* ---------- ゲーム画面 ---------- */
+  .game-top{
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;
+  }
+  .game-top .title{ font-weight:900; font-size:1.15rem; }
+  .progress-dots{ display:flex; gap:6px; margin-left:auto; }
+  .progress-dots .dot{
+    width:26px; height:26px; border-radius:50%; background:var(--card);
+    border:3px solid var(--line); display:inline-flex; align-items:center; justify-content:center;
+    font-size:.75rem; font-weight:900; color:var(--ink-soft);
+  }
+  .progress-dots .dot.now{ border-color:var(--coral); color:var(--coral-dark); }
+  .progress-dots .dot.done{ background:var(--teal); border-color:var(--teal-dark); color:#fff; }
+  .progress-dots .dot.review{ background:var(--yellow); border-color:#D9A400; color:#4A3800; }
+  .score-pill{
+    background:var(--yellow); color:#4A3800; font-weight:900; border-radius:999px;
+    padding:6px 16px; box-shadow:0 3px 0 #D9A400; font-size:1rem;
+  }
+  @media (prefers-color-scheme: dark){ .score-pill{ color:#2B2100; } }
+
+  .story-panel{
+    background:var(--card); border:3px solid var(--teal); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:18px 20px; margin-bottom:14px;
+    position:relative;
+  }
+  .story-panel::before{
+    content:"📖 これまでの物語"; position:absolute; top:-14px; left:16px;
+    background:var(--teal); color:#fff; font-weight:900; font-size:.82rem;
+    padding:3px 14px; border-radius:999px;
+  }
+  .story-panel p{ margin:6px 0; font-size:1.05rem; font-weight:500; }
+  .story-panel p.new-line{ color:var(--teal-dark); font-weight:700; }
+  .story-panel p.next-line{ color:var(--ink-soft); border-top:2px dashed var(--line); padding-top:8px; font-weight:700; }
+
+  .mission-card{
+    background:var(--card); border:3px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:20px;
+  }
+  .mission-head{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+  .mission-head .m-label{
+    background:var(--coral); color:#fff; font-weight:900; border-radius:999px; padding:3px 14px; font-size:.9rem;
+  }
+  .mission-head .m-label.review{ background:#D9A400; color:#2B2100; }
+  .mission-jp{ font-size:1.3rem; font-weight:900; margin:4px 0 6px; }
+  .mission-target{ font-size:1rem; font-weight:700; color:var(--ink-soft); margin:0 0 4px; }
+  .mission-target strong{ color:var(--coral-dark); background:var(--coral-soft); padding:1px 10px; border-radius:999px; }
+
+  .answer-zone{
+    min-height:64px; background:var(--teal-soft); border:3px dashed var(--teal);
+    border-radius:14px; padding:10px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;
+    margin:14px 0 6px;
+  }
+  .answer-zone .placeholder{ color:var(--teal-dark); font-weight:700; font-size:.92rem; padding:4px; }
+  .answer-zone .period{ font-size:1.3rem; font-weight:900; color:var(--teal-dark); align-self:center; }
+  .chip-pool{ display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 4px; }
+  .word-chip{
+    border:3px solid var(--teal-dark); background:var(--card); color:var(--ink);
+    border-radius:12px; padding:8px 16px; font-size:1.1rem; font-weight:700;
+    box-shadow:0 3px 0 var(--teal-dark); min-height:48px;
+  }
+  .word-chip:active{ transform:translateY(2px); box-shadow:0 1px 0 var(--teal-dark); }
+  .word-chip.used{ visibility:hidden; }
+  .word-chip.in-answer{
+    background:var(--teal); color:#fff; border-color:var(--teal-dark); box-shadow:0 3px 0 var(--teal-dark);
+  }
+  .answer-actions{ display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+  .answer-actions .btn{ flex:1 1 auto; }
+
+  .feedback{
+    border-radius:14px; padding:12px 16px; font-weight:700; margin-top:14px; font-size:1rem;
+  }
+  .feedback.good{ background:var(--teal-soft); color:var(--teal-dark); border:2.5px solid var(--teal); }
+  .feedback.bad{ background:var(--coral-soft); color:var(--coral-dark); border:2.5px solid var(--coral); }
+  .feedback.hintbox{ background:var(--yellow-soft); color:var(--ink); border:2.5px solid var(--yellow); }
+  .feedback .hint-title{ font-weight:900; }
+  .reveal-answer{ font-size:1.15rem; font-weight:900; }
+
+  /* ---------- 結果画面 ---------- */
+  .result-head{ text-align:center; margin-bottom:16px; }
+  .result-head .big{ font-size:1.7rem; font-weight:900; margin:0 0 4px; }
+  .result-head p{ margin:0; color:var(--ink-soft); font-weight:700; }
+  .stat-row{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:14px 0 20px; }
+  .stat-box{
+    background:var(--card); border:3px solid var(--line); border-radius:16px;
+    padding:12px 20px; text-align:center; box-shadow:var(--shadow); min-width:130px;
+  }
+  .stat-box .v{ font-size:1.6rem; font-weight:900; color:var(--teal-dark); }
+  .stat-box .k{ font-size:.82rem; font-weight:700; color:var(--ink-soft); }
+  .story-book{
+    background:linear-gradient(160deg, var(--card), var(--yellow-soft));
+    border:3px solid var(--yellow); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:26px 24px; margin-bottom:20px;
+  }
+  .story-book h3{ margin:0 0 4px; font-size:1.35rem; font-weight:900; text-align:center; }
+  .story-book .book-meta{ text-align:center; margin-bottom:14px; }
+  .story-book p{ font-size:1.08rem; font-weight:500; margin:8px 0; }
+  .story-book .fin{ text-align:center; font-weight:900; color:var(--coral-dark); margin-top:14px; letter-spacing:.3em; }
+  .result-actions{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+
+  /* ---------- コレクション ---------- */
+  .saved-item{
+    background:var(--card); border:3px solid var(--line); border-radius:16px;
+    padding:14px 16px; margin-bottom:10px; box-shadow:var(--shadow);
+  }
+  .saved-item .row{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .saved-item h4{ margin:0; font-size:1.05rem; font-weight:900; }
+  .saved-item .date{ color:var(--ink-soft); font-size:.82rem; font-weight:700; }
+  .saved-item .body{ margin-top:10px; border-top:2px dashed var(--line); padding-top:10px; }
+  .saved-item .body p{ margin:5px 0; font-weight:500; }
+  .mini-btn{
+    border:2.5px solid var(--line); background:var(--card); color:var(--ink);
+    border-radius:999px; padding:4px 14px; font-weight:800; font-size:.85rem; min-height:2.4rem;
+  }
+  .mini-btn.danger{ color:var(--coral-dark); border-color:var(--coral); }
+  .empty-note{ text-align:center; color:var(--ink-soft); font-weight:700; padding:26px 10px; }
+
+  /* ---------- ELPホームボタン ---------- */
+  .elp-home{
+    position:fixed; right:14px; bottom:14px; z-index:50;
+    display:inline-flex; align-items:center; gap:7px;
+    background:#173b26; color:#fff; text-decoration:none;
+    border:2px solid #fff; border-radius:999px; padding:10px 18px;
+    font-weight:900; font-size:.92rem; box-shadow:0 6px 18px rgba(0,0,0,.35);
+    min-height:48px;
+  }
+  .elp-home svg{ flex:none; }
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; animation:none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ スタート画面 ============ -->
+  <section id="screen-start">
+    <div class="lead">
+      <h1>物語をつないで、英語で書こう！</h1>
+      <p>ミッションの意味に合う英文を、単語チップを並べて作ろう。<br />5つの文を完成させると、キミだけの物語カードができるよ。</p>
+      <div class="meta-chips">
+        <span class="meta-chip">⏱ 目安：約15分</span>
+        <span class="meta-chip">✏️ 全9話（学年ごとに3話）</span>
+        <span class="meta-chip">🏆 初回クリアで高得点！</span>
+      </div>
+    </div>
+
+    <div class="howto">
+      <div class="step"><span class="num">1</span>ミッションを読む<br />（日本語の意味＋使う表現）</div>
+      <div class="step"><span class="num">2</span>単語チップをタップして<br />英文を組み立てる</div>
+      <div class="step"><span class="num">3</span>チェック！正解すると<br />物語に文が加わるよ</div>
+    </div>
+
+    <div class="grade-tabs" role="tablist" aria-label="学年をえらぶ">
+      <button class="grade-tab" data-grade="1">中1</button>
+      <button class="grade-tab" data-grade="2">中2</button>
+      <button class="grade-tab" data-grade="3">中3</button>
+    </div>
+
+    <div class="story-grid" id="story-grid"></div>
+
+    <div class="collection-bar">
+      <button class="btn btn-ghost" id="btn-open-collection">📚 完成した物語を見る（<span id="collection-count">0</span>）</button>
+    </div>
+  </section>
+
+  <!-- ============ ゲーム画面 ============ -->
+  <section id="screen-game" class="hidden">
+    <div class="game-top">
+      <span class="title" id="game-story-title"></span>
+      <span class="score-pill">⭐ <span id="score-view">0</span> 点</span>
+      <div class="progress-dots" id="progress-dots"></div>
+    </div>
+
+    <div class="story-panel" id="story-panel"></div>
+
+    <div class="mission-card">
+      <div class="mission-head">
+        <span class="m-label" id="mission-label">ミッション 1</span>
+        <span class="tag" id="mission-grade"></span>
+        <span class="tag yellow" id="mission-try"></span>
+      </div>
+      <p class="mission-jp" id="mission-jp"></p>
+      <p class="mission-target">必ず使う表現：<strong id="mission-target"></strong></p>
+
+      <div class="answer-zone" id="answer-zone"></div>
+      <div class="chip-pool" id="chip-pool"></div>
+
+      <div class="answer-actions">
+        <button class="btn btn-coral" id="btn-check">✔ チェックする</button>
+        <button class="btn btn-yellow" id="btn-hint">💡 ヒント</button>
+        <button class="btn btn-ghost" id="btn-reset">↺ リセット</button>
+        <button class="btn btn-ghost hidden" id="btn-pass">パスして復習にまわす</button>
+      </div>
+
+      <div id="feedback-area"></div>
+    </div>
+
+    <div style="text-align:center; margin-top:16px;">
+      <button class="mini-btn" id="btn-quit">やめて物語をえらび直す</button>
+    </div>
+  </section>
+
+  <!-- ============ 復習への移行画面 ============ -->
+  <section id="screen-review-intro" class="hidden">
+    <div class="card" style="text-align:center;">
+      <p style="font-size:2.2rem; margin:0;">↻</p>
+      <h2 style="margin:4px 0 8px; font-weight:900;">復習ミッションにちょうせん！</h2>
+      <p id="review-intro-text" style="font-weight:700; color:var(--ink-soft);"></p>
+      <p style="font-weight:700;">クリアすると <strong style="color:var(--coral-dark);">+50点</strong> ボーナス！</p>
+      <button class="btn btn-coral" id="btn-start-review">↻ 復習をはじめる</button>
+      <button class="btn btn-ghost" id="btn-skip-review">復習をスキップ</button>
+    </div>
+  </section>
+
+  <!-- ============ 結果画面 ============ -->
+  <section id="screen-result" class="hidden">
+    <div class="result-head">
+      <p class="big">🎉 物語が完成したよ！</p>
+      <p>完成した物語は「完成した物語」に保存されました。</p>
+    </div>
+    <div class="stat-row">
+      <div class="stat-box"><div class="v" id="stat-score">0</div><div class="k">スコア</div></div>
+      <div class="stat-box"><div class="v" id="stat-first">0 / 5</div><div class="k">初回でクリアできたミッション</div></div>
+      <div class="stat-box"><div class="v" id="stat-review">0</div><div class="k">復習でクリア</div></div>
+    </div>
+    <div class="story-book" id="result-book"></div>
+    <div class="result-actions">
+      <button class="btn btn-teal" id="btn-again">🔁 もう一度あそぶ</button>
+      <button class="btn btn-coral" id="btn-to-start">📚 物語をえらぶ</button>
+      <button class="btn btn-ghost" id="btn-result-collection">完成した物語を見る</button>
+    </div>
+  </section>
+
+  <!-- ============ コレクション画面 ============ -->
+  <section id="screen-collection" class="hidden">
+    <div class="result-head">
+      <p class="big">📚 完成した物語</p>
+      <p>これまでに完成させた物語がここに残ります（この端末に保存）。</p>
+    </div>
+    <div id="collection-list"></div>
+    <div style="text-align:center; margin-top:14px;">
+      <button class="btn btn-teal" id="btn-collection-back">⬅ もどる</button>
+    </div>
+  </section>
+
+</div>
+
+<a class="elp-home" href="index.html" aria-label="ELPホームへ戻る">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10.5V20h13v-9.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 20v-5h4v5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  ELPホームへ戻る
+</a>
+
+<script>
+"use strict";
+/* ================================================================
+   ストーリーリレー — データ（すべてオリジナル）
+   answer: 正解の単語列 / tt: ターゲット表現の単語 / extra: ダミーチップ
+   hint1: 表現のヒント / hint2: 文の型のヒント（3回目は最初の単語を自動表示）
+================================================================ */
+var STORIES = {
+1: [
+  { id:"g1-cat", emoji:"🐱", title:"まいごの子猫", theme:"動物・学校",
+    opening:"One morning, Mika finds a small box near the school gate.",
+    missions:[
+      { jp:"「子猫はとても小さいです」と言おう", target:"be動詞", tt:["is"],
+        answer:["The","kitten","is","very","small"], extra:["are","big","cat"],
+        hint1:"「〜は…です」は be動詞 is を使うよ。主語が The kitten（単数）だから is だね。",
+        hint2:"型： The kitten ＋ is ＋ 〜（どんな様子か）" },
+      { jp:"「ミカは子猫にミルクをあげます」と言おう", target:"一般動詞", tt:["gives"],
+        answer:["Mika","gives","milk","to","the","kitten"], extra:["give","drinks","for"],
+        hint1:"「あげる」は give。主語が Mika（三人称単数）だから gives になるよ。",
+        hint2:"型： Mika ＋ gives ＋ あげるもの ＋ to ＋ 相手" },
+      { jp:"「子猫はミカの手の上で眠ることができます」と言おう", target:"can（〜できる）", tt:["can"],
+        answer:["The","kitten","can","sleep","on","Mika's","hand"], extra:["sleeps","in","hands"],
+        hint1:"「〜できる」は can ＋ 動詞の原形。can の後ろは sleep のままだよ。",
+        hint2:"型： The kitten ＋ can ＋ sleep ＋ on ＋ 場所" },
+      { jp:"「今、子猫は箱の中で遊んでいます」と言おう", target:"現在進行形", tt:["is","playing"],
+        answer:["The","kitten","is","playing","in","the","box","now"], extra:["plays","on","yesterday"],
+        hint1:"「〜しています」は is ＋ playing（動詞の ing形）だよ。",
+        hint2:"型： The kitten ＋ is ＋ playing ＋ in ＋ 場所 ＋ now" },
+      { jp:"「その日の午後、ミカは子猫の新しい家を見つけました」と言おう", target:"過去形", tt:["found"],
+        answer:["Mika","found","a","new","home","for","the","kitten"], extra:["find","finds","house"],
+        hint1:"「見つけた」は find の過去形 found を使うよ。不規則変化に注意！",
+        hint2:"型： Mika ＋ found ＋ 見つけたもの ＋ for ＋ 相手" }
+    ]},
+  { id:"g1-soccer", emoji:"⚽", title:"初めてのサッカー", theme:"学校・スポーツ",
+    opening:"Ken joins the soccer club today.",
+    missions:[
+      { jp:"「彼は少し緊張しています」と言おう", target:"be動詞", tt:["is"],
+        answer:["He","is","a","little","nervous"], extra:["are","very","happy"],
+        hint1:"「〜は…（様子）です」は be動詞。主語 He には is を使うよ。",
+        hint2:"型： He ＋ is ＋ a little ＋ 様子を表す言葉" },
+      { jp:"「彼は毎日ボールを蹴ります」と言おう", target:"一般動詞", tt:["kicks"],
+        answer:["He","kicks","the","ball","every","day"], extra:["kick","balls","yesterday"],
+        hint1:"「蹴る」は kick。主語が He だから kicks（三単現の s）を忘れずに。",
+        hint2:"型： He ＋ kicks ＋ the ball ＋ every day" },
+      { jp:"「彼は速く走ることができます」と言おう", target:"can（〜できる）", tt:["can"],
+        answer:["He","can","run","very","fast"], extra:["runs","slowly","swim"],
+        hint1:"can の後ろの動詞は原形のまま。run はそのまま使えるよ。",
+        hint2:"型： He ＋ can ＋ run ＋ very fast" },
+      { jp:"「今、チームのみんなはグラウンドで練習しています」と言おう", target:"現在進行形", tt:["are","practicing"],
+        answer:["The","team","is","practicing","on","the","field","now"], extra:["practices","in","plays"],
+        hint1:"「練習しています」は is ＋ practicing。practice の e を取って ing を付けるよ。",
+        hint2:"型： The team ＋ is ＋ practicing ＋ on ＋ 場所 ＋ now",
+        ttAlt:["is","practicing"] },
+      { jp:"「昨日、彼は初めてのゴールを決めました」と言おう", target:"過去形", tt:["scored"],
+        answer:["He","scored","his","first","goal","yesterday"], extra:["scores","goals","today"],
+        hint1:"「ゴールを決めた」は score の過去形 scored。ed を付けるタイプだよ。",
+        hint2:"型： He ＋ scored ＋ his first goal ＋ yesterday" }
+    ]},
+  { id:"g1-space", emoji:"🚀", title:"宇宙への手紙", theme:"宇宙・夢",
+    opening:"Yuna loves stars and the moon.",
+    missions:[
+      { jp:"「宇宙は彼女の大きな夢です」と言おう", target:"be動詞", tt:["is"],
+        answer:["Space","is","her","big","dream"], extra:["are","small","dreams"],
+        hint1:"「〜は…です」は be動詞 is。Space は単数扱いだよ。",
+        hint2:"型： Space ＋ is ＋ her ＋ big ＋ dream" },
+      { jp:"「彼女は毎晩、星を見ます」と言おう", target:"一般動詞", tt:["watches"],
+        answer:["She","watches","the","stars","every","night"], extra:["watch","star","morning"],
+        hint1:"「見る」は watch。She が主語だから watches（es が付くタイプ）だよ。",
+        hint2:"型： She ＋ watches ＋ the stars ＋ every night" },
+      { jp:"「彼女はたくさんの星の名前を言うことができます」と言おう", target:"can（〜できる）", tt:["can"],
+        answer:["She","can","name","many","stars"], extra:["names","much","say"],
+        hint1:"「名前を言う」は name を動詞として使うよ。can の後ろは原形 name のまま。",
+        hint2:"型： She ＋ can ＋ name ＋ many stars" },
+      { jp:"「今夜、彼女は望遠鏡で月を見ています」と言おう", target:"現在進行形", tt:["is","watching"],
+        answer:["She","is","watching","the","moon","with","her","telescope","tonight"], extra:["watches","by","yesterday"],
+        hint1:"「見ています」は is ＋ watching。watch に ing を付けよう。",
+        hint2:"型： She ＋ is ＋ watching ＋ the moon ＋ with 〜 ＋ tonight" },
+      { jp:"「昨夜、彼女は流れ星を見ました」と言おう", target:"過去形", tt:["saw"],
+        answer:["She","saw","a","shooting","star","last","night"], extra:["sees","see","stars"],
+        hint1:"「見た」は see の過去形 saw。不規則変化だよ。",
+        hint2:"型： She ＋ saw ＋ a shooting star ＋ last night" }
+    ]}
+],
+2: [
+  { id:"g2-bakery", emoji:"🥐", title:"文化祭のパン屋さん", theme:"学校・文化祭",
+    opening:"Our class opens a small bakery at the school festival.",
+    missions:[
+      { jp:"「私たちは手作りパンを売りたいです」と言おう", target:"want to（〜したい）", tt:["want","to"],
+        answer:["We","want","to","sell","handmade","bread"], extra:["wants","buy","breads"],
+        hint1:"「〜したい」は want to ＋ 動詞の原形。sell はそのまま使えるよ。",
+        hint2:"型： We ＋ want to ＋ sell ＋ 売るもの" },
+      { jp:"「新鮮なので、たくさんの人が私たちのパンを買います」と言おう", target:"because（なぜなら）", tt:["because"],
+        answer:["Many","people","buy","our","bread","because","it","is","fresh"], extra:["so","they","breads"],
+        hint1:"理由を後ろに続けるときは because。「なぜなら〜だから」の文を後半に置こう。",
+        hint2:"型： Many people buy our bread ＋ because ＋ 理由の文（it is 〜）" },
+      { jp:"「パンが焼き上がったら、私たちはお店を開けます」と言おう", target:"when（〜とき）", tt:["When"],
+        answer:["When","the","bread","is","ready,","we","open","our","shop"], extra:["If","shops","opens"],
+        hint1:"「〜したら／〜とき」は when。when の文が先、メインの文が後だよ。カンマ付きの ready, を選ぼう。",
+        hint2:"型： When ＋ パンの状態, ＋ we open our shop" },
+      { jp:"「チョコパンはメロンパンより人気です」と言おう", target:"比較級（more 〜 than）", tt:["more","than"],
+        answer:["Chocolate","bread","is","more","popular","than","melon","bread"], extra:["most","popularer","and"],
+        hint1:"長い形容詞 popular の比較級は more popular。「〜より」は than だよ。",
+        hint2:"型： A ＋ is ＋ more popular ＋ than ＋ B" },
+      { jp:"「明日、私たちはもっとたくさんのパンを焼くつもりです」と言おう", target:"未来（will）", tt:["will"],
+        answer:["We","will","bake","more","bread","tomorrow"], extra:["bakes","baked","today"],
+        hint1:"未来のことは will ＋ 動詞の原形 bake。will の後ろは形を変えないよ。",
+        hint2:"型： We ＋ will ＋ bake ＋ もの ＋ tomorrow" }
+    ]},
+  { id:"g2-library", emoji:"🗺️", title:"雨の日の図書館", theme:"冒険・ミステリー",
+    opening:"On a rainy day, Sora goes to the old library in his town.",
+    missions:[
+      { jp:"「ソラは伝説の本を読みたいと思っています」と言おう", target:"want to（〜したい）", tt:["wants","to"],
+        answer:["Sora","wants","to","read","a","legendary","book"], extra:["want","reads","books"],
+        hint1:"主語が Sora（三人称単数）だから want は wants to になるよ。",
+        hint2:"型： Sora ＋ wants to ＋ read ＋ 読みたいもの" },
+      { jp:"「その本には秘密の地図があるので、特別です」と言おう", target:"because（なぜなら）", tt:["because"],
+        answer:["The","book","is","special","because","it","has","a","secret","map"], extra:["so","have","maps"],
+        hint1:"because の後ろには「理由の文」が丸ごと続くよ。it has 〜 の形だね。",
+        hint2:"型： The book is special ＋ because ＋ it has 〜" },
+      { jp:"「ソラが本を開いたとき、彼は地図を見つけました」と言おう", target:"when（〜とき）", tt:["When"],
+        answer:["When","Sora","opened","the","book,","he","found","a","map"], extra:["opens","If","books"],
+        hint1:"過去の話だから when の中の動詞も過去形 opened。カンマ付きの book, を選ぼう。",
+        hint2:"型： When Sora opened the book, ＋ he found 〜" },
+      { jp:"「この地図は、その本より古いです」と言おう", target:"比較級（-er than）", tt:["older","than"],
+        answer:["This","map","is","older","than","the","book"], extra:["oldest","and","books"],
+        hint1:"短い形容詞 old の比較級は older。「〜より」は than だよ。",
+        hint2:"型： This map ＋ is ＋ older ＋ than ＋ the book" },
+      { jp:"「明日、ソラは友達と宝物を探しに行きます」と言おう", target:"未来（will）", tt:["will"],
+        answer:["Sora","will","look","for","the","treasure","with","his","friends","tomorrow"], extra:["looks","looked","today"],
+        hint1:"「探す」は look for。will の後ろは look の原形だよ。",
+        hint2:"型： Sora ＋ will ＋ look for ＋ 探すもの ＋ with 〜 ＋ tomorrow" }
+    ]},
+  { id:"g2-letter", emoji:"✉️", title:"海の向こうの友達", theme:"友情・国際交流",
+    opening:"Aoi gets a letter from a girl in Australia.",
+    missions:[
+      { jp:"「アオイはいつか彼女に会いたいです」と言おう", target:"want to（〜したい）", tt:["wants","to"],
+        answer:["Aoi","wants","to","meet","her","someday"], extra:["want","meets","today"],
+        hint1:"主語が Aoi だから wants to。meet は「会う」の原形だよ。",
+        hint2:"型： Aoi ＋ wants to ＋ meet ＋ 相手 ＋ someday" },
+      { jp:"「彼女はサーフィンができるので、海が大好きです」と言おう", target:"because（なぜなら）", tt:["because"],
+        answer:["She","loves","the","sea","because","she","can","surf"], extra:["so","love","swim"],
+        hint1:"理由は because の後ろへ。because she can 〜 の形で続けよう。",
+        hint2:"型： She loves the sea ＋ because ＋ she can 〜" },
+      { jp:"「アオイが手紙を読むとき、彼女はいつも笑顔になります」と言おう", target:"when（〜とき）", tt:["When"],
+        answer:["When","Aoi","reads","the","letter,","she","always","smiles"], extra:["read","If","smile"],
+        hint1:"when の文では Aoi が主語だから reads（三単現）。カンマ付きの letter, を選ぼう。",
+        hint2:"型： When Aoi reads the letter, ＋ she always smiles" },
+      { jp:"「オーストラリアは日本より暖かいです」と言おう", target:"比較級（-er than）", tt:["warmer","than"],
+        answer:["Australia","is","warmer","than","Japan"], extra:["warmest","and","hot"],
+        hint1:"warm の比較級は warmer。最後の m を重ねないタイプだよ（warm → warmer）。",
+        hint2:"型： Australia ＋ is ＋ warmer ＋ than ＋ Japan" },
+      { jp:"「来年、アオイはオーストラリアを訪れるつもりです」と言おう", target:"未来（will）", tt:["will"],
+        answer:["Aoi","will","visit","Australia","next","year"], extra:["visits","visited","month"],
+        hint1:"will ＋ visit（原形）で「訪れるつもり」。next year が未来の目印だよ。",
+        hint2:"型： Aoi ＋ will ＋ visit ＋ 場所 ＋ next year" }
+    ]}
+],
+3: [
+  { id:"g3-robot", emoji:"🤖", title:"ロボットと約束", theme:"未来・友情",
+    opening:"In 2040, a boy named Ren lives with a small robot, Poco.",
+    missions:[
+      { jp:"「レンはロボットの本を探すために図書館へ行きました」と言おう", target:"不定詞（〜するために）", tt:["to","find"],
+        answer:["Ren","went","to","the","library","to","find","a","book","about","robots"], extra:["goes","for","robot"],
+        hint1:"目的を表すには to ＋ 動詞の原形。「探すために」は to find だよ。",
+        hint2:"型： Ren went to the library ＋ to find ＋ 探すもの" },
+      { jp:"「ポコは有名な科学者によって作られました」と言おう", target:"受け身（be＋過去分詞）", tt:["was","made"],
+        answer:["Poco","was","made","by","a","famous","scientist"], extra:["is","make","from"],
+        hint1:"受け身は was ＋ 過去分詞 made。「〜によって」は by だよ。",
+        hint2:"型： Poco ＋ was made ＋ by ＋ 作った人" },
+      { jp:"「レンは3年間、ポコと一緒に暮らしてきました」と言おう", target:"現在完了（継続）", tt:["has","lived"],
+        answer:["Ren","has","lived","with","Poco","for","three","years"], extra:["have","lives","since"],
+        hint1:"継続の現在完了は has ＋ 過去分詞 lived。期間の前には for を使うよ。",
+        hint2:"型： Ren ＋ has lived ＋ with Poco ＋ for ＋ 期間" },
+      { jp:"「ポコは小さいけれど、とても賢いです」と言おう", target:"接続詞（although）", tt:["Although"],
+        answer:["Although","Poco","is","small,","he","is","very","smart"], extra:["But","smalls","and"],
+        hint1:"「〜だけれど」は Although で文をつなぐよ。But は文頭では使わないのがルール。カンマ付きの small, を選ぼう。",
+        hint2:"型： Although Poco is small, ＋ he is 〜" },
+      { jp:"「ポコを直すのは簡単ではありませんでした」と言おう", target:"不定詞の応用（It is 〜 to）", tt:["to","fix"],
+        answer:["It","was","not","easy","to","fix","Poco"], extra:["is","fixes","for"],
+        hint1:"「〜するのは…だ」は It is/was 〜 to ＋ 動詞の原形。過去の話だから was だよ。",
+        hint2:"型： It ＋ was ＋ not easy ＋ to fix ＋ Poco" }
+    ]},
+  { id:"g3-oldletter", emoji:"💌", title:"届かなかった手紙", theme:"家族・感動",
+    opening:"Hina finds an old letter in her grandmother's desk.",
+    missions:[
+      { jp:"「おばあちゃんはこの手紙を長い間ずっと大切にしてきました」と言おう", target:"現在完了（継続）", tt:["has","kept"],
+        answer:["Her","grandmother","has","kept","this","letter","for","a","long","time"], extra:["have","keeps","since"],
+        hint1:"「ずっと〜してきた」は has ＋ 過去分詞。keep の過去分詞は kept だよ。",
+        hint2:"型： Her grandmother ＋ has kept ＋ this letter ＋ for a long time" },
+      { jp:"「この手紙は1960年に書かれました」と言おう", target:"受け身（be＋過去分詞）", tt:["was","written"],
+        answer:["This","letter","was","written","in","1960"], extra:["is","wrote","at"],
+        hint1:"受け身は was ＋ 過去分詞。write の過去分詞は written だよ。",
+        hint2:"型： This letter ＋ was written ＋ in ＋ 年" },
+      { jp:"「ヒナは真実を知るために、おばあちゃんに手紙を見せました」と言おう", target:"不定詞（〜するために）", tt:["to","learn"],
+        answer:["Hina","showed","the","letter","to","her","grandmother","to","learn","the","truth"], extra:["shows","for","truths"],
+        hint1:"「知るために」は to learn（目的の不定詞）。showed の相手は to her grandmother だよ。",
+        hint2:"型： Hina showed the letter to 〜 ＋ to learn the truth" },
+      { jp:"「おばあちゃんはとても驚いたので、しばらく話すことができませんでした」と言おう", target:"接続詞の応用（so 〜 that）", tt:["so","that"],
+        answer:["She","was","so","surprised","that","she","could","not","speak","for","a","while"], extra:["very","because","speaks"],
+        hint1:"「とても〜なので…」は so 〜 that 〜。that の後ろに結果の文が続くよ。",
+        hint2:"型： She was ＋ so surprised ＋ that ＋ she could not 〜" },
+      { jp:"「ヒナはそんな感動的な話を一度も聞いたことがありません」と言おう", target:"現在完了（経験・否定）", tt:["has","never","heard"],
+        answer:["Hina","has","never","heard","such","a","moving","story"], extra:["have","hears","stories"],
+        hint1:"「一度も〜したことがない」は has never ＋ 過去分詞 heard。never は has の後ろだよ。",
+        hint2:"型： Hina ＋ has never ＋ heard ＋ such a 〜 story" }
+    ]},
+  { id:"g3-train", emoji:"🚃", title:"最後の列車", theme:"冒険・旅",
+    opening:"Daichi misses the last train at a small mountain station.",
+    missions:[
+      { jp:"「その駅は地元の人々に愛されています」と言おう", target:"受け身（be＋過去分詞）", tt:["is","loved"],
+        answer:["The","station","is","loved","by","local","people"], extra:["was","love","from"],
+        hint1:"今も愛されているので受け身は is ＋ 過去分詞 loved。「〜に」は by だよ。",
+        hint2:"型： The station ＋ is loved ＋ by ＋ 人々" },
+      { jp:"「ダイチは一度もこの村を訪れたことがありません」と言おう", target:"現在完了（経験・否定）", tt:["has","never","visited"],
+        answer:["Daichi","has","never","visited","this","village"], extra:["have","visits","villages"],
+        hint1:"has never ＋ 過去分詞 visited で「一度も〜したことがない」だよ。",
+        hint2:"型： Daichi ＋ has never ＋ visited ＋ this village" },
+      { jp:"「彼は村を歩いて見て回ることにしました」と言おう", target:"不定詞（decide to）", tt:["decided","to"],
+        answer:["He","decided","to","walk","around","the","village"], extra:["decides","walks","village,"],
+        hint1:"「〜することに決めた」は decide to ＋ 動詞の原形。過去の話だから decided だよ。",
+        hint2:"型： He ＋ decided to ＋ walk around ＋ the village" },
+      { jp:"「彼は星が見えるまで駅で待ちました」と言おう", target:"接続詞の応用（until）", tt:["until"],
+        answer:["He","waited","at","the","station","until","he","could","see","the","stars"], extra:["when","saw","star"],
+        hint1:"「〜まで（ずっと）」は until。until の後ろには文が続くよ。",
+        hint2:"型： He waited at the station ＋ until ＋ he could see 〜" },
+      { jp:"「駅員さんは彼に朝まで待つように言いました」と言おう", target:"不定詞の応用（tell 人 to）", tt:["told","to"],
+        answer:["The","station","worker","told","him","to","wait","until","morning"], extra:["said","waits","the"],
+        hint1:"「人に〜するように言う」は tell ＋ 人 ＋ to ＋ 動詞の原形。say ではこの形は作れないよ。",
+        hint2:"型： The station worker ＋ told him ＋ to wait ＋ until morning" }
+    ]}
+]
+};
+
+/* ================================================================
+   効果音（Web Audio API）
+================================================================ */
+var audioCtx = null;
+function ac(){
+  if(!audioCtx){
+    try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ audioCtx = null; }
+  }
+  if(audioCtx && audioCtx.state === "suspended"){ audioCtx.resume(); }
+  return audioCtx;
+}
+function tone(freq, start, dur, type, vol){
+  var ctx = ac(); if(!ctx) return;
+  var o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type || "sine"; o.frequency.value = freq;
+  var t = ctx.currentTime + start;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol || 0.18, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+function sndClick(){ tone(660, 0, 0.07, "triangle", 0.10); }
+function sndGood(){ tone(523,0,0.12,"sine",0.2); tone(659,0.09,0.12,"sine",0.2); tone(784,0.18,0.22,"sine",0.22); }
+function sndBad(){ tone(196,0,0.16,"square",0.08); tone(147,0.1,0.22,"square",0.08); }
+function sndFanfare(){ var n=[523,659,784,1047,784,1047]; for(var i=0;i<n.length;i++){ tone(n[i], i*0.11, 0.2, "triangle", 0.2); } }
+
+/* ================================================================
+   状態
+================================================================ */
+var LS_KEY = "sutori-rire-collection-v1";
+var state = null;
+var currentGrade = 1;
+
+function $(id){ return document.getElementById(id); }
+function show(id){
+  ["screen-start","screen-game","screen-review-intro","screen-result","screen-collection"].forEach(function(s){
+    $(s).classList.toggle("hidden", s !== id);
+  });
+  window.scrollTo(0,0);
+}
+function shuffle(a){
+  var arr = a.slice();
+  for(var i = arr.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+function sentenceOf(tokens){ return tokens.join(" ") + "."; }
+function loadCollection(){
+  try{ var v = JSON.parse(localStorage.getItem(LS_KEY) || "[]"); return Array.isArray(v) ? v : []; }
+  catch(e){ return []; }
+}
+function saveCollection(list){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(list.slice(0,30))); }catch(e){}
+}
+
+/* ================================================================
+   スタート画面
+================================================================ */
+function renderGradeTabs(){
+  var tabs = document.querySelectorAll(".grade-tab");
+  tabs.forEach(function(t){
+    t.classList.toggle("active", Number(t.getAttribute("data-grade")) === currentGrade);
+  });
+}
+function renderStories(){
+  var grid = $("story-grid");
+  grid.innerHTML = "";
+  STORIES[currentGrade].forEach(function(st){
+    var card = document.createElement("div");
+    card.className = "story-card";
+    var targets = st.missions.map(function(m){ return '<span class="tag coral">' + m.target + "</span>"; }).join("");
+    card.innerHTML =
+      '<div class="emoji">' + st.emoji + "</div>" +
+      "<h3>" + st.title + "</h3>" +
+      '<span class="tag">' + st.theme + "</span>" +
+      '<p class="opening">' + st.opening + "</p>" +
+      '<div class="targets">' + targets + "</div>";
+    var btn = document.createElement("button");
+    btn.className = "btn btn-teal";
+    btn.textContent = "▶ スタート";
+    btn.addEventListener("click", function(){ sndClick(); startStory(st); });
+    card.appendChild(btn);
+    grid.appendChild(card);
+  });
+  $("collection-count").textContent = loadCollection().length;
+}
+
+/* ================================================================
+   ゲーム進行
+================================================================ */
+function startStory(story){
+  state = {
+    story: story, grade: currentGrade,
+    phase: "main", idx: 0,
+    score: 0, firstTry: 0,
+    built: [],               /* 完成した文（文字列） */
+    results: [],             /* {clearedFirst:bool, passed:bool} */
+    failedQueue: [],         /* 復習対象の mission index */
+    reviewList: [], reviewIdx: 0, reviewCleared: 0,
+    attempts: 0, hintLevel: 0, chips: [], selected: []
+  };
+  show("screen-game");
+  loadMission();
+}
+
+function currentMission(){
+  if(state.phase === "review"){ return state.story.missions[state.reviewList[state.reviewIdx]]; }
+  return state.story.missions[state.idx];
+}
+
+function renderProgress(){
+  var pd = $("progress-dots");
+  pd.innerHTML = "";
+  for(var i = 0; i < 5; i++){
+    var d = document.createElement("span");
+    d.className = "dot";
+    d.textContent = i + 1;
+    if(state.phase === "main"){
+      if(i < state.idx) d.classList.add(state.results[i] && state.results[i].passed ? "review" : "done");
+      else if(i === state.idx) d.classList.add("now");
+    } else {
+      d.classList.add(state.results[i] && state.results[i].passed ? "review" : "done");
+    }
+    pd.appendChild(d);
+  }
+  $("score-view").textContent = state.score;
+}
+
+function renderStoryPanel(){
+  var panel = $("story-panel");
+  var html = "<p>" + state.story.opening + "</p>";
+  state.built.forEach(function(s, i){
+    html += '<p class="' + (i === state.built.length - 1 ? "new-line" : "") + '">' + s + "</p>";
+  });
+  if(state.phase === "main" && state.idx < 5){
+    html += '<p class="next-line">✏️ つぎの文はキミが書く番だよ！</p>';
+  }
+  panel.innerHTML = html;
+}
+
+function loadMission(){
+  var m = currentMission();
+  state.attempts = 0;
+  state.hintLevel = 0;
+  state.selected = [];
+  var pool = shuffle(m.answer.concat(m.extra));
+  state.chips = pool.map(function(w, i){ return { id: i, word: w, used: false }; });
+
+  var isReview = state.phase === "review";
+  $("game-story-title").textContent = state.story.emoji + " " + state.story.title;
+  $("mission-label").textContent = isReview
+    ? "↻ 復習ミッション " + (state.reviewIdx + 1) + " / " + state.reviewList.length
+    : "ミッション " + (state.idx + 1) + " / 5";
+  $("mission-label").classList.toggle("review", isReview);
+  $("mission-grade").textContent = "中" + state.grade;
+  $("mission-jp").textContent = m.jp;
+  $("mission-target").textContent = m.target;
+  $("btn-pass").classList.add("hidden");
+  $("feedback-area").innerHTML = "";
+  renderProgress();
+  renderStoryPanel();
+  renderChips();
+  updateTryTag();
+}
+
+function updateTryTag(){
+  $("mission-try").textContent = state.attempts === 0 ? "💯 初回クリアで100点" :
+    "チャレンジ " + (state.attempts + 1) + " 回目";
+}
+
+function renderChips(){
+  var zone = $("answer-zone");
+  zone.innerHTML = "";
+  if(state.selected.length === 0){
+    var ph = document.createElement("span");
+    ph.className = "placeholder";
+    ph.textContent = "ここに単語が並ぶよ。下のチップをタップしてね";
+    zone.appendChild(ph);
+  } else {
+    state.selected.forEach(function(chip){
+      var b = document.createElement("button");
+      b.className = "word-chip in-answer";
+      b.textContent = chip.word;
+      b.setAttribute("aria-label", chip.word + " をもどす");
+      b.addEventListener("click", function(){ removeChip(chip.id); });
+      zone.appendChild(b);
+    });
+    var per = document.createElement("span");
+    per.className = "period";
+    per.textContent = ".";
+    zone.appendChild(per);
+  }
+  var poolEl = $("chip-pool");
+  poolEl.innerHTML = "";
+  state.chips.forEach(function(chip){
+    var b = document.createElement("button");
+    b.className = "word-chip" + (chip.used ? " used" : "");
+    b.textContent = chip.word;
+    b.disabled = chip.used;
+    b.addEventListener("click", function(){ addChip(chip.id); });
+    poolEl.appendChild(b);
+  });
+}
+
+function addChip(id){
+  var chip = state.chips.find(function(c){ return c.id === id; });
+  if(!chip || chip.used) return;
+  chip.used = true;
+  state.selected.push(chip);
+  sndClick();
+  renderChips();
+}
+function removeChip(id){
+  var pos = state.selected.findIndex(function(c){ return c.id === id; });
+  if(pos < 0) return;
+  var chip = state.selected[pos];
+  state.selected.splice(pos, 1);
+  chip.used = false;
+  sndClick();
+  renderChips();
+}
+function resetChips(){
+  state.chips.forEach(function(c){ c.used = false; });
+  state.selected = [];
+  sndClick();
+  renderChips();
+}
+
+/* ---------- 判定 ---------- */
+function hasTarget(words, m){
+  var tt = m.ttAlt || m.tt;
+  var rest = words.slice();
+  for(var i = 0; i < tt.length; i++){
+    var k = rest.indexOf(tt[i]);
+    if(k < 0) return false;
+    rest.splice(k, 1);
+  }
+  return true;
+}
+function sameOrder(words, m){
+  if(words.length !== m.answer.length) return false;
+  for(var i = 0; i < words.length; i++){ if(words[i] !== m.answer[i]) return false; }
+  return true;
+}
+
+function showHint(level, auto){
+  var m = currentMission();
+  var area = $("feedback-area");
+  var title, body;
+  if(level <= 1){ title = "💡 ヒント1：表現のヒント"; body = m.hint1; }
+  else if(level === 2){ title = "💡 ヒント2：文の型"; body = m.hint2; }
+  else { title = "💡 ヒント3：最初の単語"; body = "文の最初の単語は「" + m.answer[0] + "」だよ。ここから組み立ててみよう！"; }
+  area.innerHTML = '<div class="feedback hintbox"><span class="hint-title">' + title + "</span><br />" + body + "</div>";
+  if(!auto) sndClick();
+}
+
+function checkAnswer(){
+  var m = currentMission();
+  var words = state.selected.map(function(c){ return c.word; });
+  var area = $("feedback-area");
+  if(words.length === 0){
+    area.innerHTML = '<div class="feedback bad">まずは単語チップをタップして、文を組み立ててみよう。</div>';
+    return;
+  }
+  if(sameOrder(words, m)){
+    onClear();
+    return;
+  }
+  /* 不正解：段階ヒント */
+  state.attempts++;
+  state.hintLevel = Math.min(state.attempts, 3);
+  sndBad();
+  var targetOk = hasTarget(words, m);
+  var msg = targetOk
+    ? "おしい！ターゲット表現は入っているよ。あとは<strong>語順</strong>をチェックしよう。"
+    : "まだクリアではないみたい。<strong>ターゲット表現「" + m.target + "」</strong>が入っているか確認しよう。";
+  if(words.length !== m.answer.length){
+    msg += "（文の長さもヒント：この文は " + m.answer.length + " 語だよ）";
+  }
+  area.innerHTML = '<div class="feedback bad">' + msg + "</div>" + hintHtml(state.hintLevel, m);
+  if(state.attempts >= 2){ $("btn-pass").classList.remove("hidden"); }
+  updateTryTag();
+  renderProgress();
+}
+
+function hintHtml(level, m){
+  var title, body;
+  if(level <= 1){ title = "💡 ヒント1：表現のヒント"; body = m.hint1; }
+  else if(level === 2){ title = "💡 ヒント2：文の型"; body = m.hint2; }
+  else { title = "💡 ヒント3：最初の単語"; body = "文の最初の単語は「" + m.answer[0] + "」だよ。ここから組み立ててみよう！"; }
+  return '<div class="feedback hintbox"><span class="hint-title">' + title + "</span><br />" + body + "</div>";
+}
+
+function onClear(){
+  var m = currentMission();
+  var sentence = sentenceOf(m.answer);
+  var area = $("feedback-area");
+  if(state.phase === "review"){
+    state.score += 50;
+    state.reviewCleared++;
+    sndGood();
+    area.innerHTML = '<div class="feedback good">🎉 復習クリア！ +50点<br /><span class="reveal-answer">' + sentence + '</span></div>';
+    lockButtons();
+    setTimeout(nextReview, 1600);
+    return;
+  }
+  var pts = state.attempts === 0 ? 100 : state.attempts === 1 ? 80 : state.attempts === 2 ? 60 : 40;
+  var first = state.attempts === 0;
+  if(first) state.firstTry++;
+  state.score += pts;
+  state.results[state.idx] = { clearedFirst: first, passed: false };
+  state.built.push(sentence);
+  sndGood();
+  area.innerHTML = '<div class="feedback good">🎉 クリア！ +' + pts + '点' +
+    (first ? "（初回クリア！すごい！）" : "") +
+    '<br /><span class="reveal-answer">' + sentence + '</span></div>';
+  lockButtons();
+  renderProgress();
+  renderStoryPanel();
+  setTimeout(nextMission, 1700);
+}
+
+function passMission(){
+  var m = currentMission();
+  var sentence = sentenceOf(m.answer);
+  var area = $("feedback-area");
+  if(state.phase === "review"){
+    area.innerHTML = '<div class="feedback bad">今回はここまでにしよう。正解は…<br /><span class="reveal-answer">' + sentence + '</span></div>';
+    lockButtons();
+    setTimeout(nextReview, 1800);
+    return;
+  }
+  state.results[state.idx] = { clearedFirst: false, passed: true };
+  state.failedQueue.push(state.idx);
+  state.built.push(sentence);
+  sndBad();
+  area.innerHTML = '<div class="feedback bad">この文は物語の最後に「↻ 復習ミッション」で再挑戦できるよ。正解は…<br /><span class="reveal-answer">' + sentence + '</span></div>';
+  lockButtons();
+  renderProgress();
+  renderStoryPanel();
+  setTimeout(nextMission, 2200);
+}
+
+function lockButtons(){
+  $("btn-check").disabled = true;
+  $("btn-hint").disabled = true;
+  $("btn-reset").disabled = true;
+  $("btn-pass").disabled = true;
+}
+function unlockButtons(){
+  $("btn-check").disabled = false;
+  $("btn-hint").disabled = false;
+  $("btn-reset").disabled = false;
+  $("btn-pass").disabled = false;
+}
+
+function nextMission(){
+  unlockButtons();
+  state.idx++;
+  if(state.idx < 5){ loadMission(); return; }
+  /* 5文完成 → 復習 or 結果 */
+  if(state.failedQueue.length > 0){
+    state.reviewList = state.failedQueue.slice();
+    $("review-intro-text").textContent =
+      "パスしたミッションが " + state.reviewList.length + " つあるよ。物語を思い出しながら、もう一度ちょうせんしよう！";
+    show("screen-review-intro");
+  } else {
+    finishStory();
+  }
+}
+
+function nextReview(){
+  unlockButtons();
+  state.reviewIdx++;
+  if(state.reviewIdx < state.reviewList.length){ loadMission(); }
+  else { finishStory(); }
+}
+
+/* ---------- 結果 ---------- */
+function finishStory(){
+  sndFanfare();
+  var sentences = [state.story.opening].concat(state.built);
+  var now = new Date();
+  var dateStr = now.getFullYear() + "/" + (now.getMonth() + 1) + "/" + now.getDate();
+  var list = loadCollection();
+  list.unshift({
+    id: Date.now(), date: dateStr,
+    grade: state.grade, title: state.story.title, emoji: state.story.emoji,
+    sentences: sentences, score: state.score, firstTry: state.firstTry
+  });
+  saveCollection(list);
+
+  $("stat-score").textContent = state.score;
+  $("stat-first").textContent = state.firstTry + " / 5";
+  $("stat-review").textContent = state.reviewCleared + " つ";
+  var book = $("result-book");
+  var html = "<h3>" + state.story.emoji + " " + state.story.title + "</h3>" +
+    '<div class="book-meta"><span class="tag">中' + state.grade + '</span> <span class="tag yellow">' + dateStr + "</span></div>";
+  sentences.forEach(function(s){ html += "<p>" + s + "</p>"; });
+  html += '<p class="fin">― おわり ―</p>';
+  book.innerHTML = html;
+  show("screen-result");
+}
+
+/* ================================================================
+   コレクション画面
+================================================================ */
+function renderCollection(){
+  var list = loadCollection();
+  var box = $("collection-list");
+  box.innerHTML = "";
+  if(list.length === 0){
+    box.innerHTML = '<div class="card empty-note">まだ完成した物語がありません。<br />物語を1つ完成させると、ここに残ります。</div>';
+    return;
+  }
+  list.forEach(function(item){
+    var div = document.createElement("div");
+    div.className = "saved-item";
+    div.innerHTML =
+      '<div class="row"><h4>' + item.emoji + " " + item.title + "</h4>" +
+      '<span class="tag">中' + item.grade + "</span>" +
+      '<span class="date">' + item.date + " ／ ⭐" + item.score + "点 ／ 初回クリア " + item.firstTry + "/5</span></div>";
+    var rowBtns = document.createElement("div");
+    rowBtns.className = "row";
+    rowBtns.style.marginTop = "8px";
+    var viewBtn = document.createElement("button");
+    viewBtn.className = "mini-btn";
+    viewBtn.textContent = "📖 物語を読む";
+    var body = document.createElement("div");
+    body.className = "body hidden";
+    body.innerHTML = item.sentences.map(function(s){ return "<p>" + s + "</p>"; }).join("") +
+      '<p style="text-align:center; font-weight:900;">― おわり ―</p>';
+    viewBtn.addEventListener("click", function(){
+      var open = body.classList.toggle("hidden");
+      viewBtn.textContent = open ? "📖 物語を読む" : "📕 とじる";
+      sndClick();
+    });
+    var delBtn = document.createElement("button");
+    delBtn.className = "mini-btn danger";
+    delBtn.textContent = "🗑 削除";
+    delBtn.addEventListener("click", function(){
+      var l = loadCollection().filter(function(x){ return x.id !== item.id; });
+      saveCollection(l);
+      renderCollection();
+      $("collection-count").textContent = l.length;
+    });
+    rowBtns.appendChild(viewBtn);
+    rowBtns.appendChild(delBtn);
+    div.appendChild(rowBtns);
+    div.appendChild(body);
+    box.appendChild(div);
+  });
+}
+
+/* ================================================================
+   イベント
+================================================================ */
+document.querySelectorAll(".grade-tab").forEach(function(t){
+  t.addEventListener("click", function(){
+    currentGrade = Number(t.getAttribute("data-grade"));
+    sndClick();
+    renderGradeTabs();
+    renderStories();
+  });
+});
+$("btn-check").addEventListener("click", checkAnswer);
+$("btn-reset").addEventListener("click", resetChips);
+$("btn-pass").addEventListener("click", passMission);
+$("btn-hint").addEventListener("click", function(){
+  state.hintLevel = Math.min(state.hintLevel + 1, 3);
+  $("feedback-area").innerHTML = hintHtml(state.hintLevel, currentMission());
+});
+$("btn-quit").addEventListener("click", function(){
+  sndClick();
+  renderStories();
+  show("screen-start");
+});
+$("btn-start-review").addEventListener("click", function(){
+  state.phase = "review";
+  state.reviewIdx = 0;
+  sndClick();
+  show("screen-game");
+  loadMission();
+});
+$("btn-skip-review").addEventListener("click", function(){ sndClick(); finishStory(); });
+$("btn-again").addEventListener("click", function(){ sndClick(); startStory(state.story); });
+$("btn-to-start").addEventListener("click", function(){ sndClick(); renderStories(); show("screen-start"); });
+$("btn-result-collection").addEventListener("click", function(){ sndClick(); renderCollection(); show("screen-collection"); });
+$("btn-open-collection").addEventListener("click", function(){ sndClick(); renderCollection(); show("screen-collection"); });
+$("btn-collection-back").addEventListener("click", function(){ sndClick(); renderStories(); show("screen-start"); });
+
+renderGradeTabs();
+renderStories();
+</script>
+  <!-- ELP learning log (anonymous stats only) -->
+<script>
+(function(){
+  var LOG_URL = "https://script.google.com/macros/s/AKfycbzhX3corSbDcHMCK2pUojfVKf8sVNVj-kGoB4p0dDRRzhhiHLPuWvVZWyI3rcuC8bdNLg/exec";
+  window.ELP_LOG = function(params){
+    try {
+      var q = ["log=1"];
+      for (var k in params) { q.push(encodeURIComponent(k) + "=" + encodeURIComponent(params[k])); }
+      var img = new Image();
+      img.src = LOG_URL + "?" + q.join("&");
+    } catch (e) {}
+  };
+  window.ELP_LOG({ type: "open", app: "sutoririre" });
+})();
+</script>
+</body>
+</html>

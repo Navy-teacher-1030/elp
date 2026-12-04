@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>英文モンスターバトル</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --cream:#FFF6E3;
+        --card:#FFFFFF;
+        --ink:#33302A;
+        --ink-soft:#6B6659;
+        --teal:#0DA58C;
+        --teal-dark:#07856F;
+        --teal-pale:#DFF6F0;
+        --coral:#FF6B5B;
+        --coral-dark:#E8503F;
+        --coral-pale:#FFE9E5;
+        --yellow:#FFC93C;
+        --yellow-pale:#FFF3D1;
+        --blue:#4FA8E0;
+        --purple:#9B7EDE;
+        --line:#EADFC8;
+        --shadow:0 4px 0 rgba(51,48,42,.10);
+        --radius:20px;
+      }
+      *{ box-sizing:border-box; }
+      html{ -webkit-text-size-adjust:100%; }
+      body{
+        margin:0;
+        font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
+        color:var(--ink);
+        background-color:var(--cream);
+        background-image:radial-gradient(rgba(13,165,140,.13) 2.2px, transparent 2.3px), radial-gradient(rgba(255,107,91,.10) 2.2px, transparent 2.3px);
+        background-size:34px 34px, 34px 34px;
+        background-position:0 0, 17px 17px;
+        min-height:100vh;
+        padding:16px 12px 150px;
+      }
+      button{ font-family:inherit; cursor:pointer; }
+      button, [role="button"], select{ min-height:2.75rem; }
+      .wrap{ max-width:760px; margin:0 auto; }
+
+      /* ---------- 共通カード ---------- */
+      .card{
+        background:var(--card);
+        border:3px solid var(--line);
+        border-radius:var(--radius);
+        box-shadow:var(--shadow);
+        padding:20px;
+      }
+      .hidden{ display:none !important; }
+
+      /* ---------- スタート画面 ---------- */
+      .title-block{ text-align:center; margin:10px 0 18px; }
+      .title-block h1{
+        margin:0;
+        font-size:clamp(30px,7vw,46px);
+        font-weight:900;
+        letter-spacing:.02em;
+        color:var(--teal-dark);
+        text-shadow:0 3px 0 #fff, 0 6px 0 rgba(13,165,140,.18);
+      }
+      .title-block h1 .accent{ color:var(--coral); }
+      .title-block p{ margin:8px 0 0; font-weight:700; color:var(--ink-soft); font-size:clamp(14px,3.6vw,17px); }
+      .chips-row{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:14px; }
+      .info-chip{
+        display:inline-flex; align-items:center; gap:6px;
+        background:#fff; border:2.5px solid var(--yellow);
+        color:#8a6410; font-weight:900; font-size:15px;
+        border-radius:999px; padding:8px 16px; min-height:44px;
+      }
+      .info-chip.teal{ border-color:var(--teal); color:var(--teal-dark); background:var(--teal-pale); }
+      .grade-label{ font-weight:900; font-size:18px; margin:0 0 10px; text-align:center; }
+      .grade-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+      .grade-btn{
+        border:3px solid var(--line); background:#fff; border-radius:16px;
+        font-size:clamp(19px,5vw,24px); font-weight:900; color:var(--ink-soft);
+        padding:14px 6px; min-height:64px; transition:transform .08s ease, background .15s ease;
+      }
+      .grade-btn small{ display:block; font-size:12px; font-weight:700; margin-top:2px; }
+      .grade-btn.selected{ background:var(--teal); border-color:var(--teal-dark); color:#fff; box-shadow:0 4px 0 var(--teal-dark); }
+      .grade-btn:active{ transform:scale(.97); }
+      .howto{ margin-top:16px; }
+      .howto h2{ margin:0 0 10px; font-size:18px; font-weight:900; color:var(--teal-dark); }
+      .howto ul{ margin:0; padding-left:1.3em; font-weight:700; line-height:1.9; font-size:15px; }
+      .best-box{
+        margin-top:16px; background:var(--yellow-pale); border:3px dashed var(--yellow);
+        border-radius:var(--radius); padding:14px 18px; text-align:center; font-weight:900; font-size:16px;
+      }
+      .best-box .best-num{ color:var(--coral-dark); font-size:22px; }
+      .big-start{
+        display:block; width:100%; margin-top:18px;
+        background:var(--coral); color:#fff; border:none; border-radius:999px;
+        font-size:clamp(22px,6vw,28px); font-weight:900; padding:18px;
+        box-shadow:0 6px 0 var(--coral-dark); min-height:72px;
+      }
+      .big-start:active{ transform:translateY(4px); box-shadow:0 2px 0 var(--coral-dark); }
+
+      /* ---------- バトル画面 ---------- */
+      .status-bar{ display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; margin-bottom:12px; }
+      .status-pill{
+        flex:1 1 120px; background:#fff; border:3px solid var(--line); border-radius:14px;
+        padding:8px 12px; font-weight:900; font-size:15px; text-align:center;
+      }
+      .status-pill .num{ color:var(--coral-dark); font-size:19px; }
+      .hp-wrap{ flex:2 1 200px; background:#fff; border:3px solid var(--line); border-radius:14px; padding:8px 12px; }
+      .hp-label{ font-weight:900; font-size:14px; display:flex; justify-content:space-between; }
+      .hp-track{ height:16px; background:#F1E9D8; border-radius:999px; overflow:hidden; margin-top:4px; }
+      .hp-fill{ height:100%; border-radius:999px; background:linear-gradient(90deg,#37C978,#8FE388); transition:width .45s ease; }
+      .hp-fill.low{ background:linear-gradient(90deg,var(--coral),#FF9D8F); }
+
+      .stage{
+        position:relative; border-radius:var(--radius); overflow:hidden;
+        border:3px solid #BFE8DC;
+        background:linear-gradient(180deg,#CDEFF7 0%, #E8FBF3 62%, #B9E7B0 62.2%, #9BD98A 100%);
+        padding:14px 14px 8px; text-align:center; min-height:252px;
+      }
+      .stage.boss-stage{ background:linear-gradient(180deg,#4A3B63 0%, #6E5570 62%, #54432F 62.2%, #453723 100%); border-color:#3A2E4F; }
+      .monster-name{
+        display:inline-block; background:rgba(255,255,255,.92); border-radius:999px;
+        font-weight:900; font-size:16px; padding:5px 16px; border:2.5px solid var(--line);
+      }
+      .stage.boss-stage .monster-name{ background:#2E2440; color:#FFD9D2; border-color:#FF8A75; }
+      .monster-hp{ max-width:340px; margin:8px auto 0; }
+      .monster-hp .hp-track{ background:rgba(0,0,0,.18); border:2px solid rgba(255,255,255,.75); height:14px; }
+      .monster-hp .hp-fill{ background:linear-gradient(90deg,var(--coral),#FFB03A); }
+      .monster-holder{ position:relative; height:158px; display:flex; align-items:flex-end; justify-content:center; }
+      .monster-holder svg{ width:170px; height:150px; filter:drop-shadow(0 8px 6px rgba(0,0,0,.18)); }
+      .monster-holder.boss svg{ width:215px; height:190px; }
+      .monster-holder.boss{ height:196px; }
+      .dmg-float{
+        position:absolute; left:50%; top:22px; transform:translateX(-50%);
+        font-size:44px; font-weight:900; color:var(--coral); -webkit-text-stroke:2px #fff;
+        pointer-events:none; opacity:0; white-space:nowrap; z-index:5;
+      }
+      .dmg-float.show{ animation:dmgUp 1.1s ease forwards; }
+      @keyframes dmgUp{ 0%{opacity:0; transform:translate(-50%,14px) scale(.7);} 18%{opacity:1; transform:translate(-50%,0) scale(1.15);} 100%{opacity:0; transform:translate(-50%,-52px) scale(1);} }
+      .monster-hit{ animation:mHit .5s ease; }
+      @keyframes mHit{ 0%{transform:translateX(0);} 20%{transform:translateX(-12px) rotate(-4deg);} 45%{transform:translateX(10px) rotate(3deg);} 70%{transform:translateX(-6px);} 100%{transform:translateX(0);} }
+      .monster-down{ animation:mDown .8s ease forwards; }
+      @keyframes mDown{ 0%{opacity:1; transform:translateY(0) scale(1);} 100%{opacity:0; transform:translateY(26px) scale(.55) rotate(10deg);} }
+      .monster-in{ animation:mIn .45s ease; }
+      @keyframes mIn{ 0%{opacity:0; transform:translateY(18px) scale(.8);} 100%{opacity:1; transform:translateY(0) scale(1);} }
+      .stage.shake{ animation:stShake .45s ease; }
+      @keyframes stShake{ 0%,100%{transform:translateX(0);} 20%{transform:translateX(-8px);} 40%{transform:translateX(8px);} 60%{transform:translateX(-5px);} 80%{transform:translateX(5px);} }
+      .slash{
+        position:absolute; left:50%; top:34px; width:190px; height:8px; border-radius:99px;
+        background:linear-gradient(90deg,transparent,#fff 30%,#FFE066 50%,#fff 70%,transparent);
+        transform:translateX(-50%) rotate(-24deg); opacity:0; pointer-events:none; z-index:4;
+      }
+      .slash.show{ animation:slashAnim .4s ease; }
+      @keyframes slashAnim{ 0%{opacity:0; transform:translateX(-70%) rotate(-24deg) scaleX(.4);} 40%{opacity:1;} 100%{opacity:0; transform:translateX(-30%) rotate(-24deg) scaleX(1.15);} }
+
+      .question-card{ margin-top:14px; }
+      .q-head{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:8px; }
+      .cat-tag{ background:var(--teal-pale); color:var(--teal-dark); font-weight:900; font-size:13px; border-radius:999px; padding:5px 12px; border:2px solid var(--teal); }
+      .review-tag{ background:var(--coral); color:#fff; font-weight:900; font-size:13px; border-radius:999px; padding:5px 12px; }
+      .boss-tag{ background:#4A3B63; color:#FFD166; font-weight:900; font-size:13px; border-radius:999px; padding:5px 12px; border:2px solid #FFD166; }
+      .timer-tag{ margin-left:auto; font-weight:900; color:var(--ink-soft); font-size:15px; }
+      .q-jp{ font-size:clamp(21px,5.4vw,27px); font-weight:900; line-height:1.5; margin:2px 0 4px; }
+      .q-hint{ font-size:14px; font-weight:700; color:var(--ink-soft); margin:0; }
+
+      .answer-zone{
+        margin-top:14px; min-height:74px; border:3px dashed #B9DCD2; border-radius:16px;
+        background:#F7FDFB; padding:10px; display:flex; flex-wrap:wrap; gap:8px; align-content:flex-start;
+      }
+      .answer-zone:empty::after{ content:"ここに文ができあがるよ"; color:#A9BDB6; font-weight:700; font-size:14px; padding:8px; }
+      .pool-zone{ margin-top:12px; display:flex; flex-wrap:wrap; gap:9px; padding:4px 2px; }
+      .chip{
+        border-radius:14px; font-weight:900; font-size:clamp(18px,4.8vw,22px);
+        padding:12px 16px; min-height:54px; line-height:1.15;
+        transition:transform .07s ease;
+      }
+      .chip:active{ transform:scale(.95); }
+      .chip.pool{ background:#fff; border:3px solid var(--teal); color:var(--teal-dark); box-shadow:0 3px 0 var(--teal); }
+      .chip.placed{ background:var(--teal); border:3px solid var(--teal-dark); color:#fff; box-shadow:0 3px 0 var(--teal-dark); }
+      .attack-btn{
+        display:block; width:100%; margin-top:16px;
+        background:var(--coral); color:#fff; border:none; border-radius:999px;
+        font-size:clamp(21px,5.6vw,26px); font-weight:900; padding:16px; min-height:68px;
+        box-shadow:0 6px 0 var(--coral-dark);
+      }
+      .attack-btn:disabled{ background:#D8D2C2; box-shadow:0 6px 0 #BDB5A0; color:#8d8776; cursor:not-allowed; }
+      .attack-btn:not(:disabled):active{ transform:translateY(4px); box-shadow:0 2px 0 var(--coral-dark); }
+
+      .feedback{ margin-top:14px; border-radius:var(--radius); padding:18px 20px; border:3px solid; }
+      .feedback.good{ background:#EAFBF2; border-color:#37C978; }
+      .feedback.bad{ background:var(--coral-pale); border-color:var(--coral); }
+      .feedback .fb-title{ font-size:clamp(20px,5vw,25px); font-weight:900; margin:0 0 6px; }
+      .feedback.good .fb-title{ color:#1E8A4C; }
+      .feedback.bad .fb-title{ color:var(--coral-dark); }
+      .feedback .fb-en{ font-size:clamp(19px,5vw,24px); font-weight:900; margin:8px 0 2px; }
+      .feedback .fb-jp{ font-weight:700; color:var(--ink-soft); margin:0; }
+      .feedback .fb-dmg{ font-weight:900; color:var(--coral-dark); }
+      .next-btn{
+        margin-top:14px; background:var(--teal); color:#fff; border:none; border-radius:999px;
+        font-size:19px; font-weight:900; padding:13px 30px; min-height:56px; box-shadow:0 4px 0 var(--teal-dark); width:100%;
+      }
+      .next-btn:active{ transform:translateY(3px); box-shadow:0 1px 0 var(--teal-dark); }
+
+      /* ---------- 結果画面 ---------- */
+      .result-title{ text-align:center; font-size:clamp(26px,6.4vw,36px); font-weight:900; margin:4px 0 4px; color:var(--teal-dark); }
+      .result-title.over{ color:var(--coral-dark); }
+      .result-sub{ text-align:center; font-weight:700; color:var(--ink-soft); margin:0 0 16px; }
+      .result-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+      .result-cell{ background:#fff; border:3px solid var(--line); border-radius:16px; padding:14px 10px; text-align:center; }
+      .result-cell .rc-label{ font-size:14px; font-weight:900; color:var(--ink-soft); }
+      .result-cell .rc-num{ font-size:34px; font-weight:900; color:var(--teal-dark); line-height:1.2; }
+      .result-cell .rc-num.coral{ color:var(--coral-dark); }
+      .result-cell .rc-sub{ font-size:13px; font-weight:700; color:var(--ink-soft); }
+      .new-record{ text-align:center; font-weight:900; color:#B57E00; background:var(--yellow-pale); border:3px dashed var(--yellow); border-radius:14px; padding:10px; margin-top:12px; font-size:17px; }
+      .result-btns{ display:grid; gap:10px; margin-top:18px; }
+      .btn-main{ background:var(--coral); color:#fff; border:none; border-radius:999px; font-size:21px; font-weight:900; padding:15px; min-height:62px; box-shadow:0 5px 0 var(--coral-dark); }
+      .btn-main:active{ transform:translateY(3px); box-shadow:0 2px 0 var(--coral-dark); }
+      .btn-sub{ background:#fff; color:var(--teal-dark); border:3px solid var(--teal); border-radius:999px; font-size:18px; font-weight:900; padding:13px; min-height:58px; }
+      .stars{ text-align:center; font-size:40px; letter-spacing:6px; margin:6px 0 2px; }
+
+      /* ---------- ELPホームボタン ---------- */
+      .elp-home{
+        position:fixed; right:14px; bottom:14px; z-index:50;
+        display:inline-flex; align-items:center; gap:8px;
+        background:#173b26; color:#fff; text-decoration:none;
+        border:2px solid #fff; border-radius:999px;
+        font-weight:900; font-size:15px; padding:12px 18px; min-height:48px;
+        box-shadow:0 6px 16px rgba(0,0,0,.28);
+      }
+      .elp-home svg{ width:20px; height:20px; flex:none; }
+      .elp-home:active{ transform:scale(.96); }
+
+      @media (prefers-reduced-motion: reduce){
+        *{ animation-duration:.01ms !important; transition-duration:.01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- ===== スタート画面 ===== -->
+      <section id="screen-start">
+        <div class="title-block">
+          <h1>英文<span class="accent">モンスター</span>バトル</h1>
+          <p>単語をならべて英文をつくり、モンスターをたおそう！</p>
+          <div class="chips-row">
+            <span class="info-chip">⏱ 目安：約10分</span>
+            <span class="info-chip teal">⚔ 全10問（最後はボス戦）</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <p class="grade-label">学年をえらんでね</p>
+          <div class="grade-row" role="group" aria-label="学年選択">
+            <button type="button" class="grade-btn selected" data-grade="1">中1<small>be動詞・現在進行形・過去形</small></button>
+            <button type="button" class="grade-btn" data-grade="2">中2<small>未来・比較・助動詞</small></button>
+            <button type="button" class="grade-btn" data-grade="3">中3<small>受け身・現在完了・関係代名詞</small></button>
+          </div>
+
+          <div class="howto">
+            <h2>🎮 あそびかた</h2>
+            <ul>
+              <li>日本語のお題を見て、単語チップをタップして正しい語順にならべよう。</li>
+              <li>ならべたチップをタップすると、もとにもどせるよ。</li>
+              <li>正解すると こうげき！ はやく・正確に答えるほど大ダメージ！</li>
+              <li>まちがえるとダメージを受けて、正しい文が表示されるよ。</li>
+              <li>まちがえた問題は、3問後に「↻ 復習問題」としてもう一度出てくるよ。</li>
+              <li>最後の10問目はボス戦！ 長い文にちょうせんしよう。HPが0になるとゲームオーバー。</li>
+            </ul>
+          </div>
+
+          <button type="button" class="big-start" id="btn-start">▶ バトルスタート！</button>
+
+          <div class="best-box" id="best-box">🏆 ベスト記録（<span id="best-grade-name">中1</span>）： まだ記録がありません</div>
+        </div>
+      </section>
+
+      <!-- ===== バトル画面 ===== -->
+      <section id="screen-game" class="hidden">
+        <div class="status-bar">
+          <div class="status-pill">たおした数<br /><span class="num" id="st-defeated">0</span> / 10</div>
+          <div class="status-pill">スコア<br /><span class="num" id="st-score">0</span></div>
+          <div class="hp-wrap">
+            <div class="hp-label"><span>❤ あなたのHP</span><span id="st-hp-num">100</span></div>
+            <div class="hp-track"><div class="hp-fill" id="st-hp-fill" style="width:100%"></div></div>
+          </div>
+        </div>
+
+        <div class="stage" id="stage">
+          <span class="monster-name" id="monster-name">スライムン</span>
+          <div class="monster-hp"><div class="hp-track"><div class="hp-fill" id="monster-hp-fill" style="width:100%"></div></div></div>
+          <div class="monster-holder" id="monster-holder"></div>
+          <div class="slash" id="slash"></div>
+          <div class="dmg-float" id="dmg-float"></div>
+        </div>
+
+        <div class="card question-card">
+          <div class="q-head">
+            <span class="cat-tag" id="q-cat">文法</span>
+            <span class="review-tag hidden" id="q-review">↻ 復習問題</span>
+            <span class="boss-tag hidden" id="q-boss">👑 ボス戦</span>
+            <span class="timer-tag">⏱ <span id="q-timer">0</span>秒</span>
+          </div>
+          <p class="q-jp" id="q-jp"></p>
+          <p class="q-hint">単語チップをタップして、英文を組み立てよう！</p>
+          <div class="answer-zone" id="answer-zone" aria-label="組み立てた文"></div>
+          <div class="pool-zone" id="pool-zone" aria-label="単語チップ"></div>
+          <button type="button" class="attack-btn" id="btn-attack" disabled>⚔ こうげき！</button>
+          <div class="feedback hidden" id="feedback">
+            <p class="fb-title" id="fb-title"></p>
+            <p class="fb-en" id="fb-en"></p>
+            <p class="fb-jp" id="fb-jp"></p>
+            <button type="button" class="next-btn" id="btn-next">つぎへ ▶</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 結果画面 ===== -->
+      <section id="screen-result" class="hidden">
+        <div class="card">
+          <p class="stars" id="result-stars">⭐⭐⭐</p>
+          <h2 class="result-title" id="result-title">ステージクリア！</h2>
+          <p class="result-sub" id="result-sub"></p>
+          <div class="result-grid">
+            <div class="result-cell">
+              <div class="rc-label">初めて解いたときの正解数</div>
+              <div class="rc-num" id="r-first">0 / 10</div>
+              <div class="rc-sub">復習なしで一発正解した数</div>
+            </div>
+            <div class="result-cell">
+              <div class="rc-label">スコア（総ダメージ）</div>
+              <div class="rc-num coral" id="r-score">0</div>
+              <div class="rc-sub">はやさボーナス込み</div>
+            </div>
+            <div class="result-cell">
+              <div class="rc-label">復習問題</div>
+              <div class="rc-num" id="r-review">0回</div>
+              <div class="rc-sub" id="r-review-sub">復習で正解 0回</div>
+            </div>
+            <div class="result-cell">
+              <div class="rc-label">かかった時間</div>
+              <div class="rc-num" id="r-time">0:00</div>
+              <div class="rc-sub" id="r-hp-sub">のこりHP 0</div>
+            </div>
+          </div>
+          <div class="new-record hidden" id="new-record">🎉 ベスト記録こうしん！</div>
+          <div class="best-box" id="result-best"></div>
+          <div class="result-btns">
+            <button type="button" class="btn-main" id="btn-retry">↻ もう一度あそぶ</button>
+            <button type="button" class="btn-sub" id="btn-to-start">学年を変える</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <a class="elp-home" href="index.html" target="_top" rel="noopener" aria-label="ELPホームへ戻る">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10.5V20h13v-9.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 20v-5h4v5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      ELPホームへ戻る
+    </a>
+
+    <script>
+      "use strict";
+      /* ================= 問題データ（すべて自作のオリジナル問題） ================= */
+      const QUESTIONS = {
+        1: [
+          { jp:"私は学生です。", en:"I am a student.", cat:"be動詞" },
+          { jp:"彼は私の友達です。", en:"He is my friend.", cat:"be動詞" },
+          { jp:"彼女は先生です。", en:"She is a teacher.", cat:"be動詞" },
+          { jp:"私たちは忙しいです。", en:"We are busy.", cat:"be動詞" },
+          { jp:"これは私の本です。", en:"This is my book.", cat:"be動詞" },
+          { jp:"彼らは幸せです。", en:"They are happy.", cat:"be動詞" },
+          { jp:"あなたは親切です。", en:"You are kind.", cat:"be動詞" },
+          { jp:"それは大きな犬です。", en:"It is a big dog.", cat:"be動詞" },
+          { jp:"私の兄は高校生です。", en:"My brother is a high school student.", cat:"be動詞" },
+          { jp:"私はサッカーが好きです。", en:"I like soccer.", cat:"一般動詞" },
+          { jp:"彼女は朝食を食べます。", en:"She eats breakfast.", cat:"一般動詞" },
+          { jp:"彼らは日本語を話します。", en:"They speak Japanese.", cat:"一般動詞" },
+          { jp:"彼女はピアノを弾きます。", en:"She plays the piano.", cat:"一般動詞" },
+          { jp:"彼は犬を飼っています。", en:"He has a dog.", cat:"一般動詞" },
+          { jp:"彼は上手に歌います。", en:"He sings well.", cat:"一般動詞" },
+          { jp:"私の母はよく料理をします。", en:"My mother cooks well.", cat:"一般動詞" },
+          { jp:"彼は毎日テニスをします。", en:"He plays tennis every day.", cat:"三単現の -s" },
+          { jp:"私は毎朝学校へ行きます。", en:"I go to school every morning.", cat:"一般動詞" },
+          { jp:"彼女は毎日英語を勉強します。", en:"She studies English every day.", cat:"三単現の -s" },
+          { jp:"私の父は車を洗います。", en:"My father washes the car.", cat:"三単現の -s" },
+          { jp:"彼は今サッカーをしています。", en:"He is playing soccer now.", cat:"現在進行形" },
+          { jp:"彼女は今本を読んでいます。", en:"She is reading a book now.", cat:"現在進行形" },
+          { jp:"私たちは今英語を勉強しています。", en:"We are studying English now.", cat:"現在進行形" },
+          { jp:"彼らは今走っています。", en:"They are running now.", cat:"現在進行形" },
+          { jp:"私は今音楽を聞いています。", en:"I am listening to music now.", cat:"現在進行形" },
+          { jp:"彼女は今料理をしています。", en:"She is cooking now.", cat:"現在進行形" },
+          { jp:"彼らは今宿題をしています。", en:"They are doing their homework now.", cat:"現在進行形" },
+          { jp:"私は昨日サッカーをしました。", en:"I played soccer yesterday.", cat:"過去形" },
+          { jp:"彼は昨夜テレビを見ました。", en:"He watched TV last night.", cat:"過去形" },
+          { jp:"彼は昨日本を買いました。", en:"He bought a book yesterday.", cat:"過去形" },
+          { jp:"彼女は昨日手紙を書きました。", en:"She wrote a letter yesterday.", cat:"過去形" },
+          { jp:"私たちは昨日公園で遊びました。", en:"We played in the park yesterday.", cat:"過去形" },
+          { jp:"彼女は昨夜早く寝ました。", en:"She went to bed early last night.", cat:"過去形" },
+          { jp:"あなたの名前は何ですか。", en:"What is your name?", cat:"疑問詞" },
+          { jp:"彼はどこに住んでいますか。", en:"Where does he live?", cat:"疑問詞" },
+          { jp:"あなたはいつ学校へ行きますか。", en:"When do you go to school?", cat:"疑問詞" },
+          { jp:"これは何ですか。", en:"What is this?", cat:"疑問詞" },
+          { jp:"彼女はなぜ忙しいのですか。", en:"Why is she busy?", cat:"疑問詞" },
+          { jp:"彼は誰ですか。", en:"Who is he?", cat:"疑問詞" },
+          { jp:"あなたはどうやって学校へ行きますか。", en:"How do you go to school?", cat:"疑問詞" },
+          { jp:"彼は何歳ですか。", en:"How old is he?", cat:"疑問詞" },
+          { jp:"あなたはどのスポーツが好きですか。", en:"Which sport do you like?", cat:"疑問詞" },
+          { jp:"彼女は先週図書館へ行きました。", en:"She went to the library last week.", cat:"過去形", boss:true },
+          { jp:"彼女は毎朝何時に起きますか。", en:"What time does she get up every morning?", cat:"疑問詞", boss:true }
+        ],
+        2: [
+          { jp:"私は昨日映画を見ました。", en:"I saw a movie yesterday.", cat:"過去形" },
+          { jp:"彼女は先週新しい自転車を買いました。", en:"She bought a new bike last week.", cat:"過去形" },
+          { jp:"私たちは昨日楽しい時間を過ごしました。", en:"We had a good time yesterday.", cat:"過去形" },
+          { jp:"彼は昨夜手紙を書きました。", en:"He wrote a letter last night.", cat:"過去形" },
+          { jp:"私たちは昨日美術館を訪れました。", en:"We visited the museum yesterday.", cat:"過去形" },
+          { jp:"私は昨日友達から手紙をもらいました。", en:"I got a letter from my friend yesterday.", cat:"過去形" },
+          { jp:"私は明日サッカーをするつもりです。", en:"I will play soccer tomorrow.", cat:"未来（will）" },
+          { jp:"彼女は明日ここに来るでしょう。", en:"She will come here tomorrow.", cat:"未来（will）" },
+          { jp:"彼は来年高校生になるでしょう。", en:"He will be a high school student next year.", cat:"未来（will）" },
+          { jp:"明日は雨が降るでしょう。", en:"It will rain tomorrow.", cat:"未来（will）" },
+          { jp:"彼女は明日私たちを手伝ってくれるでしょう。", en:"She will help us tomorrow.", cat:"未来（will）" },
+          { jp:"明日は今日より寒いでしょう。", en:"Tomorrow will be colder than today.", cat:"未来・比較" },
+          { jp:"私は今夜宿題をするつもりです。", en:"I am going to do my homework tonight.", cat:"未来（be going to）" },
+          { jp:"私は明日友達に会うつもりです。", en:"I am going to see my friend tomorrow.", cat:"未来（be going to）" },
+          { jp:"私たちは今週末公園を訪れるつもりです。", en:"We are going to visit the park this weekend.", cat:"未来（be going to）" },
+          { jp:"この本はあの本よりおもしろいです。", en:"This book is more interesting than that one.", cat:"比較" },
+          { jp:"この犬はあの犬より大きいです。", en:"This dog is bigger than that dog.", cat:"比較" },
+          { jp:"夏は冬より暑いです。", en:"Summer is hotter than winter.", cat:"比較" },
+          { jp:"英語は数学より簡単です。", en:"English is easier than math.", cat:"比較" },
+          { jp:"電車はバスより速いです。", en:"The train is faster than the bus.", cat:"比較" },
+          { jp:"この問題は前の問題より難しいです。", en:"This question is more difficult than the last one.", cat:"比較" },
+          { jp:"彼はクラスで一番背が高いです。", en:"He is the tallest in his class.", cat:"最上級" },
+          { jp:"これは世界で一番大きな湖です。", en:"This is the biggest lake in the world.", cat:"最上級" },
+          { jp:"富士山は日本で一番高い山です。", en:"Mt. Fuji is the highest mountain in Japan.", cat:"最上級" },
+          { jp:"冬は一年で一番寒い季節です。", en:"Winter is the coldest season of the year.", cat:"最上級" },
+          { jp:"私は上手に泳ぐことができます。", en:"I can swim well.", cat:"助動詞 can" },
+          { jp:"彼女はとても上手に歌うことができます。", en:"She can sing very well.", cat:"助動詞 can" },
+          { jp:"あなたは英語を話すことができますか。", en:"Can you speak English?", cat:"助動詞 can" },
+          { jp:"あなたはここで写真を撮ってもいいです。", en:"You may take pictures here.", cat:"助動詞 may" },
+          { jp:"私は明日早く起きなければなりません。", en:"I must get up early tomorrow.", cat:"助動詞 must" },
+          { jp:"彼は宿題をしなければなりません。", en:"He has to do his homework.", cat:"助動詞 have to" },
+          { jp:"あなたはこの薬を飲まなければなりません。", en:"You must take this medicine.", cat:"助動詞 must" },
+          { jp:"あなたはもっと勉強すべきです。", en:"You should study more.", cat:"助動詞 should" },
+          { jp:"窓を開けてくれませんか。", en:"Could you open the window?", cat:"助動詞 could" },
+          { jp:"雨が降ったので、私たちは家にいました。", en:"We stayed home because it rained.", cat:"接続詞 because" },
+          { jp:"彼女は忙しいけれども幸せです。", en:"She is busy, but she is happy.", cat:"接続詞 but" },
+          { jp:"彼は若いけれどもとても強いです。", en:"He is young, but he is very strong.", cat:"接続詞 but" },
+          { jp:"私が帰宅したとき、母は料理をしていました。", en:"My mother was cooking when I came home.", cat:"接続詞 when" },
+          { jp:"私は彼が親切だと思います。", en:"I think that he is kind.", cat:"接続詞 that" },
+          { jp:"彼は毎日練習するのでサッカーが上手です。", en:"He is good at soccer because he practices every day.", cat:"接続詞 because" },
+          { jp:"私は将来先生になりたいです。", en:"I want to be a teacher in the future.", cat:"不定詞" },
+          { jp:"もし明日晴れたら、私たちは公園へ行きます。", en:"If it is sunny tomorrow, we will go to the park.", cat:"接続詞 if", boss:true },
+          { jp:"彼は宿題を終えたあとでテレビを見ました。", en:"He watched TV after he finished his homework.", cat:"接続詞 after", boss:true }
+        ],
+        3: [
+          { jp:"この本は多くの人に読まれています。", en:"This book is read by many people.", cat:"受け身" },
+          { jp:"この橋は1960年に建てられました。", en:"This bridge was built in 1960.", cat:"受け身" },
+          { jp:"英語は多くの国で話されています。", en:"English is spoken in many countries.", cat:"受け身" },
+          { jp:"この歌は世界中で愛されています。", en:"This song is loved all over the world.", cat:"受け身" },
+          { jp:"彼は先生にほめられました。", en:"He was praised by his teacher.", cat:"受け身" },
+          { jp:"その窓は昨日壊されました。", en:"The window was broken yesterday.", cat:"受け身" },
+          { jp:"この手紙は彼女によって書かれました。", en:"This letter was written by her.", cat:"受け身" },
+          { jp:"その部屋は毎日掃除されます。", en:"The room is cleaned every day.", cat:"受け身" },
+          { jp:"その映画は多くの若者に見られています。", en:"The movie is watched by many young people.", cat:"受け身" },
+          { jp:"このコンピュータは生徒たちによって使われています。", en:"This computer is used by the students.", cat:"受け身" },
+          { jp:"その計画は来週話し合われるでしょう。", en:"The plan will be discussed next week.", cat:"受け身" },
+          { jp:"私はちょうど宿題を終えたところです。", en:"I have just finished my homework.", cat:"現在完了" },
+          { jp:"彼女はその映画をもう見ました。", en:"She has already seen the movie.", cat:"現在完了" },
+          { jp:"あなたはその本をもう読みましたか。", en:"Have you read the book yet?", cat:"現在完了" },
+          { jp:"私は彼を3年間知っています。", en:"I have known him for three years.", cat:"現在完了（継続）" },
+          { jp:"彼女は先週から病気です。", en:"She has been sick since last week.", cat:"現在完了（継続）" },
+          { jp:"私たちは10年間ここに住んでいます。", en:"We have lived here for ten years.", cat:"現在完了（継続）" },
+          { jp:"彼はまだ昼食を食べていません。", en:"He has not eaten lunch yet.", cat:"現在完了" },
+          { jp:"彼女はもうその仕事を終えましたか。", en:"Has she finished the work yet?", cat:"現在完了" },
+          { jp:"私はちょうど駅に着いたところです。", en:"I have just arrived at the station.", cat:"現在完了" },
+          { jp:"彼は3日間何も食べていません。", en:"He has not eaten anything for three days.", cat:"現在完了（継続）" },
+          { jp:"私は一度も海外に行ったことがありません。", en:"I have never been abroad.", cat:"現在完了（経験）" },
+          { jp:"あなたは今までに富士山に登ったことがありますか。", en:"Have you ever climbed Mt. Fuji?", cat:"現在完了（経験）" },
+          { jp:"私は新しい自転車を買いたいです。", en:"I want to buy a new bike.", cat:"不定詞" },
+          { jp:"私は彼に会うために駅へ行きました。", en:"I went to the station to see him.", cat:"不定詞" },
+          { jp:"彼は読むべき本をたくさん持っています。", en:"He has a lot of books to read.", cat:"不定詞" },
+          { jp:"私は飲むものが何かほしいです。", en:"I want something to drink.", cat:"不定詞" },
+          { jp:"彼はテニスをするために公園へ行きました。", en:"He went to the park to play tennis.", cat:"不定詞" },
+          { jp:"彼は有名になるためにこの町に来ました。", en:"He came to this town to become famous.", cat:"不定詞" },
+          { jp:"私たちはそのニュースを聞いて驚きました。", en:"We were surprised to hear the news.", cat:"不定詞" },
+          { jp:"彼は私にその本を読むように言いました。", en:"He told me to read the book.", cat:"不定詞（tell + to）" },
+          { jp:"私は英語を話す機会がほしいです。", en:"I want a chance to speak English.", cat:"不定詞" },
+          { jp:"英語を勉強することは大切です。", en:"It is important to study English.", cat:"形式主語 It" },
+          { jp:"彼は英語を教える先生です。", en:"He is a teacher who teaches English.", cat:"関係代名詞 who" },
+          { jp:"私は速く走る犬を見ました。", en:"I saw a dog which runs fast.", cat:"関係代名詞 which" },
+          { jp:"あれは彼女が住んでいる家です。", en:"That is the house where she lives.", cat:"関係副詞 where" },
+          { jp:"私は日本で作られた車を持っています。", en:"I have a car made in Japan.", cat:"過去分詞の修飾" },
+          { jp:"彼は生徒に愛されている先生です。", en:"He is a teacher loved by his students.", cat:"過去分詞の修飾" },
+          { jp:"私はその店で働く女性を知っています。", en:"I know a woman who works at the store.", cat:"関係代名詞 who" },
+          { jp:"彼女は去年作られた歌を歌いました。", en:"She sang a song made last year.", cat:"過去分詞の修飾" },
+          { jp:"私は彼に宿題を手伝うように頼みました。", en:"I asked him to help me with my homework.", cat:"不定詞（ask + to）", boss:true },
+          { jp:"彼女は医者になるために一生懸命勉強しています。", en:"She studies hard to become a doctor.", cat:"不定詞", boss:true },
+          { jp:"これは私が昨日買った本です。", en:"This is the book that I bought yesterday.", cat:"関係代名詞 that", boss:true },
+          { jp:"私が探している本はこれです。", en:"This is the book which I am looking for.", cat:"関係代名詞 which", boss:true }
+        ]
+      };
+
+      /* ================= モンスター描画（SVG） ================= */
+      const MONSTER_NAMES = ["スライムン","モコリン","ガブガブ","ポヨヨン","ツノ丸","バブルン","コロコロ","フワフワ","ガオガオ","ピカリん","モジャ丸","テンテン"];
+      const MONSTER_COLORS = [
+        { body:"#58CC7A", belly:"#D8F7DF" },
+        { body:"#FF9F45", belly:"#FFE8CF" },
+        { body:"#6FB7FF", belly:"#DDF0FF" },
+        { body:"#FF7EB6", belly:"#FFE0EF" },
+        { body:"#9B7EDE", belly:"#E9E0FF" },
+        { body:"#FFD93D", belly:"#FFF6C9" },
+        { body:"#4FD1C5", belly:"#D9FBF6" },
+        { body:"#FF8A5B", belly:"#FFE4D4" }
+      ];
+      function monsterSVG(seed, boss){
+        const c = boss ? { body:"#7A4FA3", belly:"#D9C6F2" } : MONSTER_COLORS[seed % MONSTER_COLORS.length];
+        const eyes = boss ? 3 : (seed % 3) + 1;
+        let eyeSvg = "";
+        const eyePos = eyes === 1 ? [[100,88]] : eyes === 2 ? [[76,86],[124,86]] : [[64,84],[100,78],[136,84]];
+        eyePos.forEach(function(p){
+          eyeSvg += '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="13" fill="#fff"/>' +
+                    '<circle cx="'+p[0]+'" cy="'+(p[1]+2)+'" r="6.5" fill="#33302A"/>' +
+                    '<circle cx="'+(p[0]+2)+'" cy="'+p[1]+'" r="2.2" fill="#fff"/>';
+        });
+        const horn = boss
+          ? '<path d="M52 44 L34 10 L66 26 Z" fill="#FFD93D"/><path d="M148 44 L166 10 L134 26 Z" fill="#FFD93D"/>'
+          : (seed % 2 === 0
+              ? '<path d="M58 46 L46 16 L76 32 Z" fill="'+c.body+'" stroke="rgba(0,0,0,.12)"/><path d="M142 46 L154 16 L124 32 Z" fill="'+c.body+'" stroke="rgba(0,0,0,.12)"/>'
+              : '<circle cx="100" cy="18" r="9" fill="#FF6B5B"/><rect x="97" y="24" width="6" height="16" rx="3" fill="#FF6B5B"/>');
+        const crown = boss ? '<path d="M72 8 L86 26 L100 6 L114 26 L128 8 L124 34 L76 34 Z" fill="#FFC93C" stroke="#E8A812" stroke-width="2"/>' : "";
+        const mouth = boss
+          ? '<path d="M74 122 L84 134 L94 122 L104 134 L114 122 L124 134 L126 120 L74 120 Z" fill="#fff" stroke="#33302A" stroke-width="2" stroke-linejoin="round"/>'
+          : '<path d="M84 120 Q100 134 116 120" fill="none" stroke="#33302A" stroke-width="4" stroke-linecap="round"/>';
+        const cheek = '<circle cx="52" cy="108" r="9" fill="rgba(255,107,91,.45)"/><circle cx="148" cy="108" r="9" fill="rgba(255,107,91,.45)"/>';
+        return '<svg viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+          crown + horn +
+          '<ellipse cx="62" cy="176" rx="20" ry="9" fill="rgba(0,0,0,.14)"/>' +
+          '<ellipse cx="138" cy="176" rx="20" ry="9" fill="rgba(0,0,0,.14)"/>' +
+          '<path d="M100 30 C 150 30 168 74 168 108 C 168 148 140 172 100 172 C 60 172 32 148 32 108 C 32 74 50 30 100 30 Z" fill="'+c.body+'"/>' +
+          '<ellipse cx="100" cy="138" rx="42" ry="28" fill="'+c.belly+'"/>' +
+          eyeSvg + cheek + mouth + '</svg>';
+      }
+
+      /* ================= 効果音（Web Audio API） ================= */
+      let audioCtx = null;
+      function ac(){
+        if (!audioCtx){ try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ audioCtx = null; } }
+        if (audioCtx && audioCtx.state === "suspended"){ audioCtx.resume(); }
+        return audioCtx;
+      }
+      function tone(freq, t0, dur, type, vol){
+        const ctx = ac(); if (!ctx) return;
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = type || "sine"; o.frequency.value = freq;
+        const start = ctx.currentTime + t0;
+        g.gain.setValueAtTime(0.0001, start);
+        g.gain.exponentialRampToValueAtTime(vol || 0.16, start + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(start); o.stop(start + dur + 0.05);
+      }
+      function sndTap(){ tone(660, 0, 0.08, "triangle", 0.10); }
+      function sndUntap(){ tone(440, 0, 0.08, "triangle", 0.08); }
+      function sndCorrect(){ tone(523,0,0.12,"triangle",0.16); tone(659,0.09,0.12,"triangle",0.16); tone(784,0.18,0.22,"triangle",0.18); }
+      function sndHit(){ tone(196,0,0.16,"square",0.10); tone(98,0.05,0.2,"sawtooth",0.08); }
+      function sndWrong(){ tone(220,0,0.18,"sawtooth",0.10); tone(165,0.14,0.3,"sawtooth",0.10); }
+      function sndDown(){ tone(784,0,0.14,"triangle",0.15); tone(659,0.12,0.14,"triangle",0.15); tone(523,0.24,0.14,"triangle",0.15); tone(1047,0.38,0.4,"triangle",0.18); }
+      function sndClear(){ [523,659,784,1047,784,1047].forEach(function(f,i){ tone(f, i*0.13, 0.24, "triangle", 0.16); }); }
+      function sndOver(){ [392,330,262,196].forEach(function(f,i){ tone(f, i*0.2, 0.3, "triangle", 0.14); }); }
+
+      /* ================= ベスト記録（localStorage） ================= */
+      const BEST_KEY = "eibunMonsterBattle_best_v1";
+      function loadBest(){
+        try { return JSON.parse(localStorage.getItem(BEST_KEY) || "{}") || {}; } catch(e){ return {}; }
+      }
+      function saveBest(b){
+        try { localStorage.setItem(BEST_KEY, JSON.stringify(b)); } catch(e){}
+      }
+
+      /* ================= ゲーム状態 ================= */
+      const $ = function(id){ return document.getElementById(id); };
+      let grade = 1;
+      let queue = [], current = null, pool = [], placed = [];
+      let playerHP = 100, score = 0, firstCorrect = 0;
+      let reviewAttempts = 0, reviewCorrectCount = 0;
+      let missedSet = new Set(), completedSet = new Set();
+      let qStart = 0, timerInt = null, gameStart = 0, monsterSeed = 0, lastResult = null;
+
+      function shuffle(a){
+        const arr = a.slice();
+        for (let i = arr.length - 1; i > 0; i--){
+          const j = Math.floor(Math.random() * (i + 1));
+          const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+        }
+        return arr;
+      }
+      function showScreen(name){
+        ["screen-start","screen-game","screen-result"].forEach(function(id){
+          $(id).classList.toggle("hidden", id !== name);
+        });
+        window.scrollTo(0,0);
+      }
+      function updateBestBox(){
+        const best = loadBest()[grade];
+        $("best-grade-name").textContent = "中" + grade;
+        if (best){
+          $("best-box").innerHTML = "🏆 ベスト記録（中" + grade + "）： 初回正解 <span class=\"best-num\">" + best.first + " / 10</span> ・ スコア <span class=\"best-num\">" + best.score + "</span>";
+        } else {
+          $("best-box").innerHTML = "🏆 ベスト記録（中" + grade + "）： まだ記録がありません";
+        }
+      }
+
+      /* ---------- 学年セレクタ ---------- */
+      document.querySelectorAll(".grade-btn").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          document.querySelectorAll(".grade-btn").forEach(function(b){ b.classList.remove("selected"); });
+          btn.classList.add("selected");
+          grade = parseInt(btn.getAttribute("data-grade"), 10);
+          sndTap();
+          updateBestBox();
+        });
+      });
+
+      /* ---------- ゲーム開始 ---------- */
+      $("btn-start").addEventListener("click", function(){ ac(); startGame(); });
+      $("btn-retry").addEventListener("click", function(){ ac(); startGame(); });
+      $("btn-to-start").addEventListener("click", function(){ sndTap(); updateBestBox(); showScreen("screen-start"); });
+
+      function startGame(){
+        const bank = QUESTIONS[grade];
+        const bosses = shuffle(bank.filter(function(q){ return q.boss; }));
+        const normals = shuffle(bank.filter(function(q){ return !q.boss; })).slice(0, 9);
+        const deck = normals.map(function(q){ return { q:q, review:false }; });
+        deck.push({ q: bosses[0], review:false });
+        queue = deck;
+        playerHP = 100; score = 0; firstCorrect = 0;
+        reviewAttempts = 0; reviewCorrectCount = 0;
+        missedSet = new Set(); completedSet = new Set();
+        monsterSeed = Math.floor(Math.random() * 100);
+        gameStart = Date.now();
+        updateStatus();
+        showScreen("screen-game");
+        nextQuestion();
+      }
+
+      function updateStatus(){
+        $("st-defeated").textContent = completedSet.size;
+        $("st-score").textContent = score;
+        $("st-hp-num").textContent = Math.max(0, playerHP);
+        const fill = $("st-hp-fill");
+        fill.style.width = Math.max(0, playerHP) + "%";
+        fill.classList.toggle("low", playerHP <= 30);
+      }
+
+      /* ---------- 問題表示 ---------- */
+      function nextQuestion(){
+        if (queue.length === 0){ finishGame(true); return; }
+        current = queue.shift();
+        const q = current.q;
+        const tokens = q.en.split(" ");
+        let order = shuffle(tokens.map(function(w, i){ return { word:w, id:i }; }));
+        if (order.map(function(c){ return c.word; }).join(" ") === q.en && tokens.length > 1){
+          order = shuffle(order);
+        }
+        pool = order; placed = [];
+        $("q-jp").textContent = q.jp;
+        $("q-cat").textContent = "文法：" + q.cat;
+        $("q-review").classList.toggle("hidden", !current.review);
+        $("q-boss").classList.toggle("hidden", !q.boss);
+        $("stage").classList.toggle("boss-stage", !!q.boss);
+        $("monster-name").textContent = q.boss ? "👑 魔王ドラゴン" : MONSTER_NAMES[monsterSeed % MONSTER_NAMES.length];
+        const holder = $("monster-holder");
+        holder.classList.toggle("boss", !!q.boss);
+        holder.innerHTML = monsterSVG(monsterSeed, !!q.boss);
+        holder.classList.remove("monster-in"); void holder.offsetWidth; holder.classList.add("monster-in");
+        monsterSeed++;
+        $("monster-hp-fill").style.width = "100%";
+        $("feedback").classList.add("hidden");
+        $("btn-attack").disabled = true;
+        renderChips();
+        qStart = Date.now();
+        $("q-timer").textContent = "0";
+        clearInterval(timerInt);
+        timerInt = setInterval(function(){ $("q-timer").textContent = Math.floor((Date.now() - qStart) / 1000); }, 250);
+      }
+
+      function renderChips(){
+        const pz = $("pool-zone"), az = $("answer-zone");
+        pz.innerHTML = ""; az.innerHTML = "";
+        pool.forEach(function(chip){
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "chip pool"; b.textContent = chip.word;
+          b.addEventListener("click", function(){ placeChip(chip); });
+          pz.appendChild(b);
+        });
+        placed.forEach(function(chip){
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "chip placed"; b.textContent = chip.word;
+          b.setAttribute("aria-label", chip.word + "（タップでもどす）");
+          b.addEventListener("click", function(){ unplaceChip(chip); });
+          az.appendChild(b);
+        });
+        $("btn-attack").disabled = placed.length === 0 || !$("feedback").classList.contains("hidden");
+      }
+      function placeChip(chip){
+        pool = pool.filter(function(c){ return c !== chip; });
+        placed.push(chip); sndTap(); renderChips();
+      }
+      function unplaceChip(chip){
+        placed = placed.filter(function(c){ return c !== chip; });
+        pool.push(chip); sndUntap(); renderChips();
+      }
+
+      /* ---------- 判定 ---------- */
+      $("btn-attack").addEventListener("click", function(){
+        if (!current || placed.length === 0) return;
+        clearInterval(timerInt);
+        const q = current.q;
+        const answer = placed.map(function(c){ return c.word; }).join(" ");
+        const sec = (Date.now() - qStart) / 1000;
+        const fb = $("feedback");
+        $("btn-attack").disabled = true;
+
+        if (answer === q.en){
+          /* 正解：速いほど大ダメージ */
+          const speedBonus = Math.max(0, 34 - Math.floor(sec) * 2);
+          let dmg = 40 + speedBonus + q.en.split(" ").length * 2;
+          if (q.boss) dmg = Math.round(dmg * 1.6);
+          score += dmg;
+          if (!completedSet.has(q)){ completedSet.add(q); }
+          if (current.review){ reviewAttempts++; reviewCorrectCount++; }
+          else if (!missedSet.has(q)){ firstCorrect++; }
+          sndCorrect(); setTimeout(sndHit, 120);
+          const holder = $("monster-holder");
+          holder.classList.remove("monster-hit","monster-down"); void holder.offsetWidth;
+          holder.classList.add("monster-hit");
+          setTimeout(function(){ holder.classList.remove("monster-in","monster-hit"); holder.classList.add("monster-down"); sndDown(); }, 420);
+          $("monster-hp-fill").style.width = "0%";
+          const df = $("dmg-float");
+          df.textContent = dmg + " ダメージ！";
+          df.classList.remove("show"); void df.offsetWidth; df.classList.add("show");
+          const sl = $("slash");
+          sl.classList.remove("show"); void sl.offsetWidth; sl.classList.add("show");
+          fb.className = "feedback good";
+          $("fb-title").textContent = current.review ? "⭕ 復習クリア！ モンスターをたおした！" : "⭕ 正解！ モンスターをたおした！";
+          $("fb-en").innerHTML = q.en + " <span class=\"fb-dmg\">（" + dmg + "ダメージ）</span>";
+          $("fb-jp").textContent = q.jp + (completedSet.size >= 10 ? "" : "　つぎのモンスターが あらわれた！");
+          lastResult = "correct";
+        } else {
+          /* 不正解：プレイヤーがダメージ */
+          playerHP -= 12;
+          missedSet.add(q);
+          if (current.review){ reviewAttempts++; }
+          /* 3問後に復習として再出題 */
+          const idx = Math.min(3, queue.length);
+          queue.splice(idx, 0, { q:q, review:true });
+          sndWrong();
+          const st = $("stage");
+          st.classList.remove("shake"); void st.offsetWidth; st.classList.add("shake");
+          fb.className = "feedback bad";
+          $("fb-title").textContent = "❌ ざんねん！ ダメージを受けた…（-12）";
+          $("fb-en").textContent = "正しい文：" + q.en;
+          $("fb-jp").textContent = q.jp + "　この問題は 3問後に「↻ 復習問題」として もう一度出てくるよ。";
+          lastResult = "wrong";
+        }
+        updateStatus();
+        fb.classList.remove("hidden");
+        $("btn-next").textContent = (playerHP <= 0) ? "結果を見る ▶" : (queue.length === 0 ? "結果を見る ▶" : "つぎへ ▶");
+      });
+
+      $("btn-next").addEventListener("click", function(){
+        sndTap();
+        if (playerHP <= 0){ finishGame(false); return; }
+        nextQuestion();
+      });
+
+      /* ---------- 結果 ---------- */
+      function finishGame(cleared){
+        clearInterval(timerInt);
+        const totalSec = Math.floor((Date.now() - gameStart) / 1000);
+        const mm = Math.floor(totalSec / 60), ss = totalSec % 60;
+        const all = loadBest();
+        const prev = all[grade];
+        let isRecord = false;
+        if (cleared){
+          if (!prev || firstCorrect > prev.first || (firstCorrect === prev.first && score > prev.score)){
+            all[grade] = { first: firstCorrect, score: score };
+            saveBest(all); isRecord = true;
+          }
+        }
+        const best = loadBest()[grade];
+        $("result-stars").textContent = cleared ? (firstCorrect >= 9 ? "⭐⭐⭐" : firstCorrect >= 6 ? "⭐⭐☆" : "⭐☆☆") : "💧";
+        $("result-title").textContent = cleared ? "ステージクリア！" : "ゲームオーバー…";
+        $("result-title").classList.toggle("over", !cleared);
+        $("result-sub").textContent = cleared
+          ? "中" + grade + " のモンスターを ぜんぶたおしたよ！ おつかれさま！"
+          : "中" + grade + " のバトルはここまで。まちがえた文をチェックして、もう一度ちょうせんしよう！";
+        $("r-first").textContent = firstCorrect + " / 10";
+        $("r-score").textContent = score;
+        $("r-review").textContent = reviewAttempts + "回";
+        $("r-review-sub").textContent = "復習で正解 " + reviewCorrectCount + "回 / まちがえた問題 " + missedSet.size + "問";
+        $("r-time").textContent = mm + ":" + String(ss).padStart(2, "0");
+        $("r-hp-sub").textContent = cleared ? "のこりHP " + Math.max(0, playerHP) : "たおした数 " + completedSet.size + " / 10";
+        $("new-record").classList.toggle("hidden", !isRecord);
+        $("result-best").innerHTML = best
+          ? "🏆 ベスト記録（中" + grade + "）： 初回正解 <span class=\"best-num\">" + best.first + " / 10</span> ・ スコア <span class=\"best-num\">" + best.score + "</span>"
+          : "🏆 ベスト記録（中" + grade + "）： クリアすると記録が残るよ";
+        if (cleared) sndClear(); else sndOver();
+        showScreen("screen-result");
+      }
+
+      updateBestBox();
+    </script>
+    <!-- ELP learning log (anonymous stats only) -->
+<script>
+(function(){
+  var LOG_URL = "https://script.google.com/macros/s/AKfycbzhX3corSbDcHMCK2pUojfVKf8sVNVj-kGoB4p0dDRRzhhiHLPuWvVZWyI3rcuC8bdNLg/exec";
+  window.ELP_LOG = function(params){
+    try {
+      var q = ["log=1"];
+      for (var k in params) { q.push(encodeURIComponent(k) + "=" + encodeURIComponent(params[k])); }
+      var img = new Image();
+      img.src = LOG_URL + "?" + q.join("&");
+    } catch (e) {}
+  };
+  window.ELP_LOG({ type: "open", app: "ying-wen-monsutabatoru" });
+})();
+</script>
+</body>
+</html>

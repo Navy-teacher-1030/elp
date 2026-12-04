@@ -1,0 +1,904 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>リスニング・シューティング</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --cream:#FFF7E8;
+        --ink:#2B2B2B;
+        --teal:#0E9594;
+        --teal-dark:#0B6E6D;
+        --teal-soft:#D9F3F0;
+        --coral:#FF6B5B;
+        --coral-dark:#E04A3A;
+        --coral-soft:#FFE3DE;
+        --yellow:#FFC93C;
+        --card-border:#173B26;
+        --shadow:0 4px 0 rgba(23,59,38,.18);
+      }
+      *{ box-sizing:border-box; }
+      html{ -webkit-text-size-adjust:100%; }
+      body{
+        margin:0;
+        font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
+        color:var(--ink);
+        background-color:var(--cream);
+        background-image:radial-gradient(rgba(14,149,148,.16) 2.2px, transparent 2.4px), radial-gradient(rgba(255,107,91,.13) 2.2px, transparent 2.4px);
+        background-size:28px 28px, 44px 44px;
+        background-position:0 0, 14px 22px;
+        min-height:100vh;
+        padding-bottom:96px;
+        touch-action:manipulation;
+      }
+      button{ font-family:inherit; cursor:pointer; }
+      .wrap{ max-width:920px; margin:0 auto; padding:18px 14px 8px; }
+
+      /* ---------- 共通 ---------- */
+      .panel{
+        background:#fff;
+        border:3px solid var(--card-border);
+        border-radius:24px;
+        box-shadow:var(--shadow);
+        padding:22px 20px;
+      }
+      .hidden{ display:none !important; }
+
+      /* ---------- スタート画面 ---------- */
+      .game-title{
+        text-align:center;
+        margin:10px 0 4px;
+        font-size:clamp(30px,7vw,52px);
+        font-weight:900;
+        color:var(--teal-dark);
+        letter-spacing:.02em;
+        line-height:1.15;
+      }
+      .game-title .accent{ color:var(--coral); }
+      .subtitle{
+        text-align:center;
+        font-weight:700;
+        font-size:clamp(14px,3.6vw,18px);
+        color:#5A5A5A;
+        margin:0 0 14px;
+      }
+      .chips{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:18px; }
+      .chip{
+        display:inline-flex; align-items:center; gap:6px;
+        background:var(--teal-soft);
+        border:2px solid var(--teal);
+        color:var(--teal-dark);
+        font-weight:900; font-size:14px;
+        border-radius:999px; padding:6px 14px; min-height:36px;
+      }
+      .chip.coral{ background:var(--coral-soft); border-color:var(--coral); color:var(--coral-dark); }
+      .howto{
+        background:#FFFDF4;
+        border:2px dashed var(--teal);
+        border-radius:16px;
+        padding:14px 16px;
+        margin:0 auto 20px;
+        max-width:640px;
+        font-size:15px; font-weight:700; line-height:1.75;
+      }
+      .howto b{ color:var(--coral-dark); }
+      .grade-label{ text-align:center; font-weight:900; font-size:18px; margin:0 0 10px; color:var(--teal-dark); }
+      .grade-row{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:8px; }
+      .grade-btn{
+        flex:1 1 150px; max-width:240px;
+        min-height:76px;
+        border:3px solid var(--card-border);
+        border-radius:18px;
+        background:#fff;
+        font-size:24px; font-weight:900; color:var(--ink);
+        box-shadow:var(--shadow);
+        transition:transform .08s ease, background .15s ease;
+      }
+      .grade-btn small{ display:block; font-size:12.5px; font-weight:700; color:#777; margin-top:2px; }
+      .grade-btn .best{ display:block; font-size:12.5px; font-weight:900; color:var(--coral-dark); margin-top:3px; min-height:16px; }
+      .grade-btn.selected{ background:var(--teal); color:#fff; border-color:var(--teal-dark); }
+      .grade-btn.selected small{ color:#DFF7F4; }
+      .grade-btn.selected .best{ color:#FFE9A8; }
+      .grade-btn:active{ transform:scale(.97); }
+      .start-btn{
+        display:block; margin:16px auto 4px;
+        min-height:64px; min-width:min(340px,86vw);
+        border:3px solid var(--card-border); border-radius:999px;
+        background:var(--coral); color:#fff;
+        font-size:24px; font-weight:900;
+        box-shadow:0 5px 0 var(--coral-dark);
+        transition:transform .08s ease, box-shadow .08s ease;
+      }
+      .start-btn:active{ transform:translateY(3px); box-shadow:0 2px 0 var(--coral-dark); }
+      .start-btn:disabled{ background:#C9C9C9; box-shadow:0 5px 0 #A8A8A8; cursor:not-allowed; }
+
+      /* ---------- ゲーム画面 ---------- */
+      .hud{ display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; margin-bottom:10px; }
+      .hud-pill{
+        flex:1 1 auto;
+        background:#fff; border:3px solid var(--card-border); border-radius:16px;
+        box-shadow:var(--shadow);
+        padding:6px 12px; text-align:center;
+        min-width:104px;
+      }
+      .hud-pill .label{ font-size:11.5px; font-weight:900; color:#888; letter-spacing:.06em; }
+      .hud-pill .value{ font-size:24px; font-weight:900; line-height:1.15; }
+      .hud-pill.score .value{ color:var(--teal-dark); }
+      .hud-pill.combo .value{ color:var(--coral-dark); }
+      .hud-pill.combo.hot{ background:var(--coral-soft); border-color:var(--coral); animation:comboPulse .3s ease; }
+      @keyframes comboPulse{ 0%{ transform:scale(1);} 40%{ transform:scale(1.07);} 100%{ transform:scale(1);} }
+      .quit-btn{
+        flex:0 0 auto; min-height:52px; padding:0 16px;
+        border:3px solid var(--card-border); border-radius:16px;
+        background:#fff; font-weight:900; font-size:15px; color:#666;
+        box-shadow:var(--shadow);
+      }
+      .qbar{
+        display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;
+      }
+      .q-progress{ font-weight:900; font-size:17px; color:var(--teal-dark); }
+      .review-badge{
+        display:none;
+        background:var(--yellow); border:2px solid var(--card-border); color:var(--ink);
+        font-weight:900; font-size:14px; border-radius:999px; padding:4px 12px;
+      }
+      .review-badge.on{ display:inline-block; animation:comboPulse .35s ease; }
+      .listen-row{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+      .listen-btn{
+        flex:1 1 200px; min-height:56px;
+        border:3px solid var(--card-border); border-radius:999px;
+        background:var(--teal); color:#fff;
+        font-size:19px; font-weight:900;
+        box-shadow:0 4px 0 var(--teal-dark);
+        display:inline-flex; align-items:center; justify-content:center; gap:8px;
+      }
+      .listen-btn:active{ transform:translateY(2px); box-shadow:0 2px 0 var(--teal-dark); }
+      .listen-btn:disabled{ background:#BFD9D7; box-shadow:0 4px 0 #9DBEBA; cursor:not-allowed; }
+      .listen-btn svg{ flex:0 0 auto; }
+
+      .field{
+        position:relative;
+        height:264px;
+        border:3px solid var(--card-border);
+        border-radius:24px;
+        overflow:hidden;
+        background:linear-gradient(180deg,#AEE7FF 0%, #D8F6FF 62%, #B9E7B0 62.2%, #8FD07E 100%);
+        box-shadow:var(--shadow);
+        cursor:crosshair;
+        user-select:none; -webkit-user-select:none;
+      }
+      .cloud{
+        position:absolute; background:#fff; border-radius:999px; opacity:.85; pointer-events:none;
+      }
+      .cloud::before,.cloud::after{ content:""; position:absolute; background:#fff; border-radius:50%; }
+      .cloud.c1{ width:74px; height:24px; top:26px; left:8%; }
+      .cloud.c1::before{ width:34px; height:34px; top:-16px; left:12px; }
+      .cloud.c1::after{ width:24px; height:24px; top:-10px; left:42px; }
+      .cloud.c2{ width:56px; height:19px; top:64px; right:12%; }
+      .cloud.c2::before{ width:26px; height:26px; top:-12px; left:9px; }
+      .cloud.c2::after{ width:18px; height:18px; top:-8px; left:32px; }
+      .timebar-wrap{
+        position:absolute; top:10px; left:12px; right:12px; height:12px;
+        background:rgba(255,255,255,.75); border:2px solid var(--card-border); border-radius:999px;
+        overflow:hidden; z-index:5;
+      }
+      .timebar{ height:100%; width:100%; background:var(--teal); border-radius:999px; }
+      .timebar.low{ background:var(--coral); }
+      .track{
+        position:absolute; top:0; left:0; height:100%;
+        display:flex; align-items:center; gap:20px;
+        padding:0 6px;
+        will-change:transform;
+        z-index:3;
+      }
+      .sentence-card{
+        flex:0 0 auto;
+        width:252px; max-width:64vw;
+        min-height:104px;
+        display:flex; align-items:center; justify-content:center;
+        background:#fff;
+        border:3px solid var(--teal-dark);
+        border-radius:18px;
+        box-shadow:0 4px 0 rgba(11,110,109,.35);
+        padding:14px 14px;
+        font-size:18px; font-weight:900; line-height:1.35; text-align:center; color:var(--ink);
+        cursor:pointer;
+      }
+      .sentence-card:nth-child(odd){ margin-top:-26px; }
+      .sentence-card:nth-child(even){ margin-top:30px; }
+      .sentence-card.wrong{
+        background:#EDEDED; color:#9A9A9A; border-color:#B5B5B5;
+        text-decoration:line-through;
+        animation:shake .35s ease;
+        pointer-events:none;
+      }
+      .sentence-card.hit{
+        background:var(--yellow); border-color:var(--card-border);
+        animation:hitPop .45s ease forwards;
+        pointer-events:none;
+      }
+      @keyframes shake{ 0%,100%{ transform:translateX(0);} 25%{ transform:translateX(-7px);} 75%{ transform:translateX(7px);} }
+      @keyframes hitPop{ 0%{ transform:scale(1);} 35%{ transform:scale(1.13) rotate(-2deg);} 100%{ transform:scale(1.04);} }
+      .particle{
+        position:absolute; z-index:6; pointer-events:none;
+        font-size:22px; font-weight:900; color:var(--coral-dark);
+        animation:burst .7s ease-out forwards;
+      }
+      @keyframes burst{ 0%{ opacity:1; transform:translate(0,0) scale(1);} 100%{ opacity:0; transform:translate(var(--dx),var(--dy)) scale(1.5);} }
+      .score-pop{
+        position:absolute; z-index:7; pointer-events:none;
+        font-size:30px; font-weight:900; color:var(--teal-dark);
+        text-shadow:2px 2px 0 #fff, -1px -1px 0 #fff;
+        animation:scoreUp 1s ease-out forwards;
+      }
+      @keyframes scoreUp{ 0%{ opacity:0; transform:translateY(8px) scale(.8);} 20%{ opacity:1; transform:translateY(0) scale(1.1);} 100%{ opacity:0; transform:translateY(-46px) scale(1);} }
+      .feedback{
+        margin-top:12px;
+        min-height:64px;
+        border-radius:16px;
+        padding:12px 16px;
+        font-weight:900; font-size:17px; line-height:1.5;
+        display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+        background:#fff; border:3px dashed #D8D8D8; color:#888;
+      }
+      .feedback.good{ background:var(--teal-soft); border:3px solid var(--teal); color:var(--teal-dark); }
+      .feedback.bad{ background:var(--coral-soft); border:3px solid var(--coral); color:var(--coral-dark); }
+      .feedback .answer{ display:block; width:100%; margin-top:4px; font-size:19px; color:var(--ink); }
+
+      /* ---------- 結果画面 ---------- */
+      .result-title{ text-align:center; font-size:clamp(28px,6vw,42px); font-weight:900; color:var(--teal-dark); margin:4px 0 6px; }
+      .record-badge{
+        display:none; margin:0 auto 12px; width:fit-content;
+        background:var(--coral); color:#fff; font-weight:900; font-size:16px;
+        border:3px solid var(--card-border); border-radius:999px; padding:6px 18px;
+        animation:comboPulse .5s ease infinite alternate;
+      }
+      .record-badge.on{ display:block; }
+      .result-grid{ display:grid; grid-template-columns:1fr; gap:12px; max-width:560px; margin:14px auto; }
+      @media (min-width:560px){ .result-grid{ grid-template-columns:1fr 1fr 1fr; } }
+      .result-cell{
+        border:3px solid var(--card-border); border-radius:18px; padding:14px 10px; text-align:center;
+        background:#FFFDF4; box-shadow:var(--shadow);
+      }
+      .result-cell .label{ font-size:13px; font-weight:900; color:#888; }
+      .result-cell .value{ font-size:36px; font-weight:900; line-height:1.2; }
+      .result-cell.score .value{ color:var(--coral-dark); }
+      .result-cell.combo .value{ color:var(--teal-dark); }
+      .result-cell.first .value{ color:var(--teal-dark); }
+      .result-cell .unit{ font-size:16px; }
+      .best-line{ text-align:center; font-weight:900; font-size:16px; color:#666; margin:4px 0 18px; }
+      .result-btns{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+      .again-btn,.home-btn{
+        min-height:58px; padding:0 26px;
+        border:3px solid var(--card-border); border-radius:999px;
+        font-size:19px; font-weight:900;
+      }
+      .again-btn{ background:var(--coral); color:#fff; box-shadow:0 4px 0 var(--coral-dark); }
+      .again-btn:active{ transform:translateY(2px); box-shadow:0 2px 0 var(--coral-dark); }
+      .home-btn{ background:#fff; color:var(--teal-dark); box-shadow:var(--shadow); }
+      .cheer{ text-align:center; font-weight:900; font-size:19px; margin:6px 0 0; }
+
+      /* ---------- ELPホームボタン ---------- */
+      .elp-home{
+        position:fixed; right:14px; bottom:14px; z-index:50;
+        display:inline-flex; align-items:center; gap:8px;
+        min-height:48px; padding:10px 18px;
+        background:#173B26; color:#fff;
+        border:2px solid #fff; border-radius:999px;
+        font-weight:900; font-size:15px; text-decoration:none;
+        box-shadow:0 4px 14px rgba(0,0,0,.35);
+      }
+      .elp-home svg{ flex:0 0 auto; }
+      @media (prefers-reduced-motion: reduce){
+        .sentence-card.hit,.sentence-card.wrong,.record-badge{ animation:none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- スタート画面 -->
+      <section id="startScreen">
+        <h1 class="game-title">リスニング・<span class="accent">シューティング</span></h1>
+        <p class="subtitle">聞こえた文をねらって撃とう！スコアアタック</p>
+        <div class="chips">
+          <span class="chip">⏱ 目安：約5分</span>
+          <span class="chip coral">1ラウンド 10問</span>
+          <span class="chip">コンボでスコア倍増！</span>
+        </div>
+        <div class="panel">
+          <div class="howto">
+            🔊 文が英語で読み上げられます。<br />
+            画面を流れてくる <b>4枚のカード</b> の中から、聞こえた文をタップして撃とう！<br />
+            正解するとコンボがつながってスコア倍増。まちがえたり見逃したりするとコンボがリセットされます。<br />
+            聞き直しは1問につき <b>1回まで</b>。まちがえた問題は、あとで「↻ 復習問題」としてもう一度出てきます。
+          </div>
+          <p class="grade-label">学年をえらんでね</p>
+          <div class="grade-row" role="group" aria-label="学年選択">
+            <button type="button" class="grade-btn" data-grade="1">中1<small>be動詞・一般動詞・現在進行形</small><span class="best" id="best1"></span></button>
+            <button type="button" class="grade-btn" data-grade="2">中2<small>過去形・未来・比較</small><span class="best" id="best2"></span></button>
+            <button type="button" class="grade-btn" data-grade="3">中3<small>受け身・現在完了・不定詞</small><span class="best" id="best3"></span></button>
+          </div>
+          <button type="button" class="start-btn" id="startBtn" disabled>学年をえらんでね</button>
+        </div>
+      </section>
+
+      <!-- ゲーム画面 -->
+      <section id="gameScreen" class="hidden">
+        <div class="hud">
+          <div class="hud-pill score"><div class="label">スコア</div><div class="value" id="hudScore">0</div></div>
+          <div class="hud-pill combo" id="comboPill"><div class="label">コンボ</div><div class="value" id="hudCombo">0</div></div>
+          <div class="hud-pill"><div class="label">倍率</div><div class="value" id="hudMult">×1</div></div>
+          <button type="button" class="quit-btn" id="quitBtn">やめる</button>
+        </div>
+        <div class="qbar">
+          <span class="q-progress" id="qProgress">第 1 問 / 10問</span>
+          <span class="review-badge" id="reviewBadge">↻ 復習問題</span>
+        </div>
+        <div class="listen-row">
+          <button type="button" class="listen-btn" id="replayBtn">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#fff"/><path d="M16.5 8.5a5 5 0 0 1 0 7" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M19 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>
+            <span id="replayLabel">もう一度聞く（あと1回）</span>
+          </button>
+        </div>
+        <div class="field" id="field">
+          <div class="cloud c1"></div>
+          <div class="cloud c2"></div>
+          <div class="timebar-wrap"><div class="timebar" id="timebar"></div></div>
+          <div class="track" id="track"></div>
+        </div>
+        <div class="feedback" id="feedback">音声をよく聞いて、聞こえた文のカードをタップ！</div>
+      </section>
+
+      <!-- 結果画面 -->
+      <section id="resultScreen" class="hidden">
+        <div class="panel">
+          <h2 class="result-title">けっか発表！</h2>
+          <div class="record-badge" id="recordBadge">★ NEW RECORD! ★</div>
+          <p class="cheer" id="cheerMsg"></p>
+          <div class="result-grid">
+            <div class="result-cell score"><div class="label">スコア</div><div class="value" id="resScore">0</div></div>
+            <div class="result-cell combo"><div class="label">最大コンボ</div><div class="value"><span id="resCombo">0</span><span class="unit"> れんぞく</span></div></div>
+            <div class="result-cell first"><div class="label">初めて解いたときの正解数</div><div class="value"><span id="resFirst">0</span><span class="unit"> / 10</span></div></div>
+          </div>
+          <p class="best-line" id="bestLine"></p>
+          <div class="result-btns">
+            <button type="button" class="again-btn" id="againBtn">もう一度あそぶ</button>
+            <button type="button" class="home-btn" id="toStartBtn">学年をかえる</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <a class="elp-home" href="index.html" aria-label="ELPホームへ戻る">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 11.5 12 3l9 8.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10v10h13V10" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.8 20v-5.2h4.4V20" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      ELPホームへ戻る
+    </a>
+
+    <script>
+      "use strict";
+      /* ================= 問題バンク（すべてオリジナル文） ================= */
+      /* a: 正解文 / d: 紛らわしい選択肢（語順・時制・三単現・疑問詞などを変えた文） */
+      var BANK = { 1: [
+        {a:"I am a student.", d:["I is a student.","I are a student.","I am student a."]},
+        {a:"She is my sister.", d:["She are my sister.","She is sister my.","Her is my sister."]},
+        {a:"He plays soccer every day.", d:["He play soccer every day.","He plays soccer every days.","He is play soccer every day."]},
+        {a:"They are running in the park.", d:["They is running in the park.","They are run in the park.","They running are in the park."]},
+        {a:"I like apples.", d:["I likes apples.","I am like apples.","I like an apples."]},
+        {a:"My dog is very cute.", d:["My dog are very cute.","My dogs is very cute.","My dog very is cute."]},
+        {a:"We study English at school.", d:["We studies English at school.","We study English at schools.","We are study English at school."]},
+        {a:"She has a new bike.", d:["She have a new bike.","She has an new bike.","She is has a new bike."]},
+        {a:"It is sunny today.", d:["It are sunny today.","It is sun today.","It sunny is today."]},
+        {a:"Tom is reading a book now.", d:["Tom are reading a book now.","Tom is read a book now.","Tom reading is a book now."]},
+        {a:"I get up at six every morning.", d:["I gets up at six every morning.","I get up at six every mornings.","I am get up at six every morning."]},
+        {a:"This is my pen.", d:["This are my pen.","This is me pen.","This my pen is."]},
+        {a:"He can swim very fast.", d:["He cans swim very fast.","He can swims very fast.","He is can swim very fast."]},
+        {a:"We are good friends.", d:["We is good friends.","We are good friend.","We friends good are."]},
+        {a:"She sings very well.", d:["She sing very well.","She sings very good.","She is sing very well."]},
+        {a:"I have two brothers.", d:["I has two brothers.","I have two brother.","I am have two brothers."]},
+        {a:"The cat is under the table.", d:["The cat are under the table.","The cats is under the table.","The cat is under a tables."]},
+        {a:"He watches TV after dinner.", d:["He watch TV after dinner.","He watches TV after dinners.","He is watch TV after dinner."]},
+        {a:"They play tennis on Sundays.", d:["They plays tennis on Sundays.","They play tennis on Sunday.","They are play tennis on Sundays."]},
+        {a:"I am happy today.", d:["I is happy today.","I am happys today.","I happy am today."]},
+        {a:"She is cooking dinner now.", d:["She are cooking dinner now.","She is cook dinner now.","She cooking is dinner now."]},
+        {a:"My father drives a bus.", d:["My father drive a bus.","My father drives an bus.","My father is drive a bus."]},
+        {a:"We live in Ehime.", d:["We lives in Ehime.","We live in a Ehime.","We are live in Ehime."]},
+        {a:"The birds are flying in the sky.", d:["The birds is flying in the sky.","The birds are fly in the sky.","The birds flying are in the sky."]},
+        {a:"He goes to school by bike.", d:["He go to school by bike.","He goes to school by bikes.","He is go to school by bike."]},
+        {a:"I drink milk every morning.", d:["I drinks milk every morning.","I drink milks every morning.","I am drink milk every morning."]},
+        {a:"She is a good singer.", d:["She are a good singer.","She is a goods singer.","She a good singer is."]},
+        {a:"They have a big house.", d:["They has a big house.","They have a big houses.","They are have a big house."]},
+        {a:"It is raining now.", d:["It are raining now.","It is rain now.","It raining is now."]},
+        {a:"My mother makes breakfast.", d:["My mother make breakfast.","My mothers makes breakfast.","My mother is make breakfast."]},
+        {a:"He is listening to music.", d:["He are listening to music.","He is listen to music.","He listening is to music."]},
+        {a:"We eat lunch at school.", d:["We eats lunch at school.","We eat lunch at schools.","We are eat lunch at school."]},
+        {a:"What do you play after school?", d:["What does you play after school?","What you play after school?","What do you plays after school?"]},
+        {a:"Where is my bag?", d:["Where are my bag?","Where is me bag?","Where my bag is?"]}
+      ], 2: [
+        {a:"I went to Kyoto last year.", d:["I go to Kyoto last year.","I went to Kyoto next year.","I am went to Kyoto last year."]},
+        {a:"She was happy yesterday.", d:["She is happy yesterday.","She were happy yesterday.","She was happy tomorrow."]},
+        {a:"We will play baseball tomorrow.", d:["We will plays baseball tomorrow.","We played baseball tomorrow.","We will play baseball yesterday."]},
+        {a:"He is taller than me.", d:["He is more tall than me.","He is tallest than me.","He taller is than me."]},
+        {a:"I bought a new bag yesterday.", d:["I buy a new bag yesterday.","I bought a new bag tomorrow.","I am bought a new bag yesterday."]},
+        {a:"They were playing soccer then.", d:["They was playing soccer then.","They were play soccer then.","They are playing soccer then."]},
+        {a:"I am going to visit my friend.", d:["I going to visit my friend.","I am going to visits my friend.","I am go to visit my friend."]},
+        {a:"This book is more interesting than that one.", d:["This book is interestinger than that one.","This book is more interesting that one.","This book more is interesting than that one."]},
+        {a:"She didn't come to school yesterday.", d:["She didn't came to school yesterday.","She doesn't come to school yesterday.","She didn't comes to school yesterday."]},
+        {a:"We watched a movie last night.", d:["We watch a movie last night.","We watched a movie tonight.","We were watch a movie last night."]},
+        {a:"He must finish his homework.", d:["He must finishes his homework.","He must to finish his homework.","He is must finish his homework."]},
+        {a:"Summer is the hottest season.", d:["Summer is the most hot season.","Summer is hottest season the.","Summer is a hottest season."]},
+        {a:"Did you enjoy the trip?", d:["Do you enjoy the trip?","Did you enjoyed the trip?","Did you enjoy the trips?"]},
+        {a:"My sister is younger than me.", d:["My sister is more young than me.","My sister is young than me.","My sisters is younger than me."]},
+        {a:"It will be rainy tomorrow.", d:["It will is rainy tomorrow.","It will be rain tomorrow.","It will be rainy yesterday."]},
+        {a:"He ran faster than his brother.", d:["He ran more fast than his brother.","He run faster than his brother.","He ran faster his brother than."]},
+        {a:"We visited the museum last Sunday.", d:["We visit the museum last Sunday.","We visited the museum next Sunday.","We were visit the museum last Sunday."]},
+        {a:"She can speak English better now.", d:["She can speaks English better now.","She can speak English gooder now.","She can speak English more better now."]},
+        {a:"I have to get up early tomorrow.", d:["I have to gets up early tomorrow.","I has to get up early tomorrow.","I have to get up early yesterday."]},
+        {a:"The test was easier than I thought.", d:["The test was more easy than I thought.","The test is easier than I thought.","The tests was easier than I thought."]},
+        {a:"They are going to have a party.", d:["They is going to have a party.","They are going to has a party.","They are go to have a party."]},
+        {a:"He didn't study last night.", d:["He didn't studied last night.","He doesn't study last night.","He didn't studies last night."]},
+        {a:"This is the biggest park in our town.", d:["This is the most big park in our town.","This is the bigger park in our town.","This is biggest the park in our town."]},
+        {a:"I was sick yesterday.", d:["I am sick yesterday.","I were sick yesterday.","I was sick tomorrow."]},
+        {a:"Will you help me?", d:["Will you helps me?","Will you helped me?","Do you will help me?"]},
+        {a:"She wrote a letter to her friend.", d:["She writes a letter to her friend.","She wrote a letter her friend to.","She was wrote a letter to her friend."]},
+        {a:"This mountain is the highest in Japan.", d:["This mountain is the most high in Japan.","This mountain is highest the in Japan.","This mountains is the highest in Japan."]},
+        {a:"We are going to travel in August.", d:["We are going to travels in August.","We going to travel in August.","We are go to travel in August."]},
+        {a:"He was very tired after the game.", d:["He is very tired after the game.","He were very tired after the game.","He was tired very after the game."]},
+        {a:"I think it will snow tomorrow.", d:["I think it will snows tomorrow.","I think it will snow yesterday.","I thinks it will snow tomorrow."]},
+        {a:"She practiced the piano yesterday.", d:["She practices the piano yesterday.","She practiced the piano tomorrow.","She was practice the piano yesterday."]},
+        {a:"My bag is heavier than yours.", d:["My bag is more heavy than yours.","My bags is heavier than yours.","My bag heavier is than yours."]},
+        {a:"When did you come home?", d:["When do you come home yesterday?","When did you came home?","When you did come home?"]}
+      ], 3: [
+        {a:"This song is loved by many people.", d:["This song is love by many people.","This song loves by many people.","This song is loved many people by."]},
+        {a:"I have lived in Ehime for ten years.", d:["I have live in Ehime for ten years.","I has lived in Ehime for ten years.","I have lived in Ehime since ten years."]},
+        {a:"She wants to be a teacher.", d:["She wants be a teacher.","She want to be a teacher.","She wants to is a teacher."]},
+        {a:"The bridge was built in 1990.", d:["The bridge was build in 1990.","The bridge is built in 1990.","The bridge was built at 1990."]},
+        {a:"I have just finished my homework.", d:["I has just finished my homework.","I have just finish my homework.","I have just finished my homeworks."]},
+        {a:"He went to the library to study.", d:["He went to the library for study.","He went to the library to studies.","He went the library to study."]},
+        {a:"This book was written by my teacher.", d:["This book was write by my teacher.","This book was written my teacher by.","This books was written by my teacher."]},
+        {a:"Have you ever been to Tokyo?", d:["Has you ever been to Tokyo?","Have you ever be to Tokyo?","Have you ever been Tokyo?"]},
+        {a:"I am glad to hear that.", d:["I am glad hear that.","I am glad to hears that.","I glad am to hear that."]},
+        {a:"English is spoken in many countries.", d:["English is speak in many countries.","English spoken is in many countries.","English is spoken in many country."]},
+        {a:"She has known him for a long time.", d:["She has know him for a long time.","She have known him for a long time.","She has known him since a long time."]},
+        {a:"It is important to practice every day.", d:["It is important practice every day.","It is important to practices every day.","It important is to practice every day."]},
+        {a:"The room was cleaned by the students.", d:["The room was clean by the students.","The room were cleaned by the students.","The room was cleaned by a students."]},
+        {a:"I have never seen snow.", d:["I has never seen snow.","I have never see snow.","I have never seen snows."]},
+        {a:"He decided to study abroad.", d:["He decided study abroad.","He decided to studies abroad.","He decided to studying abroad."]},
+        {a:"These flowers are watered every morning.", d:["These flowers are water every morning.","These flowers is watered every morning.","These flower are watered every morning."]},
+        {a:"I want something cold to drink.", d:["I want something cold drink.","I want something colds to drink.","I wants something cold to drink."]},
+        {a:"She has already read this book.", d:["She have already read this book.","She has already reads this book.","She has already read these book."]},
+        {a:"The letter was sent yesterday.", d:["The letter was send yesterday.","The letter is sent yesterday.","The letter was sent tomorrow."]},
+        {a:"I came here to meet you.", d:["I came here meet you.","I came here to meets you.","I came here to meeting you."]},
+        {a:"Have you finished your lunch yet?", d:["Has you finished your lunch yet?","Have you finish your lunch yet?","Have you finished lunch your yet?"]},
+        {a:"This car was made in Japan.", d:["This car was make in Japan.","This car were made in Japan.","This cars was made in Japan."]},
+        {a:"I have been busy since Monday.", d:["I have be busy since Monday.","I has been busy since Monday.","I have been busy for Monday."]},
+        {a:"It is easy to understand this story.", d:["It is easy understand this story.","It is easy to understands this story.","It easy is to understand this story."]},
+        {a:"The window was broken by the ball.", d:["The window was broke by the ball.","The window was broken by a balls.","The windows was broken by the ball."]},
+        {a:"She told me to wait here.", d:["She told me wait here.","She told me to waits here.","She told I to wait here."]},
+        {a:"I have lost my key.", d:["I has lost my key.","I have lose my key.","I have lost me key."]},
+        {a:"Dinner is cooked by my mother every day.", d:["Dinner is cook by my mother every day.","Dinner are cooked by my mother every day.","Dinner is cooked by my mother every days."]},
+        {a:"He has played soccer for three years.", d:["He have played soccer for three years.","He has play soccer for three years.","He has played soccer since three years."]},
+        {a:"I went to the station to see my friend.", d:["I went to the station see my friend.","I went to the station to sees my friend.","I went the station to see my friend."]},
+        {a:"This temple was built long ago.", d:["This temple was build long ago.","This temple were built long ago.","This temples was built long ago."]},
+        {a:"I have a lot of homework to do.", d:["I have a lot of homework do.","I has a lot of homework to do.","I have a lot of homeworks to do."]}
+      ]};
+
+      /* ================= ユーティリティ ================= */
+      function $(id){ return document.getElementById(id); }
+      function shuffle(arr){
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--){
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+
+      /* ================= 効果音（Web Audio API） ================= */
+      var audioCtx = null;
+      function ensureAudio(){
+        if (!audioCtx){
+          try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ audioCtx = null; }
+        }
+        if (audioCtx && audioCtx.state === "suspended"){ audioCtx.resume(); }
+      }
+      function tone(freq, start, dur, type, vol, slideTo){
+        if (!audioCtx) return;
+        var t0 = audioCtx.currentTime + start;
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = type || "square";
+        osc.frequency.setValueAtTime(freq, t0);
+        if (slideTo){ osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur); }
+        gain.gain.setValueAtTime(vol || 0.12, t0);
+        gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(t0); osc.stop(t0 + dur + 0.02);
+      }
+      function sfxShoot(){ tone(880, 0, 0.12, "square", 0.07, 220); }
+      function sfxHit(combo){
+        var base = 523 + Math.min(combo, 8) * 40;
+        tone(base, 0, 0.1, "square", 0.1);
+        tone(base * 1.25, 0.07, 0.1, "square", 0.1);
+        tone(base * 1.5, 0.14, 0.16, "square", 0.11);
+      }
+      function sfxMiss(){ tone(196, 0, 0.22, "sawtooth", 0.09, 130); }
+      function sfxFanfare(){
+        var notes = [523, 659, 784, 1047];
+        for (var i = 0; i < notes.length; i++){ tone(notes[i], i * 0.13, 0.22, "square", 0.1); }
+        tone(1319, 0.55, 0.4, "square", 0.1);
+      }
+
+      /* ================= 音声読み上げ ================= */
+      function pickVoice(){
+        if (!("speechSynthesis" in window)) return null;
+        var vs = window.speechSynthesis.getVoices();
+        var en = vs.filter(function(v){ return /^en([-_]|$)/i.test(v.lang); });
+        if (!en.length) return null;
+        var pref = en.filter(function(v){ return /google us english/i.test(v.name); });
+        if (pref.length) return pref[0];
+        pref = en.filter(function(v){ return /en[-_]US/i.test(v.lang); });
+        if (pref.length) return pref[0];
+        return en[0];
+      }
+      if ("speechSynthesis" in window){ window.speechSynthesis.onvoiceschanged = function(){}; }
+      function speak(text){
+        if (!("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        var v = pickVoice();
+        if (v){ u.voice = v; u.lang = v.lang; } else { u.lang = "en-US"; }
+        u.rate = 0.92; u.pitch = 1.0;
+        window.speechSynthesis.speak(u);
+      }
+      function stopSpeak(){
+        if ("speechSynthesis" in window){ window.speechSynthesis.cancel(); }
+      }
+
+      /* ================= ベストスコア ================= */
+      function bestKey(g){ return "listeningShooting_best_" + g; }
+      function getBest(g){
+        try { var v = localStorage.getItem(bestKey(g)); return v ? parseInt(v, 10) || 0 : 0; } catch(e){ return 0; }
+      }
+      function setBest(g, s){
+        try { localStorage.setItem(bestKey(g), String(s)); } catch(e){}
+      }
+      function refreshBestLabels(){
+        for (var g = 1; g <= 3; g++){
+          var b = getBest(g);
+          $("best" + g).textContent = b > 0 ? ("ベストスコア: " + b) : "";
+        }
+      }
+
+      /* ================= ゲーム状態 ================= */
+      var ROUND_SIZE = 10;
+      var SPEED = 132; /* px/秒 */
+      var S = null;
+      function newState(grade){
+        return {
+          grade: grade,
+          upcoming: [],       /* これから出す問題（{item, isReview, seen}） */
+          current: null,
+          newDone: 0,         /* 初見の問題を終えた数 */
+          firstCorrect: 0,    /* 初めて解いたときの正解数 */
+          score: 0,
+          combo: 0,
+          maxCombo: 0,
+          replayLeft: 1,
+          presWrong: false,   /* この出題中にミスしたか */
+          locked: false,      /* 判定後ロック */
+          rafId: null,
+          startTime: 0,
+          duration: 0,
+          finished: false
+        };
+      }
+      function multFor(combo){ return Math.min(1 + Math.floor(combo / 3), 5); }
+
+      function updateHUD(){
+        $("hudScore").textContent = S.score;
+        $("hudCombo").textContent = S.combo;
+        $("hudMult").textContent = "×" + multFor(S.combo);
+        var pill = $("comboPill");
+        if (S.combo >= 3){ pill.classList.add("hot"); } else { pill.classList.remove("hot"); }
+        var n = Math.min(S.newDone + (S.current && !S.current.isReview ? 1 : 0), ROUND_SIZE);
+        if (S.current && S.current.isReview){
+          $("qProgress").textContent = "復習中（新問題 " + S.newDone + " / " + ROUND_SIZE + " 問クリア）";
+        } else {
+          $("qProgress").textContent = "第 " + n + " 問 / " + ROUND_SIZE + " 問";
+        }
+      }
+      function setFeedback(html, cls){
+        var f = $("feedback");
+        f.innerHTML = html;
+        f.className = "feedback" + (cls ? " " + cls : "");
+      }
+
+      /* ================= 画面切り替え ================= */
+      function show(id){
+        ["startScreen", "gameScreen", "resultScreen"].forEach(function(x){
+          $(x).classList.toggle("hidden", x !== id);
+        });
+      }
+
+      /* ================= 学年選択 ================= */
+      var selectedGrade = 0;
+      var gradeBtns = document.querySelectorAll(".grade-btn");
+      gradeBtns.forEach(function(btn){
+        btn.addEventListener("click", function(){
+          ensureAudio();
+          selectedGrade = parseInt(btn.getAttribute("data-grade"), 10);
+          gradeBtns.forEach(function(b){ b.classList.toggle("selected", b === btn); });
+          var sb = $("startBtn");
+          sb.disabled = false;
+          sb.textContent = "ゲームスタート！";
+          tone(660, 0, 0.08, "square", 0.06);
+        });
+      });
+      $("startBtn").addEventListener("click", function(){
+        if (!selectedGrade) return;
+        ensureAudio();
+        startRound(selectedGrade);
+      });
+
+      /* ================= ラウンド開始 ================= */
+      function startRound(grade){
+        stopSpeak();
+        if (S && S.rafId) cancelAnimationFrame(S.rafId);
+        S = newState(grade);
+        var picked = shuffle(BANK[grade]).slice(0, ROUND_SIZE);
+        S.upcoming = picked.map(function(item){ return { item: item, isReview: false, seen: false }; });
+        show("gameScreen");
+        nextQuestion();
+      }
+
+      /* ================= 問題の出題 ================= */
+      function nextQuestion(){
+        if (!S.upcoming.length){ finishRound(); return; }
+        S.current = S.upcoming.shift();
+        S.current.seen = true;
+        S.presWrong = false;
+        S.locked = false;
+        S.replayLeft = 1;
+        updateReplayBtn();
+        $("reviewBadge").classList.toggle("on", !!S.current.isReview);
+        setFeedback(S.current.isReview ? "前まちがえた問題だよ。こんどは当てよう！" : "音声をよく聞いて、聞こえた文のカードをタップ！", "");
+        updateHUD();
+        buildCards();
+        /* 読み上げてから少し遅れてカードを流す */
+        speak(S.current.item.a);
+        startFlow(650);
+      }
+
+      function updateReplayBtn(){
+        var btn = $("replayBtn");
+        if (S.replayLeft > 0){
+          btn.disabled = false;
+          $("replayLabel").textContent = "もう一度聞く（あと1回）";
+        } else {
+          btn.disabled = true;
+          $("replayLabel").textContent = "もう一度聞く（おわり）";
+        }
+      }
+      $("replayBtn").addEventListener("click", function(){
+        if (!S || S.locked || S.replayLeft <= 0) return;
+        S.replayLeft--;
+        updateReplayBtn();
+        ensureAudio();
+        speak(S.current.item.a);
+      });
+
+      function buildCards(){
+        var track = $("track");
+        track.innerHTML = "";
+        track.style.transform = "translateX(0px)";
+        var options = shuffle([S.current.item.a].concat(S.current.item.d));
+        options.forEach(function(text){
+          var card = document.createElement("button");
+          card.type = "button";
+          card.className = "sentence-card";
+          card.textContent = text;
+          card.setAttribute("data-correct", text === S.current.item.a ? "1" : "0");
+          card.addEventListener("click", function(){ onCardTap(card); });
+          track.appendChild(card);
+        });
+      }
+
+      function startFlow(delayMs){
+        var field = $("field");
+        var track = $("track");
+        var fieldW = field.clientWidth;
+        var trackW = track.scrollWidth;
+        var distance = fieldW + trackW;
+        S.duration = (distance / SPEED) * 1000;
+        var timebar = $("timebar");
+        timebar.style.width = "100%";
+        timebar.classList.remove("low");
+        var startAt = performance.now() + delayMs;
+        S.startTime = startAt;
+        function frame(now){
+          if (!S || S.locked) return;
+          var elapsed = now - startAt;
+          if (elapsed < 0){
+            track.style.transform = "translateX(" + fieldW + "px)";
+            S.rafId = requestAnimationFrame(frame);
+            return;
+          }
+          var ratio = elapsed / S.duration;
+          if (ratio >= 1){
+            track.style.transform = "translateX(" + (-trackW) + "px)";
+            onTimeout();
+            return;
+          }
+          var x = fieldW - distance * ratio;
+          track.style.transform = "translateX(" + x + "px)";
+          var remain = 1 - ratio;
+          timebar.style.width = (remain * 100) + "%";
+          if (remain < 0.3) timebar.classList.add("low");
+          S.rafId = requestAnimationFrame(frame);
+        }
+        track.style.transform = "translateX(" + fieldW + "px)";
+        S.rafId = requestAnimationFrame(frame);
+      }
+
+      /* ================= 判定 ================= */
+      function scheduleReview(){
+        var entry = { item: S.current.item, isReview: true, seen: true };
+        var pos = Math.min(3, S.upcoming.length);
+        S.upcoming.splice(pos, 0, entry);
+      }
+      function endQuestion(){
+        S.locked = true;
+        if (S.rafId) cancelAnimationFrame(S.rafId);
+        stopSpeak();
+        if (!S.current.isReview) S.newDone++;
+        updateHUD();
+        setTimeout(function(){
+          if (S && !S.finished) nextQuestion();
+        }, 1900);
+      }
+      function onCardTap(card){
+        if (!S || S.locked) return;
+        ensureAudio();
+        sfxShoot();
+        var isCorrect = card.getAttribute("data-correct") === "1";
+        var rect = card.getBoundingClientRect();
+        var fieldRect = $("field").getBoundingClientRect();
+        var cx = rect.left - fieldRect.left + rect.width / 2;
+        var cy = rect.top - fieldRect.top + rect.height / 2;
+        if (isCorrect){
+          card.classList.add("hit");
+          burst(cx, cy);
+          var mult = multFor(S.combo);
+          var pts = 100 * mult;
+          S.score += pts;
+          S.combo++;
+          if (S.combo > S.maxCombo) S.maxCombo = S.combo;
+          sfxHit(S.combo);
+          scorePop(cx, cy - 40, "+" + pts);
+          if (!S.current.isReview && !S.presWrong) S.firstCorrect++;
+          if (S.presWrong) scheduleReview();
+          updateHUD();
+          if (S.presWrong){
+            setFeedback("正解！ でも途中でミスがあったから、あとで復習問題でもう一度出るよ。<span class='answer'>" + escapeHtml(S.current.item.a) + "</span>", "good");
+          } else {
+            setFeedback("正解！ +" + pts + "点" + (mult > 1 ? "（コンボ倍率 ×" + mult + "）" : "") + "<span class='answer'>" + escapeHtml(S.current.item.a) + "</span>", "good");
+          }
+          endQuestion();
+        } else {
+          card.classList.add("wrong");
+          if (!S.presWrong){
+            S.presWrong = true;
+          }
+          S.combo = 0;
+          sfxMiss();
+          updateHUD();
+          setFeedback("ざんねん、それはちがう文だよ。コンボがリセットされました…", "bad");
+        }
+      }
+      function onTimeout(){
+        if (!S || S.locked) return;
+        S.presWrong = true;
+        S.combo = 0;
+        sfxMiss();
+        scheduleReview();
+        updateHUD();
+        setFeedback("見逃した！ 正解はこの文でした。あとで復習問題でもう一度出るよ。<span class='answer'>" + escapeHtml(S.current.item.a) + "</span>", "bad");
+        endQuestion();
+      }
+      function burst(x, y){
+        var field = $("field");
+        var marks = ["★", "✦", "★", "✦", "✚"];
+        for (var i = 0; i < marks.length; i++){
+          var p = document.createElement("span");
+          p.className = "particle";
+          p.textContent = marks[i];
+          var ang = (Math.PI * 2 * i) / marks.length + Math.random() * 0.5;
+          var dist = 46 + Math.random() * 30;
+          p.style.setProperty("--dx", Math.cos(ang) * dist + "px");
+          p.style.setProperty("--dy", Math.sin(ang) * dist + "px");
+          p.style.left = x + "px";
+          p.style.top = y + "px";
+          field.appendChild(p);
+          (function(el){ setTimeout(function(){ el.remove(); }, 750); })(p);
+        }
+      }
+      function scorePop(x, y, text){
+        var el = document.createElement("span");
+        el.className = "score-pop";
+        el.textContent = text;
+        el.style.left = Math.max(6, x - 30) + "px";
+        el.style.top = y + "px";
+        $("field").appendChild(el);
+        setTimeout(function(){ el.remove(); }, 1050);
+      }
+      function escapeHtml(s){
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      /* ================= 終了 ================= */
+      function finishRound(){
+        S.finished = true;
+        stopSpeak();
+        var prevBest = getBest(S.grade);
+        var isRecord = S.score > prevBest;
+        if (isRecord) setBest(S.grade, S.score);
+        $("resScore").textContent = S.score;
+        $("resCombo").textContent = S.maxCombo;
+        $("resFirst").textContent = S.firstCorrect;
+        $("recordBadge").classList.toggle("on", isRecord && S.score > 0);
+        $("bestLine").textContent = "中" + S.grade + " のベストスコア: " + Math.max(prevBest, S.score) + " 点";
+        var cheer;
+        if (S.firstCorrect === 10) cheer = "パーフェクト！ 全部の文を一度で聞き取れたね！";
+        else if (S.firstCorrect >= 8) cheer = "すごい！ 耳がどんどん育っているよ！";
+        else if (S.firstCorrect >= 5) cheer = "よくがんばった！ 復習問題もクリアできたね。";
+        else cheer = "おつかれさま！ 聞き直しを使って、もう一度挑戦しよう。";
+        $("cheerMsg").textContent = cheer;
+        refreshBestLabels();
+        show("resultScreen");
+        ensureAudio();
+        sfxFanfare();
+      }
+      $("againBtn").addEventListener("click", function(){
+        ensureAudio();
+        startRound(S.grade);
+      });
+      $("toStartBtn").addEventListener("click", function(){
+        stopSpeak();
+        show("startScreen");
+      });
+      $("quitBtn").addEventListener("click", function(){
+        if (S && S.rafId) cancelAnimationFrame(S.rafId);
+        if (S) S.finished = true;
+        stopSpeak();
+        show("startScreen");
+      });
+      document.addEventListener("visibilitychange", function(){
+        if (document.hidden) stopSpeak();
+      });
+
+      refreshBestLabels();
+    </script>
+    <!-- ELP learning log (anonymous stats only) -->
+<script>
+(function(){
+  var LOG_URL = "https://script.google.com/macros/s/AKfycbzhX3corSbDcHMCK2pUojfVKf8sVNVj-kGoB4p0dDRRzhhiHLPuWvVZWyI3rcuC8bdNLg/exec";
+  window.ELP_LOG = function(params){
+    try {
+      var q = ["log=1"];
+      for (var k in params) { q.push(encodeURIComponent(k) + "=" + encodeURIComponent(params[k])); }
+      var img = new Image();
+      img.src = LOG_URL + "?" + q.join("&");
+    } catch (e) {}
+  };
+  window.ELP_LOG({ type: "open", app: "risuningu-siyuteingu" });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>ディクテーション・レース</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --cream:#FFF6E5;
+        --ink:#33302A;
+        --teal:#0FA08C;
+        --teal-dark:#0B7A6B;
+        --teal-soft:#E3F5F0;
+        --coral:#FF6B5E;
+        --coral-dark:#E04A3E;
+        --coral-soft:#FFE9E6;
+        --amber:#E8871E;
+        --amber-soft:#FFF1D6;
+        --line:#EADFC6;
+        --card:#FFFFFF;
+        --shadow:0 8px 0 rgba(23,59,38,.10);
+      }
+      *{box-sizing:border-box;}
+      html,body{margin:0;padding:0;}
+      body{
+        font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
+        color:var(--ink);
+        background-color:var(--cream);
+        background-image:radial-gradient(#F3DFAF 2.2px, transparent 2.4px);
+        background-size:26px 26px;
+        min-height:100vh;
+      }
+      button{font-family:inherit;cursor:pointer;}
+      .wrap{max-width:880px;margin:0 auto;padding:20px 16px 120px;}
+
+      /* ---------- header ---------- */
+      .app-title{
+        text-align:center;font-weight:900;line-height:1.15;
+        font-size:clamp(30px,6.4vw,46px);color:var(--teal-dark);
+        margin:10px 0 4px;letter-spacing:.02em;
+      }
+      .app-title .accent{color:var(--coral);}
+      .app-sub{text-align:center;font-weight:700;color:#7A7261;margin:0 0 14px;font-size:15px;}
+      .chip-row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:18px;}
+      .chip{
+        background:#fff;border:3px solid var(--line);border-radius:999px;
+        padding:6px 16px;font-weight:900;font-size:14px;color:var(--teal-dark);
+      }
+      .chip.coral{color:var(--coral-dark);}
+
+      /* ---------- cards & buttons ---------- */
+      .card{
+        background:var(--card);border:3px solid var(--line);border-radius:22px;
+        box-shadow:var(--shadow);padding:22px;margin-bottom:18px;
+      }
+      .card h2{margin:0 0 12px;font-size:20px;font-weight:900;color:var(--teal-dark);}
+      .btn{
+        border:none;border-radius:999px;font-weight:900;
+        min-height:52px;padding:12px 28px;font-size:18px;
+        display:inline-flex;align-items:center;justify-content:center;gap:8px;
+        transition:transform .08s ease, box-shadow .08s ease;
+      }
+      .btn:active{transform:translateY(3px);}
+      .btn-coral{background:var(--coral);color:#fff;box-shadow:0 5px 0 var(--coral-dark);}
+      .btn-coral:active{box-shadow:0 2px 0 var(--coral-dark);}
+      .btn-teal{background:var(--teal);color:#fff;box-shadow:0 5px 0 var(--teal-dark);}
+      .btn-teal:active{box-shadow:0 2px 0 var(--teal-dark);}
+      .btn-ghost{background:#fff;color:var(--teal-dark);border:3px solid var(--teal);box-shadow:0 4px 0 var(--teal-soft);min-height:48px;font-size:16px;padding:10px 20px;}
+      .btn-ghost:active{box-shadow:0 1px 0 var(--teal-soft);}
+      .btn-amber{background:#FFB03A;color:#5A3A00;box-shadow:0 5px 0 var(--amber);min-height:48px;font-size:16px;padding:10px 20px;}
+      .btn-amber:active{box-shadow:0 2px 0 var(--amber);}
+      .btn:disabled{opacity:.45;cursor:not-allowed;transform:none;}
+      .center{text-align:center;}
+
+      /* ---------- grade selector ---------- */
+      .grade-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+      .grade-btn{
+        background:#fff;border:3px solid var(--line);border-radius:18px;
+        min-height:76px;padding:10px 6px;font-weight:900;color:var(--ink);
+        font-size:22px;line-height:1.2;box-shadow:0 5px 0 rgba(23,59,38,.08);
+      }
+      .grade-btn small{display:block;font-size:12px;font-weight:700;color:#9A917C;margin-top:4px;}
+      .grade-btn.selected{background:var(--teal);border-color:var(--teal-dark);color:#fff;box-shadow:0 5px 0 var(--teal-dark);}
+      .grade-btn.selected small{color:#D9F5EE;}
+      .best-box{
+        margin-top:14px;background:var(--teal-soft);border-radius:14px;
+        padding:12px 16px;font-weight:700;font-size:15px;color:var(--teal-dark);text-align:center;
+      }
+      .howto{margin:0;padding-left:4px;list-style:none;}
+      .howto li{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;font-weight:700;font-size:15px;line-height:1.5;}
+      .howto li:last-child{margin-bottom:0;}
+      .howto .num{
+        flex:0 0 auto;width:28px;height:28px;border-radius:50%;
+        background:var(--coral);color:#fff;font-weight:900;
+        display:flex;align-items:center;justify-content:center;font-size:15px;
+      }
+
+      /* ---------- game ---------- */
+      .game-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+      .q-label{font-weight:900;font-size:18px;color:var(--teal-dark);}
+      .score-chips{display:flex;gap:8px;flex-wrap:wrap;}
+      .score-chip{border-radius:999px;padding:6px 14px;font-weight:900;font-size:15px;background:#fff;border:3px solid var(--line);}
+      .score-chip.you{color:var(--teal-dark);border-color:var(--teal);}
+      .score-chip.rival{color:var(--coral-dark);border-color:var(--coral);}
+      .quit-btn{background:none;border:none;color:#9A917C;font-weight:900;font-size:14px;min-height:44px;padding:8px 10px;text-decoration:underline;}
+
+      .lane-block{margin-bottom:12px;}
+      .lane-head{display:flex;justify-content:space-between;font-weight:900;font-size:15px;margin-bottom:4px;}
+      .lane-head .you-name{color:var(--teal-dark);}
+      .lane-head .rival-name{color:var(--coral-dark);}
+      .lane{
+        position:relative;height:58px;border-radius:999px;overflow:visible;
+        background:#fff;border:3px solid var(--line);
+      }
+      .lane-fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;width:0%;transition:width .12s linear;}
+      .lane-fill.you{background:repeating-linear-gradient(45deg,#0FA08C,#0FA08C 14px,#12B29C 14px,#12B29C 28px);}
+      .lane-fill.rival{background:repeating-linear-gradient(45deg,#FF6B5E,#FF6B5E 14px,#FF8577 14px,#FF8577 28px);}
+      .runner{position:absolute;top:50%;transform:translate(-50%,-58%);font-size:34px;line-height:1;transition:left .12s linear;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.18));}
+      .flag{position:absolute;right:6px;top:50%;transform:translateY(-55%);font-size:24px;z-index:1;}
+
+      .listen-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:16px 0 6px;}
+      .listen-row .btn{min-height:52px;}
+      .status-msg{text-align:center;font-weight:900;font-size:17px;min-height:26px;margin:8px 0 4px;color:var(--teal-dark);}
+      .status-msg.bad{color:var(--coral-dark);}
+      .status-msg.good{color:var(--teal-dark);}
+
+      .slots{
+        display:flex;flex-wrap:wrap;gap:5px 4px;justify-content:flex-start;
+        background:#FFFDF6;border:3px dashed var(--line);border-radius:16px;
+        padding:18px 14px;min-height:86px;cursor:text;
+      }
+      .slot{
+        width:23px;text-align:center;font-size:25px;font-weight:900;line-height:1.25;
+        color:#CBBd97;border-bottom:4px solid #E3D5AE;border-radius:3px;
+      }
+      .slot.ok{color:var(--teal-dark);border-bottom-color:var(--teal);}
+      .slot.hinted{color:var(--amber);border-bottom-color:var(--amber);background:var(--amber-soft);}
+      .slot.current{color:#E3D5AE;border-bottom-color:var(--coral);background:var(--coral-soft);animation:blink 1s steps(2) infinite;}
+      .slot.wrong{color:#fff;background:var(--coral);border-bottom-color:var(--coral-dark);}
+      .slot.space{width:15px;border-bottom-color:transparent;background:transparent;}
+      .slot.space.ok{border-bottom-color:transparent;}
+      @keyframes blink{50%{background:#fff;}}
+      .shake{animation:shake .3s ease;}
+      @keyframes shake{
+        0%,100%{transform:translateX(0);}
+        20%{transform:translateX(-7px);}
+        40%{transform:translateX(7px);}
+        60%{transform:translateX(-5px);}
+        80%{transform:translateX(5px);}
+      }
+      .type-input{
+        width:100%;margin-top:14px;font-family:inherit;font-weight:700;
+        font-size:21px;letter-spacing:2px;color:var(--ink);
+        padding:14px 16px;border:3px solid var(--teal);border-radius:14px;
+        background:#fff;outline:none;min-height:56px;
+      }
+      .type-input:focus{border-color:var(--coral);box-shadow:0 0 0 4px var(--coral-soft);}
+      .type-input::placeholder{color:#C4B998;letter-spacing:0;font-size:16px;font-weight:700;}
+      .mini-stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px;}
+      .mini-stat{background:#fff;border:3px solid var(--line);border-radius:999px;padding:5px 14px;font-weight:900;font-size:14px;color:#7A7261;}
+      .mini-stat b{color:var(--ink);}
+      .answer-reveal{
+        display:none;margin-top:14px;background:var(--amber-soft);border:3px solid #FFB03A;
+        border-radius:14px;padding:12px 16px;text-align:center;
+      }
+      .answer-reveal .lbl{font-size:13px;font-weight:900;color:var(--amber);}
+      .answer-reveal .txt{font-size:21px;font-weight:900;color:var(--ink);}
+
+      /* ---------- review / result ---------- */
+      .big-banner{
+        text-align:center;font-weight:900;font-size:clamp(30px,7vw,44px);
+        margin:6px 0 6px;line-height:1.2;
+      }
+      .big-banner.win{color:var(--teal-dark);}
+      .big-banner.lose{color:var(--coral-dark);}
+      .banner-sub{text-align:center;font-weight:700;color:#7A7261;margin:0 0 8px;}
+      .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+      @media (max-width:520px){.stat-grid{grid-template-columns:1fr 1fr;}}
+      .stat-cell{background:var(--teal-soft);border-radius:16px;padding:16px 10px;text-align:center;}
+      .stat-cell.coral{background:var(--coral-soft);}
+      .stat-cell .v{font-size:32px;font-weight:900;line-height:1.1;color:var(--ink);}
+      .stat-cell .k{font-size:13px;font-weight:900;color:#7A7261;margin-top:4px;}
+      .new-record{
+        display:none;text-align:center;background:#FFF1D6;border:3px solid #FFB03A;color:#8A5A00;
+        font-weight:900;border-radius:999px;padding:8px 18px;margin:0 auto 14px;width:fit-content;font-size:16px;
+      }
+      .btn-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px;}
+      .review-list{margin:0;padding-left:22px;font-weight:700;line-height:1.7;}
+      .hidden{display:none !important;}
+
+      /* ---------- home button ---------- */
+      .home-btn{
+        position:fixed;right:14px;bottom:14px;z-index:60;
+        background:#173b26;color:#fff;border:2px solid #fff;border-radius:999px;
+        padding:12px 18px;min-height:48px;display:inline-flex;gap:8px;align-items:center;
+        font-weight:900;font-size:15px;text-decoration:none;font-family:inherit;
+        box-shadow:0 8px 20px rgba(0,0,0,.35);
+      }
+      .home-btn svg{flex:0 0 auto;}
+      @media (prefers-reduced-motion: reduce){
+        .slot.current{animation:none;}
+        .shake{animation:none;}
+        .lane-fill,.runner{transition:none;}
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- ================= START ================= -->
+      <section id="screen-start">
+        <h1 class="app-title">ディクテーション<span class="accent">・</span>レース</h1>
+        <p class="app-sub">聞こえた英文をタイプして、ライバルより先にゴールしよう！</p>
+        <div class="chip-row">
+          <span class="chip">⏱ 目安：約10分</span>
+          <span class="chip coral">🎧 音が出ます・イヤホンOK</span>
+        </div>
+
+        <div class="card">
+          <h2>学年をえらんでね</h2>
+          <div class="grade-row" role="group" aria-label="学年セレクタ">
+            <button type="button" class="grade-btn selected" data-grade="1">中1<small>5〜8語の短い文</small></button>
+            <button type="button" class="grade-btn" data-grade="2">中2<small>8〜12語の文</small></button>
+            <button type="button" class="grade-btn" data-grade="3">中3<small>10〜15語の文</small></button>
+          </div>
+          <div class="best-box" id="best-box">🏆 ベスト記録：まだ記録がありません</div>
+        </div>
+
+        <div class="card">
+          <h2>あそび方</h2>
+          <ul class="howto">
+            <li><span class="num">1</span><span>英文が音声で読み上げられます。よく聞いて、聞こえた文をキーボードでタイプしよう。</span></li>
+            <li><span class="num">2</span><span>1文字ごとに正しさが分かります。正しければ緑、まちがえると赤く震えます。大文字・小文字は気にしなくてOK！文末の「.」は打たなくて大丈夫です。</span></li>
+            <li><span class="num">3</span><span>ライバルより先に1文を打ち終えると勝ち点ゲット。1レースは5文勝負です。</span></li>
+            <li><span class="num">4</span><span>分からないときは「ヒント」ボタンで次の1文字を教えてもらえます（その文の得点は下がります）。「もう一度聞く」ボタンで聞き直しもできます。</span></li>
+            <li><span class="num">5</span><span>ゴールできなかった文は、レースのあとに「↻ 復習問題」でもう一度出ます。</span></li>
+          </ul>
+        </div>
+
+        <div class="center">
+          <button type="button" class="btn btn-coral" id="start-btn" style="font-size:22px;padding:16px 44px;">🏁 レーススタート！</button>
+        </div>
+      </section>
+
+      <!-- ================= GAME ================= -->
+      <section id="screen-game" class="hidden">
+        <div class="game-top">
+          <span class="q-label" id="q-label">第1文 / 5文</span>
+          <div class="score-chips">
+            <span class="score-chip you">あなた <span id="score-you">0</span>勝</span>
+            <span class="score-chip rival">ライバル <span id="score-rival">0</span>勝</span>
+          </div>
+          <button type="button" class="quit-btn" id="quit-btn">やめる</button>
+        </div>
+
+        <div class="card" style="padding:18px;">
+          <div class="lane-block">
+            <div class="lane-head"><span class="you-name">🐰 あなた</span><span id="you-pct">0%</span></div>
+            <div class="lane">
+              <div class="lane-fill you" id="fill-you"></div>
+              <span class="runner" id="runner-you">🐰</span>
+              <span class="flag">🏁</span>
+            </div>
+          </div>
+          <div class="lane-block" id="rival-lane-block">
+            <div class="lane-head"><span class="rival-name">🦊 ライバル</span><span id="rival-pct">0%</span></div>
+            <div class="lane">
+              <div class="lane-fill rival" id="fill-rival"></div>
+              <span class="runner" id="runner-rival">🦊</span>
+              <span class="flag">🏁</span>
+            </div>
+          </div>
+
+          <div class="listen-row">
+            <button type="button" class="btn btn-teal" id="listen-btn">🔊 もう一度聞く</button>
+            <button type="button" class="btn btn-amber" id="hint-btn">💡 ヒント（次の1文字）</button>
+          </div>
+          <p class="status-msg" id="status-msg">音声をよく聞いてね…</p>
+
+          <div class="slots" id="slots" title="クリックすると入力できます"></div>
+          <input type="text" class="type-input" id="type-input"
+                 placeholder="ここに聞こえた文をタイプしてね"
+                 autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="en" />
+          <div class="mini-stats">
+            <span class="mini-stat">まちがい <b id="stat-miss">0</b></span>
+            <span class="mini-stat">ヒント <b id="stat-hint">0</b></span>
+            <span class="mini-stat">この文の得点 <b id="stat-score">100</b>点</span>
+          </div>
+          <div class="answer-reveal" id="answer-reveal">
+            <div class="lbl">正しい文は…</div>
+            <div class="txt" id="answer-text"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= REVIEW INTRO ================= -->
+      <section id="screen-review" class="hidden">
+        <div class="card">
+          <h2 style="color:var(--coral-dark);">↻ 復習問題</h2>
+          <p style="font-weight:700;line-height:1.7;margin:0 0 10px;">
+            ゴールできなかった文が <b id="review-count">0</b> 文あります。今度はライバルなしで、自分のペースでもう一度チャレンジしよう！
+          </p>
+          <ul class="review-list" id="review-list"></ul>
+          <div class="btn-row" style="margin-top:18px;">
+            <button type="button" class="btn btn-coral" id="review-start-btn">↻ 復習スタート</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= RESULT ================= -->
+      <section id="screen-result" class="hidden">
+        <div class="card">
+          <p class="big-banner" id="result-banner">🎉 あなたの勝ち！</p>
+          <p class="banner-sub" id="result-sub"></p>
+          <div class="new-record" id="new-record">🏆 ベスト記録更新！</div>
+          <div class="stat-grid">
+            <div class="stat-cell"><div class="v" id="res-wins">0勝0敗</div><div class="k">レースの勝敗（5文）</div></div>
+            <div class="stat-cell coral"><div class="v" id="res-score">0点</div><div class="k">合計スコア</div></div>
+            <div class="stat-cell"><div class="v" id="res-chars">0</div><div class="k">正しく打てた文字数</div></div>
+            <div class="stat-cell coral"><div class="v" id="res-perfect">0文</div><div class="k">初めてで正確に打てた文</div></div>
+          </div>
+          <p class="best-box" id="result-best" style="margin-top:16px;"></p>
+          <div class="btn-row">
+            <button type="button" class="btn btn-coral" id="again-btn">🏁 もう一度レース</button>
+            <button type="button" class="btn btn-ghost" id="home-screen-btn">スタートに戻る</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <a class="home-btn" href="index.html" target="_top" rel="noopener">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 11.5 12 3l9 8.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10.5V21h13V10.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 21v-6h5v6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      ELPホームへ戻る
+    </a>
+
+    <script>
+    /* ============================================================
+       文バンク（すべてオリジナル文）
+       中1：5〜8語 / 中2：8〜12語 / 中3：10〜15語
+    ============================================================ */
+    var BANKS = {
+      1: [
+        "I like soccer very much.",
+        "She plays tennis every Sunday.",
+        "We eat lunch at school.",
+        "He reads a book every day.",
+        "My cat sleeps on the sofa.",
+        "They run in the park together.",
+        "I have a new blue bag.",
+        "Birds sing in the morning sky.",
+        "We play basketball after school today.",
+        "She draws cute pictures with pencils.",
+        "My brother likes apples and bananas.",
+        "The dog runs to the park.",
+        "I study English with my friends.",
+        "We watch movies on the weekend.",
+        "He helps his mother every morning.",
+        "Flowers bloom in our school garden.",
+        "I drink milk for breakfast today.",
+        "They sing songs in music class.",
+        "My sister makes a cake today.",
+        "We walk to school every morning.",
+        "The sun shines over the sea.",
+        "I write letters to my grandmother.",
+        "He rides his bike to school.",
+        "We cook curry and rice tonight.",
+        "She speaks English very well now.",
+        "My friends play games after lunch."
+      ],
+      2: [
+        "I went to the library and read a book.",
+        "She was cooking dinner when I came home.",
+        "We must finish our homework before dinner tonight.",
+        "He is taller than his older brother now.",
+        "I think that English is very interesting and useful.",
+        "They were playing soccer in the park yesterday.",
+        "My mother gave me a new watch yesterday.",
+        "We are going to visit Kyoto next spring.",
+        "This book is more interesting than that one.",
+        "I want to be a science teacher someday.",
+        "She practiced the piano for two hours yesterday.",
+        "We can see many stars on clear nights.",
+        "He bought a ticket and watched the movie.",
+        "I was surprised by the sudden heavy rain.",
+        "They are looking forward to the school trip.",
+        "My father teaches me how to swim well.",
+        "We should keep our classroom clean and tidy.",
+        "She has lived in this town for ten years.",
+        "I enjoyed playing games with my cousins yesterday.",
+        "The library is the best place to study.",
+        "He runs the fastest in our class team.",
+        "We were moved by her kind and warm words.",
+        "I have already finished my homework for today.",
+        "They built a small house near the river.",
+        "She is interested in traditional Japanese culture and food.",
+        "We must not forget to bring our textbooks."
+      ],
+      3: [
+        "The letter written by my friend made me very happy.",
+        "I believe that studying abroad will change my future life.",
+        "The students who joined the contest practiced speaking every day.",
+        "It is important for us to protect the natural environment.",
+        "I was moved by the speech given at the ceremony.",
+        "The book I borrowed from the library was really interesting.",
+        "She asked me if I had finished my homework yet.",
+        "We should think about how we can reduce plastic waste.",
+        "The teacher told us that practice makes everything better over time.",
+        "I want to introduce my hometown to people around the world.",
+        "The picture taken by my sister won a local prize.",
+        "He showed me the photos that he took in Canada.",
+        "Learning a new language helps us understand different cultures better.",
+        "The museum we visited last Sunday was full of visitors.",
+        "I am looking for a book that explains science simply.",
+        "She was so kind that everyone in class liked her.",
+        "The train which goes to the city is very crowded.",
+        "My dream is to become a doctor and help people.",
+        "The story told by my grandfather always makes us laugh.",
+        "I think that reading books is one of my hobbies.",
+        "The window opened by the wind let in fresh air.",
+        "We were surprised at the news that our team won.",
+        "The language spoken in this country is different from Japanese.",
+        "He gave me some advice that was useful for studying.",
+        "I will never forget the days that we spent together.",
+        "The bridge built over the river connects the two towns."
+      ]
+    };
+    /* ライバルが1文を打ち終えるまでの時間（秒）の範囲：学年で変わる */
+    var RIVAL_TIME = { 1: [30, 42], 2: [34, 48], 3: [38, 54] };
+    var SPEECH_RATE = { 1: 0.82, 2: 0.9, 3: 0.95 };
+    var QUESTIONS_PER_RACE = 5;
+    var LS_KEY = "dictationRaceBest_v1";
+    </script>
+    <script>
+    /* ============================================================
+       ゲームロジック
+    ============================================================ */
+    function $(id){ return document.getElementById(id); }
+    var screens = ["screen-start","screen-game","screen-review","screen-result"];
+    function showScreen(id){
+      screens.forEach(function(s){ $(s).classList.toggle("hidden", s !== id); });
+      window.scrollTo(0,0);
+    }
+
+    /* ---------- 効果音（Web Audio API） ---------- */
+    var audioCtx = null;
+    function ac(){
+      if(!audioCtx){
+        try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ audioCtx = null; }
+      }
+      if(audioCtx && audioCtx.state === "suspended"){ audioCtx.resume(); }
+      return audioCtx;
+    }
+    function tone(freq, dur, type, vol, when){
+      var ctx = ac(); if(!ctx) return;
+      var t = ctx.currentTime + (when || 0);
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type || "sine"; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol || 0.12, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t); o.stop(t + dur + 0.05);
+    }
+    function sfx(name){
+      if(name === "type"){ tone(660 + Math.random()*80, 0.06, "square", 0.05); }
+      else if(name === "error"){ tone(160, 0.18, "sawtooth", 0.10); tone(120, 0.2, "sawtooth", 0.08, 0.02); }
+      else if(name === "hint"){ tone(880, 0.1, "sine", 0.1); tone(1174, 0.14, "sine", 0.1, 0.09); }
+      else if(name === "win"){ [523,659,784,1046].forEach(function(f,i){ tone(f, 0.16, "triangle", 0.12, i*0.09); }); }
+      else if(name === "lose"){ [392,330,262].forEach(function(f,i){ tone(f, 0.2, "triangle", 0.1, i*0.12); }); }
+      else if(name === "goal"){ [523,659,784,1046,784,1046,1318].forEach(function(f,i){ tone(f, 0.22, "triangle", 0.12, i*0.11); }); }
+      else if(name === "click"){ tone(520, 0.05, "sine", 0.06); }
+    }
+
+    /* ---------- 音声読み上げ（speechSynthesis） ---------- */
+    var enVoice = null;
+    function pickVoice(){
+      if(!("speechSynthesis" in window)) return;
+      var vs = speechSynthesis.getVoices();
+      for(var i=0;i<vs.length;i++){ if(/^en[-_]US/i.test(vs[i].lang)){ enVoice = vs[i]; return; } }
+      for(var j=0;j<vs.length;j++){ if(/^en/i.test(vs[j].lang)){ enVoice = vs[j]; return; } }
+    }
+    if("speechSynthesis" in window){
+      pickVoice();
+      speechSynthesis.onvoiceschanged = pickVoice;
+    }
+    var speaking = false;
+    function speak(text, onDone){
+      if(!("speechSynthesis" in window)){ if(onDone) onDone(); return; }
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      if(enVoice) u.voice = enVoice;
+      u.rate = SPEECH_RATE[state.grade] || 0.9;
+      speaking = true;
+      var done = false;
+      var finish = function(){ if(done) return; done = true; speaking = false; if(onDone) onDone(); };
+      u.onend = finish; u.onerror = finish;
+      /* onend が来ない環境向けの保険 */
+      setTimeout(finish, Math.max(2500, text.length * 130));
+      try{ speechSynthesis.speak(u); }catch(e){ finish(); }
+    }
+
+    /* ---------- ベスト記録（localStorage） ---------- */
+    function loadBest(){
+      try{
+        var raw = localStorage.getItem(LS_KEY);
+        return raw ? JSON.parse(raw) : {};
+      }catch(e){ return {}; }
+    }
+    function saveBest(all){
+      try{ localStorage.setItem(LS_KEY, JSON.stringify(all)); }catch(e){}
+    }
+    function renderBestBox(){
+      var b = loadBest()[state.grade];
+      if(b){
+        $("best-box").textContent = "🏆 中" + state.grade + "のベスト記録： " + b.score + "点（" + b.wins + "勝・完璧 " + b.perfect + "文）";
+      }else{
+        $("best-box").textContent = "🏆 中" + state.grade + "のベスト記録：まだ記録がありません";
+      }
+    }
+
+    /* ---------- 状態 ---------- */
+    var state = {
+      grade: 1,
+      queue: [],        /* 本レースの5文 */
+      idx: 0,
+      reviewMode: false,
+      reviewQueue: [],
+      reviewIdx: 0,
+      wins: 0, losses: 0,
+      totalScore: 0,
+      totalCorrectChars: 0,
+      perfectCount: 0,
+      /* 文ごとの状態 */
+      sentence: "", target: "", display: "",
+      typed: "", hinted: {}, mistakes: 0, hintsUsed: 0,
+      rivalProgress: 0, rivalDuration: 30000, rivalRunning: false,
+      locked: true, finished: false, flashTimer: null
+    };
+
+    function shuffle(a){
+      var arr = a.slice();
+      for(var i = arr.length - 1; i > 0; i--){
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+      }
+      return arr;
+    }
+    function currentScore(){
+      return Math.max(10, 100 - state.hintsUsed * 15 - state.mistakes * 3);
+    }
+
+    /* ---------- レース進行 ---------- */
+    var rivalTimer = null;
+    function stopRival(){
+      state.rivalRunning = false;
+      if(rivalTimer){ clearInterval(rivalTimer); rivalTimer = null; }
+    }
+    function startRival(){
+      if(state.reviewMode || state.locked) return;
+      stopRival();
+      state.rivalRunning = true;
+      rivalTimer = setInterval(function(){
+        if(!state.rivalRunning || speaking || state.locked) return;
+        var step = (100 / state.rivalDuration) * (0.82 + Math.random() * 0.36);
+        state.rivalProgress = Math.min(1, state.rivalProgress + step);
+        renderLanes();
+        if(state.rivalProgress >= 1){ onRivalFinish(); }
+      }, 100);
+    }
+
+    function startRace(){
+      ac();
+      state.queue = shuffle(BANKS[state.grade]).slice(0, QUESTIONS_PER_RACE);
+      state.idx = 0;
+      state.wins = 0; state.losses = 0;
+      state.totalScore = 0; state.totalCorrectChars = 0; state.perfectCount = 0;
+      state.reviewQueue = []; state.reviewMode = false;
+      showScreen("screen-game");
+      loadSentence();
+    }
+
+    function loadSentence(){
+      var s = state.reviewMode ? state.reviewQueue[state.reviewIdx] : state.queue[state.idx];
+      state.sentence = s;
+      state.display = s.replace(/\.\s*$/, "");
+      state.target = state.display.toLowerCase();
+      state.typed = ""; state.hinted = {}; state.mistakes = 0; state.hintsUsed = 0;
+      state.rivalProgress = 0; state.locked = true; state.finished = false;
+      var range = RIVAL_TIME[state.grade];
+      state.rivalDuration = (range[0] + Math.random() * (range[1] - range[0])) * 1000;
+      stopRival();
+
+      $("q-label").textContent = state.reviewMode
+        ? "↻ 復習問題 " + (state.reviewIdx + 1) + " / " + state.reviewQueue.length
+        : "第" + (state.idx + 1) + "文 / " + QUESTIONS_PER_RACE + "文";
+      $("score-you").textContent = state.wins;
+      $("score-rival").textContent = state.losses;
+      $("rival-lane-block").style.display = state.reviewMode ? "none" : "";
+      $("answer-reveal").style.display = "none";
+      $("type-input").value = "";
+      $("type-input").disabled = false;
+      setStatus(state.reviewMode ? "復習だよ。音声をよく聞いて、落ち着いて打とう。" : "音声をよく聞いてね…", "");
+      renderSlots(); renderLanes(); renderMini();
+
+      setTimeout(function(){
+        $("type-input").focus();
+        speak(state.sentence, function(){
+          if($("screen-game").classList.contains("hidden")) return;
+          state.locked = false;
+          setStatus("スタート！タイプしてね ✏️", "");
+          startRival();
+        });
+      }, 450);
+    }
+
+    function setStatus(msg, kind){
+      var el = $("status-msg");
+      el.textContent = msg;
+      el.className = "status-msg" + (kind ? " " + kind : "");
+    }
+
+    function renderLanes(){
+      var youP = state.target.length ? state.typed.length / state.target.length : 0;
+      $("fill-you").style.width = (youP * 100) + "%";
+      $("runner-you").style.left = "calc(" + (youP * 100) + "% - " + (youP * 36) + "px + 18px)";
+      $("you-pct").textContent = Math.round(youP * 100) + "%";
+      $("fill-rival").style.width = (state.rivalProgress * 100) + "%";
+      $("runner-rival").style.left = "calc(" + (state.rivalProgress * 100) + "% - " + (state.rivalProgress * 36) + "px + 18px)";
+      $("rival-pct").textContent = Math.round(state.rivalProgress * 100) + "%";
+    }
+
+    function renderMini(){
+      $("stat-miss").textContent = state.mistakes;
+      $("stat-hint").textContent = state.hintsUsed;
+      $("stat-score").textContent = currentScore();
+    }
+
+    function renderSlots(flashIdx, flashChar){
+      var box = $("slots");
+      box.innerHTML = "";
+      for(var i = 0; i < state.target.length; i++){
+        var span = document.createElement("span");
+        var ch = state.target[i];
+        var isSpace = ch === " ";
+        span.className = "slot" + (isSpace ? " space" : "");
+        if(flashIdx === i){
+          span.classList.add("wrong");
+          span.textContent = flashChar === " " ? "␣" : flashChar;
+        }else if(i < state.typed.length){
+          span.classList.add(state.hinted[i] ? "hinted" : "ok");
+          span.textContent = isSpace ? " " : state.display[i];
+        }else if(i === state.typed.length){
+          span.classList.add("current");
+          span.textContent = isSpace ? " " : "_";
+        }else{
+          span.textContent = isSpace ? " " : "_";
+        }
+        box.appendChild(span);
+      }
+    }
+
+    function flashWrong(ch){
+      renderSlots(state.typed.length, ch);
+      var box = $("slots");
+      box.classList.remove("shake");
+      void box.offsetWidth;
+      box.classList.add("shake");
+      if(state.flashTimer) clearTimeout(state.flashTimer);
+      state.flashTimer = setTimeout(function(){ renderSlots(); }, 340);
+    }
+
+    /* ---------- 入力処理 ---------- */
+    function onType(){
+      if(state.locked) { $("type-input").value = state.typedDisplay(); return; }
+      var val = $("type-input").value;
+      /* 削除（Backspace） */
+      if(val.length < state.typed.length){
+        state.typed = state.typed.slice(0, val.length);
+        for(var k in state.hinted){ if(parseInt(k,10) >= state.typed.length) delete state.hinted[k]; }
+        renderSlots(); renderLanes();
+        return;
+      }
+      /* 追加された文字を1文字ずつ判定 */
+      var added = val.slice(state.typed.length);
+      var rejected = false;
+      for(var i = 0; i < added.length; i++){
+        var c = added[i];
+        var expected = state.target[state.typed.length];
+        if(expected === undefined) break;
+        if(c.toLowerCase() === expected){
+          state.typed += expected;
+          state.totalCorrectChars++;
+          sfx("type");
+        }else{
+          state.mistakes++;
+          rejected = true;
+          sfx("error");
+          flashWrong(c);
+        }
+        if(state.typed.length >= state.target.length) break;
+      }
+      $("type-input").value = state.typedDisplay();
+      renderSlots(); renderLanes(); renderMini();
+      if(state.typed.length >= state.target.length){ onPlayerFinish(); }
+    }
+    /* 入力欄には目標文の大文字小文字どおりに表示する */
+    state.typedDisplay = function(){
+      var out = "";
+      for(var i = 0; i < state.typed.length; i++){
+        out += state.target[i] === " " ? " " : state.display[i];
+      }
+      return out;
+    };
+
+    function onPlayerFinish(){
+      state.locked = true;
+      state.finished = true;
+      stopRival();
+      $("type-input").disabled = true;
+      if(state.reviewMode){
+        sfx("win");
+        setStatus("⭕ 復習クリア！よくできました！", "good");
+        setTimeout(nextSentence, 1300);
+        return;
+      }
+      state.wins++;
+      var sc = currentScore();
+      state.totalScore += sc;
+      var perfect = state.mistakes === 0 && state.hintsUsed === 0;
+      if(perfect) state.perfectCount++;
+      $("score-you").textContent = state.wins;
+      sfx("win");
+      setStatus(perfect ? "🏁 ゴール！完璧に打てた！ +" + sc + "点" : "🏁 ゴール！ +" + sc + "点", "good");
+      setTimeout(nextSentence, 1500);
+    }
+
+    function onRivalFinish(){
+      if(state.locked) return;
+      state.locked = true;
+      state.finished = true;
+      stopRival();
+      state.losses++;
+      $("score-rival").textContent = state.losses;
+      if(state.reviewQueue.indexOf(state.sentence) === -1) state.reviewQueue.push(state.sentence);
+      $("type-input").disabled = true;
+      sfx("lose");
+      setStatus("🦊 ライバルが先にゴール…！正しい文を確認しよう", "bad");
+      $("answer-text").textContent = state.sentence;
+      $("answer-reveal").style.display = "block";
+      setTimeout(nextSentence, 2600);
+    }
+
+    function nextSentence(){
+      if(state.reviewMode){
+        state.reviewIdx++;
+        if(state.reviewIdx < state.reviewQueue.length){ loadSentence(); }
+        else{ showResult(); }
+        return;
+      }
+      state.idx++;
+      if(state.idx < QUESTIONS_PER_RACE){ loadSentence(); }
+      else if(state.reviewQueue.length > 0){ showReviewIntro(); }
+      else{ showResult(); }
+    }
+
+    function showReviewIntro(){
+      stopRival();
+      if("speechSynthesis" in window) speechSynthesis.cancel();
+      $("review-count").textContent = state.reviewQueue.length;
+      var ul = $("review-list");
+      ul.innerHTML = "";
+      state.reviewQueue.forEach(function(s){
+        var li = document.createElement("li");
+        li.textContent = s;
+        ul.appendChild(li);
+      });
+      showScreen("screen-review");
+    }
+
+    function showResult(){
+      stopRival();
+      if("speechSynthesis" in window) speechSynthesis.cancel();
+      var win = state.wins > state.losses;
+      var banner = $("result-banner");
+      if(win){ banner.textContent = "🎉 あなたの勝ち！"; banner.className = "big-banner win"; sfx("goal"); }
+      else{ banner.textContent = "🦊 ライバルの勝ち…"; banner.className = "big-banner lose"; sfx("lose"); }
+      $("result-sub").textContent = "中" + state.grade + "コース・" + QUESTIONS_PER_RACE + "文レース" +
+        (state.reviewQueue.length ? "（復習 " + state.reviewQueue.length + "文クリア）" : "（復習なし・全問ゴール！）");
+      $("res-wins").textContent = state.wins + "勝" + state.losses + "敗";
+      $("res-score").textContent = state.totalScore + "点";
+      $("res-chars").textContent = state.totalCorrectChars;
+      $("res-perfect").textContent = state.perfectCount + "文";
+
+      var all = loadBest();
+      var prev = all[state.grade];
+      var isNew = !prev || state.totalScore > prev.score;
+      if(isNew){
+        all[state.grade] = { score: state.totalScore, wins: state.wins, perfect: state.perfectCount };
+        saveBest(all);
+      }
+      $("new-record").style.display = isNew ? "block" : "none";
+      var b = loadBest()[state.grade];
+      $("result-best").textContent = "🏆 中" + state.grade + "のベスト記録： " + b.score + "点（" + b.wins + "勝・完璧 " + b.perfect + "文）";
+      showScreen("screen-result");
+    }
+
+    /* ---------- イベント ---------- */
+    document.querySelectorAll(".grade-btn").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        document.querySelectorAll(".grade-btn").forEach(function(b){ b.classList.remove("selected"); });
+        btn.classList.add("selected");
+        state.grade = parseInt(btn.getAttribute("data-grade"), 10);
+        sfx("click");
+        renderBestBox();
+      });
+    });
+    $("start-btn").addEventListener("click", startRace);
+    $("again-btn").addEventListener("click", startRace);
+    $("home-screen-btn").addEventListener("click", function(){
+      stopRival(); renderBestBox(); showScreen("screen-start");
+    });
+    $("quit-btn").addEventListener("click", function(){
+      stopRival();
+      if("speechSynthesis" in window) speechSynthesis.cancel();
+      renderBestBox();
+      showScreen("screen-start");
+    });
+    $("review-start-btn").addEventListener("click", function(){
+      state.reviewMode = true;
+      state.reviewIdx = 0;
+      showScreen("screen-game");
+      loadSentence();
+    });
+    $("listen-btn").addEventListener("click", function(){
+      if(state.finished) return;
+      speak(state.sentence, function(){
+        if(!state.finished){ state.locked = false; startRival(); }
+      });
+      $("type-input").focus();
+    });
+    $("hint-btn").addEventListener("click", function(){
+      if(state.locked) return;
+      var i = state.typed.length;
+      if(i >= state.target.length) return;
+      state.hinted[i] = true;
+      state.hintsUsed++;
+      state.typed += state.target[i];
+      sfx("hint");
+      $("type-input").value = state.typedDisplay();
+      renderSlots(); renderLanes(); renderMini();
+      setStatus("💡 ヒント：次の文字は「" + state.display[i] + "」", "");
+      $("type-input").focus();
+      if(state.typed.length >= state.target.length){ onPlayerFinish(); }
+    });
+    $("type-input").addEventListener("input", onType);
+    $("slots").addEventListener("click", function(){ $("type-input").focus(); });
+    /* 入力欄からフォーカスが外れても打ちやすいよう、キー入力で再フォーカス */
+    document.addEventListener("keydown", function(e){
+      if($("screen-game").classList.contains("hidden")) return;
+      if(e.key === "Tab") return;
+      var ae = document.activeElement;
+      if(ae && ae.tagName === "BUTTON" && (e.key === "Enter" || e.key === " ")) return;
+      if(ae !== $("type-input") && !e.metaKey && !e.ctrlKey && !e.altKey){
+        $("type-input").focus();
+      }
+    });
+
+    renderBestBox();
+    </script>
+    <!-- ELP learning log (anonymous stats only) -->
+<script>
+(function(){
+  var LOG_URL = "https://script.google.com/macros/s/AKfycbzhX3corSbDcHMCK2pUojfVKf8sVNVj-kGoB4p0dDRRzhhiHLPuWvVZWyI3rcuC8bdNLg/exec";
+  window.ELP_LOG = function(params){
+    try {
+      var q = ["log=1"];
+      for (var k in params) { q.push(encodeURIComponent(k) + "=" + encodeURIComponent(params[k])); }
+      var img = new Image();
+      img.src = LOG_URL + "?" + q.join("&");
+    } catch (e) {}
+  };
+  window.ELP_LOG({ type: "open", app: "deikutesiyon-resu" });
+})();
+</script>
+</body>
+</html>
