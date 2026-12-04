@@ -797,12 +797,13 @@ var idx = 0;          // 現在の問題番号（問題セット内の index）
 var firstScore = 0;   // 初めて解いたときの正解数
 var mastered = 0;     // 正解してマスターした問題数（全問が目標）
 var attempts = {};    // 問題番号 -> 挑戦した回数
+var firstMissed = []; // 初めて解いたときにまちがえた問題番号の列（学習ログ用）
 var lastRetrySteps = 0; // 直前に予約した復習が何問後か
 function resetQueue(){
   queue = [];
   for(var i = 0; i < activeQ.length; i++) queue.push(i);
   pos = 0; idx = queue[0];
-  firstScore = 0; mastered = 0; attempts = {}; lastRetrySteps = 0;
+  firstScore = 0; mastered = 0; attempts = {}; firstMissed = []; lastRetrySteps = 0;
 }
 resetQueue();
 var checked = false;  // 答え合わせ済みか
@@ -888,6 +889,14 @@ function correctSentence(q){
   if(q.t === "choice") return q.options[q.ans];
   if(q.t === "fill") return q.correctText;
   return q.before + " " + q.ans + " " + q.after; /* input */
+}
+/* 学習ログ用：生徒に見えている問題文を短い文字列で表す */
+function questionPromptText(q){
+  if(q.t === "reorder") return q.jp;
+  if(q.t === "choice") return (q.prompt || "正しいものを1つ選ぼう。") + " → " + correctSentence(q);
+  var s = q.before + " （　） " + q.after; /* fill / input */
+  if(q.t === "input" && q.hint) s += "（" + q.hint + "）";
+  return s;
 }
 
 function render(){
@@ -1069,6 +1078,7 @@ function doCheck(){
     mastered++;
     playCorrectSound();
   } else {
+    if(isFirstAttempt) firstMissed.push(idx);
     /* まちがえた問題は3問後に再出題（残りが3問未満なら、最後に回す） */
     var insertPos = Math.min(pos + 3, queue.length);
     queue.splice(insertPos, 0, idx);
@@ -1149,6 +1159,18 @@ function showResult(){
   else { stars = "★☆☆"; comment = "あきらめずに復習を続けて、全" + TOTAL + "問をマスターできました。大丈夫、最初はみんなここからスタートです。1問ごとの解説をゆっくり読みながら、もう一度はじめから挑戦してみよう。きっと初めてで解ける問題が増えます。"; }
   el("resultStars").textContent = stars;
   el("resultComment").textContent = comment;
+
+  /* 学習ログ（匿名）：初めての挑戦でまちがえた問題（番号＋問題文）を送信 */
+  try {
+    var missedStr = firstMissed.map(function(mi){
+      var p = questionPromptText(activeQ[mi]);
+      if(p.length > 90) p = p.slice(0, 90) + "…";
+      return (mi + 1) + "：" + p;
+    }).join(" / ");
+    if(missedStr.length > 1500) missedStr = missedStr.slice(0, 1500) + "…";
+    window.ELP_LOG({ type: "result", app: "xian-zai-jin-xing-xing-masuta-50", grade: LEVELS[currentLevel].name, total: TOTAL, correct: firstScore, missed: missedStr });
+  } catch(e) {}
+
   window.scrollTo({top:0, behavior:"smooth"});
 }
 el("retryBtn").addEventListener("click", function(){
@@ -1188,5 +1210,20 @@ for(var li = 0; li < levelBtns.length; li++){
 
 <!-- ELP home button -->
 <a href="index.html" aria-label="ELPホームへ戻る" style="position:fixed;right:14px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:8px;background:#173b26;color:#ffffff;font-family:sans-serif;font-size:15px;font-weight:700;padding:11px 18px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.35);border:2px solid #ffffff;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>ELPホームへ戻る</a>
+<!-- ELP learning log (anonymous stats only) -->
+<script>
+(function(){
+  var LOG_URL = "https://script.google.com/macros/s/AKfycbzhX3corSbDcHMCK2pUojfVKf8sVNVj-kGoB4p0dDRRzhhiHLPuWvVZWyI3rcuC8bdNLg/exec";
+  window.ELP_LOG = function(params){
+    try {
+      var q = ["log=1"];
+      for (var k in params) { q.push(encodeURIComponent(k) + "=" + encodeURIComponent(params[k])); }
+      var img = new Image();
+      img.src = LOG_URL + "?" + q.join("&");
+    } catch (e) {}
+  };
+  window.ELP_LOG({ type: "open", app: "xian-zai-jin-xing-xing-masuta-50" });
+})();
+</script>
 </body>
 </html>

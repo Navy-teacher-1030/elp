@@ -1971,6 +1971,41 @@
 
       updateStats();
       updateGameUI(prevLevel);
+      maybeLogResult();
+    }
+
+    // 学習ログ：現在の出題セットを全問解答し終えたら、結果を1回だけ送信する
+    // （このアプリは各問題を1回だけ解答できる仕様のため、userAnswers が初回解答の記録になる）
+    const loggedResultKeys = new Set();
+    function maybeLogResult() {
+      if (!window.ELP_LOG) return;
+      const list = currentFilteredQuestions;
+      if (!list || list.length === 0) return;
+      let correct = 0;
+      const missed = [];
+      for (const q of list) {
+        const a = userAnswers[q.id];
+        if (!a) return; // 未解答の問題が残っているうちは送信しない
+        if (a.isCorrect) {
+          correct++;
+        } else {
+          const en = q.type === 'fill' ? q.sentence : (q.type === 'choice' ? q.question : q.correct);
+          const text = ((q.jp || '') + ' ' + (en || '')).replace(/\s+/g, ' ').trim().slice(0, 90);
+          missed.push(q.id + '：' + text);
+        }
+      }
+      const key = list.map(q => q.id).join(',');
+      if (loggedResultKeys.has(key)) return;
+      loggedResultKeys.add(key);
+      const gradeVal = gradeSelect.value;
+      window.ELP_LOG({
+        type: 'result',
+        app: 'ying-yu-zhong-yao-biao-xian-masuta-100',
+        grade: gradeVal === 'all' ? '' : gradeVal,
+        total: list.length,
+        correct: correct,
+        missed: missed.join(' / ').slice(0, 1500)
+      });
     }
 
     // 単一カードの再描画
@@ -2106,6 +2141,7 @@
       for (let key in questionWordPools) delete questionWordPools[key];
       for (let key in questionOptionPools) delete questionOptionPools[key];
       wrongAnswerIds.clear();
+      loggedResultKeys.clear();
       currentStreak = 0;
       maxStreak = 0;
       modal.classList.add('hidden');
@@ -2126,5 +2162,20 @@
 
 <!-- ELP home button -->
 <a href="index.html" aria-label="ELPホームへ戻る" style="position:fixed;right:14px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:8px;background:#173b26;color:#ffffff;font-family:sans-serif;font-size:15px;font-weight:700;padding:11px 18px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.35);border:2px solid #ffffff;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>ELPホームへ戻る</a>
+<!-- ELP learning log (anonymous stats only) -->
+<script>
+(function(){
+  var LOG_URL = "https://script.google.com/macros/s/AKfycbzhX3corSbDcHMCK2pUojfVKf8sVNVj-kGoB4p0dDRRzhhiHLPuWvVZWyI3rcuC8bdNLg/exec";
+  window.ELP_LOG = function(params){
+    try {
+      var q = ["log=1"];
+      for (var k in params) { q.push(encodeURIComponent(k) + "=" + encodeURIComponent(params[k])); }
+      var img = new Image();
+      img.src = LOG_URL + "?" + q.join("&");
+    } catch (e) {}
+  };
+  window.ELP_LOG({ type: "open", app: "ying-yu-zhong-yao-biao-xian-masuta-100" });
+})();
+</script>
 </body>
 </html>
