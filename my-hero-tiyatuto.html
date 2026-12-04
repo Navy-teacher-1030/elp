@@ -734,6 +734,8 @@
       currentGeneratedDraft: "",
       silenceTimer: null,
       shouldKeepListening: false,
+      restartCount: 0,
+      micToastShown: false,
       detectedGender: null,
       askedTopics: [],
       pastRoundsTopics: [],
@@ -998,12 +1000,16 @@
           input.classList.add('ring-2', 'ring-amber-300', 'bg-amber-50/20');
         }
 
-        showToast("マイクON: 考えながらゆっくり話して大丈夫です！");
+        if (!state.micToastShown) {
+          state.micToastShown = true;
+          showToast("マイクON: 考えながらゆっくり話して大丈夫です！");
+        }
         resetSilenceTimer();
       };
 
       state.recognition.onresult = (event) => {
         resetSilenceTimer();
+        state.restartCount = 0;
         let finalTranscript = '';
         let interimTranscript = '';
 
@@ -1035,7 +1041,7 @@
       };
 
       state.recognition.onerror = (event) => {
-        if (event.error === 'no-speech') return;
+        if (event.error === 'no-speech' || event.error === 'aborted') return;
         console.warn("Speech recognition error:", event.error);
         if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
           showToast("アドレスバーの鍵マークからマイクを許可してください");
@@ -1045,10 +1051,24 @@
 
       state.recognition.onend = () => {
         if (state.shouldKeepListening) {
-          try {
-            state.recognition.start();
+          state.restartCount = (state.restartCount || 0) + 1;
+          if (state.restartCount > 3) {
+            // 無音のまま再起動を繰り返すとポップアップが頻発するため、自動再起動は打ち切る
+            state.shouldKeepListening = false;
+            showToast("音声が聞き取れなかったのでマイクを止めました。もう一度マイクボタンを押してね");
+            cleanupSpeechUI();
             return;
-          } catch (e) {}
+          }
+          // 即時再起動せず、少し間を空けてから再起動する（ポップアップ頻発の防止）
+          setTimeout(() => {
+            if (!state.shouldKeepListening) return;
+            try {
+              state.recognition.start();
+            } catch (e) {
+              cleanupSpeechUI();
+            }
+          }, 400);
+          return;
         }
         cleanupSpeechUI();
       };
@@ -1083,6 +1103,8 @@
         }
 
         state.shouldKeepListening = true;
+        state.restartCount = 0;
+        state.micToastShown = false;
         try {
           state.recognition.start();
         } catch (e) {
