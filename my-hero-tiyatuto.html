@@ -1044,7 +1044,11 @@
         if (event.error === 'no-speech' || event.error === 'aborted') return;
         console.warn("Speech recognition error:", event.error);
         if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-          showToast("アドレスバーの鍵マークからマイクを許可してください");
+          if (location.hostname.indexOf('googleusercontent') !== -1) {
+            showToast("Google版ではマイク入力が使えません。入力欄をタップして、キーボードのマイクボタンから音声入力してね");
+          } else {
+            showToast("アドレスバーの鍵マークからマイクを許可してください");
+          }
           stopSpeechRecognition();
         }
       };
@@ -1095,6 +1099,11 @@
       if (state.isRecording) {
         stopSpeechRecognition();
       } else {
+        if (location.hostname.indexOf('googleusercontent') !== -1) {
+          // Google版（Apps Script）はサンドボックスの仕様でマイク許可が下りないため、開始せず案内を出す
+          showToast("Google版ではマイク入力が使えません。入力欄をタップして、キーボードのマイクボタンから音声入力してね");
+          return;
+        }
         const preview = document.getElementById('speechLivePreview');
         if (preview) {
           preview.innerText = "聴き取り中...（英語を話してください）";
