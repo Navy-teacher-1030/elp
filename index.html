@@ -1949,7 +1949,9 @@
       var recommendEl = document.getElementById("recommend");
       var recListEl = document.getElementById("rec-list");
       function pickRecommend() {
-        var pool = MATERIALS.slice();
+        // おすすめに出さない教材（LC関連とライティング支援アプリは授業の流れで使うため除外）
+        var REC_EXCLUDE = ["lcsapota.html", "yi-ge-sitozuo-cheng-sapota.html", "zhong-1raiteinguzhi-yuan-apuri.html"];
+        var pool = MATERIALS.filter(function (m) { return REC_EXCLUDE.indexOf(m.url) === -1; });
         var picks = [];
         while (picks.length < 3 && pool.length > 0) {
           var idx = Math.floor(Math.random() * pool.length);
