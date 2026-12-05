@@ -1,0 +1,1002 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>ボイスラン</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --teal:#0e7c6b;
+        --teal-dark:#0a5f52;
+        --teal-soft:#e2f4ef;
+        --coral:#ff6b57;
+        --coral-dark:#e04e3a;
+        --ink:#33302a;
+        --ink-soft:#6f6a5e;
+        --cream:#ffe3ae;
+        --paper:#fffdf7;
+        --amber:#f2b234;
+        --amber-bg:#fff8e6;
+        --wood:#b07d3c;
+        --line:#f0dfba;
+      }
+      *{ box-sizing:border-box; }
+      html,body{ margin:0; padding:0; }
+      body{
+        font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
+        color:var(--ink);
+        background-color:var(--cream);
+        background-image:radial-gradient(rgba(255,255,255,.55) 3px, transparent 3.5px);
+        background-size:26px 26px;
+        min-height:100vh;
+        -webkit-tap-highlight-color:transparent;
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"],[type="radio"]) { min-height:2.25rem; }
+      button{ font-family:inherit; cursor:pointer; }
+      .wrap{ max-width:880px; margin:0 auto; padding:18px 14px 110px; }
+
+      /* ---------- start / result cards ---------- */
+      .card{
+        background:var(--paper);
+        border:3px solid #fff;
+        border-radius:26px;
+        box-shadow:0 10px 28px rgba(120,72,0,.18);
+        padding:26px 22px 30px;
+        text-align:center;
+      }
+      .game-title{
+        font-size:clamp(2.4rem,9vw,3.6rem);
+        font-weight:900;
+        letter-spacing:.04em;
+        margin:2px 0 2px;
+        color:var(--teal-dark);
+      }
+      .game-title .accent{ color:var(--coral); }
+      .subtitle{ font-size:1.02rem; font-weight:700; color:var(--ink-soft); margin:0 0 14px; }
+      .chip-row{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center; align-items:center; margin:10px 0 4px; }
+      .time-chip{
+        display:inline-block;
+        background:var(--amber-bg);
+        border:2px solid var(--amber);
+        border-radius:999px;
+        padding:6px 16px;
+        font-weight:900;
+        font-size:.98rem;
+        color:#8a5b00;
+      }
+      .mode-chip{
+        display:inline-flex; align-items:center; gap:7px;
+        border-radius:999px; padding:6px 16px;
+        font-weight:900; font-size:.98rem;
+        border:2px solid var(--teal);
+        background:var(--teal-soft); color:var(--teal-dark);
+      }
+      .mode-chip.tap{ border-color:var(--coral); background:#ffe9e4; color:var(--coral-dark); }
+      .mode-chip svg{ width:19px; height:19px; flex:none; }
+      .mode-note{
+        margin:12px auto 0; max-width:560px;
+        background:#ffe9e4; border:2px dashed var(--coral);
+        border-radius:16px; padding:10px 14px;
+        font-weight:700; font-size:.94rem; color:#9c3524; line-height:1.6;
+      }
+      .howto{
+        margin:18px auto 0; max-width:600px; text-align:left;
+        background:var(--teal-soft); border-radius:18px; padding:14px 18px;
+        font-size:.97rem; line-height:1.75; font-weight:500;
+      }
+      .howto b{ color:var(--teal-dark); }
+      .section-label{ font-weight:900; font-size:1.05rem; margin:22px 0 10px; color:var(--ink); }
+      .grade-row{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+      .grade-btn{
+        border:3px solid var(--teal); background:#fff; color:var(--teal-dark);
+        border-radius:999px; padding:10px 26px;
+        font-size:1.12rem; font-weight:900; min-height:52px; min-width:104px;
+        transition:transform .08s ease, background .15s ease;
+      }
+      .grade-btn.selected{ background:var(--teal); color:#fff; }
+      .grade-btn:active{ transform:scale(.96); }
+      .best-line{ margin:16px 0 0; font-weight:700; color:var(--ink-soft); font-size:1rem; }
+      .best-line .best-num{ color:var(--coral-dark); font-size:1.25rem; font-weight:900; }
+      .start-btn{
+        margin-top:20px;
+        background:var(--coral); color:#fff; border:none;
+        border-radius:999px; padding:16px 54px;
+        font-size:1.5rem; font-weight:900; letter-spacing:.06em;
+        box-shadow:0 6px 0 var(--coral-dark), 0 12px 20px rgba(224,78,58,.35);
+        min-height:64px;
+        transition:transform .08s ease, box-shadow .08s ease;
+      }
+      .start-btn:active{ transform:translateY(4px); box-shadow:0 2px 0 var(--coral-dark); }
+      .sub-btn{
+        background:#fff; color:var(--teal-dark); border:3px solid var(--teal);
+        border-radius:999px; padding:10px 28px;
+        font-size:1.05rem; font-weight:900; min-height:52px;
+      }
+
+      /* ---------- game screen ---------- */
+      .hud{
+        display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; justify-content:space-between;
+        margin-bottom:10px;
+      }
+      .hud-chip{
+        background:var(--paper); border:2px solid var(--line);
+        border-radius:14px; padding:6px 14px;
+        font-weight:900; font-size:1rem; display:flex; align-items:center; gap:6px;
+        box-shadow:0 3px 8px rgba(120,72,0,.10);
+      }
+      .hud-chip .num{ color:var(--teal-dark); font-size:1.2rem; }
+      .hud-chip.combo-hot{ border-color:var(--coral); background:#ffe9e4; }
+      .hud-chip.combo-hot .num{ color:var(--coral-dark); }
+      .hearts{ font-size:1.15rem; letter-spacing:2px; }
+      .timebar-wrap{
+        height:16px; background:#fff; border:2px solid var(--line);
+        border-radius:999px; overflow:hidden; margin-bottom:10px;
+        box-shadow:inset 0 2px 4px rgba(120,72,0,.12);
+      }
+      .timebar{ height:100%; width:100%; background:linear-gradient(90deg,var(--teal),#35b79e); border-radius:999px; transition:width .2s linear; }
+      .timebar.low{ background:linear-gradient(90deg,var(--coral),#ff9a3d); }
+      .stage{
+        position:relative; border-radius:22px; overflow:hidden;
+        border:3px solid #fff; box-shadow:0 10px 24px rgba(120,72,0,.20);
+        background:#aee3f5;
+      }
+      canvas{ display:block; width:100%; height:auto; }
+      .stage.shake{ animation:shake .35s ease; }
+      @keyframes shake{
+        0%,100%{ transform:translateX(0); }
+        20%{ transform:translateX(-9px); } 40%{ transform:translateX(8px); }
+        60%{ transform:translateX(-6px); } 80%{ transform:translateX(5px); }
+      }
+      .flash{
+        position:absolute; inset:0; background:rgba(255,60,40,.35);
+        opacity:0; pointer-events:none;
+      }
+      .flash.on{ animation:flashA .35s ease; }
+      @keyframes flashA{ 0%{opacity:1;} 100%{opacity:0;} }
+      .count-overlay{
+        position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+        font-size:clamp(3rem,14vw,5rem); font-weight:900; color:#fff;
+        text-shadow:0 4px 0 rgba(10,95,82,.55), 0 8px 22px rgba(0,0,0,.25);
+        pointer-events:none;
+      }
+      .sign-card{
+        margin-top:12px;
+        background:var(--amber-bg);
+        border:3px solid var(--wood);
+        border-radius:18px;
+        padding:12px 16px 14px;
+        text-align:center;
+        box-shadow:0 5px 0 rgba(176,125,60,.45);
+      }
+      .sign-label{ font-size:.85rem; font-weight:900; color:var(--wood); letter-spacing:.12em; }
+      .sign-text{ font-size:clamp(1.45rem,6vw,2.15rem); font-weight:900; color:var(--ink); line-height:1.3; margin-top:2px; word-break:break-word; }
+      .sign-text.waiting{ color:var(--ink-soft); font-size:1.2rem; }
+      .mic-row{
+        margin-top:12px; display:flex; align-items:center; gap:10px; justify-content:center; flex-wrap:wrap;
+        background:var(--paper); border:2px solid var(--line); border-radius:16px; padding:10px 16px;
+        min-height:58px;
+      }
+      .mic-dot{
+        width:16px; height:16px; border-radius:50%; background:#c9c2b2; flex:none;
+      }
+      .mic-dot.live{ background:var(--coral); animation:pulse 1.1s ease-in-out infinite; }
+      @keyframes pulse{ 0%,100%{ transform:scale(1); opacity:1;} 50%{ transform:scale(1.35); opacity:.65;} }
+      .mic-status{ font-weight:900; color:var(--teal-dark); }
+      .heard{ font-weight:700; color:var(--ink-soft); font-size:.95rem; word-break:break-word; }
+      .heard .heard-text{ color:var(--ink); }
+      .choices{ margin-top:12px; display:grid; gap:10px; }
+      @media (min-width:640px){ .choices{ grid-template-columns:repeat(3,1fr); } }
+      .choice-btn{
+        background:var(--paper); border:3px solid var(--teal); color:var(--ink);
+        border-radius:18px; padding:14px 12px;
+        font-size:1.12rem; font-weight:900; line-height:1.35; min-height:64px;
+        box-shadow:0 4px 0 rgba(14,124,107,.35);
+        transition:transform .08s ease;
+        word-break:break-word;
+      }
+      .choice-btn:active{ transform:translateY(3px); }
+      .choice-btn.wrong{ border-color:var(--coral); background:#ffe9e4; animation:shake .3s ease; }
+      .choice-btn.right{ border-color:var(--amber); background:var(--amber-bg); }
+      .choice-btn:disabled{ opacity:.55; }
+      .tap-hint{ text-align:center; font-weight:700; color:var(--ink-soft); margin-top:10px; font-size:.95rem; }
+
+      /* ---------- result ---------- */
+      .result-title{ font-size:clamp(1.9rem,7vw,2.6rem); font-weight:900; color:var(--teal-dark); margin:0 0 4px; }
+      .new-record{
+        display:inline-block; background:var(--coral); color:#fff; font-weight:900;
+        border-radius:999px; padding:5px 18px; font-size:1rem; margin:6px 0 2px;
+        transform:rotate(-2deg);
+      }
+      .stat-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; max-width:520px; margin:18px auto 4px; }
+      @media (min-width:560px){ .stat-grid{ grid-template-columns:repeat(4,1fr); } }
+      .stat{
+        background:var(--teal-soft); border-radius:18px; padding:14px 8px;
+      }
+      .stat .stat-num{ font-size:1.7rem; font-weight:900; color:var(--teal-dark); line-height:1.1; }
+      .stat .stat-label{ font-size:.85rem; font-weight:700; color:var(--ink-soft); margin-top:2px; }
+      .result-btns{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:22px; }
+
+      .hidden{ display:none !important; }
+
+      /* ---------- ELP home button ---------- */
+      .elp-home{
+        position:fixed; right:14px; bottom:14px; z-index:50;
+        display:inline-flex; align-items:center; gap:8px;
+        background:#173b26; color:#fff; text-decoration:none;
+        border:2px solid #fff; border-radius:999px;
+        padding:10px 20px; min-height:48px;
+        font-weight:900; font-size:1rem;
+        box-shadow:0 6px 16px rgba(23,59,38,.45);
+      }
+      .elp-home svg{ width:20px; height:20px; flex:none; }
+      @media (max-width:560px){
+        .wrap{ padding-top:12px; }
+        .card{ padding:18px 16px 22px; }
+        .game-title{ font-size:2.15rem; }
+        .subtitle{ font-size:.92rem; margin-bottom:8px; }
+        .howto{ margin-top:12px; padding:10px 14px; font-size:.9rem; line-height:1.6; }
+        .section-label{ margin:14px 0 8px; }
+        .grade-btn{ min-height:48px; padding:8px 22px; }
+        .best-line{ margin-top:12px; }
+        .start-btn{ margin-top:14px; padding:13px 44px; font-size:1.3rem; min-height:56px; }
+      }
+      @media (prefers-reduced-motion: reduce){
+        .mic-dot.live{ animation:none; }
+        .stage.shake, .choice-btn.wrong{ animation:none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+
+      <!-- ======== スタート画面 ======== -->
+      <section id="startScreen" class="card">
+        <h1 class="game-title">ボイス<span class="accent">ラン</span></h1>
+        <p class="subtitle">こえが コントローラー！ 英語を言って ジャンプしよう</p>
+        <div class="chip-row">
+          <span class="time-chip">⏱ 目安：約5分</span>
+          <span class="mode-chip" id="modeChip"></span>
+        </div>
+        <p class="mode-note hidden" id="modeNote">この環境ではマイクが使えないためタップモードになっています。看板と同じ文のカードをタップするとジャンプできます。</p>
+        <div class="howto" id="howtoBox"></div>
+        <p class="section-label">学年を えらんでね</p>
+        <div class="grade-row" role="group" aria-label="学年選択">
+          <button type="button" class="grade-btn" data-grade="1">中1</button>
+          <button type="button" class="grade-btn" data-grade="2">中2</button>
+          <button type="button" class="grade-btn" data-grade="3">中3</button>
+        </div>
+        <p class="best-line" id="bestLine"></p>
+        <button type="button" class="start-btn" id="startBtn">スタート！</button>
+      </section>
+
+      <!-- ======== ゲーム画面 ======== -->
+      <section id="gameScreen" class="hidden">
+        <div class="hud">
+          <span class="hud-chip">⏱ <span class="num" id="hudTime">60</span>秒</span>
+          <span class="hud-chip">🏃 <span class="num" id="hudDist">0</span>m</span>
+          <span class="hud-chip">⭐ <span class="num" id="hudScore">0</span></span>
+          <span class="hud-chip" id="hudComboChip">🔥 <span class="num" id="hudCombo">0</span>コンボ</span>
+          <span class="hud-chip hearts" id="hudLives" aria-label="ライフ">❤️❤️❤️</span>
+        </div>
+        <div class="timebar-wrap"><div class="timebar" id="timebar"></div></div>
+        <div class="stage" id="stage">
+          <canvas id="gameCanvas" width="880" height="340"></canvas>
+          <div class="flash" id="flash"></div>
+          <div class="count-overlay hidden" id="countOverlay"></div>
+        </div>
+        <div class="sign-card">
+          <div class="sign-label">― 看板（かんばん）―</div>
+          <div class="sign-text waiting" id="signText">じゅんび中…</div>
+        </div>
+        <div class="mic-row" id="micRow">
+          <span class="mic-dot" id="micDot"></span>
+          <span class="mic-status" id="micStatus">マイク じゅんび中…</span>
+          <span class="heard" id="heardBox"></span>
+        </div>
+        <div id="tapArea" class="hidden">
+          <div class="choices" id="choices"></div>
+          <p class="tap-hint">看板と おなじ文の カードを タップしてね！</p>
+        </div>
+      </section>
+
+      <!-- ======== 結果画面 ======== -->
+      <section id="resultScreen" class="card hidden">
+        <h2 class="result-title" id="resultTitle">ゴール！</h2>
+        <div><span class="new-record hidden" id="newRecord">🎉 新記録！</span></div>
+        <div class="stat-grid">
+          <div class="stat"><div class="stat-num" id="resDist">0</div><div class="stat-label">距離（m）</div></div>
+          <div class="stat"><div class="stat-num" id="resScore">0</div><div class="stat-label">スコア</div></div>
+          <div class="stat"><div class="stat-num" id="resClear">0</div><div class="stat-label">クリア数</div></div>
+          <div class="stat"><div class="stat-num" id="resCombo">0</div><div class="stat-label">最大コンボ</div></div>
+        </div>
+        <p class="best-line" id="resBest"></p>
+        <div class="result-btns">
+          <button type="button" class="start-btn" id="againBtn" style="margin-top:0;">もう一度 走る</button>
+          <button type="button" class="sub-btn" id="backBtn">学年を 変える</button>
+        </div>
+      </section>
+
+    </main>
+
+    <a class="elp-home" href="index.html" target="_top" rel="noopener" aria-label="ELPホームへ戻る">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.2 2.8 11.4c-.35.3-.28.85.13 1.05.13.07.27.1.4.1H5.6v7.3c0 .44.36.8.8.8h3.7c.44 0 .8-.36.8-.8v-4.9c0-.44.36-.8.8-.8h.6c.44 0 .8.36.8.8v4.9c0 .44.36.8.8.8h3.7c.44 0 .8-.36.8-.8v-7.3h2.27c.44 0 .8-.36.8-.8 0-.24-.1-.45-.26-.6L12 3.2z" fill="#fff"/></svg>
+      ELPホームへ戻る
+    </a>
+
+    <script>
+    "use strict";
+    /* =========================================================
+       ボイスラン — 声で操作する2Dランナー
+       単語・英文はすべてオリジナル自作。外部送信なし。
+       ========================================================= */
+
+    /* ---------- 問題バンク（各学年30問以上・オリジナル） ---------- */
+    var BANKS = {
+      1: [
+        "run","jump","swim","sing","dance","read","write","cook","play","draw",
+        "eat","drink","sleep","walk","smile","laugh","study","listen","watch","clap",
+        "I can swim.","I like cats.","This is my book.","I am happy.","You are my friend.",
+        "I play soccer.","I have a dog.","We are students.","I eat an apple.","He likes music.",
+        "I read a book.","It is sunny.","I go to school.","My bag is blue.","I can run fast.",
+        "I drink water.","We play tennis.","I see a star."
+      ],
+      2: [
+        "I am reading a book now.","She is cooking lunch.","We played soccer yesterday.",
+        "He went to the park.","I want to be a teacher.","This book is more interesting.",
+        "Summer is hotter than winter.","I have to study English.","She was happy yesterday.",
+        "We are going to swim.","I think it is fun.","He can play the piano well.",
+        "My sister is taller than me.","I bought a new bag.","We must finish our homework.",
+        "She enjoys playing tennis.","I am going to visit my friend.","It is important to practice.",
+        "He speaks English every day.","We watched a movie last night.","I was reading at eight.",
+        "This pen is better than that one.","She is the tallest in our class.","I want to eat some cake.",
+        "We have a test tomorrow.","He helped me with math.","I am excited about the trip.",
+        "She gave me a present.","We need to leave now.","I like spring the best.",
+        "He runs faster than his brother.","We are planning a party."
+      ],
+      3: [
+        "I have lived here for three years.","English is spoken in many countries.",
+        "I have just finished my homework.","This is the book that I bought yesterday.",
+        "If it is sunny tomorrow, we will play outside.","I was surprised to hear the news.",
+        "She has been my friend since last year.","The window was broken by the wind.",
+        "I think that studying English is fun.","He asked me where the station was.",
+        "This town is famous for its old castle.","I have never seen snow before.",
+        "The letter was written in English.","We were happy to meet our new teacher.",
+        "It is easy for me to get up early.","I remember playing in this park.",
+        "The bridge was built fifty years ago.","She told me that she liked music.",
+        "I have already read this story twice.","Learning a new language takes time.",
+        "The game was enjoyed by everyone.","I wonder if it will rain tomorrow.",
+        "He is the boy who helped me yesterday.","We decided to start early in the morning.",
+        "This problem is too difficult to solve alone.","I have been busy since this morning.",
+        "The song was sung by all the students.","If you practice every day, you will get better.",
+        "My dream is to travel around the world.","The museum is visited by many people."
+      ]
+    };
+
+    /* ---------- モード判定 ----------
+       SpeechRecognition が無い環境、または Google版（Apps Script配信＝
+       googleusercontent ホスト）ではマイク許可が仕様上 下りないため
+       自動でタップモードにする。 */
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+    var onGoogleHost = (location.hostname || "").indexOf("googleusercontent") !== -1;
+    var mode = (SR && !onGoogleHost) ? "voice" : "tap";
+
+    /* ---------- DOM ---------- */
+    function $(id){ return document.getElementById(id); }
+    var startScreen=$("startScreen"), gameScreen=$("gameScreen"), resultScreen=$("resultScreen");
+    var modeChip=$("modeChip"), modeNote=$("modeNote"), howtoBox=$("howtoBox"), bestLine=$("bestLine");
+    var hudTime=$("hudTime"), hudDist=$("hudDist"), hudScore=$("hudScore"),
+        hudCombo=$("hudCombo"), hudComboChip=$("hudComboChip"), hudLives=$("hudLives"),
+        timebar=$("timebar"), stage=$("stage"), flash=$("flash"), countOverlay=$("countOverlay");
+    var signText=$("signText"), micRow=$("micRow"), micDot=$("micDot"), micStatus=$("micStatus"), heardBox=$("heardBox");
+    var tapArea=$("tapArea"), choicesBox=$("choices");
+    var canvas=$("gameCanvas"), ctx=canvas.getContext("2d");
+
+    var MIC_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 1 0-7 0v5A3.5 3.5 0 0 0 12 15zm6.5-3.5a6.5 6.5 0 0 1-13 0H3.8a8.2 8.2 0 0 0 7.35 8.13V22h1.7v-2.37a8.2 8.2 0 0 0 7.35-8.13h-1.7z"/></svg>';
+    var TAP_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 11.2V5.5a1.75 1.75 0 0 1 3.5 0v-1a1.75 1.75 0 0 1 3.5 0v1.2a1.75 1.75 0 0 1 3.4.7l1.5 4.1c.9 2.5.2 5.3-1.5 7.4-1.4 1.8-3.4 2.6-5.9 2.6-3 0-5-1.2-6.7-4L3.6 12c-.5-1-.3-2 .5-2.6.7-.6 1.8-.5 2.5.2L9 12.4v-1.2z"/></svg>';
+
+    /* ---------- 状態 ---------- */
+    var grade = 1;
+    var BEST_KEY = "boisuran_best_m";
+    function getBest(){
+      try{ var v = parseFloat(localStorage.getItem(BEST_KEY)); return isFinite(v) ? v : 0; }
+      catch(e){ return 0; }
+    }
+    function setBest(v){
+      try{ localStorage.setItem(BEST_KEY, String(Math.floor(v))); }catch(e){}
+    }
+
+    /* ---------- 効果音（WebAudio） ---------- */
+    var audioCtx = null;
+    function ensureAudio(){
+      if(!audioCtx){
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if(AC){ try{ audioCtx = new AC(); }catch(e){ audioCtx = null; } }
+      }
+      if(audioCtx && audioCtx.state === "suspended"){ audioCtx.resume(); }
+    }
+    function beep(freq, dur, type, vol, when, slideTo){
+      if(!audioCtx) return;
+      var t0 = audioCtx.currentTime + (when || 0);
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type || "sine";
+      o.frequency.setValueAtTime(freq, t0);
+      if(slideTo){ o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur); }
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol || 0.16, t0 + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t0); o.stop(t0 + dur + 0.05);
+    }
+    function sndJump(){ beep(320, 0.22, "square", 0.10, 0, 720); }
+    function sndGood(combo){
+      var base = 660 + Math.min(combo, 8) * 40;
+      beep(base, 0.12, "sine", 0.18, 0);
+      beep(base * 1.5, 0.18, "sine", 0.18, 0.09);
+    }
+    function sndCrash(){ beep(200, 0.3, "sawtooth", 0.16, 0, 60); beep(120, 0.35, "square", 0.10, 0.02, 50); }
+    function sndWrong(){ beep(220, 0.12, "square", 0.08, 0, 180); }
+    function sndCount(final){ beep(final ? 880 : 520, final ? 0.35 : 0.14, "sine", 0.16, 0); }
+    function sndFanfare(){
+      var notes = [523, 659, 784, 1047];
+      for(var i = 0; i < notes.length; i++){ beep(notes[i], 0.22, "triangle", 0.18, i * 0.13); }
+    }
+
+    /* ---------- スタート画面の初期化 ---------- */
+    function renderStartInfo(){
+      if(mode === "voice"){
+        modeChip.className = "mode-chip";
+        modeChip.innerHTML = MIC_SVG + "<span>ボイスモード（マイク使用）</span>";
+        modeNote.classList.add("hidden");
+        howtoBox.innerHTML =
+          "<b>あそびかた：</b>キャラクターが 自動で 走ります。岩や サクが 近づくと、" +
+          "上に <b>看板</b> が 出て 英語が 表示されます。<b>マイクに むかって その英語を 声に出して</b> 言えたら ジャンプ！ " +
+          "言い直しは 何度でも OK。ぶつかると ライフが へります（ライフは 3つ）。" +
+          "<b>60秒間</b> で どれだけ 遠くまで 走れるか チャレンジしよう！";
+      } else {
+        modeChip.className = "mode-chip tap";
+        modeChip.innerHTML = TAP_SVG + "<span>タップモード</span>";
+        modeNote.classList.remove("hidden");
+        howtoBox.innerHTML =
+          "<b>あそびかた：</b>キャラクターが 自動で 走ります。岩や サクが 近づくと、" +
+          "上に <b>看板</b> が 出て 英語が 表示されます。<b>看板と 同じ文の カードを タップ</b> できたら ジャンプ！ " +
+          "ぶつかると ライフが へります（ライフは 3つ）。" +
+          "<b>60秒間</b> で どれだけ 遠くまで 走れるか チャレンジしよう！";
+      }
+      var best = getBest();
+      bestLine.innerHTML = best > 0
+        ? "🏆 ベスト距離：<span class=\"best-num\">" + Math.floor(best) + " m</span>"
+        : "🏆 ベスト距離：まだ記録なし";
+    }
+
+    var gradeBtns = document.querySelectorAll(".grade-btn");
+    gradeBtns.forEach(function(btn){
+      btn.addEventListener("click", function(){
+        grade = parseInt(btn.getAttribute("data-grade"), 10);
+        gradeBtns.forEach(function(b){ b.classList.toggle("selected", b === btn); });
+        ensureAudio(); beep(700, 0.07, "sine", 0.08, 0);
+      });
+    });
+    document.querySelector('.grade-btn[data-grade="1"]').classList.add("selected");
+    renderStartInfo();
+
+    /* =========================================================
+       ゲーム本体
+       ========================================================= */
+    var GAME_LEN = 60; /* 秒 */
+    var OBSTACLES = [
+      { emoji: "🪨", w: 52, h: 44 },
+      { emoji: "🌵", w: 44, h: 58 },
+      { emoji: "🚧", w: 56, h: 48 },
+      { emoji: "🪵", w: 58, h: 36 }
+    ];
+
+    var G = null; /* ゲーム状態 */
+    var rafId = null, lastTs = 0;
+
+    function shuffledBank(){
+      var arr = BANKS[grade].slice();
+      for(var i = arr.length - 1; i > 0; i--){
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+      }
+      return arr;
+    }
+
+    function newGameState(){
+      return {
+        phase: "count",           /* count -> run -> over */
+        countT: 0,
+        timeLeft: GAME_LEN,
+        dist: 0, score: 0,
+        combo: 0, maxCombo: 0, clears: 0,
+        lives: 3,
+        speed: 250,               /* px/秒 */
+        runnerY: 0, runnerVY: 0, /* ジャンプの高さ(px) */
+        bob: 0,
+        obstacles: [],
+        queue: shuffledBank(),
+        qIndex: 0,
+        spawnIn: 1.4,             /* 次の障害物までの秒数 */
+        current: null,            /* 現在のターゲット障害物 */
+        invincible: 0,
+        clouds: [
+          { x: 120, y: 42, s: 1.0 }, { x: 430, y: 26, s: 0.7 },
+          { x: 700, y: 58, s: 1.25 }, { x: 980, y: 34, s: 0.85 }
+        ],
+        groundOff: 0
+      };
+    }
+
+    function nextText(){
+      if(G.qIndex >= G.queue.length){ G.queue = shuffledBank(); G.qIndex = 0; }
+      return G.queue[G.qIndex++];
+    }
+
+    function spawnObstacle(){
+      var kind = OBSTACLES[Math.floor(Math.random() * OBSTACLES.length)];
+      var ob = {
+        x: canvas.width + 70,
+        w: kind.w, h: kind.h, emoji: kind.emoji,
+        text: nextText(),
+        cleared: false, passed: false, choicesBuilt: false
+      };
+      G.obstacles.push(ob);
+      if(!G.current){ setCurrent(ob); }
+    }
+
+    function setCurrent(ob){
+      G.current = ob;
+      signText.textContent = ob.text;
+      signText.classList.remove("waiting");
+      heardBox.innerHTML = "";
+      if(mode === "tap"){ buildChoices(ob); }
+    }
+
+    /* ---------- タップモードの選択肢 ---------- */
+    function buildChoices(ob){
+      choicesBox.innerHTML = "";
+      var pool = BANKS[grade].filter(function(t){ return t !== ob.text; });
+      var picks = [];
+      while(picks.length < 2 && pool.length){
+        var idx = Math.floor(Math.random() * pool.length);
+        picks.push(pool.splice(idx, 1)[0]);
+      }
+      var all = picks.concat([ob.text]);
+      for(var i = all.length - 1; i > 0; i--){
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = all[i]; all[i] = all[j]; all[j] = t;
+      }
+      all.forEach(function(text){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "choice-btn";
+        b.textContent = text;
+        b.addEventListener("click", function(){
+          if(!G || G.phase !== "run" || !G.current) return;
+          if(text === G.current.text){
+            b.classList.add("right");
+            choicesBox.querySelectorAll(".choice-btn").forEach(function(x){ x.disabled = true; });
+            answerCorrect();
+          } else {
+            b.classList.add("wrong");
+            b.disabled = true;
+            sndWrong();
+            setTimeout(function(){ b.classList.remove("wrong"); }, 350);
+          }
+        });
+        choicesBox.appendChild(b);
+      });
+      ob.choicesBuilt = true;
+    }
+
+    /* ---------- 正解（ジャンプ） ---------- */
+    function answerCorrect(){
+      if(!G || G.phase !== "run" || !G.current || G.current.cleared) return;
+      var ob = G.current;
+      ob.cleared = true;
+      G.clears++;
+      G.combo++;
+      if(G.combo > G.maxCombo) G.maxCombo = G.combo;
+      G.score += 100 + (G.combo - 1) * 20;
+      if(G.runnerY === 0){
+        G.runnerVY = 880;
+        sndJump();
+      }
+      sndGood(G.combo);
+      updateHUD();
+    }
+
+    /* ---------- 音声認識 ---------- */
+    var recog = null, recogWanted = false, recogRestartTimer = null, recogSilentRestarts = 0;
+
+    function normalize(s){
+      return (s || "").toLowerCase().replace(/[^a-z0-9\s']/g, " ").replace(/\s+/g, " ").trim();
+    }
+    function matchesTarget(heard, target){
+      var h = normalize(heard), t = normalize(target);
+      if(!h || !t) return false;
+      if(h === t) return true;
+      if(h.indexOf(t) !== -1) return true;
+      var hw = h.split(" "), tw = t.split(" ");
+      var allIn = tw.every(function(w){ return hw.indexOf(w) !== -1; });
+      return allIn;
+    }
+
+    function startRecognition(){
+      if(mode !== "voice" || recog) return;
+      try{
+        recog = new SR();
+      }catch(e){ switchToTap("マイクが 起動できませんでした"); return; }
+      recog.lang = "en-US";
+      recog.continuous = true;
+      recog.interimResults = true;
+      recog.maxAlternatives = 3;
+      recogWanted = true;
+      recog.onresult = function(ev){
+        recogSilentRestarts = 0;
+        var interim = "", finalText = "";
+        for(var i = ev.resultIndex; i < ev.results.length; i++){
+          var r = ev.results[i];
+          if(r.isFinal){ finalText += r[0].transcript; }
+          else { interim += r[0].transcript; }
+        }
+        var heard = (finalText || interim).trim();
+        if(heard){
+          heardBox.innerHTML = "聞き取り：<span class=\"heard-text\">" + heard.replace(/</g, "&lt;") + "</span>";
+        }
+        if(!G || G.phase !== "run" || !G.current || G.current.cleared) return;
+        var cands = [finalText, interim];
+        for(var k = 0; k < ev.results.length; k++){
+          var rr = ev.results[k];
+          for(var a = 0; a < rr.length; a++){ cands.push(rr[a].transcript); }
+        }
+        for(var c = 0; c < cands.length; c++){
+          if(cands[c] && matchesTarget(cands[c], G.current.text)){ answerCorrect(); break; }
+        }
+      };
+      recog.onerror = function(ev){
+        if(ev.error === "not-allowed" || ev.error === "service-not-allowed"){
+          switchToTap("マイクの 許可が 得られませんでした");
+        }
+      };
+      recog.onend = function(){
+        micDot.classList.remove("live");
+        if(recogWanted && G && G.phase !== "over"){
+          recogSilentRestarts++;
+          if(recogSilentRestarts > 40){ return; }
+          clearTimeout(recogRestartTimer);
+          recogRestartTimer = setTimeout(function(){
+            if(recogWanted && recog){ try{ recog.start(); }catch(e){} }
+          }, 400);
+        }
+      };
+      recog.onstart = function(){
+        micDot.classList.add("live");
+        micStatus.textContent = "聞き取り中… 看板の英語を 言ってね！";
+      };
+      try{ recog.start(); }catch(e){}
+    }
+
+    function stopRecognition(){
+      recogWanted = false;
+      clearTimeout(recogRestartTimer);
+      if(recog){ try{ recog.stop(); }catch(e){} recog = null; }
+      micDot.classList.remove("live");
+    }
+
+    /* マイクが使えないと分かったら、その場でタップモードへ切り替える */
+    function switchToTap(reason){
+      if(mode === "tap") return;
+      mode = "tap";
+      stopRecognition();
+      micRow.classList.add("hidden");
+      tapArea.classList.remove("hidden");
+      modeChip.className = "mode-chip tap";
+      modeChip.innerHTML = TAP_SVG + "<span>タップモード</span>";
+      modeNote.textContent = "この環境ではマイクが使えないためタップモードになっています。（" + reason + "）看板と同じ文のカードをタップするとジャンプできます。";
+      modeNote.classList.remove("hidden");
+      if(G && G.current && !G.current.cleared){ buildChoices(G.current); }
+    }
+
+    /* ---------- HUD ---------- */
+    function updateHUD(){
+      hudTime.textContent = Math.max(0, Math.ceil(G.timeLeft));
+      hudDist.textContent = Math.floor(G.dist);
+      hudScore.textContent = G.score;
+      hudCombo.textContent = G.combo;
+      hudComboChip.classList.toggle("combo-hot", G.combo >= 3);
+      var hearts = "";
+      for(var i = 0; i < 3; i++){ hearts += (i < G.lives) ? "❤️" : "🖤"; }
+      hudLives.textContent = hearts;
+      var pct = Math.max(0, G.timeLeft / GAME_LEN * 100);
+      timebar.style.width = pct + "%";
+      timebar.classList.toggle("low", G.timeLeft <= 10);
+    }
+
+    /* ---------- 描画 ---------- */
+    function drawSign(ob, groundY){
+      var cx = ob.x + ob.w / 2;
+      var topY = groundY - ob.h;
+      /* 支柱 */
+      ctx.fillStyle = "#8a5a24";
+      ctx.fillRect(cx - 3, topY - 64, 6, 64);
+      /* 看板の板 */
+      ctx.font = "900 17px 'Zen Maru Gothic', sans-serif";
+      var words = ob.text.split(" ");
+      var lines = [ob.text];
+      if(ctx.measureText(ob.text).width > 215 && words.length > 1){
+        var best = null, bestDiff = 1e9;
+        for(var i = 1; i < words.length; i++){
+          var l1 = words.slice(0, i).join(" "), l2 = words.slice(i).join(" ");
+          var d = Math.abs(ctx.measureText(l1).width - ctx.measureText(l2).width);
+          if(d < bestDiff){ bestDiff = d; best = [l1, l2]; }
+        }
+        lines = best;
+      }
+      var maxW = 0;
+      lines.forEach(function(l){ maxW = Math.max(maxW, ctx.measureText(l).width); });
+      var bw = Math.min(250, maxW + 26), bh = lines.length > 1 ? 58 : 38;
+      var bx = Math.max(6, Math.min(canvas.width - bw - 6, cx - bw / 2));
+      var by = topY - 64 - bh;
+      ctx.fillStyle = ob.cleared ? "#bfe8d8" : "#fff3cf";
+      ctx.strokeStyle = "#b07d3c";
+      ctx.lineWidth = 4;
+      roundRect(bx, by, bw, bh, 10); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#33302a";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      if(lines.length > 1){
+        ctx.fillText(lines[0], bx + bw / 2, by + bh / 2 - 11);
+        ctx.fillText(lines[1], bx + bw / 2, by + bh / 2 + 12);
+      } else {
+        ctx.fillText(lines[0], bx + bw / 2, by + bh / 2 + 1);
+      }
+    }
+    function roundRect(x, y, w, h, r){
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function draw(){
+      var W = canvas.width, H = canvas.height;
+      var groundY = H - 56;
+      /* 空 */
+      var sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, "#8fd8f2");
+      sky.addColorStop(0.75, "#cdeffb");
+      sky.addColorStop(1, "#e8f9e3");
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+      /* 太陽 */
+      ctx.font = "44px serif"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+      ctx.fillText("🌞", W - 74, 58);
+      /* 雲 */
+      ctx.font = "38px serif";
+      G.clouds.forEach(function(c){
+        ctx.save(); ctx.translate(c.x, c.y); ctx.scale(c.s, c.s);
+        ctx.fillText("☁️", 0, 0); ctx.restore();
+      });
+      /* 遠くの丘 */
+      ctx.fillStyle = "#9ed69a";
+      ctx.beginPath(); ctx.ellipse(W * 0.22, groundY + 6, 240, 52, 0, Math.PI, 0); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(W * 0.82, groundY + 6, 300, 66, 0, Math.PI, 0); ctx.fill();
+      /* 地面 */
+      ctx.fillStyle = "#7cc46a"; ctx.fillRect(0, groundY, W, H - groundY);
+      ctx.fillStyle = "#5da84e"; ctx.fillRect(0, groundY, W, 7);
+      ctx.fillStyle = "rgba(255,255,255,.75)";
+      var dashW = 46, gap = 34;
+      for(var x = -((G.groundOff) % (dashW + gap)); x < W; x += dashW + gap){
+        ctx.fillRect(x, groundY + 30, dashW, 7);
+      }
+      /* 障害物と看板 */
+      G.obstacles.forEach(function(ob){
+        ctx.globalAlpha = ob.cleared ? 0.45 : 1;
+        ctx.font = ob.h + "px serif";
+        ctx.textAlign = "center";
+        ctx.fillText(ob.emoji, ob.x + ob.w / 2, groundY + 4);
+        ctx.globalAlpha = 1;
+        drawSign(ob, groundY);
+      });
+      /* ランナー */
+      var rx = W * 0.20, ry = groundY - G.runnerY;
+      var bobY = (G.runnerY === 0) ? Math.abs(Math.sin(G.bob)) * 5 : 0;
+      ctx.save();
+      if(G.invincible > 0 && Math.floor(G.invincible * 12) % 2 === 0){ ctx.globalAlpha = 0.35; }
+      ctx.font = "62px serif"; ctx.textAlign = "center";
+      ctx.save();
+      ctx.translate(rx, ry - bobY);
+      ctx.scale(-1, 1); /* 右向きに */
+      ctx.fillText("🏃", 0, 2);
+      ctx.restore();
+      ctx.restore();
+      /* スタートの合図 */
+      if(G.phase === "count"){
+        ctx.fillStyle = "rgba(255,253,247,.35)";
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+
+    /* ---------- ゲームループ ---------- */
+    function step(ts){
+      if(!G) return;
+      if(!lastTs) lastTs = ts;
+      var dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if(G.phase === "count"){
+        G.countT += dt;
+        var n = 3 - Math.floor(G.countT / 0.75);
+        if(n >= 1){
+          var txt = String(n);
+          if(countOverlay.textContent !== txt){ countOverlay.textContent = txt; sndCount(false); }
+        } else if(G.countT < 2.9){
+          if(countOverlay.textContent !== "GO!"){ countOverlay.textContent = "GO!"; sndCount(true); }
+        } else {
+          G.phase = "run";
+          countOverlay.classList.add("hidden");
+        }
+        draw();
+        rafId = requestAnimationFrame(step);
+        return;
+      }
+
+      if(G.phase !== "run"){ draw(); return; }
+
+      /* タイマー */
+      G.timeLeft -= dt;
+      if(G.timeLeft <= 0){ G.timeLeft = 0; updateHUD(); finishGame(true); return; }
+
+      /* 速度は少しずつアップ */
+      G.speed = Math.min(430, G.speed + dt * 3.2);
+      G.dist += G.speed * dt / 16;
+      G.groundOff += G.speed * dt;
+      G.bob += dt * 11;
+      if(G.invincible > 0) G.invincible -= dt;
+
+      /* 雲 */
+      G.clouds.forEach(function(c){
+        c.x -= G.speed * dt * 0.18;
+        if(c.x < -80){ c.x = canvas.width + 60; c.y = 22 + Math.random() * 44; }
+      });
+
+      /* ジャンプ物理 */
+      if(G.runnerY > 0 || G.runnerVY > 0){
+        G.runnerY += G.runnerVY * dt;
+        G.runnerVY -= 2500 * dt;
+        if(G.runnerY <= 0){ G.runnerY = 0; G.runnerVY = 0; }
+      }
+
+      /* 障害物の出現 */
+      G.spawnIn -= dt;
+      var lastOb = G.obstacles[G.obstacles.length - 1];
+      if(G.spawnIn <= 0 && (!lastOb || lastOb.x < canvas.width - 320)){
+        spawnObstacle();
+        G.spawnIn = 0.9 + Math.random() * 0.7;
+      }
+
+      /* 障害物の移動と判定 */
+      var runnerX = canvas.width * 0.20;
+      var dead = false;
+      G.obstacles.forEach(function(ob){
+        ob.x -= G.speed * dt;
+        if(!ob.passed && ob.x + ob.w < runnerX - 26){
+          ob.passed = true;
+          if(G.current === ob){ advanceCurrent(); }
+        }
+        if(!dead && !ob.cleared && !ob.passed && G.invincible <= 0){
+          var overlap = (ob.x < runnerX + 22) && (ob.x + ob.w > runnerX - 22);
+          var tooLow = G.runnerY < ob.h - 8;
+          if(overlap && tooLow){ crash(ob); dead = true; }
+        }
+      });
+      G.obstacles = G.obstacles.filter(function(ob){ return ob.x + ob.w > -320; });
+
+      draw();
+      updateHUD();
+      rafId = requestAnimationFrame(step);
+    }
+
+    function advanceCurrent(){
+      var nxt = null;
+      for(var i = 0; i < G.obstacles.length; i++){
+        if(!G.obstacles[i].passed){ nxt = G.obstacles[i]; break; }
+      }
+      if(nxt){ setCurrent(nxt); }
+      else {
+        G.current = null;
+        signText.textContent = "つぎの 看板を まってね…";
+        signText.classList.add("waiting");
+        choicesBox.innerHTML = "";
+      }
+    }
+
+    function crash(ob){
+      ob.passed = true; /* 同じ障害物で二重に当たらない */
+      G.lives--;
+      G.combo = 0;
+      G.invincible = 1.4;
+      G.runnerY = 0; G.runnerVY = 0;
+      sndCrash();
+      stage.classList.remove("shake"); void stage.offsetWidth; stage.classList.add("shake");
+      flash.classList.remove("on"); void flash.offsetWidth; flash.classList.add("on");
+      if(G.current === ob){ advanceCurrent(); }
+      updateHUD();
+      if(G.lives <= 0){ finishGame(false); }
+    }
+
+    /* ---------- 開始・終了 ---------- */
+    function startGame(){
+      ensureAudio();
+      startScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+      if(mode === "voice"){
+        micRow.classList.remove("hidden");
+        tapArea.classList.add("hidden");
+        micStatus.textContent = "マイク じゅんび中…";
+      } else {
+        micRow.classList.add("hidden");
+        tapArea.classList.remove("hidden");
+      }
+      G = newGameState();
+      signText.textContent = "じゅんび中…";
+      signText.classList.add("waiting");
+      choicesBox.innerHTML = "";
+      heardBox.innerHTML = "";
+      countOverlay.classList.remove("hidden");
+      countOverlay.textContent = "3";
+      updateHUD();
+      lastTs = 0;
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(step);
+      if(mode === "voice"){ startRecognition(); }
+      window.scrollTo(0, 0);
+    }
+
+    function finishGame(timeUp){
+      if(!G || G.phase === "over") return;
+      G.phase = "over";
+      cancelAnimationFrame(rafId);
+      stopRecognition();
+      draw();
+      var finalDist = Math.floor(G.dist);
+      var prevBest = getBest();
+      var isRecord = finalDist > prevBest;
+      if(isRecord){ setBest(finalDist); }
+      $("resultTitle").textContent = timeUp ? "ゴール！ 60秒 走りきった！" : "ゲームオーバー";
+      $("newRecord").classList.toggle("hidden", !isRecord);
+      $("resDist").textContent = finalDist;
+      $("resScore").textContent = G.score;
+      $("resClear").textContent = G.clears;
+      $("resCombo").textContent = G.maxCombo;
+      $("resBest").innerHTML = "🏆 ベスト距離：<span class=\"best-num\">" + Math.floor(getBest()) + " m</span>";
+      gameScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+      renderStartInfo();
+      if(timeUp || isRecord){ sndFanfare(); }
+      window.scrollTo(0, 0);
+    }
+
+    $("startBtn").addEventListener("click", startGame);
+    $("againBtn").addEventListener("click", startGame);
+    $("backBtn").addEventListener("click", function(){
+      resultScreen.classList.add("hidden");
+      startScreen.classList.remove("hidden");
+      window.scrollTo(0, 0);
+    });
+    </script>
+  
+<script>
+/* ELP learning log (GitHub route only): anonymous open beacon */
+(function(){try{var IMG=new Image();IMG.src="https://script.google.com/macros/s/AKfycbzhX3corSbDcHMCK2pUojfVKf8sVNVj-kGoB4p0dDRRzhhiHLPuWvVZWyI3rcuC8bdNLg/exec?log=1&type=open&app=boisuran&ua="+encodeURIComponent(navigator.userAgent.slice(0,60));}catch(e){}})();
+</script>
+</body>
+</html>

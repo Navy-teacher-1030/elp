@@ -804,6 +804,198 @@
         font-weight: 700;
       }
 
+      /* ---------- つかいかた・身につく力 ---------- */
+      .howgain {
+        padding: 10px 20px 0;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+      .howgain p {
+        margin: 0;
+        font-size: .86rem;
+        font-weight: 700;
+        line-height: 1.55;
+      }
+      .howgain .how-line { color: var(--ink); }
+      .howgain .gain-line { color: var(--brand-strong); }
+
+      /* ---------- 今日のおすすめ ---------- */
+      .recommend {
+        margin-top: 26px;
+        background: var(--surface);
+        border: 2px solid var(--line);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        padding: 16px 18px 18px;
+      }
+      .recommend.is-hidden { display: none; }
+      .recommend-head {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .recommend-title {
+        font-size: 1.05rem;
+        font-weight: 800;
+        margin: 0;
+      }
+      .rec-shuffle {
+        margin-left: auto;
+        min-height: 40px;
+        padding: 6px 16px;
+        border-radius: 999px;
+        border: 2px solid var(--brand);
+        background: var(--brand-soft);
+        color: var(--brand-strong);
+        font-weight: 800;
+        font-size: .88rem;
+        box-shadow: 0 2px 0 var(--brand-strong);
+      }
+      .rec-shuffle:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--brand-strong); }
+      .rec-list {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+      @media (max-width: 640px) {
+        .rec-list { grid-template-columns: 1fr; }
+      }
+      .rec-card {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        border: 2px solid var(--line);
+        border-radius: 10px;
+        padding: 12px 14px;
+        text-decoration: none;
+        background: var(--surface-2);
+        transition: transform .15s ease, box-shadow .15s ease;
+      }
+      .rec-card:hover, .rec-card:focus-visible {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow);
+        outline: none;
+      }
+      .rec-card .badge { align-self: flex-start; }
+      .rec-title { font-weight: 800; font-size: 1rem; line-height: 1.4; }
+      .rec-gain { font-size: .82rem; font-weight: 700; color: var(--brand-strong); }
+
+      /* ---------- ELPパスポート ---------- */
+      .passport {
+        margin-top: 48px;
+        background: var(--surface);
+        border: 2px solid var(--line);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        padding: 20px 22px 22px;
+      }
+      .passport-title {
+        font-size: 1.15rem;
+        font-weight: 800;
+        margin: 0 0 6px;
+      }
+      .passport-note {
+        margin: 0 0 12px;
+        font-size: .85rem;
+        color: var(--muted);
+        font-weight: 700;
+      }
+      .passport-progress {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .passport-count {
+        font-family: "Baloo 2", sans-serif;
+        font-size: 1.3rem;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+      }
+      .passport-bar {
+        flex: 1 1 200px;
+        height: 16px;
+        border-radius: 999px;
+        background: var(--surface-2);
+        border: 2px solid var(--line);
+        overflow: hidden;
+      }
+      .passport-bar-fill {
+        height: 100%;
+        width: 0;
+        background: var(--brand);
+        border-radius: 999px;
+        transition: width .3s ease;
+      }
+      .passport-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 14px;
+      }
+      .p-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        border-radius: 999px;
+        padding: 5px 13px;
+        font-size: .82rem;
+        font-weight: 800;
+        background: var(--surface-2);
+        color: var(--muted);
+        border: 2px solid var(--line);
+      }
+      .p-badge .p-badge-n { font-size: .72rem; font-weight: 700; }
+      .p-badge.done {
+        background: var(--sun);
+        border-color: #d99a00;
+        color: #4a3200;
+      }
+      .stamp-group { margin-top: 14px; }
+      .stamp-group.sk-listening { --skc: var(--sk-listening); }
+      .stamp-group.sk-speaking { --skc: var(--sk-speaking); }
+      .stamp-group.sk-reading { --skc: var(--sk-reading); }
+      .stamp-group.sk-writing { --skc: var(--sk-writing); }
+      .stamp-group.sk-other { --skc: var(--sk-other); }
+      .stamp-group.sk-literature { --skc: var(--sk-literature); }
+      .stamp-skill {
+        font-size: .8rem;
+        font-weight: 800;
+        letter-spacing: .08em;
+        color: var(--muted);
+        margin: 0 0 6px;
+      }
+      .stamps { display: flex; flex-wrap: wrap; gap: 6px; }
+      .stamp {
+        font-size: .78rem;
+        font-weight: 700;
+        border-radius: 999px;
+        padding: 3px 11px;
+        background: var(--surface);
+        border: 2px solid var(--line);
+        color: var(--muted);
+      }
+      .stamp.done {
+        border-color: var(--skc, var(--brand));
+        color: var(--ink);
+        background: var(--surface-2);
+        font-weight: 800;
+      }
+      .passport-reset {
+        margin-top: 18px;
+        min-height: 40px;
+        padding: 6px 16px;
+        border-radius: 999px;
+        border: 2px solid var(--line);
+        background: var(--surface);
+        color: var(--muted);
+        font-weight: 700;
+        font-size: .82rem;
+      }
+
       @media (prefers-reduced-motion: reduce) {
         .card, .chip, .filters-toggle-action svg { transition: none; }
         .card:hover { transform: none; }
@@ -851,6 +1043,15 @@
         <div class="step"><span class="num">3</span>活動スタート！</div>
       </div>
 
+      <!-- ===== 今日のおすすめ ===== -->
+      <div class="recommend" id="recommend">
+        <div class="recommend-head">
+          <h2 class="recommend-title">今日のおすすめ</h2>
+          <button type="button" class="rec-shuffle" id="rec-shuffle">ほかのおすすめを見る</button>
+        </div>
+        <div class="rec-list" id="rec-list"></div>
+      </div>
+
       <!-- ===== 探し方（スキル／タイプのボタンだけ） ===== -->
       <div class="filters" id="filters" role="group" aria-label="教材の探し方">
         <div class="filters-body" id="filters-body">
@@ -889,6 +1090,19 @@
       </main>
 
       
+
+      <!-- ===== ELPパスポート ===== -->
+      <section class="passport" id="passport" aria-label="ELPパスポート">
+        <h2 class="passport-title">ELPパスポート</h2>
+        <p class="passport-note">教材を開くとスタンプがたまります。記録はこの端末のブラウザにだけ保存されます。</p>
+        <div class="passport-progress">
+          <span class="passport-count" id="passport-count">0／34</span>
+          <div class="passport-bar"><div class="passport-bar-fill" id="passport-bar-fill"></div></div>
+        </div>
+        <div class="passport-badges" id="passport-badges"></div>
+        <div id="passport-stamps"></div>
+        <button type="button" class="passport-reset" id="passport-reset">記録をリセット</button>
+      </section>
 
       <footer>
         <span><span class="f-name">ELP.</span> — English Learning Portal</span>
@@ -931,6 +1145,8 @@
             { icon: "book", text: "三単現 ・ 代名詞 ・ 人物紹介" },
             { icon: "user", text: "1人で" }
           ],
+          how: "重要表現の問題を解いてマスターする",
+          gain: "よく出る重要表現",
           url: "ying-yu-zhong-yao-biao-xian-masuta-100.html"
         },
         {
@@ -948,6 +1164,8 @@
             { icon: "list", text: "スライド＋確認クイズ" },
             { icon: "user", text: "1人で" }
           ],
+          how: "スライドで作り方を確認してから練習する",
+          gain: "現在進行形の肯定文",
           url: "xian-zai-jin-xing-xing-ken-ding-wen-nozuo-rifang.html"
         },
         {
@@ -965,6 +1183,8 @@
             { icon: "book", text: "現在進行形" },
             { icon: "user", text: "1人で" }
           ],
+          how: "現在進行形の問題を50問解く",
+          gain: "be動詞＋〜ingの形",
           url: "xian-zai-jin-xing-xing-masuta-50.html"
         },
         {
@@ -982,6 +1202,8 @@
             { icon: "book", text: "文法全般（動詞）" },
             { icon: "user", text: "1人で" }
           ],
+          how: "落ちてくる動詞を正しいグループにキャッチ",
+          gain: "動詞の形の見分け",
           url: "dong-ci-kiyatuti.html"
         },
         {
@@ -999,6 +1221,8 @@
             { icon: "book", text: "文法全般" },
             { icon: "user", text: "1人で" }
           ],
+          how: "日本語に合う語順に単語を並べ替える",
+          gain: "文型と語順",
           url: "yu-shun-toreningu.html"
         },
         {
@@ -1016,6 +1240,8 @@
             { icon: "book", text: "現在進行形" },
             { icon: "user", text: "1人で" }
           ],
+          how: "否定文と疑問文の問題を50問解く",
+          gain: "現在進行形の否定・疑問",
           url: "xian-zai-jin-xing-xing-masuta-50-fou-ding-wen-yi-wen-wen.html"
         },
         {
@@ -1033,6 +1259,8 @@
             { icon: "book", text: "文法全般（語順）" },
             { icon: "user", text: "1人で" }
           ],
+          how: "正しい語順のカードを撃つ",
+          gain: "語順をすばやく判断する力",
           url: "yu-shun-siyuteingu.html"
         },
         {
@@ -1050,6 +1278,8 @@
             { icon: "book", text: "文法全般（be動詞・一般動詞）" },
             { icon: "user", text: "1人で" }
           ],
+          how: "動詞を規則・不規則などに仕分けする",
+          gain: "動詞の変化の分類",
           url: "dong-ci-sotogong-chang.html"
         },
         {
@@ -1067,6 +1297,8 @@
             { icon: "book", text: "疑問詞・代名詞" },
             { icon: "user", text: "1人で" }
           ],
+          how: "問いの文に合う疑問詞を選ぶ",
+          gain: "疑問詞の使い分け",
           url: "yi-wen-ci-reda.html"
         },
         {
@@ -1084,6 +1316,8 @@
             { icon: "clock", text: "制限時間あり" },
             { icon: "user", text: "1人で" }
           ],
+          how: "写真の様子に合う現在進行形の文を選ぶ",
+          gain: "様子を表す現在進行形",
           url: "xian-zai-jin-xing-xing-sunatupu.html"
         },
         {
@@ -1101,6 +1335,8 @@
             { icon: "book", text: "三単現の -s" },
             { icon: "user", text: "1人で" }
           ],
+          how: "主語に合わせて -s の要る動詞をキャッチ",
+          gain: "三単現の -s",
           url: "san-dan-xian-s-kiyatuti.html"
         },
         {
@@ -1118,7 +1354,28 @@
             { icon: "book", text: "中1〜中3 レベル別" },
             { icon: "user", text: "1人で" }
           ],
+          how: "動詞の過去形・過去分詞を答える",
+          gain: "不規則動詞の変化",
           url: "dong-ci-bian-hua-masuta.html"
+        },
+        {
+          title: "くらべてトーク",
+          grade: ["1", "2", "3"],
+          gradeLabel: "1年・2年・3年",
+          type: "other",
+          typeLabel: "ゲーム",
+          skill: "other",
+          skillLabel: "その他",
+          isNew: true,
+          desc: "2つのものを比べてカードを仕分けし、比較級・最上級の文を作るゲーム。",
+          meta: [
+            { icon: "clock", text: "目安：約10分" },
+            { icon: "book", text: "比較級・最上級" },
+            { icon: "user", text: "1人で" }
+          ],
+          how: "2つのものを比べてカードを仕分けし、比較の文を作る",
+          gain: "比較級・最上級の文の作り方",
+          url: "kurabetetoku.html"
         },
         {
           title: "読解トレジャーハント",
@@ -1135,6 +1392,8 @@
             { icon: "book", text: "リーディング" },
             { icon: "user", text: "1人で" }
           ],
+          how: "英文を読んで手がかりを集め、宝を探す",
+          gain: "必要な情報を探し読む力",
           url: "du-jie-toreziyahanto.html"
         },
         {
@@ -1152,6 +1411,8 @@
             { icon: "book", text: "リーディング" },
             { icon: "user", text: "1人で" }
           ],
+          how: "バラバラの場面を読み、物語の順に並べ替える",
+          gain: "話の流れをつかむ力",
           url: "sutoripazuru.html"
         },
         {
@@ -1169,6 +1430,8 @@
             { icon: "book", text: "リーディング" },
             { icon: "user", text: "1人で" }
           ],
+          how: "物語を読み進め、選択で冒険を進める",
+          gain: "長めの文を読み進める力",
           url: "du-jie-adobentiya.html"
         },
         {
@@ -1185,6 +1448,8 @@
             { icon: "book", text: "リーディング" },
             { icon: "user", text: "1人で" }
           ],
+          how: "証拠の英文を読んで謎を解く",
+          gain: "根拠をもとに読み解く力",
           url: "du-jie-misuteritan-zhen.html"
         },
         {
@@ -1202,6 +1467,8 @@
             { icon: "book", text: "リーディング" },
             { icon: "user", text: "1人で" }
           ],
+          how: "表や案内を読んで、問いの答えを探す",
+          gain: "実用文から情報を取る力",
           url: "du-jie-inhuohanta.html"
         },
         {
@@ -1219,6 +1486,8 @@
             { icon: "book", text: "ライティング" },
             { icon: "user", text: "1人で" }
           ],
+          how: "単語チップを組み合わせて英文を作る",
+          gain: "語順の感覚",
           url: "ying-wen-kurahutogong-fang.html"
         },
         {
@@ -1236,6 +1505,8 @@
             { icon: "book", text: "ライティング" },
             { icon: "clock", text: "制限時間あり" }
           ],
+          how: "メッセージに合う返信を組み立てる",
+          gain: "場面に合った返信表現",
           url: "fan-xin-tiyarenzi.html"
         },
         {
@@ -1253,6 +1524,8 @@
             { icon: "book", text: "ライティング" },
             { icon: "user", text: "1人で" }
           ],
+          how: "英文を組み立ててモンスターと戦う",
+          gain: "正確な文を作る力",
           url: "ying-wen-monsutabatoru.html"
         },
         {
@@ -1270,6 +1543,8 @@
             { icon: "book", text: "ライティング" },
             { icon: "user", text: "1人で" }
           ],
+          how: "ミッションに沿って物語を書きつなぐ",
+          gain: "話を続ける表現力",
           url: "sutoririre.html"
         },
         {
@@ -1287,6 +1562,8 @@
             { icon: "book", text: "ライティング" },
             { icon: "user", text: "1人で" }
           ],
+          how: "制限時間内に返信文を組み立てる",
+          gain: "すばやく文を作る力",
           url: "supidofan-xin-tiyarenzi.html"
         },
         {
@@ -1303,6 +1580,8 @@
             { icon: "book", text: "ライティング" },
             { icon: "user", text: "1人で" }
           ],
+          how: "テーマを選び、型とヒントで英作文を書く",
+          gain: "まとまりのある英文を書く力",
           url: "zhong-1raiteinguzhi-yuan-apuri.html"
         },
         {
@@ -1320,6 +1599,8 @@
             { icon: "book", text: "リスニング" },
             { icon: "user", text: "1人で" }
           ],
+          how: "流れてくる音声を聞いて、正しいつづりのカードをキャッチ",
+          gain: "単語の音とつづりの結びつき",
           url: "wen-kiqu-rikiyatutiya.html"
         },
         {
@@ -1337,6 +1618,8 @@
             { icon: "book", text: "リスニング" },
             { icon: "user", text: "1人で" }
           ],
+          how: "英文を聞いて、バラバラの単語を正しい順に並べる",
+          gain: "文の語順と聞き取り",
           url: "deikutesiyonpazuru.html"
         },
         {
@@ -1354,6 +1637,8 @@
             { icon: "book", text: "リスニング" },
             { icon: "user", text: "1人で" }
           ],
+          how: "似た音の単語を聞き分けてモンスターを倒す",
+          gain: "子音・母音の聞き分け",
           url: "wen-kifen-kebatoru.html"
         },
         {
@@ -1371,6 +1656,8 @@
             { icon: "book", text: "リスニング" },
             { icon: "user", text: "1人で" }
           ],
+          how: "聞こえた文と同じカードをタップして撃つ",
+          gain: "文全体を聞き取る力",
           url: "risuningu-siyuteingu.html"
         },
         {
@@ -1388,6 +1675,8 @@
             { icon: "book", text: "リスニング" },
             { icon: "user", text: "1人で" }
           ],
+          how: "聞いた英文をタイプして競争する",
+          gain: "正確に書き取る力",
           url: "deikutesiyon-resu.html"
         },
         {
@@ -1405,7 +1694,45 @@
             { icon: "list", text: "Q&A 500" },
             { icon: "user", text: "1人で" }
           ],
+          how: "マイケルの質問に英語で答えて会話する",
+          gain: "自分のことを伝える会話力",
           url: "my-hero-tiyatuto.html"
+        },
+        {
+          title: "ELPシアター",
+          grade: ["1", "2", "3"],
+          gradeLabel: "1年・2年・3年",
+          type: "speaking",
+          typeLabel: "ゲーム",
+          skill: "speaking",
+          skillLabel: "スピーキング",
+          isNew: true,
+          desc: "キャラクターと背景を選んで、セリフを組み立てて上演するシアターゲーム。作った会話を音声で聞くこともできます。",
+          meta: [
+            { icon: "clock", text: "目安：約10分" },
+            { icon: "user", text: "1人で" }
+          ],
+          how: "キャラと背景を選んで、セリフを組み立てて上演する",
+          gain: "会話の流れと表現の組み立て",
+          url: "elpsiata.html"
+        },
+        {
+          title: "ボイスラン",
+          grade: ["1", "2", "3"],
+          gradeLabel: "1年・2年・3年",
+          type: "speaking",
+          typeLabel: "ゲーム",
+          skill: "speaking",
+          skillLabel: "スピーキング",
+          isNew: true,
+          desc: "出てきた英語を声に出して読むとキャラクターがジャンプする音読ゲーム。タイミングよく読んでゴールを目指そう。",
+          meta: [
+            { icon: "clock", text: "目安：約5分" },
+            { icon: "user", text: "1人で" }
+          ],
+          how: "出てきた英語を声に出して読むとキャラがジャンプする",
+          gain: "単語と文を声に出して読む力",
+          url: "boisuran.html"
         },
         {
           title: "LCサポーター",
@@ -1420,6 +1747,8 @@
           meta: [
             { icon: "user", text: "グループで" }
           ],
+          how: "役割の進め方とタイマーで話し合いを進める",
+          gain: "本の感想を伝え合う力",
           url: "lcsapota.html"
         },
         {
@@ -1435,6 +1764,8 @@
           meta: [
             { icon: "user", text: "1人で" }
           ],
+          how: "ヒントを見ながら役割シートを作る",
+          gain: "役割に沿って考える力",
           url: "yi-ge-sitozuo-cheng-sapota.html"
         }
       ];
@@ -1505,6 +1836,10 @@
               "</div>" +
             "</div>" +
             '<p class="desc">' + m.desc + "</p>" +
+            '<div class="howgain">' +
+              '<p class="how-line">▶ つかいかた：' + m.how + "</p>" +
+              '<p class="gain-line">✦ 身につく力：' + m.gain + "</p>" +
+            "</div>" +
             '<div class="meta">' + meta + "</div>" +
             '<div class="go"><span class="btn">はじめる ' + ICONS.arrow + "</span></div>" +
           "</a>"
@@ -1538,6 +1873,7 @@
         });
         sections.innerHTML = html;
         guide.classList.toggle("show", view.kind === null);
+        recommendEl.classList.toggle("is-hidden", view.kind !== null);
         empty.classList.toggle("show", view.kind !== null && total === 0);
         count.innerHTML = view.kind === null
           ? "教材はぜんぶで <strong>" + MATERIALS.length + "件</strong> あります。上のボタンで選んでください"
@@ -1609,6 +1945,100 @@
         scrollToListTop();
       });
 
+      /* ---------- 今日のおすすめ（ランダム3件） ---------- */
+      var recommendEl = document.getElementById("recommend");
+      var recListEl = document.getElementById("rec-list");
+      function pickRecommend() {
+        var pool = MATERIALS.slice();
+        var picks = [];
+        while (picks.length < 3 && pool.length > 0) {
+          var idx = Math.floor(Math.random() * pool.length);
+          picks.push(pool.splice(idx, 1)[0]);
+        }
+        recListEl.innerHTML = picks.map(function (m) {
+          return (
+            '<a class="rec-card" href="' + m.url + '">' +
+              '<span class="badge badge-skill badge-skill-' + m.skill + '">' + m.skillLabel + "</span>" +
+              '<span class="rec-title">' + m.title + "</span>" +
+              '<span class="rec-gain">✦ 身につく力：' + m.gain + "</span>" +
+            "</a>"
+          );
+        }).join("");
+      }
+      document.getElementById("rec-shuffle").addEventListener("click", pickRecommend);
+
+      /* ---------- ELPパスポート（localStorage に slug の配列で記録） ---------- */
+      var PASSPORT_KEY = "elp_passport_v1";
+      var BADGES = [
+        { n: 1, name: "はじめの一歩" },
+        { n: 10, name: "チャレンジャー" },
+        { n: 17, name: "ハーフマスター" },
+        { n: 25, name: "マスター" },
+        { n: 34, name: "ELPレジェンド" }
+      ];
+      function slugOf(m) { return m.url.replace(/\.html$/, ""); }
+      function passportLoad() {
+        try {
+          var v = JSON.parse(localStorage.getItem(PASSPORT_KEY) || "[]");
+          return Object.prototype.toString.call(v) === "[object Array]" ? v : [];
+        } catch (e) { return []; }
+      }
+      function passportSave(list) {
+        try { localStorage.setItem(PASSPORT_KEY, JSON.stringify(list)); } catch (e) {}
+      }
+      function renderPassport() {
+        var opened = passportLoad();
+        var totalAll = MATERIALS.length;
+        document.getElementById("passport-count").textContent = opened.length + "／" + totalAll;
+        document.getElementById("passport-bar-fill").style.width =
+          (totalAll > 0 ? Math.round((opened.length / totalAll) * 100) : 0) + "%";
+        document.getElementById("passport-badges").innerHTML = BADGES.map(function (b) {
+          var done = opened.length >= b.n;
+          return '<span class="p-badge' + (done ? " done" : "") + '">' +
+            (done ? "★ " : "") + b.name +
+            '<span class="p-badge-n">' + b.n + "本でゲット</span></span>";
+        }).join("");
+        var html = "";
+        SKILLS.forEach(function (s) {
+          var list = MATERIALS.filter(function (m) { return m.skill === s.key; });
+          if (list.length === 0) return;
+          html += '<div class="stamp-group sk-' + s.key + '">' +
+            '<p class="stamp-skill">' + s.label + "</p>" +
+            '<div class="stamps">' +
+            list.map(function (m) {
+              var done = opened.indexOf(slugOf(m)) !== -1;
+              return '<span class="stamp' + (done ? " done" : "") + '">' +
+                (done ? "✓ " : "") + m.title + "</span>";
+            }).join("") +
+            "</div></div>";
+        });
+        document.getElementById("passport-stamps").innerHTML = html;
+      }
+      function passportRecord(slug) {
+        var list = passportLoad();
+        if (list.indexOf(slug) === -1) {
+          list.push(slug);
+          passportSave(list);
+        }
+        renderPassport();
+      }
+      /* カード（おすすめカード含む）をクリックしたら、記録してから遷移する */
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest ? e.target.closest("a.card, a.rec-card") : null;
+        if (!a) return;
+        var href = a.getAttribute("href") || "";
+        var slug = href.replace(/\.html$/, "");
+        if (slug) passportRecord(slug);
+      });
+      document.getElementById("passport-reset").addEventListener("click", function () {
+        if (window.confirm("パスポートの記録をすべて消します。よろしいですか？")) {
+          passportSave([]);
+          renderPassport();
+        }
+      });
+
+      pickRecommend();
+      renderPassport();
       render();
 
     </script>

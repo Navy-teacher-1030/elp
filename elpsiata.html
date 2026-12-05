@@ -1,0 +1,961 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>ELPシアター</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      * { box-sizing: border-box; }
+      :root{
+        --teal:#0e7c74;
+        --teal-dark:#0a5f58;
+        --coral:#ff6b5e;
+        --coral-dark:#e04f43;
+        --ink:#33302a;
+        --cream-card:#ffffff;
+        --yellow:#f2b234;
+        --line:#f0dfba;
+      }
+      html{ -webkit-text-size-adjust:100%; }
+      body{
+        margin:0;
+        font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
+        color:var(--ink);
+        background-color:#ffe3ae;
+        background-image:radial-gradient(#f6cd82 2.2px, transparent 2.4px);
+        background-size:26px 26px;
+        padding-bottom:96px;
+      }
+      .wrap{ max-width:880px; margin:0 auto; padding:16px 14px 8px; }
+      .screen{ display:none; }
+      .screen.active{ display:block; }
+
+      /* ---------- start screen ---------- */
+      .hero{
+        background:linear-gradient(160deg,#12a594,#0e7c74 60%,#0a5f58);
+        border:4px solid #fff;
+        border-radius:26px;
+        box-shadow:0 8px 0 rgba(23,59,38,.18);
+        color:#fff;
+        text-align:center;
+        padding:30px 18px 26px;
+        position:relative;
+        overflow:hidden;
+      }
+      .hero .curtain{ font-size:15px; letter-spacing:.35em; opacity:.85; }
+      .hero h1{ margin:6px 0 4px; font-size:clamp(38px,9vw,58px); font-weight:900; line-height:1.1; text-shadow:0 3px 0 rgba(0,0,0,.18); }
+      .hero p{ margin:8px auto 0; max-width:520px; font-weight:700; font-size:15px; line-height:1.7; }
+      .time-chip{
+        display:inline-block; margin-top:14px;
+        background:#fff8e6; color:#7a5200; border:2px solid var(--yellow);
+        font-weight:900; font-size:14px; padding:6px 16px; border-radius:999px;
+      }
+      .hero-btns{ margin-top:20px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+      .btn{
+        font-family:inherit; font-weight:900; cursor:pointer; border:none;
+        border-radius:999px; padding:12px 26px; font-size:17px; min-height:48px;
+        transition:transform .08s ease, box-shadow .08s ease;
+      }
+      .btn:active{ transform:translateY(3px); }
+      .btn-coral{ background:var(--coral); color:#fff; box-shadow:0 5px 0 var(--coral-dark); }
+      .btn-coral:active{ box-shadow:0 2px 0 var(--coral-dark); }
+      .btn-white{ background:#fff; color:var(--teal-dark); box-shadow:0 5px 0 rgba(0,0,0,.18); }
+      .btn-white:active{ box-shadow:0 2px 0 rgba(0,0,0,.18); }
+      .btn-teal{ background:var(--teal); color:#fff; box-shadow:0 5px 0 var(--teal-dark); }
+      .btn-teal:active{ box-shadow:0 2px 0 var(--teal-dark); }
+      .btn-ghost{ background:#fff; color:var(--ink); border:3px solid var(--line); box-shadow:0 4px 0 #e8d5a8; }
+      .btn:disabled{ opacity:.45; cursor:not-allowed; box-shadow:none; }
+
+      .card{
+        background:var(--cream-card); border-radius:22px; border:3px solid #fff;
+        box-shadow:0 5px 0 rgba(23,59,38,.10);
+        padding:18px 16px; margin-top:18px;
+      }
+      .card h2{
+        margin:0 0 4px; font-size:20px; font-weight:900; color:var(--teal-dark);
+        display:flex; align-items:center; gap:8px;
+      }
+      .card h2 .step{
+        background:var(--coral); color:#fff; font-size:13px; font-weight:900;
+        border-radius:999px; padding:3px 11px; letter-spacing:.05em;
+      }
+      .card .hint{ margin:2px 0 12px; font-size:13px; font-weight:700; color:#8a7a55; }
+
+      /* saved plays */
+      .saved-empty{ font-weight:700; color:#8a7a55; font-size:14px; padding:6px 2px; }
+      .saved-item{
+        display:flex; align-items:center; gap:10px; padding:10px 6px;
+        border-bottom:2px dashed var(--line);
+      }
+      .saved-item:last-child{ border-bottom:none; }
+      .saved-item .faces{ font-size:24px; white-space:nowrap; }
+      .saved-item .meta{ flex:1; min-width:0; }
+      .saved-item .meta b{ display:block; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .saved-item .meta span{ font-size:12px; font-weight:700; color:#8a7a55; }
+      .mini-btn{
+        font-family:inherit; font-weight:900; cursor:pointer; border-radius:12px;
+        border:3px solid var(--line); background:#fff8e6; color:var(--ink);
+        padding:8px 14px; font-size:14px; min-height:40px;
+      }
+      .mini-btn.danger{ background:#ffe9e6; border-color:#ffc4bd; color:#b3372c; }
+
+      /* ---------- actors ---------- */
+      .actors{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; }
+      .actor{
+        border:3px solid var(--line); border-radius:18px; padding:12px;
+        background:#fffdf6; cursor:pointer; text-align:center;
+      }
+      .actor.active{ border-color:var(--teal); background:#e9f7f3; box-shadow:0 0 0 3px rgba(14,124,116,.18); }
+      .actor .face{ font-size:52px; line-height:1.15; }
+      .actor .who{ font-size:12px; font-weight:900; color:#8a7a55; letter-spacing:.08em; }
+      .actor input{
+        width:100%; margin-top:6px; font-family:inherit; font-weight:900; font-size:17px;
+        text-align:center; border:2px solid var(--line); border-radius:10px; padding:7px 6px;
+        background:#fff; color:var(--ink);
+      }
+      .emoji-grid{ display:grid; grid-template-columns:repeat(8,1fr); gap:8px; }
+      .emoji-btn{
+        font-size:30px; background:#fff; border:3px solid var(--line); border-radius:14px;
+        padding:8px 0; cursor:pointer; min-height:52px; line-height:1;
+      }
+      .emoji-btn:active{ transform:scale(.94); }
+      @media (max-width:520px){ .emoji-grid{ grid-template-columns:repeat(4,1fr); } .emoji-btn{ font-size:34px; } }
+
+      /* ---------- scenes ---------- */
+      .scene-grid{ display:grid; grid-template-columns:repeat(5,1fr); gap:10px; }
+      @media (max-width:640px){ .scene-grid{ grid-template-columns:repeat(3,1fr); } }
+      .scene-btn{
+        border:3px solid var(--line); border-radius:16px; padding:0; overflow:hidden;
+        cursor:pointer; background:#fff; font-family:inherit;
+      }
+      .scene-btn .thumb{ height:64px; position:relative; }
+      .scene-btn .thumb span{ position:absolute; font-size:20px; }
+      .scene-btn .lbl{ display:block; font-weight:900; font-size:14px; padding:7px 2px 9px; color:var(--ink); }
+      .scene-btn.active{ border-color:var(--coral); box-shadow:0 0 0 3px rgba(255,107,94,.25); }
+
+      /* ---------- script builder ---------- */
+      .next-speaker{
+        display:flex; align-items:center; gap:10px; background:#e9f7f3;
+        border:2px dashed var(--teal); border-radius:14px; padding:9px 13px;
+        font-weight:900; font-size:15px; margin-bottom:12px;
+      }
+      .next-speaker .face{ font-size:26px; }
+      .next-speaker .count{ margin-left:auto; font-size:13px; color:#8a7a55; }
+      .cat-tabs{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+      .cat-tab{
+        font-family:inherit; font-weight:900; font-size:14px; cursor:pointer;
+        border-radius:999px; border:3px solid var(--line); background:#fff;
+        padding:8px 15px; min-height:40px; color:var(--ink);
+      }
+      .cat-tab.active{ background:var(--teal); border-color:var(--teal); color:#fff; }
+      .chips{ display:flex; flex-wrap:wrap; gap:8px; min-height:52px; }
+      .chip{
+        font-family:inherit; font-weight:700; font-size:15px; cursor:pointer;
+        background:#fff8e6; border:2px solid var(--yellow); color:#5c4300;
+        border-radius:999px; padding:9px 15px; min-height:42px;
+      }
+      .chip:active{ transform:scale(.96); }
+      .free-row{ display:flex; gap:8px; margin-top:14px; }
+      .free-row input{
+        flex:1; min-width:0; font-family:inherit; font-size:16px; font-weight:700;
+        border:3px solid var(--line); border-radius:14px; padding:10px 13px; color:var(--ink);
+      }
+      .free-row .btn{ padding:10px 20px; font-size:15px; min-height:46px; }
+
+      .lines{ margin-top:16px; display:flex; flex-direction:column; gap:9px; }
+      .line-row{
+        display:flex; align-items:center; gap:8px; background:#fffdf6;
+        border:3px solid var(--line); border-radius:16px; padding:8px 10px;
+      }
+      .line-row .avatar{
+        font-size:30px; background:none; border:none; cursor:pointer; padding:2px;
+        min-height:40px; min-width:40px; line-height:1;
+      }
+      .line-row .num{ font-size:12px; font-weight:900; color:#b39b5e; width:16px; text-align:center; }
+      .line-row input{
+        flex:1; min-width:0; font-family:inherit; font-size:16px; font-weight:700;
+        border:none; background:transparent; color:var(--ink); padding:6px 2px;
+      }
+      .line-row input:focus{ outline:2px solid var(--yellow); border-radius:6px; background:#fff; }
+      .icon-btn{
+        font-family:inherit; font-weight:900; cursor:pointer; border:2px solid var(--line);
+        background:#fff; border-radius:10px; width:38px; height:38px; min-height:38px;
+        font-size:15px; color:var(--ink); padding:0; flex:none;
+      }
+      .icon-btn.del{ color:#b3372c; border-color:#ffc4bd; background:#fff3f1; }
+      .icon-btn:disabled{ opacity:.3; cursor:default; }
+      .lines-empty{ font-weight:700; color:#8a7a55; font-size:14px; text-align:center; padding:14px 0 6px; }
+
+      .build-actions{ display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+      .build-actions .btn{ flex:1; min-width:150px; }
+      .save-row{ display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+      .save-row input{
+        flex:1; min-width:180px; font-family:inherit; font-size:16px; font-weight:700;
+        border:3px solid var(--line); border-radius:14px; padding:10px 13px; color:var(--ink);
+      }
+
+      /* ---------- stage ---------- */
+      .stage{
+        position:relative; height:360px; border-radius:22px; overflow:hidden;
+        border:4px solid #fff; box-shadow:0 8px 0 rgba(23,59,38,.15);
+      }
+      .stage .prop{ position:absolute; line-height:1; }
+      .stage .floor{
+        position:absolute; left:0; right:0; bottom:0; height:64px;
+        background:rgba(0,0,0,.13);
+      }
+      .stage-char{
+        position:absolute; bottom:38px; font-size:88px; line-height:1;
+        transition:transform .18s ease; z-index:3;
+      }
+      .stage-char.left{ left:9%; }
+      .stage-char.right{ right:9%; }
+      .stage-char .cname{
+        display:block; text-align:center; font-size:14px; font-weight:900; color:#fff;
+        text-shadow:0 2px 4px rgba(0,0,0,.45); margin-top:2px;
+        font-family:"Zen Maru Gothic",sans-serif;
+      }
+      .stage-char.talking{ animation:bob .45s ease-in-out infinite alternate; }
+      @keyframes bob{ from{ transform:translateY(0); } to{ transform:translateY(-13px); } }
+      .bubble{
+        position:absolute; top:16px; z-index:4; max-width:62%;
+        background:#fff; color:var(--ink); font-weight:900; font-size:19px; line-height:1.45;
+        border-radius:18px; padding:12px 16px; box-shadow:0 4px 0 rgba(0,0,0,.15);
+        opacity:0; transform:scale(.85); transition:opacity .18s ease, transform .18s ease;
+      }
+      .bubble.show{ opacity:1; transform:scale(1); }
+      .bubble.for-left{ left:5%; }
+      .bubble.for-right{ right:5%; }
+      .bubble::after{
+        content:""; position:absolute; bottom:-10px; border:6px solid transparent;
+      }
+      .bubble.for-left::after{ left:34px; border-top:12px solid #fff; border-bottom:none; }
+      .bubble.for-right::after{ right:34px; border-top:12px solid #fff; border-bottom:none; }
+      .stage-controls{ display:flex; gap:10px; justify-content:center; margin-top:16px; flex-wrap:wrap; }
+      .script-list{ margin-top:16px; display:flex; flex-direction:column; gap:8px; }
+      .script-line{
+        display:flex; gap:10px; align-items:flex-start; background:#fffdf6;
+        border:3px solid var(--line); border-radius:14px; padding:9px 12px;
+        font-weight:700; font-size:16px;
+      }
+      .script-line .sp{ font-size:22px; line-height:1.2; }
+      .script-line .nm{ font-size:12px; font-weight:900; color:#8a7a55; display:block; }
+      .script-line.active{ border-color:var(--coral); background:#fff1ef; box-shadow:0 0 0 3px rgba(255,107,94,.2); }
+      .script-line.done{ opacity:.55; }
+
+      /* ---------- modal ---------- */
+      .modal-back{
+        position:fixed; inset:0; background:rgba(38,30,10,.55); z-index:60;
+        display:none; align-items:flex-end; justify-content:center; padding:0;
+      }
+      .modal-back.open{ display:flex; }
+      .modal{
+        background:#fffdf6; width:100%; max-width:640px; max-height:86vh; overflow-y:auto;
+        border-radius:24px 24px 0 0; padding:20px 18px 26px;
+      }
+      @media (min-width:640px){ .modal-back{ align-items:center; padding:18px; } .modal{ border-radius:24px; } }
+      .modal h3{ margin:0 0 4px; font-size:20px; font-weight:900; color:var(--teal-dark); }
+      .modal .hint{ font-size:13px; font-weight:700; color:#8a7a55; margin:0 0 12px; }
+      .model-line{ display:flex; gap:9px; margin-bottom:9px; align-items:flex-start; }
+      .model-line .sp{ font-size:26px; line-height:1.25; }
+      .model-line .tx{
+        background:#fff; border:2px solid var(--line); border-radius:14px;
+        padding:8px 13px; font-weight:700; font-size:16px;
+      }
+      .model-line .tx .nm{ display:block; font-size:11px; font-weight:900; color:#8a7a55; }
+
+      /* ---------- toast & home ---------- */
+      .toast{
+        position:fixed; left:50%; bottom:92px; transform:translateX(-50%) translateY(20px);
+        background:#26303a; color:#fff; font-weight:900; font-size:15px;
+        padding:12px 22px; border-radius:999px; opacity:0; pointer-events:none;
+        transition:opacity .25s ease, transform .25s ease; z-index:80; max-width:88vw; text-align:center;
+      }
+      .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+      .home-btn{
+        position:fixed; right:14px; bottom:16px; z-index:50;
+        display:inline-flex; align-items:center; gap:8px;
+        background:#173b26; color:#fff; border:2px solid #fff; border-radius:999px;
+        padding:11px 18px; font-weight:900; font-size:15px; text-decoration:none;
+        box-shadow:0 5px 14px rgba(0,0,0,.3); min-height:48px;
+      }
+      .home-btn svg{ width:19px; height:19px; fill:#fff; flex:none; }
+      @media (prefers-reduced-motion: reduce){
+        .stage-char.talking{ animation:none; }
+        *{ transition:none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- ================= START ================= -->
+      <section class="screen active" id="screen-start">
+        <div class="hero">
+          <div class="curtain">🎭 🎭 🎭</div>
+          <h1>ELPシアター</h1>
+          <p>キャラクターと ばしょを えらんで、英語の 小さな 劇を つくろう。<br />セリフを ならべると、声が ついて 上演できるよ！</p>
+          <div><span class="time-chip">⏱ 目安：約10分</span></div>
+          <div class="hero-btns">
+            <button class="btn btn-coral" id="btn-start">🎬 劇を つくる</button>
+            <button class="btn btn-white" id="btn-model-start">📖 お手本を 見る</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>🎞 つくった 劇</h2>
+          <p class="hint">この たんまつに 保存した 劇が ここに 出るよ。</p>
+          <div id="saved-list"></div>
+        </div>
+      </section>
+
+      <!-- ================= BUILD ================= -->
+      <section class="screen" id="screen-build">
+        <div class="card">
+          <h2><span class="step">STEP 1</span> キャラクターを えらぼう</h2>
+          <p class="hint">カードを タップしてから、下の アイコンを えらんでね。名前も 変えられるよ。</p>
+          <div class="actors">
+            <div class="actor active" id="actor-0" role="button" tabindex="0" aria-label="キャラクター1を えらぶ">
+              <div class="who">キャラクター 1</div>
+              <div class="face" id="face-0">🧑</div>
+              <input id="name-0" type="text" maxlength="12" value="Ken" aria-label="キャラクター1の 名前" />
+            </div>
+            <div class="actor" id="actor-1" role="button" tabindex="0" aria-label="キャラクター2を えらぶ">
+              <div class="who">キャラクター 2</div>
+              <div class="face" id="face-1">👧</div>
+              <input id="name-1" type="text" maxlength="12" value="Yui" aria-label="キャラクター2の 名前" />
+            </div>
+          </div>
+          <div class="emoji-grid" id="emoji-grid"></div>
+        </div>
+
+        <div class="card">
+          <h2><span class="step">STEP 2</span> 場面を えらぼう</h2>
+          <p class="hint">劇の 舞台に なる 場所を 1つ えらんでね。</p>
+          <div class="scene-grid" id="scene-grid"></div>
+        </div>
+
+        <div class="card">
+          <h2><span class="step">STEP 3</span> セリフを つくろう</h2>
+          <p class="hint">チップを タップすると セリフが ふえるよ（最大 8つ）。自分で 書いても OK。セリフは タップして 直せるよ。</p>
+          <div class="next-speaker" id="next-speaker"></div>
+          <div class="cat-tabs" id="cat-tabs"></div>
+          <div class="chips" id="chips"></div>
+          <div class="free-row">
+            <input id="free-input" type="text" placeholder="じゆうに 英語で 書いてね (例: I like apples.)" aria-label="自由入力の セリフ" />
+            <button class="btn btn-teal" id="btn-free-add">＋ ついか</button>
+          </div>
+          <div class="lines" id="lines"></div>
+          <div class="build-actions">
+            <button class="btn btn-coral" id="btn-play">▶ 上演する</button>
+            <button class="btn btn-ghost" id="btn-model-build">📖 お手本を 見る</button>
+          </div>
+          <div class="save-row">
+            <input id="save-title" type="text" placeholder="劇の タイトル (例: 公園で サッカー)" aria-label="劇の タイトル" />
+            <button class="btn btn-teal" id="btn-save" style="min-height:46px;">💾 保存する</button>
+          </div>
+        </div>
+
+        <div style="text-align:center; margin-top:16px;">
+          <button class="btn btn-ghost" id="btn-back-start">← スタートへ もどる</button>
+        </div>
+      </section>
+
+      <!-- ================= STAGE ================= -->
+      <section class="screen" id="screen-stage">
+        <div class="stage" id="stage">
+          <div class="bubble" id="bubble"></div>
+          <div class="floor"></div>
+          <div class="stage-char left" id="stage-char-0"></div>
+          <div class="stage-char right" id="stage-char-1"></div>
+        </div>
+        <div class="stage-controls">
+          <button class="btn btn-coral" id="btn-stage-play">▶ 再生</button>
+          <button class="btn btn-ghost" id="btn-stage-stop">⏹ 止める</button>
+          <button class="btn btn-teal" id="btn-stage-back">✏️ セリフを 直す</button>
+        </div>
+        <div class="card">
+          <h2>📜 セリフ</h2>
+          <div class="script-list" id="script-list"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= MODEL MODAL ================= -->
+    <div class="modal-back" id="modal-back">
+      <div class="modal" role="dialog" aria-modal="true" aria-label="お手本の 会話">
+        <h3>📖 お手本の 会話</h3>
+        <p class="hint">場面ごとの お手本だよ。気に入ったら、そのまま セリフに 入れて アレンジしても OK！</p>
+        <div class="cat-tabs" id="model-tabs"></div>
+        <div id="model-body"></div>
+        <div class="build-actions">
+          <button class="btn btn-coral" id="btn-model-use">この お手本を セリフに 入れる</button>
+          <button class="btn btn-ghost" id="btn-model-close">とじる</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <a class="home-btn" href="index.html" target="_top" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 8h-3v9a1 1 0 0 1-1 1h-4v-6H11v6H7a1 1 0 0 1-1-1v-9H3z"/></svg>
+      ELPホームへ戻る
+    </a>
+
+    <script>
+      "use strict";
+      /* =============== data (all original) =============== */
+      var EMOJIS = ["🧑","👩","👦","👧","👵","👴","🤖","🐱"];
+
+      var SCENES = {
+        classroom: { label:"教室", grad:"linear-gradient(180deg,#bfe8ff 0%,#e8f7d9 70%,#cdeeb0 100%)",
+          props:[["🪟",6,10,40],["📚",86,12,34],["✏️",70,66,26],["🕐",45,8,30],["🌱",14,64,28]] },
+        park: { label:"公園", grad:"linear-gradient(180deg,#aee3ff 0%,#d9f5c0 65%,#a8dd8a 100%)",
+          props:[["☀️",84,8,36],["🌳",6,26,52],["🌷",30,72,26],["⚽",58,74,30],["🦋",66,20,24]] },
+        shop: { label:"お店", grad:"linear-gradient(180deg,#ffe3c2 0%,#fff3d6 65%,#ffd9a0 100%)",
+          props:[["🛒",8,58,38],["🍎",84,16,30],["🧺",68,64,32],["🏷️",40,10,26],["🍞",20,14,28]] },
+        home: { label:"家", grad:"linear-gradient(180deg,#ffd9b8 0%,#ffeeda 65%,#f7cfa0 100%)",
+          props:[["🛋️",8,56,42],["📺",82,14,34],["🍛",66,68,30],["🕐",44,8,28],["🪴",24,66,26]] },
+        sea: { label:"海", grad:"linear-gradient(180deg,#9fdcff 0%,#cdeffd 45%,#7ec8f2 100%)",
+          props:[["☀️",84,8,36],["⛱️",10,52,40],["🐚",58,76,26],["🌊",30,80,34],["🦀",76,72,24]] }
+      };
+
+      var CHIP_CATS = [
+        { id:"greet", label:"あいさつ", items:[
+          "Hello!","Hi, how are you?","Good morning!","Nice to meet you.",
+          "Long time no see!","Welcome!","Hey, what's up?","Good afternoon!" ] },
+        { id:"question", label:"質問", items:[
+          "What is your name?","How old are you?","Where are you from?",
+          "What do you like?","Do you like sports?","What time is it?",
+          "Can you help me?","What is this?" ] },
+        { id:"answer", label:"答え", items:[
+          "I'm fine, thank you.","Yes, I do.","No, I don't.","I like soccer.",
+          "I'm from Japan.","It's two o'clock.","Sure, of course!","It's a book." ] },
+        { id:"feeling", label:"気持ち・感想", items:[
+          "I'm happy!","I'm hungry.","This is fun!","Wow, that's great!",
+          "I'm a little tired.","I love this!","That looks delicious!","I'm excited!" ] },
+        { id:"bye", label:"お礼・別れ", items:[
+          "Thank you very much!","You're welcome.","See you later!","Goodbye!",
+          "Have a nice day!","Let's play again!","Take care!","See you tomorrow!" ] }
+      ];
+
+      var MODELS = {
+        classroom: [
+          { s:0, t:"Good morning!" },
+          { s:1, t:"Good morning! Did you do your homework?" },
+          { s:0, t:"Yes, I did. It was fun." },
+          { s:1, t:"Great! Let's study together." }
+        ],
+        park: [
+          { s:0, t:"What a nice day!" },
+          { s:1, t:"Yes! Let's play soccer." },
+          { s:0, t:"Good idea. I love soccer." },
+          { s:1, t:"Me too. Let's go!" }
+        ],
+        shop: [
+          { s:0, t:"Hello! Welcome to our shop." },
+          { s:1, t:"Hi. How much is this pen?" },
+          { s:0, t:"It's one hundred yen." },
+          { s:1, t:"OK, I'll take it. Thank you!" }
+        ],
+        home: [
+          { s:0, t:"I'm home!" },
+          { s:1, t:"Welcome home. Are you hungry?" },
+          { s:0, t:"Yes! What's for dinner?" },
+          { s:1, t:"Curry and rice." },
+          { s:0, t:"Yay! I love curry." }
+        ],
+        sea: [
+          { s:0, t:"Look at the sea!" },
+          { s:1, t:"Wow, it's so blue." },
+          { s:0, t:"Let's swim together." },
+          { s:1, t:"Yes! This is so fun!" }
+        ]
+      };
+
+      var MAX_LINES = 8;
+      var LS_KEY = "elpTheaterPlaysV1";
+
+      /* =============== state =============== */
+      var state = {
+        actors: [ { emoji:"🧑", name:"Ken" }, { emoji:"👧", name:"Yui" } ],
+        scene: "classroom",
+        lines: []   /* { s:0|1, t:string } */
+      };
+      var activeActor = 0;
+      var activeCat = "greet";
+      var modelScene = "classroom";
+
+      /* =============== helpers =============== */
+      function $(id){ return document.getElementById(id); }
+      var toastTimer = null;
+      function toast(msg){
+        var t = $("toast"); t.textContent = msg; t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2400);
+      }
+      function esc(s){
+        return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+      }
+
+      /* WebAudio sound effects */
+      var audioCtx = null;
+      function ac(){
+        if(!audioCtx){ try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+        if(audioCtx && audioCtx.state === "suspended"){ audioCtx.resume(); }
+        return audioCtx;
+      }
+      function beep(freq, dur, type, vol, when){
+        var ctx = ac(); if(!ctx) return;
+        var t0 = ctx.currentTime + (when||0);
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = type||"sine"; o.frequency.value = freq;
+        g.gain.setValueAtTime(vol||0.12, t0);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t0); o.stop(t0 + dur);
+      }
+      function popSound(){ beep(660, 0.09, "triangle", 0.10); }
+      function addSound(){ beep(523,0.09,"triangle",0.10); beep(784,0.12,"triangle",0.10,0.07); }
+      function fanfare(){ beep(523,0.14,"triangle",0.12); beep(659,0.14,"triangle",0.12,0.12); beep(784,0.22,"triangle",0.13,0.24); }
+
+      /* =============== screens =============== */
+      function showScreen(id){
+        var screens = document.querySelectorAll(".screen");
+        for(var i=0;i<screens.length;i++){ screens[i].classList.remove("active"); }
+        $(id).classList.add("active");
+        window.scrollTo(0,0);
+      }
+
+      /* =============== actors =============== */
+      function renderActors(){
+        for(var i=0;i<2;i++){
+          $("face-"+i).textContent = state.actors[i].emoji;
+          var inp = $("name-"+i);
+          if(document.activeElement !== inp){ inp.value = state.actors[i].name; }
+          $("actor-"+i).classList.toggle("active", activeActor === i);
+        }
+        renderNextSpeaker();
+      }
+      function renderEmojiGrid(){
+        var g = $("emoji-grid"); g.innerHTML = "";
+        EMOJIS.forEach(function(e){
+          var b = document.createElement("button");
+          b.className = "emoji-btn"; b.type = "button"; b.textContent = e;
+          b.setAttribute("aria-label", "キャラクターを " + e + " にする");
+          b.addEventListener("click", function(){
+            state.actors[activeActor].emoji = e;
+            popSound();
+            activeActor = 1 - activeActor;
+            renderActors();
+          });
+          g.appendChild(b);
+        });
+      }
+      [0,1].forEach(function(i){
+        $("actor-"+i).addEventListener("click", function(ev){
+          if(ev.target.tagName === "INPUT") return;
+          activeActor = i; renderActors();
+        });
+        $("name-"+i).addEventListener("input", function(){
+          state.actors[i].name = this.value;
+          renderNextSpeaker(); renderLinesSpeakerNames();
+        });
+        $("name-"+i).addEventListener("focus", function(){ activeActor = i; renderActors(); });
+      });
+
+      /* =============== scenes =============== */
+      function renderScenes(){
+        var g = $("scene-grid"); g.innerHTML = "";
+        Object.keys(SCENES).forEach(function(key){
+          var sc = SCENES[key];
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "scene-btn" + (state.scene === key ? " active" : "");
+          var propsHtml = sc.props.map(function(p){
+            return '<span style="left:'+p[1]+'%;top:'+p[2]+'%;font-size:'+Math.round(p[3]*0.62)+'px;">'+p[0]+'</span>';
+          }).join("");
+          b.innerHTML = '<div class="thumb" style="background:'+sc.grad+'">'+propsHtml+'</div><span class="lbl">'+esc(sc.label)+'</span>';
+          b.addEventListener("click", function(){
+            state.scene = key; popSound(); renderScenes();
+          });
+          g.appendChild(b);
+        });
+      }
+
+      /* =============== script builder =============== */
+      function nextSpeaker(){
+        if(state.lines.length === 0) return 0;
+        return 1 - state.lines[state.lines.length-1].s;
+      }
+      function renderNextSpeaker(){
+        var ns = nextSpeaker();
+        var a = state.actors[ns];
+        $("next-speaker").innerHTML =
+          '<span class="face">'+a.emoji+'</span><span>つぎは <b>'+esc(a.name || "？")+'</b> の セリフ</span>' +
+          '<span class="count">セリフ '+state.lines.length+' / '+MAX_LINES+'</span>';
+      }
+      function renderCatTabs(){
+        var t = $("cat-tabs"); t.innerHTML = "";
+        CHIP_CATS.forEach(function(c){
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "cat-tab" + (activeCat === c.id ? " active" : "");
+          b.textContent = c.label;
+          b.addEventListener("click", function(){ activeCat = c.id; popSound(); renderCatTabs(); renderChips(); });
+          t.appendChild(b);
+        });
+      }
+      function renderChips(){
+        var box = $("chips"); box.innerHTML = "";
+        var cat = CHIP_CATS.filter(function(c){ return c.id === activeCat; })[0];
+        cat.items.forEach(function(text){
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "chip"; b.textContent = text;
+          b.addEventListener("click", function(){ addLine(text); });
+          box.appendChild(b);
+        });
+      }
+      function addLine(text){
+        text = (text||"").trim();
+        if(!text){ toast("セリフを 書いてね"); return; }
+        if(state.lines.length >= MAX_LINES){ toast("セリフは "+MAX_LINES+"つまでだよ"); return; }
+        state.lines.push({ s: nextSpeaker(), t: text });
+        addSound();
+        renderLines(); renderNextSpeaker();
+      }
+      function renderLines(){
+        var box = $("lines"); box.innerHTML = "";
+        if(state.lines.length === 0){
+          box.innerHTML = '<div class="lines-empty">まだ セリフが ないよ。チップを タップして ふやそう！</div>';
+          return;
+        }
+        state.lines.forEach(function(line, idx){
+          var row = document.createElement("div");
+          row.className = "line-row";
+          var av = document.createElement("button");
+          av.type = "button"; av.className = "avatar"; av.textContent = state.actors[line.s].emoji;
+          av.title = "タップで 話す人を 交代";
+          av.setAttribute("aria-label", "話す人を 交代する");
+          av.addEventListener("click", function(){ line.s = 1 - line.s; popSound(); renderLines(); renderNextSpeaker(); });
+          var num = document.createElement("span"); num.className = "num"; num.textContent = idx+1;
+          var inp = document.createElement("input");
+          inp.type = "text"; inp.value = line.t; inp.maxLength = 80;
+          inp.setAttribute("aria-label", "セリフ "+(idx+1));
+          inp.addEventListener("input", function(){ line.t = this.value; });
+          var up = document.createElement("button");
+          up.type = "button"; up.className = "icon-btn"; up.textContent = "↑"; up.disabled = idx === 0;
+          up.setAttribute("aria-label", "上へ うごかす");
+          up.addEventListener("click", function(){
+            var tmp = state.lines[idx-1]; state.lines[idx-1] = line; state.lines[idx] = tmp;
+            popSound(); renderLines(); renderNextSpeaker();
+          });
+          var dn = document.createElement("button");
+          dn.type = "button"; dn.className = "icon-btn"; dn.textContent = "↓"; dn.disabled = idx === state.lines.length-1;
+          dn.setAttribute("aria-label", "下へ うごかす");
+          dn.addEventListener("click", function(){
+            var tmp = state.lines[idx+1]; state.lines[idx+1] = line; state.lines[idx] = tmp;
+            popSound(); renderLines(); renderNextSpeaker();
+          });
+          var del = document.createElement("button");
+          del.type = "button"; del.className = "icon-btn del"; del.textContent = "✕";
+          del.setAttribute("aria-label", "この セリフを けす");
+          del.addEventListener("click", function(){
+            state.lines.splice(idx,1); popSound(); renderLines(); renderNextSpeaker();
+          });
+          row.appendChild(av); row.appendChild(num); row.appendChild(inp);
+          row.appendChild(up); row.appendChild(dn); row.appendChild(del);
+          box.appendChild(row);
+        });
+      }
+      function renderLinesSpeakerNames(){ /* names appear on stage/script; builder shows emoji only */ }
+
+      $("btn-free-add").addEventListener("click", function(){
+        addLine($("free-input").value);
+        if(state.lines.length <= MAX_LINES){ $("free-input").value = ""; }
+        $("free-input").focus();
+      });
+      $("free-input").addEventListener("keydown", function(ev){
+        if(ev.key === "Enter"){ ev.preventDefault(); $("btn-free-add").click(); }
+      });
+
+      /* =============== model modal =============== */
+      function renderModelTabs(){
+        var t = $("model-tabs"); t.innerHTML = "";
+        Object.keys(SCENES).forEach(function(key){
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "cat-tab" + (modelScene === key ? " active" : "");
+          b.textContent = SCENES[key].label;
+          b.addEventListener("click", function(){ modelScene = key; popSound(); renderModelTabs(); renderModelBody(); });
+          t.appendChild(b);
+        });
+      }
+      function renderModelBody(){
+        var body = $("model-body"); body.innerHTML = "";
+        MODELS[modelScene].forEach(function(line){
+          var a = state.actors[line.s];
+          var d = document.createElement("div");
+          d.className = "model-line";
+          d.innerHTML = '<span class="sp">'+a.emoji+'</span><span class="tx"><span class="nm">'+esc(a.name||"")+'</span>'+esc(line.t)+'</span>';
+          body.appendChild(d);
+        });
+      }
+      function openModel(){
+        modelScene = state.scene;
+        renderModelTabs(); renderModelBody();
+        $("modal-back").classList.add("open");
+      }
+      function closeModel(){ $("modal-back").classList.remove("open"); }
+      $("btn-model-use").addEventListener("click", function(){
+        state.scene = modelScene;
+        state.lines = MODELS[modelScene].map(function(l){ return { s:l.s, t:l.t }; });
+        renderScenes(); renderLines(); renderNextSpeaker();
+        closeModel(); addSound();
+        showScreen("screen-build");
+        toast("お手本を セリフに 入れたよ");
+      });
+      $("btn-model-close").addEventListener("click", closeModel);
+      $("modal-back").addEventListener("click", function(ev){ if(ev.target === this) closeModel(); });
+
+      /* =============== save / load (localStorage) =============== */
+      function loadSaved(){
+        try{
+          var raw = localStorage.getItem(LS_KEY);
+          var arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        }catch(e){ return []; }
+      }
+      function storeSaved(arr){
+        try{ localStorage.setItem(LS_KEY, JSON.stringify(arr)); return true; }
+        catch(e){ return false; }
+      }
+      function renderSaved(){
+        var box = $("saved-list");
+        var arr = loadSaved();
+        box.innerHTML = "";
+        if(arr.length === 0){
+          box.innerHTML = '<div class="saved-empty">まだ 保存した 劇は ないよ。「劇を つくる」から 作ってみよう！</div>';
+          return;
+        }
+        arr.forEach(function(play){
+          var item = document.createElement("div");
+          item.className = "saved-item";
+          var sceneLabel = SCENES[play.scene] ? SCENES[play.scene].label : "";
+          item.innerHTML =
+            '<span class="faces">'+esc(play.actors[0].emoji)+' '+esc(play.actors[1].emoji)+'</span>' +
+            '<span class="meta"><b>'+esc(play.title)+'</b><span>'+esc(sceneLabel)+' ・ セリフ '+play.lines.length+'つ</span></span>';
+          var loadBtn = document.createElement("button");
+          loadBtn.type = "button"; loadBtn.className = "mini-btn"; loadBtn.textContent = "ひらく";
+          loadBtn.addEventListener("click", function(){
+            state.actors = [
+              { emoji: play.actors[0].emoji, name: play.actors[0].name },
+              { emoji: play.actors[1].emoji, name: play.actors[1].name }
+            ];
+            state.scene = play.scene;
+            state.lines = play.lines.map(function(l){ return { s:l.s, t:l.t }; });
+            $("save-title").value = play.title;
+            renderActors(); renderScenes(); renderLines(); renderNextSpeaker();
+            popSound();
+            showScreen("screen-build");
+          });
+          var delBtn = document.createElement("button");
+          delBtn.type = "button"; delBtn.className = "mini-btn danger"; delBtn.textContent = "けす";
+          delBtn.addEventListener("click", function(){
+            var arr2 = loadSaved().filter(function(p){ return p.id !== play.id; });
+            storeSaved(arr2); renderSaved(); popSound();
+            toast("「"+play.title+"」を けしたよ");
+          });
+          item.appendChild(loadBtn); item.appendChild(delBtn);
+          box.appendChild(item);
+        });
+      }
+      $("btn-save").addEventListener("click", function(){
+        if(state.lines.length === 0){ toast("セリフを 1つ以上 作ってね"); return; }
+        var title = $("save-title").value.trim();
+        if(!title){ title = SCENES[state.scene].label + "の 劇"; }
+        var arr = loadSaved();
+        arr.unshift({
+          id: Date.now(),
+          title: title,
+          scene: state.scene,
+          actors: [
+            { emoji: state.actors[0].emoji, name: state.actors[0].name || "Ken" },
+            { emoji: state.actors[1].emoji, name: state.actors[1].name || "Yui" }
+          ],
+          lines: state.lines.map(function(l){ return { s:l.s, t:l.t }; })
+        });
+        if(storeSaved(arr)){ addSound(); renderSaved(); toast("「"+title+"」を 保存したよ"); }
+        else{ toast("保存できなかったよ（この たんまつでは 使えないみたい）"); }
+      });
+
+      /* =============== stage / playback =============== */
+      var playing = false;
+      var playToken = 0;
+
+      function renderStage(){
+        var sc = SCENES[state.scene];
+        var stage = $("stage");
+        stage.style.background = sc.grad;
+        var old = stage.querySelectorAll(".prop");
+        for(var i=0;i<old.length;i++){ old[i].remove(); }
+        sc.props.forEach(function(p){
+          var s = document.createElement("span");
+          s.className = "prop"; s.textContent = p[0];
+          s.style.left = p[1]+"%"; s.style.top = p[2]+"%"; s.style.fontSize = p[3]+"px";
+          stage.insertBefore(s, stage.firstChild);
+        });
+        for(var j=0;j<2;j++){
+          var c = $("stage-char-"+j);
+          c.innerHTML = state.actors[j].emoji + '<span class="cname">'+esc(state.actors[j].name||"")+'</span>';
+          c.classList.remove("talking");
+        }
+        var bubble = $("bubble");
+        bubble.classList.remove("show");
+        var list = $("script-list"); list.innerHTML = "";
+        state.lines.forEach(function(line, idx){
+          var a = state.actors[line.s];
+          var d = document.createElement("div");
+          d.className = "script-line"; d.id = "script-line-"+idx;
+          d.innerHTML = '<span class="sp">'+a.emoji+'</span><span><span class="nm">'+esc(a.name||"")+'</span>'+esc(line.t)+'</span>';
+          list.appendChild(d);
+        });
+      }
+
+      function pickVoices(){
+        var vs = [];
+        try{ vs = window.speechSynthesis ? window.speechSynthesis.getVoices() : []; }catch(e){}
+        var en = vs.filter(function(v){ return /^en([-_]|$)/i.test(v.lang); });
+        return {
+          a: en[0] || vs[0] || null,
+          b: en[1] || en[0] || vs[0] || null
+        };
+      }
+      if(window.speechSynthesis){ try{ window.speechSynthesis.onvoiceschanged = function(){}; }catch(e){} }
+
+      function stopPlay(silent){
+        playing = false;
+        playToken++;
+        if(window.speechSynthesis){ try{ window.speechSynthesis.cancel(); }catch(e){} }
+        $("stage-char-0").classList.remove("talking");
+        $("stage-char-1").classList.remove("talking");
+        $("bubble").classList.remove("show");
+        var rows = document.querySelectorAll(".script-line");
+        for(var i=0;i<rows.length;i++){ rows[i].classList.remove("active"); }
+        if(!silent){ popSound(); }
+      }
+
+      function speakLine(idx, token){
+        if(!playing || token !== playToken) return;
+        if(idx >= state.lines.length){
+          playing = false;
+          $("stage-char-0").classList.remove("talking");
+          $("stage-char-1").classList.remove("talking");
+          setTimeout(function(){ $("bubble").classList.remove("show"); }, 600);
+          fanfare();
+          toast("👏 上演 おわり！ すごい！");
+          return;
+        }
+        var line = state.lines[idx];
+        var rows = document.querySelectorAll(".script-line");
+        for(var i=0;i<rows.length;i++){
+          rows[i].classList.toggle("active", i === idx);
+          rows[i].classList.toggle("done", i < idx);
+        }
+        var activeRow = $("script-line-"+idx);
+        if(activeRow && activeRow.scrollIntoView){ /* keep stage visible; no auto-scroll */ }
+        $("stage-char-0").classList.toggle("talking", line.s === 0);
+        $("stage-char-1").classList.toggle("talking", line.s === 1);
+        var bubble = $("bubble");
+        bubble.textContent = line.t;
+        bubble.className = "bubble show " + (line.s === 0 ? "for-left" : "for-right");
+
+        if(!window.speechSynthesis){
+          setTimeout(function(){ speakLine(idx+1, token); }, 1400);
+          return;
+        }
+        var u = new SpeechSynthesisUtterance(line.t);
+        u.lang = "en-US";
+        u.rate = 0.95;
+        u.pitch = line.s === 0 ? 1.15 : 0.78;
+        var voices = pickVoices();
+        var v = line.s === 0 ? voices.a : voices.b;
+        if(v){ u.voice = v; }
+        var advanced = false;
+        u.onend = function(){
+          if(advanced) return; advanced = true;
+          setTimeout(function(){ speakLine(idx+1, token); }, 280);
+        };
+        u.onerror = function(){
+          if(advanced) return; advanced = true;
+          setTimeout(function(){ speakLine(idx+1, token); }, 500);
+        };
+        try{ window.speechSynthesis.speak(u); }catch(e){
+          setTimeout(function(){ speakLine(idx+1, token); }, 1200);
+        }
+        /* safety: if onend never fires, move on after a while */
+        setTimeout(function(){
+          if(!advanced && playing && token === playToken){
+            advanced = true;
+            try{ window.speechSynthesis.cancel(); }catch(e){}
+            speakLine(idx+1, token);
+          }
+        }, Math.max(3000, line.t.length * 220));
+      }
+
+      function startPlay(){
+        if(state.lines.length === 0){ toast("セリフが ないよ"); return; }
+        stopPlay(true);
+        playing = true;
+        var token = ++playToken;
+        fanfare();
+        setTimeout(function(){ speakLine(0, token); }, 350);
+      }
+
+      $("btn-play").addEventListener("click", function(){
+        if(state.lines.length === 0){ toast("まず セリフを 作ってね"); return; }
+        var empty = state.lines.some(function(l){ return !l.t.trim(); });
+        if(empty){ toast("空の セリフが あるよ。書くか けしてね"); return; }
+        renderStage();
+        showScreen("screen-stage");
+        startPlay();
+      });
+      $("btn-stage-play").addEventListener("click", startPlay);
+      $("btn-stage-stop").addEventListener("click", function(){ stopPlay(false); toast("止めたよ"); });
+      $("btn-stage-back").addEventListener("click", function(){ stopPlay(true); showScreen("screen-build"); });
+
+      /* =============== navigation =============== */
+      $("btn-start").addEventListener("click", function(){
+        ac(); popSound();
+        renderActors(); renderScenes(); renderLines(); renderNextSpeaker();
+        showScreen("screen-build");
+      });
+      $("btn-back-start").addEventListener("click", function(){
+        stopPlay(true); renderSaved(); showScreen("screen-start");
+      });
+      $("btn-model-start").addEventListener("click", function(){ popSound(); openModel(); });
+      $("btn-model-build").addEventListener("click", function(){ popSound(); openModel(); });
+
+      /* =============== init =============== */
+      renderEmojiGrid();
+      renderActors();
+      renderScenes();
+      renderCatTabs();
+      renderChips();
+      renderLines();
+      renderNextSpeaker();
+      renderSaved();
+    </script>
+  
+<script>
+/* ELP learning log (GitHub route only): anonymous open beacon */
+(function(){try{var IMG=new Image();IMG.src="https://script.google.com/macros/s/AKfycbzhX3corSbDcHMCK2pUojfVKf8sVNVj-kGoB4p0dDRRzhhiHLPuWvVZWyI3rcuC8bdNLg/exec?log=1&type=open&app=elpsiata&ua="+encodeURIComponent(navigator.userAgent.slice(0,60));}catch(e){}})();
+</script>
+</body>
+</html>

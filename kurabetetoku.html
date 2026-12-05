@@ -1,0 +1,1092 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>くらべてトーク</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      :root{
+        color-scheme: light;
+        --bg:#ffe3ae;
+        --dot:rgba(214,144,32,.28);
+        --card:#fffdf7;
+        --ink:#33302a;
+        --ink-soft:#6f6a5e;
+        --line:#f0d9a8;
+        --teal:#0e8a6d;
+        --teal-dark:#0a6b54;
+        --teal-soft:#dff5ec;
+        --coral:#ff6b57;
+        --coral-dark:#d94f3d;
+        --coral-soft:#ffe7e1;
+        --amber:#f2b234;
+        --amber-soft:#fff3d1;
+        --good:#1d9e62;
+        --bad:#e0483e;
+        --shadow:0 4px 0 rgba(120,72,0,.16);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          color-scheme: dark;
+          --bg:#20302a;
+          --dot:rgba(242,178,52,.16);
+          --card:#2b3d35;
+          --ink:#f5efe2;
+          --ink-soft:#c9c2b2;
+          --line:#47635577;
+          --teal-soft:#173f34;
+          --coral-soft:#4a2c26;
+          --amber-soft:#4a3a17;
+          --shadow:0 4px 0 rgba(0,0,0,.35);
+        }
+      }
+      *{ box-sizing:border-box; }
+      html{ -webkit-text-size-adjust:100%; }
+      body{
+        margin:0;
+        font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
+        color:var(--ink);
+        background-color:var(--bg);
+        background-image:radial-gradient(var(--dot) 2.2px, transparent 2.4px);
+        background-size:26px 26px;
+        line-height:1.6;
+      }
+      .wrap{ max-width:880px; margin:0 auto; padding:18px 14px 120px; }
+      .panel{
+        background:var(--card);
+        border:3px solid var(--line);
+        border-radius:22px;
+        box-shadow:var(--shadow);
+        padding:20px 18px;
+        margin-bottom:16px;
+      }
+      h1{ font-size:2rem; font-weight:900; margin:0 0 4px; letter-spacing:.02em; }
+      h1 .t1{ color:var(--teal); } h1 .t2{ color:var(--coral); }
+      .lead{ margin:0 0 14px; font-weight:700; color:var(--ink-soft); }
+      .timechip{
+        display:inline-block; background:#fff8e6; color:#7a5200; border:2px solid #f2b234;
+        font-weight:900; border-radius:999px; padding:4px 14px; font-size:.95rem; margin-bottom:14px;
+      }
+      @media (prefers-color-scheme: dark){ .timechip{ color:#ffd97a; background:#4a3a17; } }
+      .gradelabel{ font-weight:900; margin:10px 0 8px; }
+      .graderow{ display:flex; gap:10px; flex-wrap:wrap; }
+      .gradebtn{
+        flex:1 1 120px; font-family:inherit; font-weight:900; font-size:1.15rem;
+        background:var(--card); color:var(--ink); border:3px solid var(--teal);
+        border-radius:16px; padding:12px 8px; cursor:pointer; box-shadow:0 4px 0 rgba(10,107,84,.35);
+      }
+      .gradebtn small{ display:block; font-size:.72rem; font-weight:700; color:var(--ink-soft); margin-top:2px; }
+      .gradebtn.sel{ background:var(--teal); color:#fff; }
+      .gradebtn.sel small{ color:#d9f5ea; }
+      .gradebtn:active{ transform:translateY(2px); box-shadow:0 2px 0 rgba(10,107,84,.35); }
+      .btn{
+        font-family:inherit; font-weight:900; border:none; cursor:pointer; border-radius:999px;
+        padding:12px 26px; font-size:1.05rem; color:#fff; background:var(--teal);
+        box-shadow:0 4px 0 var(--teal-dark); min-height:3rem;
+      }
+      .btn:active{ transform:translateY(3px); box-shadow:0 1px 0 var(--teal-dark); }
+      .btn.coral{ background:var(--coral); box-shadow:0 4px 0 var(--coral-dark); }
+      .btn.coral:active{ box-shadow:0 1px 0 var(--coral-dark); }
+      .btn.ghost{ background:var(--card); color:var(--ink); border:3px solid var(--line); box-shadow:0 4px 0 rgba(120,72,0,.18); }
+      .btn:disabled{ opacity:.45; cursor:not-allowed; transform:none; }
+      .btnrow{ display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+      .howto{ margin:0; padding-left:1.2em; font-weight:700; }
+      .howto li{ margin:4px 0; }
+      .bestbox{ display:flex; gap:10px; flex-wrap:wrap; margin-top:6px; }
+      .bestitem{
+        flex:1 1 140px; background:var(--amber-soft); border:2px dashed var(--amber);
+        border-radius:14px; padding:8px 12px; font-weight:900; text-align:center;
+      }
+      .bestitem span{ display:block; font-size:.75rem; color:var(--ink-soft); font-weight:700; }
+      /* HUD */
+      .hud{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+      .hudchip{
+        background:var(--card); border:3px solid var(--line); border-radius:999px;
+        font-weight:900; padding:5px 14px; box-shadow:var(--shadow);
+      }
+      .hudchip.score{ background:var(--teal); border-color:var(--teal-dark); color:#fff; margin-left:auto; }
+      .stagebadge{ background:var(--coral); color:#fff; border-radius:999px; font-weight:900; padding:5px 14px; }
+      /* Pair banner */
+      .pairbanner{ display:flex; align-items:stretch; gap:10px; margin-bottom:14px; }
+      .side{
+        flex:1; text-align:center; border-radius:18px; padding:10px 6px; border:3px solid;
+      }
+      .side.a{ background:var(--teal-soft); border-color:var(--teal); }
+      .side.b{ background:var(--coral-soft); border-color:var(--coral); }
+      .side .emoji{ font-size:2.6rem; line-height:1.15; }
+      .side .ename{ font-weight:900; font-size:1.15rem; }
+      .vs{
+        align-self:center; font-weight:900; background:var(--amber); color:#5c3d00;
+        border-radius:50%; width:44px; height:44px; display:flex; align-items:center; justify-content:center;
+        flex:0 0 auto; border:3px solid #fff; box-shadow:var(--shadow);
+      }
+      .inst{ font-weight:900; margin:0 0 10px; }
+      .inst small{ color:var(--ink-soft); font-weight:700; }
+      /* Tray cards */
+      .tray{ display:flex; flex-wrap:wrap; gap:8px; min-height:52px; margin-bottom:14px; }
+      .fcard{
+        font-family:inherit; font-weight:700; font-size:.95rem; cursor:pointer;
+        background:var(--card); color:var(--ink); border:3px solid var(--ink-soft);
+        border-radius:14px; padding:8px 12px; box-shadow:0 3px 0 rgba(0,0,0,.15);
+      }
+      .fcard.sel{ border-color:var(--amber); background:var(--amber-soft); outline:3px solid var(--amber); }
+      .fcard:active{ transform:translateY(2px); }
+      .trayempty{ color:var(--ink-soft); font-weight:700; padding:10px 4px; }
+      /* Zones */
+      .zones{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+      .zone{
+        border-radius:18px; border:3px dashed; padding:10px 8px; min-height:150px;
+        cursor:pointer; background:transparent; text-align:left; font-family:inherit; color:var(--ink);
+        display:block; width:100%;
+      }
+      .zone h3{ margin:0 0 8px; font-size:.95rem; font-weight:900; text-align:center; }
+      .zone.za{ border-color:var(--teal); background:var(--teal-soft); }
+      .zone.zm{ border-color:var(--amber); background:var(--amber-soft); }
+      .zone.zb{ border-color:var(--coral); background:var(--coral-soft); }
+      .zone .zcard{
+        display:block; width:100%; text-align:left; font-family:inherit; font-weight:700; font-size:.82rem;
+        background:var(--card); color:var(--ink); border:2px solid var(--ink-soft); border-radius:10px;
+        padding:6px 8px; margin:0 0 6px; cursor:pointer; line-height:1.35;
+      }
+      .zone .zcard.ok{ border-color:var(--good); background:rgba(29,158,98,.14); }
+      .zone .zcard.ng{ border-color:var(--bad); background:rgba(224,72,62,.13); }
+      .zone.locked{ cursor:default; }
+      .zone.locked .zcard{ cursor:default; }
+      .mark{ font-weight:900; }
+      .mark.ok{ color:var(--good); } .mark.ng{ color:var(--bad); }
+      /* Feedback */
+      .feedback{ margin-top:14px; border-radius:16px; padding:12px 14px; font-weight:700; display:none; }
+      .feedback.show{ display:block; }
+      .feedback.good{ background:rgba(29,158,98,.13); border:2px solid var(--good); }
+      .feedback.bad{ background:rgba(224,72,62,.10); border:2px solid var(--bad); }
+      .feedback ul{ margin:6px 0 0; padding-left:1.1em; }
+      .feedback li{ margin:3px 0; }
+      /* Stage 2 */
+      .jphint{ font-weight:900; font-size:1.05rem; margin:0 0 4px; }
+      .pat-chip{
+        display:inline-block; background:var(--teal-soft); color:var(--teal-dark); border:2px solid var(--teal);
+        border-radius:999px; font-weight:900; font-size:.8rem; padding:2px 12px; margin-bottom:10px;
+      }
+      @media (prefers-color-scheme: dark){ .pat-chip{ color:#8fe3c8; } }
+      .reviewbadge{
+        display:none; background:var(--coral); color:#fff; border-radius:999px; font-weight:900;
+        font-size:.85rem; padding:3px 14px; margin-bottom:10px;
+      }
+      .reviewbadge.show{ display:inline-block; }
+      .answerarea{
+        display:flex; flex-wrap:wrap; gap:8px; align-items:center; min-height:58px;
+        border:3px dashed var(--teal); border-radius:16px; padding:10px; margin-bottom:12px;
+        background:var(--teal-soft);
+      }
+      .answerarea .placeholder{ color:var(--ink-soft); font-weight:700; }
+      .chipbank{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:6px; }
+      .chip{
+        font-family:inherit; font-weight:900; font-size:1rem; cursor:pointer;
+        background:var(--card); color:var(--ink); border:3px solid var(--amber);
+        border-radius:12px; padding:8px 13px; box-shadow:0 3px 0 rgba(160,105,0,.35);
+      }
+      .chip:active{ transform:translateY(2px); }
+      .chip.inanswer{ border-color:var(--teal); background:var(--teal-soft); box-shadow:0 3px 0 rgba(10,107,84,.35); }
+      /* Result */
+      .bigscore{ font-size:2.6rem; font-weight:900; text-align:center; color:var(--teal); margin:6px 0; }
+      .resultrow{
+        display:flex; justify-content:space-between; gap:10px; font-weight:900;
+        border-bottom:2px dashed var(--line); padding:8px 2px;
+      }
+      .newbest{
+        display:none; text-align:center; font-weight:900; color:#8a5c00;
+        background:var(--amber-soft); border:2px solid var(--amber); border-radius:14px; padding:8px; margin-top:12px;
+      }
+      .newbest.show{ display:block; }
+      @media (prefers-color-scheme: dark){ .newbest{ color:#ffd97a; } }
+      .hidden{ display:none !important; }
+      /* Home button */
+      .homebtn{
+        position:fixed; right:14px; bottom:calc(14px + env(safe-area-inset-bottom)); z-index:50;
+        display:inline-flex; align-items:center; gap:8px; background:#173b26; color:#fff;
+        border:2px solid #fff; border-radius:999px; padding:11px 18px; font-weight:900;
+        text-decoration:none; font-size:.95rem; box-shadow:0 4px 14px rgba(0,0,0,.35); min-height:2.75rem;
+      }
+      .homebtn svg{ flex:0 0 auto; }
+      @media (max-width:480px){
+        h1{ font-size:1.65rem; }
+        .zone h3{ font-size:.82rem; }
+        .side .emoji{ font-size:2.1rem; }
+        .side .ename{ font-size:1rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <!-- ===== Start screen ===== -->
+      <section id="screen-start">
+        <div class="panel">
+          <h1><span class="t1">くらべて</span><span class="t2">トーク</span></h1>
+          <p class="lead">2つのものをくらべて、とくちょうを仕分けて、比較の文を作ろう！</p>
+          <span class="timechip">⏱ 目安：約10分</span>
+          <p class="gradelabel">学年をえらんでね</p>
+          <div class="graderow" id="graderow">
+            <button type="button" class="gradebtn" data-grade="1">中1<small>比較級のきほん（-er）</small></button>
+            <button type="button" class="gradebtn" data-grade="2">中2<small>比較級ぜんぶ（more・better など）</small></button>
+            <button type="button" class="gradebtn" data-grade="3">中3<small>最上級 ＋ as 〜 as</small></button>
+          </div>
+          <div class="btnrow">
+            <button type="button" class="btn coral" id="btn-start" disabled>学年をえらんでね</button>
+          </div>
+          <p class="gradelabel" style="margin-top:18px;">🏆 ベスト記録</p>
+          <div class="bestbox" id="bestbox"></div>
+        </div>
+        <div class="panel">
+          <p class="gradelabel" style="margin-top:0;">あそびかた（1セット＝5ラウンド）</p>
+          <ol class="howto">
+            <li><b>Stage 1「仕分け」</b>：とくちょうカードをタップしてから、「Aだけ」「両方」「Bだけ」のどれかをタップして置こう。6枚ぜんぶ置いたら答え合わせ！</li>
+            <li><b>Stage 2「文作り」</b>：単語チップをならべて、比較の文を完成させよう。</li>
+            <li>まちがえた文は、あとで <b>↻ 復習問題</b> としてもう一度出てくるよ。正解するまでがんばろう！</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ===== Game screen ===== -->
+      <section id="screen-game" class="hidden">
+        <div class="hud">
+          <span class="hudchip" id="hud-round">ラウンド 1 / 5</span>
+          <span class="stagebadge" id="hud-stage">Stage 1 仕分け</span>
+          <span class="hudchip score" id="hud-score">スコア 0</span>
+        </div>
+
+        <div class="panel" id="panel-stage1">
+          <div class="pairbanner">
+            <div class="side a"><div class="emoji" id="s1-emoji-a"></div><div class="ename" id="s1-name-a"></div></div>
+            <div class="vs">VS</div>
+            <div class="side b"><div class="emoji" id="s1-emoji-b"></div><div class="ename" id="s1-name-b"></div></div>
+          </div>
+          <p class="inst">とくちょうカードを仕分けよう <small>（カードをタップ → 置きたい場所をタップ。置いたカードをタップするともどせるよ）</small></p>
+          <div class="tray" id="tray"></div>
+          <div class="zones">
+            <button type="button" class="zone za" data-zone="A"><h3 id="zone-a-label"></h3><div class="zonecards" id="zone-A"></div></button>
+            <button type="button" class="zone zm" data-zone="M"><h3>両方</h3><div class="zonecards" id="zone-M"></div></button>
+            <button type="button" class="zone zb" data-zone="B"><h3 id="zone-b-label"></h3><div class="zonecards" id="zone-B"></div></button>
+          </div>
+          <div class="feedback" id="s1-feedback"></div>
+          <div class="btnrow">
+            <button type="button" class="btn coral" id="btn-check1" disabled>答え合わせ</button>
+            <button type="button" class="btn hidden" id="btn-to-stage2">Stage 2へ ▶</button>
+          </div>
+        </div>
+
+        <div class="panel hidden" id="panel-stage2">
+          <div class="pairbanner">
+            <div class="side a"><div class="emoji" id="s2-emoji-a"></div><div class="ename" id="s2-name-a"></div></div>
+            <div class="vs">VS</div>
+            <div class="side b"><div class="emoji" id="s2-emoji-b"></div><div class="ename" id="s2-name-b"></div></div>
+          </div>
+          <span class="reviewbadge" id="review-badge">↻ 復習問題</span>
+          <p class="jphint" id="s2-jp"></p>
+          <span class="pat-chip" id="s2-pat"></span>
+          <p class="inst">単語チップをタップして文を作ろう <small>（作った文のチップをタップするともどせるよ）</small></p>
+          <div class="answerarea" id="answerarea"><span class="placeholder">ここに文ができるよ</span></div>
+          <div class="chipbank" id="chipbank"></div>
+          <div class="feedback" id="s2-feedback"></div>
+          <div class="btnrow">
+            <button type="button" class="btn coral" id="btn-check2" disabled>チェック！</button>
+            <button type="button" class="btn ghost" id="btn-reset2">リセット</button>
+            <button type="button" class="btn hidden" id="btn-next2">つぎへ ▶</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Result screen ===== -->
+      <section id="screen-result" class="hidden">
+        <div class="panel">
+          <h1 style="text-align:center;"><span class="t1">けっか</span><span class="t2">発表！</span></h1>
+          <div class="bigscore"><span id="res-score">0</span> 点</div>
+          <div class="resultrow"><span>Stage 1 仕分け（初回正解）</span><span id="res-s1"></span></div>
+          <div class="resultrow"><span>Stage 2 文作り（初回正解）</span><span id="res-s2"></span></div>
+          <div class="resultrow"><span>学年</span><span id="res-grade"></span></div>
+          <div class="newbest" id="res-newbest">★ ベスト記録こうしん！ ★</div>
+          <div class="btnrow" style="justify-content:center;">
+            <button type="button" class="btn coral" id="btn-again">もう一度あそぶ</button>
+            <button type="button" class="btn ghost" id="btn-home-screen">学年を変える</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <a class="homebtn" href="index.html">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="#ffffff" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      ELPホームへ戻る
+    </a>
+
+    <script>
+      "use strict";
+      /* ================= Data (all sentences & features are original) ================= */
+      var DATA = {
+        1: [
+          { a:{e:"🐘", n:"Elephant"}, b:{e:"🦁", n:"Lion"},
+            cards:[
+              {t:"has a long nose", z:"A", w:"ゾウには長い鼻があるね。"},
+              {t:"is very big and heavy", z:"A", w:"ゾウはライオンよりずっと大きくて重いよ。"},
+              {t:"has four legs", z:"M", w:"ゾウもライオンも足は4本だね。"},
+              {t:"lives with its family", z:"M", w:"ゾウもライオンも群れ（家族）で暮らすよ。"},
+              {t:"eats meat", z:"B", w:"ライオンは肉を食べるよ。ゾウは植物を食べるよ。"},
+              {t:"can run very fast", z:"B", w:"ライオンは速く走れるよ。"}
+            ],
+            sents:[
+              {s:"An elephant is bigger than a lion.", jp:"ゾウはライオンより大きい。", pat:"比較級"},
+              {s:"A lion is faster than an elephant.", jp:"ライオンはゾウより速い。", pat:"比較級"},
+              {s:"An elephant is taller than a lion.", jp:"ゾウはライオンより背が高い。", pat:"比較級"}
+            ]},
+          { a:{e:"🦒", n:"Giraffe"}, b:{e:"🐴", n:"Horse"},
+            cards:[
+              {t:"has a very long neck", z:"A", w:"キリンの首はとても長いね。"},
+              {t:"has brown spots", z:"A", w:"キリンには茶色の模様（もよう）があるよ。"},
+              {t:"has four legs", z:"M", w:"どちらも足は4本だね。"},
+              {t:"eats plants and leaves", z:"M", w:"どちらも植物や葉を食べるよ。"},
+              {t:"people can ride it", z:"B", w:"馬には人が乗れるね。"},
+              {t:"can run very fast", z:"B", w:"馬はとても速く走れるよ。"}
+            ],
+            sents:[
+              {s:"A giraffe is taller than a horse.", jp:"キリンは馬より背が高い。", pat:"比較級"},
+              {s:"A horse is faster than a giraffe.", jp:"馬はキリンより速い。", pat:"比較級"},
+              {s:"A giraffe is bigger than a horse.", jp:"キリンは馬より大きい。", pat:"比較級"}
+            ]},
+          { a:{e:"☀️", n:"Summer"}, b:{e:"❄️", n:"Winter"},
+            cards:[
+              {t:"is very hot", z:"A", w:"夏はとても暑いね。"},
+              {t:"we can swim in the sea", z:"A", w:"夏は海で泳げるね。"},
+              {t:"is a season", z:"M", w:"夏も冬も季節（きせつ）だね。"},
+              {t:"comes once a year", z:"M", w:"どちらも1年に1回やってくるね。"},
+              {t:"is very cold", z:"B", w:"冬はとても寒いね。"},
+              {t:"we can see snow", z:"B", w:"冬は雪が見られるね。"}
+            ],
+            sents:[
+              {s:"Summer is hotter than winter.", jp:"夏は冬より暑い。", pat:"比較級"},
+              {s:"Winter is colder than summer.", jp:"冬は夏より寒い。", pat:"比較級"}
+            ]},
+          { a:{e:"🚃", n:"Train"}, b:{e:"🚲", n:"Bicycle"},
+            cards:[
+              {t:"can carry many people", z:"A", w:"電車はたくさんの人を運べるね。"},
+              {t:"is very long", z:"A", w:"電車はとても長いね。"},
+              {t:"has wheels", z:"M", w:"どちらも車輪（タイヤ）があるね。"},
+              {t:"can take us to other places", z:"M", w:"どちらも私たちを色々な場所へ連れていくね。"},
+              {t:"is small and light", z:"B", w:"自転車は小さくて軽いね。"},
+              {t:"is good exercise for us", z:"B", w:"自転車は体を動かす良い運動になるね。"}
+            ],
+            sents:[
+              {s:"A train is longer than a bicycle.", jp:"電車は自転車より長い。", pat:"比較級"},
+              {s:"A train is faster than a bicycle.", jp:"電車は自転車より速い。", pat:"比較級"},
+              {s:"A bicycle is smaller than a train.", jp:"自転車は電車より小さい。", pat:"比較級"}
+            ]},
+          { a:{e:"🐳", n:"Whale"}, b:{e:"🦈", n:"Shark"},
+            cards:[
+              {t:"is very, very big", z:"A", w:"クジラは海の中で一番大きい動物だよ。"},
+              {t:"sings songs in the sea", z:"A", w:"クジラは海の中で歌うように鳴くよ。"},
+              {t:"lives in the sea", z:"M", w:"どちらも海に住んでいるね。"},
+              {t:"eats small sea animals", z:"M", w:"どちらも海の小さな生き物を食べるよ。"},
+              {t:"has sharp teeth", z:"B", w:"サメには鋭い（するどい）歯があるよ。"},
+              {t:"can swim very fast", z:"B", w:"サメはとても速く泳げるよ。"}
+            ],
+            sents:[
+              {s:"A whale is bigger than a shark.", jp:"クジラはサメより大きい。", pat:"比較級"},
+              {s:"A shark is faster than a whale.", jp:"サメはクジラより速い。", pat:"比較級"}
+            ]},
+          { a:{e:"🍎", n:"Apple"}, b:{e:"🍋", n:"Lemon"},
+            cards:[
+              {t:"is sweet", z:"A", w:"りんごは甘いね。"},
+              {t:"is red or green", z:"A", w:"りんごは赤や緑の色をしているね。"},
+              {t:"is a fruit", z:"M", w:"どちらも果物（くだもの）だね。"},
+              {t:"grows on a tree", z:"M", w:"どちらも木になる果物だね。"},
+              {t:"is sour", z:"B", w:"レモンはすっぱいね。"},
+              {t:"is yellow", z:"B", w:"レモンは黄色いね。"}
+            ],
+            sents:[
+              {s:"An apple is sweeter than a lemon.", jp:"りんごはレモンより甘い。", pat:"比較級"},
+              {s:"A lemon is smaller than an apple.", jp:"レモンはりんごより小さい。", pat:"比較級"},
+              {s:"A lemon is lighter than an apple.", jp:"レモンはりんごより軽い。", pat:"比較級"}
+            ]},
+          { a:{e:"🐰", n:"Rabbit"}, b:{e:"🐢", n:"Turtle"},
+            cards:[
+              {t:"has long ears", z:"A", w:"ウサギの耳は長いね。"},
+              {t:"can jump high", z:"A", w:"ウサギは高く跳べるね。"},
+              {t:"is a small animal", z:"M", w:"どちらも小さな動物だね。"},
+              {t:"eats vegetables", z:"M", w:"どちらも野菜を食べるよ。"},
+              {t:"has a hard shell", z:"B", w:"カメには固い甲羅（こうら）があるよ。"},
+              {t:"walks very slowly", z:"B", w:"カメはとてもゆっくり歩くね。"}
+            ],
+            sents:[
+              {s:"A rabbit is faster than a turtle.", jp:"ウサギはカメより速い。", pat:"比較級"},
+              {s:"A turtle is slower than a rabbit.", jp:"カメはウサギより遅い。", pat:"比較級"},
+              {s:"A rabbit is bigger than a turtle.", jp:"ウサギはカメより大きい。", pat:"比較級"}
+            ]},
+          { a:{e:"🐶", n:"Dog"}, b:{e:"🐱", n:"Cat"},
+            cards:[
+              {t:"likes to run in the park", z:"A", w:"犬は公園を走るのが好きだね。"},
+              {t:"often goes for a walk", z:"A", w:"犬はよく散歩（さんぽ）に行くね。"},
+              {t:"is a popular pet", z:"M", w:"どちらも人気のペットだね。"},
+              {t:"has a tail", z:"M", w:"どちらも尻尾（しっぽ）があるね。"},
+              {t:"likes to sleep a lot", z:"B", w:"猫はたくさん寝るのが好きだね。"},
+              {t:"can climb trees", z:"B", w:"猫は木に登れるね。"}
+            ],
+            sents:[
+              {s:"A dog is bigger than a cat.", jp:"犬は猫より大きい。", pat:"比較級"},
+              {s:"A cat is smaller than a dog.", jp:"猫は犬より小さい。", pat:"比較級"},
+              {s:"A cat is quieter than a dog.", jp:"猫は犬より静かだ。", pat:"比較級"}
+            ]}
+        ],
+        2: [
+          { a:{e:"🎹", n:"Piano"}, b:{e:"🎸", n:"Guitar"},
+            cards:[
+              {t:"has black and white keys", z:"A", w:"ピアノには白と黒の鍵盤（けんばん）があるね。"},
+              {t:"is very heavy", z:"A", w:"ピアノはとても重いね。"},
+              {t:"is a musical instrument", z:"M", w:"どちらも楽器（がっき）だね。"},
+              {t:"we play it with our hands", z:"M", w:"どちらも手で演奏するね。"},
+              {t:"has six strings", z:"B", w:"ギターには6本の弦（げん）があるよ。"},
+              {t:"we can carry it easily", z:"B", w:"ギターは軽くて持ち運べるね。"}
+            ],
+            sents:[
+              {s:"A piano is heavier than a guitar.", jp:"ピアノはギターより重い。", pat:"比較級"},
+              {s:"A piano is more expensive than a guitar.", jp:"ピアノはギターより値段が高い。", pat:"比較級（more）"},
+              {s:"A guitar is better for camping than a piano.", jp:"ギターはピアノよりキャンプに適している。", pat:"比較級（better）"}
+            ]},
+          { a:{e:"⚽", n:"Soccer"}, b:{e:"⚾", n:"Baseball"},
+            cards:[
+              {t:"players kick the ball", z:"A", w:"サッカーはボールを蹴る（ける）スポーツだね。"},
+              {t:"eleven players play on one team", z:"A", w:"サッカーは1チーム11人でプレーするよ。"},
+              {t:"is a popular sport", z:"M", w:"どちらも人気のスポーツだね。"},
+              {t:"players run a lot", z:"M", w:"どちらの選手もたくさん走るね。"},
+              {t:"players use a bat", z:"B", w:"野球はバットでボールを打つね。"},
+              {t:"players catch the ball with gloves", z:"B", w:"野球の選手はグローブでボールを取るね。"}
+            ],
+            sents:[
+              {s:"A soccer ball is bigger than a baseball.", jp:"サッカーボールは野球のボールより大きい。", pat:"比較級"},
+              {s:"Soccer is more popular than baseball around the world.", jp:"サッカーは世界中で野球より人気がある。", pat:"比較級（more）"},
+              {s:"A soccer team is bigger than a baseball team.", jp:"サッカーのチームは野球のチームより人数が多い。", pat:"比較級"}
+            ]},
+          { a:{e:"🚌", n:"Bus"}, b:{e:"🚕", n:"Taxi"},
+            cards:[
+              {t:"stops at bus stops", z:"A", w:"バスはバス停に止まるね。"},
+              {t:"can carry many people", z:"A", w:"バスはたくさんの人を運べるね。"},
+              {t:"has four wheels", z:"M", w:"どちらもタイヤは4つだね。"},
+              {t:"we pay money to ride it", z:"M", w:"どちらもお金を払って乗るね。"},
+              {t:"can go to your house", z:"B", w:"タクシーは家まで来てくれるね。"},
+              {t:"is small", z:"B", w:"タクシーはバスより小さいね。"}
+            ],
+            sents:[
+              {s:"A bus is bigger than a taxi.", jp:"バスはタクシーより大きい。", pat:"比較級"},
+              {s:"A taxi is more expensive than a bus.", jp:"タクシーはバスより料金が高い。", pat:"比較級（more）"},
+              {s:"A taxi is faster than a bus.", jp:"タクシーはバスより速い。", pat:"比較級"}
+            ]},
+          { a:{e:"📖", n:"Book"}, b:{e:"📱", n:"Tablet"},
+            cards:[
+              {t:"is made of paper", z:"A", w:"本は紙でできているね。"},
+              {t:"does not need a battery", z:"A", w:"本は電池（でんち）がいらないね。"},
+              {t:"we can read stories with it", z:"M", w:"どちらも物語を読むことができるね。"},
+              {t:"we can learn new things with it", z:"M", w:"どちらも新しいことを学べるね。"},
+              {t:"has a bright screen", z:"B", w:"タブレットには明るい画面があるね。"},
+              {t:"can show videos", z:"B", w:"タブレットは動画を見せられるね。"}
+            ],
+            sents:[
+              {s:"A tablet is more convenient than a book.", jp:"タブレットは本より便利だ。", pat:"比較級（more）"},
+              {s:"A book is better for your eyes than a tablet.", jp:"本はタブレットより目に良い。", pat:"比較級（better）"},
+              {s:"A book is cheaper than a tablet.", jp:"本はタブレットより安い。", pat:"比較級"}
+            ]},
+          { a:{e:"✈️", n:"Airplane"}, b:{e:"🚢", n:"Ship"},
+            cards:[
+              {t:"flies in the sky", z:"A", w:"飛行機は空を飛ぶね。"},
+              {t:"is very fast", z:"A", w:"飛行機はとても速いね。"},
+              {t:"can carry many people", z:"M", w:"どちらもたくさんの人を運べるね。"},
+              {t:"can go to other countries", z:"M", w:"どちらも外国へ行くことができるね。"},
+              {t:"travels on the sea", z:"B", w:"船は海の上を進むね。"},
+              {t:"moves slowly and quietly", z:"B", w:"船はゆっくり静かに進むね。"}
+            ],
+            sents:[
+              {s:"An airplane is faster than a ship.", jp:"飛行機は船より速い。", pat:"比較級"},
+              {s:"A ship is bigger than an airplane.", jp:"船は飛行機より大きい。", pat:"比較級"},
+              {s:"Travel by airplane is more expensive than travel by ship.", jp:"飛行機の旅は船の旅より費用が高い。", pat:"比較級（more）"}
+            ]},
+          { a:{e:"🏙️", n:"City"}, b:{e:"🌾", n:"Countryside"},
+            cards:[
+              {t:"has many tall buildings", z:"A", w:"都会には高い建物がたくさんあるね。"},
+              {t:"trains and buses are busy", z:"A", w:"都会の電車やバスは混んでいるね。"},
+              {t:"people live and work there", z:"M", w:"どちらも人々が住んで働いているね。"},
+              {t:"has shops and schools", z:"M", w:"どちらも店や学校があるね。"},
+              {t:"has a lot of nature", z:"B", w:"田舎には自然がたくさんあるね。"},
+              {t:"the air is clean", z:"B", w:"田舎の空気はきれいだね。"}
+            ],
+            sents:[
+              {s:"The city is more crowded than the countryside.", jp:"都会は田舎より混んでいる。", pat:"比較級（more）"},
+              {s:"The countryside is quieter than the city.", jp:"田舎は都会より静かだ。", pat:"比較級"},
+              {s:"The air in the city is worse than the air in the countryside.", jp:"都会の空気は田舎の空気より悪い。", pat:"比較級（worse）"}
+            ]},
+          { a:{e:"🐼", n:"Panda"}, b:{e:"🐨", n:"Koala"},
+            cards:[
+              {t:"eats bamboo", z:"A", w:"パンダは竹（たけ）を食べるよ。"},
+              {t:"is black and white", z:"A", w:"パンダは白黒の模様だね。"},
+              {t:"is a cute animal", z:"M", w:"どちらもかわいい動物だね。"},
+              {t:"sleeps a lot", z:"M", w:"どちらもよく寝る動物だよ。"},
+              {t:"lives in Australia", z:"B", w:"コアラはオーストラリアに住んでいるよ。"},
+              {t:"carries its baby in a pouch", z:"B", w:"コアラはお腹の袋で赤ちゃんを育てるよ。"}
+            ],
+            sents:[
+              {s:"A panda is bigger than a koala.", jp:"パンダはコアラより大きい。", pat:"比較級"},
+              {s:"A koala sleeps longer than a panda.", jp:"コアラはパンダより長く寝る。", pat:"比較級"},
+              {s:"A panda is heavier than a koala.", jp:"パンダはコアラより重い。", pat:"比較級"}
+            ]},
+          { a:{e:"🍵", n:"Tea"}, b:{e:"☕", n:"Coffee"},
+            cards:[
+              {t:"is a traditional drink in Japan", z:"A", w:"お茶は日本の伝統的な飲み物だね。"},
+              {t:"is good with Japanese sweets", z:"A", w:"お茶は和菓子（わがし）によく合うね。"},
+              {t:"is a hot drink", z:"M", w:"どちらも温かい飲み物だね。"},
+              {t:"has a nice smell", z:"M", w:"どちらも良い香り（かおり）がするね。"},
+              {t:"is black and a little bitter", z:"B", w:"コーヒーは黒くて少し苦いね。"},
+              {t:"helps us stay awake", z:"B", w:"コーヒーは眠気を覚ますのに役立つね。"}
+            ],
+            sents:[
+              {s:"Coffee is more bitter than tea.", jp:"コーヒーはお茶より苦い。", pat:"比較級（more）"},
+              {s:"Coffee is stronger than tea.", jp:"コーヒーはお茶より味が濃い。", pat:"比較級"},
+              {s:"Drinking tea is more relaxing than drinking coffee.", jp:"お茶を飲むほうがコーヒーを飲むよりリラックスできる。", pat:"比較級（more）"}
+            ]}
+        ],
+        3: [
+          { a:{e:"🐘", n:"Elephant"}, b:{e:"🦒", n:"Giraffe"},
+            cards:[
+              {t:"has a long trunk", z:"A", w:"ゾウには長い鼻（trunk）があるね。"},
+              {t:"has very big ears", z:"A", w:"ゾウの耳はとても大きいね。"},
+              {t:"lives in Africa", z:"M", w:"どちらもアフリカに住んでいるね。"},
+              {t:"eats plants and leaves", z:"M", w:"どちらも植物や葉を食べるよ。"},
+              {t:"has a very long neck", z:"B", w:"キリンの首はとても長いね。"},
+              {t:"has a small head", z:"B", w:"キリンの頭は体に比べて小さいね。"}
+            ],
+            sents:[
+              {s:"The elephant is the biggest land animal in the world.", jp:"ゾウは世界で一番大きい陸の動物だ。", pat:"最上級"},
+              {s:"The giraffe is the tallest land animal in the world.", jp:"キリンは世界で一番背が高い陸の動物だ。", pat:"最上級"},
+              {s:"An elephant is not as tall as a giraffe.", jp:"ゾウはキリンほど背が高くない。", pat:"as 〜 as"}
+            ]},
+          { a:{e:"🐆", n:"Cheetah"}, b:{e:"🐴", n:"Horse"},
+            cards:[
+              {t:"has spots on its body", z:"A", w:"チーターには体の斑点（はんてん）模様があるよ。"},
+              {t:"hunts other animals", z:"A", w:"チーターは他の動物を狩るよ。"},
+              {t:"has four legs", z:"M", w:"どちらも足は4本だね。"},
+              {t:"can run fast", z:"M", w:"どちらも速く走れるね。"},
+              {t:"people can ride it", z:"B", w:"馬には人が乗れるね。"},
+              {t:"eats grass", z:"B", w:"馬は草を食べるよ。"}
+            ],
+            sents:[
+              {s:"The cheetah is the fastest animal on land.", jp:"チーターは陸で一番速い動物だ。", pat:"最上級"},
+              {s:"A horse is not as fast as a cheetah.", jp:"馬はチーターほど速くない。", pat:"as 〜 as"},
+              {s:"A horse is bigger than a cheetah.", jp:"馬はチーターより大きい。", pat:"比較級"}
+            ]},
+          { a:{e:"☀️", n:"Summer"}, b:{e:"❄️", n:"Winter"},
+            cards:[
+              {t:"has the longest days of the year", z:"A", w:"夏は1年で昼が一番長いね。"},
+              {t:"students have a long vacation", z:"A", w:"夏には長い休みがあるね。"},
+              {t:"is a season", z:"M", w:"夏も冬も季節（きせつ）だね。"},
+              {t:"comes once a year", z:"M", w:"どちらも1年に1回やってくるね。"},
+              {t:"has the shortest days of the year", z:"B", w:"冬は1年で昼が一番短いね。"},
+              {t:"we wear warm coats", z:"B", w:"冬は温かいコートを着るね。"}
+            ],
+            sents:[
+              {s:"Summer is the hottest season of the year.", jp:"夏は1年で一番暑い季節だ。", pat:"最上級"},
+              {s:"Winter is the coldest season of the year.", jp:"冬は1年で一番寒い季節だ。", pat:"最上級"},
+              {s:"Winter is not as hot as summer.", jp:"冬は夏ほど暑くない。", pat:"as 〜 as"}
+            ]},
+          { a:{e:"✈️", n:"Airplane"}, b:{e:"🚄", n:"Shinkansen"},
+            cards:[
+              {t:"flies above the clouds", z:"A", w:"飛行機は雲の上を飛ぶね。"},
+              {t:"can go to other countries", z:"A", w:"飛行機は外国へ行くことができるね。"},
+              {t:"is very fast", z:"M", w:"どちらもとても速いね。"},
+              {t:"carries many passengers", z:"M", w:"どちらもたくさんの乗客を運ぶね。"},
+              {t:"runs on rails", z:"B", w:"新幹線はレールの上を走るね。"},
+              {t:"stops at many stations", z:"B", w:"新幹線は多くの駅に止まるね。"}
+            ],
+            sents:[
+              {s:"An airplane is faster than a shinkansen.", jp:"飛行機は新幹線より速い。", pat:"比較級"},
+              {s:"The shinkansen is almost as fast as an airplane.", jp:"新幹線は飛行機とほぼ同じくらい速い。", pat:"as 〜 as"},
+              {s:"An airplane is the most convenient way to travel far.", jp:"飛行機は遠くへ旅行するのに一番便利な方法だ。", pat:"最上級（the most）"}
+            ]},
+          { a:{e:"🐳", n:"Whale"}, b:{e:"🐘", n:"Elephant"},
+            cards:[
+              {t:"lives in the sea", z:"A", w:"クジラは海に住んでいるね。"},
+              {t:"sings songs in the sea", z:"A", w:"クジラは海の中で歌うように鳴くよ。"},
+              {t:"is a very big animal", z:"M", w:"どちらもとても大きな動物だね。"},
+              {t:"is loved by many people", z:"M", w:"どちらも多くの人に愛されているね。"},
+              {t:"lives on land", z:"B", w:"ゾウは陸の上に住んでいるね。"},
+              {t:"has a long trunk", z:"B", w:"ゾウには長い鼻（trunk）があるね。"}
+            ],
+            sents:[
+              {s:"The whale is the biggest animal in the world.", jp:"クジラは世界で一番大きい動物だ。", pat:"最上級"},
+              {s:"The elephant is the biggest animal on land.", jp:"ゾウは陸で一番大きい動物だ。", pat:"最上級"},
+              {s:"An elephant is not as big as a whale.", jp:"ゾウはクジラほど大きくない。", pat:"as 〜 as"}
+            ]},
+          { a:{e:"🎹", n:"Piano"}, b:{e:"🎻", n:"Violin"},
+            cards:[
+              {t:"we play it with both hands", z:"A", w:"ピアノは両手で演奏するね。"},
+              {t:"is big and heavy", z:"A", w:"ピアノは大きくて重いね。"},
+              {t:"is a musical instrument", z:"M", w:"どちらも楽器（がっき）だね。"},
+              {t:"needs practice every day", z:"M", w:"どちらも毎日の練習が大切だね。"},
+              {t:"we play it with a bow", z:"B", w:"バイオリンは弓（ゆみ）で演奏するね。"},
+              {t:"is small and light", z:"B", w:"バイオリンは小さくて軽いね。"}
+            ],
+            sents:[
+              {s:"The piano is one of the most popular instruments.", jp:"ピアノは最も人気のある楽器の一つだ。", pat:"最上級（the most）"},
+              {s:"A violin is not as heavy as a piano.", jp:"バイオリンはピアノほど重くない。", pat:"as 〜 as"},
+              {s:"A piano is bigger than a violin.", jp:"ピアノはバイオリンより大きい。", pat:"比較級"}
+            ]},
+          { a:{e:"⚽", n:"Soccer"}, b:{e:"🎾", n:"Tennis"},
+            cards:[
+              {t:"eleven players play on one team", z:"A", w:"サッカーは1チーム11人でプレーするよ。"},
+              {t:"players cannot use their hands", z:"A", w:"サッカーの選手は手を使えないね。"},
+              {t:"is a popular sport", z:"M", w:"どちらも人気のスポーツだね。"},
+              {t:"players need a lot of practice", z:"M", w:"どちらの選手もたくさんの練習が必要だね。"},
+              {t:"players use a racket", z:"B", w:"テニスの選手はラケットを使うね。"},
+              {t:"we can play it with one friend", z:"B", w:"テニスは友達1人とでも遊べるね。"}
+            ],
+            sents:[
+              {s:"Soccer is the most popular sport in the world.", jp:"サッカーは世界で一番人気のあるスポーツだ。", pat:"最上級（the most）"},
+              {s:"A tennis ball is not as big as a soccer ball.", jp:"テニスボールはサッカーボールほど大きくない。", pat:"as 〜 as"},
+              {s:"More people play soccer than tennis.", jp:"テニスよりサッカーをする人のほうが多い。", pat:"比較級"}
+            ]},
+          { a:{e:"🏜️", n:"Desert"}, b:{e:"🌊", n:"Ocean"},
+            cards:[
+              {t:"has a lot of sand", z:"A", w:"砂漠（さばく）にはたくさんの砂があるね。"},
+              {t:"is very dry", z:"A", w:"砂漠はとても乾燥（かんそう）しているね。"},
+              {t:"is a big place in nature", z:"M", w:"どちらも自然の中の大きな場所だね。"},
+              {t:"covers a large part of the Earth", z:"M", w:"どちらも地球の広い部分を占めているね。"},
+              {t:"has a lot of water", z:"B", w:"海にはたくさんの水があるね。"},
+              {t:"many fish live there", z:"B", w:"海にはたくさんの魚が住んでいるね。"}
+            ],
+            sents:[
+              {s:"The Pacific Ocean is the biggest ocean in the world.", jp:"太平洋は世界で一番大きい海だ。", pat:"最上級"},
+              {s:"The desert is one of the driest places on Earth.", jp:"砂漠は地球で最も乾燥した場所の一つだ。", pat:"最上級"},
+              {s:"The ocean is bigger than any desert.", jp:"海はどの砂漠よりも大きい。", pat:"比較級"}
+            ]}
+        ]
+      };
+
+      /* ================= Sound (WebAudio) ================= */
+      var audioCtx = null;
+      function ac(){
+        if (!audioCtx){
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      }
+      function tone(freq, start, dur, type){
+        var ctx = ac(); if (!ctx) return;
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = type || "sine"; o.frequency.value = freq;
+        var t = ctx.currentTime + start;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.18, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t); o.stop(t + dur + 0.05);
+      }
+      function sndTap(){ tone(520, 0, 0.08, "triangle"); }
+      function sndPlace(){ tone(440, 0, 0.07, "triangle"); tone(660, 0.06, 0.09, "triangle"); }
+      function sndGood(){ tone(659, 0, 0.12, "sine"); tone(880, 0.1, 0.2, "sine"); }
+      function sndBad(){ tone(196, 0, 0.18, "sawtooth"); tone(147, 0.08, 0.22, "sawtooth"); }
+      function sndFanfare(){ tone(523,0,0.14,"triangle"); tone(659,0.12,0.14,"triangle"); tone(784,0.24,0.14,"triangle"); tone(1046,0.36,0.3,"triangle"); }
+
+      /* ================= Helpers ================= */
+      function $(id){ return document.getElementById(id); }
+      function shuffle(arr){
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--){
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+      function tokenize(s){ return s.match(/[A-Za-z']+|\./g) || []; }
+      function esc(s){
+        return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+      }
+
+      /* ================= Best records (localStorage) ================= */
+      var BEST_KEY = "kurabeteTalkBestV1";
+      function loadBest(){
+        try { return JSON.parse(localStorage.getItem(BEST_KEY) || "{}") || {}; }
+        catch(e){ return {}; }
+      }
+      function saveBest(b){
+        try { localStorage.setItem(BEST_KEY, JSON.stringify(b)); } catch(e){}
+      }
+      function renderBest(){
+        var best = loadBest(), html = "";
+        [1,2,3].forEach(function(g){
+          var rec = best[g];
+          html += '<div class="bestitem"><span>中' + g + '</span>' +
+            (rec ? rec.score + " 点" : "まだ記録なし") + "</div>";
+        });
+        $("bestbox").innerHTML = html;
+      }
+
+      /* ================= State ================= */
+      var grade = 0;
+      var pairs = [];        // 5 pairs for this set
+      var roundIdx = 0;
+      var score = 0;
+      var s1First = 0, s1Total = 0;      // stage1 first-check correct cards
+      var s2First = 0, s2Total = 0;      // stage2 first-attempt correct sentences
+      var answeredGlobal = 0;            // sentences answered across the set
+      var reviews = [];                  // [{sent, due}]
+      // stage1 state
+      var placed = {};       // cardIndex -> zone
+      var selectedCard = -1;
+      var s1Checked = false;
+      // stage2 state
+      var newQ = [];
+      var curSent = null, curIsReview = false;
+      var chipOrder = [], built = [];    // chip ids in bank order / in answer
+
+      function curPair(){ return pairs[roundIdx]; }
+
+      function updateHUD(){
+        $("hud-round").textContent = "ラウンド " + (roundIdx + 1) + " / 5";
+        $("hud-score").textContent = "スコア " + score;
+      }
+
+      /* ================= Start screen ================= */
+      var gradeBtns = document.querySelectorAll(".gradebtn");
+      gradeBtns.forEach(function(b){
+        b.addEventListener("click", function(){
+          grade = parseInt(b.getAttribute("data-grade"), 10);
+          gradeBtns.forEach(function(x){ x.classList.toggle("sel", x === b); });
+          var startBtn = $("btn-start");
+          startBtn.disabled = false;
+          startBtn.textContent = "中" + grade + " でスタート！";
+          sndTap();
+        });
+      });
+      $("btn-start").addEventListener("click", function(){
+        if (!grade) return;
+        startSet();
+      });
+
+      function showScreen(name){
+        ["start","game","result"].forEach(function(n){
+          $("screen-" + n).classList.toggle("hidden", n !== name);
+        });
+        window.scrollTo(0, 0);
+      }
+
+      function startSet(){
+        pairs = shuffle(DATA[grade]).slice(0, 5);
+        roundIdx = 0; score = 0;
+        s1First = 0; s1Total = 0;
+        s2First = 0; s2Total = 0;
+        answeredGlobal = 0; reviews = [];
+        pairs.forEach(function(p){
+          s1Total += p.cards.length;
+          s2Total += p.sents.length;
+        });
+        showScreen("game");
+        startRound();
+      }
+
+      function startRound(){
+        var p = curPair();
+        updateHUD();
+        $("hud-stage").textContent = "Stage 1 仕分け";
+        $("panel-stage1").classList.remove("hidden");
+        $("panel-stage2").classList.add("hidden");
+        // Stage 1 setup
+        $("s1-emoji-a").textContent = p.a.e;
+        $("s1-name-a").textContent = p.a.n;
+        $("s1-emoji-b").textContent = p.b.e;
+        $("s1-name-b").textContent = p.b.n;
+        $("zone-a-label").textContent = p.a.n + " だけ";
+        $("zone-b-label").textContent = p.b.n + " だけ";
+        placed = {}; selectedCard = -1; s1Checked = false;
+        $("s1-feedback").className = "feedback";
+        $("s1-feedback").innerHTML = "";
+        $("btn-check1").classList.remove("hidden");
+        $("btn-check1").disabled = true;
+        $("btn-to-stage2").classList.add("hidden");
+        document.querySelectorAll(".zone").forEach(function(z){ z.classList.remove("locked"); });
+        renderTray(); renderZones();
+      }
+
+      /* ================= Stage 1 ================= */
+      function cardInTray(i){ return placed[i] === undefined; }
+
+      function renderTray(){
+        var p = curPair(), tray = $("tray"), html = "";
+        var order = p.cardOrder || (p.cardOrder = shuffle(p.cards.map(function(_, i){ return i; })));
+        order.forEach(function(i){
+          if (cardInTray(i)){
+            html += '<button type="button" class="fcard' + (selectedCard === i ? " sel" : "") +
+              '" data-card="' + i + '">' + esc(p.cards[i].t) + "</button>";
+          }
+        });
+        tray.innerHTML = html || '<span class="trayempty">ぜんぶ置けたね！「答え合わせ」を押そう。</span>';
+        tray.querySelectorAll(".fcard").forEach(function(el){
+          el.addEventListener("click", function(){
+            if (s1Checked) return;
+            var i = parseInt(el.getAttribute("data-card"), 10);
+            selectedCard = (selectedCard === i) ? -1 : i;
+            sndTap();
+            renderTray();
+          });
+        });
+      }
+
+      function zoneLabel(z){
+        var p = curPair();
+        return z === "A" ? p.a.n + " だけ" : (z === "B" ? p.b.n + " だけ" : "両方");
+      }
+
+      function renderZones(){
+        var p = curPair();
+        ["A","M","B"].forEach(function(z){
+          var box = $("zone-" + z), html = "";
+          Object.keys(placed).forEach(function(key){
+            var i = parseInt(key, 10);
+            if (placed[i] !== z) return;
+            var cls = "zcard", mark = "";
+            if (s1Checked){
+              if (p.cards[i].z === z){ cls += " ok"; mark = ' <span class="mark ok">✓</span>'; }
+              else { cls += " ng"; mark = ' <span class="mark ng">✗</span>'; }
+            }
+            html += '<button type="button" class="' + cls + '" data-card="' + i + '">' +
+              esc(p.cards[i].t) + mark + "</button>";
+          });
+          box.innerHTML = html;
+          box.querySelectorAll(".zcard").forEach(function(el){
+            el.addEventListener("click", function(ev){
+              ev.stopPropagation();
+              if (s1Checked) return;
+              var i = parseInt(el.getAttribute("data-card"), 10);
+              delete placed[i];
+              selectedCard = i;
+              sndTap();
+              renderTray(); renderZones(); updateCheck1();
+            });
+          });
+        });
+      }
+
+      function updateCheck1(){
+        $("btn-check1").disabled = Object.keys(placed).length !== curPair().cards.length;
+      }
+
+      document.querySelectorAll(".zone").forEach(function(zEl){
+        zEl.addEventListener("click", function(){
+          if (s1Checked || selectedCard < 0) return;
+          placed[selectedCard] = zEl.getAttribute("data-zone");
+          selectedCard = -1;
+          sndPlace();
+          renderTray(); renderZones(); updateCheck1();
+        });
+      });
+
+      $("btn-check1").addEventListener("click", function(){
+        var p = curPair();
+        s1Checked = true;
+        var wrong = [], correctCount = 0;
+        p.cards.forEach(function(c, i){
+          if (placed[i] === c.z) correctCount++;
+          else wrong.push({ c: c, i: i });
+        });
+        s1First += correctCount;
+        score += correctCount * 10;
+        updateHUD();
+        document.querySelectorAll(".zone").forEach(function(z){ z.classList.add("locked"); });
+        selectedCard = -1;
+        renderTray(); renderZones();
+        var fb = $("s1-feedback");
+        if (wrong.length === 0){
+          fb.className = "feedback show good";
+          fb.innerHTML = "🎉 ぜんぶ正解！ すごい！（+ " + (correctCount * 10) + " 点）";
+          sndGood();
+        } else {
+          fb.className = "feedback show bad";
+          var html = "あと少し！ まちがえたカードを確認しよう。<ul>";
+          wrong.forEach(function(w){
+            html += "<li>「" + esc(w.c.t) + "」→ 正しくは <b>" + esc(zoneLabel(w.c.z)) +
+              "</b>：" + esc(w.c.w) + "</li>";
+          });
+          html += "</ul>";
+          fb.innerHTML = html;
+          sndBad();
+        }
+        $("btn-check1").classList.add("hidden");
+        $("btn-to-stage2").classList.remove("hidden");
+      });
+
+      $("btn-to-stage2").addEventListener("click", function(){
+        sndTap();
+        startStage2();
+      });
+
+      /* ================= Stage 2 ================= */
+      function startStage2(){
+        var p = curPair();
+        $("hud-stage").textContent = "Stage 2 文作り";
+        $("panel-stage1").classList.add("hidden");
+        $("panel-stage2").classList.remove("hidden");
+        $("s2-emoji-a").textContent = p.a.e;
+        $("s2-name-a").textContent = p.a.n;
+        $("s2-emoji-b").textContent = p.b.e;
+        $("s2-name-b").textContent = p.b.n;
+        newQ = shuffle(p.sents.map(function(s){
+          return { s: s.s, jp: s.jp, pat: s.pat, attempted: false };
+        }));
+        nextSentence();
+      }
+
+      function nextSentence(){
+        var item = null; curIsReview = false;
+        var dueIdx = -1;
+        for (var i = 0; i < reviews.length; i++){
+          if (reviews[i].due <= answeredGlobal){ dueIdx = i; break; }
+        }
+        if (dueIdx >= 0){
+          item = reviews.splice(dueIdx, 1)[0].sent; curIsReview = true;
+        } else if (newQ.length){
+          item = newQ.shift();
+        } else if (reviews.length){
+          item = reviews.shift().sent; curIsReview = true;
+        }
+        if (!item){ finishRound(); return; }
+        curSent = item;
+        $("review-badge").classList.toggle("show", curIsReview);
+        $("s2-jp").textContent = "「" + item.jp + "」";
+        $("s2-pat").textContent = "ポイント：" + item.pat;
+        var fb = $("s2-feedback");
+        fb.className = "feedback"; fb.innerHTML = "";
+        $("btn-check2").classList.remove("hidden");
+        $("btn-reset2").classList.remove("hidden");
+        $("btn-next2").classList.add("hidden");
+        // Build chips (shuffled, not already in answer order)
+        var toks = tokenize(item.s);
+        var order = shuffle(toks.map(function(_, i){ return i; }));
+        if (toks.length > 3 && order.every(function(v, i){ return v === i; })){
+          var t = order[0]; order[0] = order[1]; order[1] = t;
+        }
+        chipOrder = order.map(function(srcIdx){ return { tok: toks[srcIdx], used: false }; });
+        built = [];
+        renderChips();
+      }
+
+      function renderChips(){
+        var bank = $("chipbank"), html = "";
+        chipOrder.forEach(function(c, id){
+          if (!c.used) html += '<button type="button" class="chip" data-chip="' + id + '">' + esc(c.tok) + "</button>";
+        });
+        bank.innerHTML = html;
+        bank.querySelectorAll(".chip").forEach(function(el){
+          el.addEventListener("click", function(){
+            var id = parseInt(el.getAttribute("data-chip"), 10);
+            chipOrder[id].used = true;
+            built.push(id);
+            sndTap();
+            renderChips();
+          });
+        });
+        var area = $("answerarea"), ahtml = "";
+        built.forEach(function(id){
+          ahtml += '<button type="button" class="chip inanswer" data-built="' + id + '">' + esc(chipOrder[id].tok) + "</button>";
+        });
+        area.innerHTML = ahtml || '<span class="placeholder">ここに文ができるよ</span>';
+        area.querySelectorAll(".chip").forEach(function(el){
+          el.addEventListener("click", function(){
+            var id = parseInt(el.getAttribute("data-built"), 10);
+            chipOrder[id].used = false;
+            built = built.filter(function(x){ return x !== id; });
+            sndTap();
+            renderChips();
+          });
+        });
+        var answerLen = tokenize(curSent.s).length;
+        $("btn-check2").disabled = built.length !== answerLen;
+      }
+
+      $("btn-reset2").addEventListener("click", function(){
+        chipOrder.forEach(function(c){ c.used = false; });
+        built = [];
+        sndTap();
+        renderChips();
+      });
+
+      $("btn-check2").addEventListener("click", function(){
+        var answer = tokenize(curSent.s);
+        var mine = built.map(function(id){ return chipOrder[id].tok; });
+        var ok = mine.join(" ") === answer.join(" ");
+        var firstTry = !curSent.attempted;
+        curSent.attempted = true;
+        answeredGlobal++;
+        var fb = $("s2-feedback");
+        if (ok){
+          if (firstTry){ s2First++; score += 20; }
+          else score += 10;
+          updateHUD();
+          fb.className = "feedback show good";
+          fb.innerHTML = "⭕ 正解！ <b>" + esc(curSent.s) + "</b>" +
+            (curIsReview ? "（復習クリア！）" : "") + "（+ " + (firstTry ? 20 : 10) + " 点）";
+          sndGood();
+        } else {
+          fb.className = "feedback show bad";
+          fb.innerHTML = "❌ ざんねん。正しい文は <b>" + esc(curSent.s) + "</b> だよ。" +
+            "この文は あと3問で <b>↻ 復習問題</b> として出てくるよ！";
+          reviews.push({ sent: curSent, due: answeredGlobal + 3 });
+          sndBad();
+        }
+        $("btn-check2").classList.add("hidden");
+        $("btn-reset2").classList.add("hidden");
+        $("btn-next2").classList.remove("hidden");
+        $("btn-next2").textContent = "つぎへ ▶";
+      });
+
+      $("btn-next2").addEventListener("click", function(){
+        sndTap();
+        nextSentence();
+      });
+
+      function finishRound(){
+        if (roundIdx < 4){
+          roundIdx++;
+          startRound();
+        } else {
+          showResult();
+        }
+      }
+
+      /* ================= Result ================= */
+      function showResult(){
+        showScreen("result");
+        $("res-score").textContent = score;
+        $("res-s1").textContent = s1First + " / " + s1Total + " 枚";
+        $("res-s2").textContent = s2First + " / " + s2Total + " 文";
+        $("res-grade").textContent = "中" + grade;
+        var best = loadBest(), isNew = false;
+        if (!best[grade] || score > best[grade].score){
+          best[grade] = { score: score };
+          saveBest(best); isNew = true;
+        }
+        $("res-newbest").classList.toggle("show", isNew);
+        renderBest();
+        sndFanfare();
+      }
+
+      $("btn-again").addEventListener("click", function(){ sndTap(); startSet(); });
+      $("btn-home-screen").addEventListener("click", function(){ sndTap(); showScreen("start"); });
+
+      renderBest();
+    </script>
+  
+<script>
+/* ELP learning log (GitHub route only): anonymous open beacon */
+(function(){try{var IMG=new Image();IMG.src="https://script.google.com/macros/s/AKfycbzhX3corSbDcHMCK2pUojfVKf8sVNVj-kGoB4p0dDRRzhhiHLPuWvVZWyI3rcuC8bdNLg/exec?log=1&type=open&app=kurabetetoku&ua="+encodeURIComponent(navigator.userAgent.slice(0,60));}catch(e){}})();
+</script>
+</body>
+</html>
