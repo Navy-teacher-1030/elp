@@ -369,6 +369,7 @@
         <div class="story-card">
           <div class="story-title" id="storyTitle"></div>
           <p class="story-text" id="storyText"></p>
+          <p class="jp-tr" id="storyTextJa"></p>
           <p class="question" id="questionText"></p>
           <p class="question-jp" id="questionJp"></p>
         </div>
@@ -737,6 +738,70 @@
           exp: "2文目「We have known each other for three years.」が答えです。現在完了（継続）です。" }
       ];
 
+      /* 日本語訳（英文 → 訳）。日本語訳ボタンがONのときだけ表示 */
+      var JA_TR = {
+        "Ken is a student. He lives in Matsuyama. He likes soccer.": "ケンは生徒です。彼は松山に住んでいます。彼はサッカーが好きです。",
+        "This is Yuki. She has a cat. The cat's name is Mimi.": "こちらはユキです。彼女はねこを飼っています。そのねこの名前はミミです。",
+        "Tom plays tennis on Sundays. He plays with his friends. They play at the park.": "トムは日曜日にテニスをします。彼は友だちとテニスをします。彼らは公園でテニスをします。",
+        "Aya is my friend. She can swim very well. She swims in the sea in summer.": "アヤは私の友だちです。彼女はとても上手に泳げます。彼女は夏に海で泳ぎます。",
+        "Mr. Tanaka is an English teacher. He is from Ehime. He likes English songs.": "タナカ先生は英語の先生です。彼は愛媛出身です。彼は英語の歌が好きです。",
+        "Saki gets up at six. She eats breakfast at six thirty. She goes to school by bike.": "サキは6時に起きます。彼女は6時30分に朝ごはんを食べます。彼女は自転車で学校に行きます。",
+        "I have a brother. His name is Ren. He is ten years old.": "私には兄弟が1人います。彼の名前はレンです。彼は10歳です。",
+        "Hina is in the library now. She is reading a book about animals. She likes dogs and cats. Her favorite animal is the panda.": "ヒナは今、図書館にいます。彼女は動物についての本を読んでいます。彼女は犬とねこが好きです。彼女のいちばん好きな動物はパンダです。",
+        "My father works at a hospital. He is a doctor. He helps sick people. He goes to work by train.": "私の父は病院で働いています。彼は医者です。彼は病気の人々を助けています。彼は電車で仕事に行きます。",
+        "Kaito and Sora are friends. They are in the same class. After school, they play basketball together. They are on the school team.": "カイトとソラは友だちです。彼らは同じクラスです。放課後、彼らはいっしょにバスケットボールをします。彼らは学校のチームに入っています。",
+        "This is my town. There is a big park near my house. I play there with my sister on weekends. We fly a kite in spring.": "これが私の町です。私の家の近くに大きな公園があります。週末、私はそこで姉（妹）と遊びます。春には、私たちはたこをあげます。",
+        "Ms. Green is our ALT. She is from Canada. She can speak Japanese a little. She teaches English with Mr. Sato.": "グリーン先生は私たちのALTです。彼女はカナダ出身です。彼女は日本語を少し話せます。彼女はサトウ先生といっしょに英語を教えています。",
+        "Riku has a new bike. It is red and cool. He rides it to the library every Saturday. He loves reading comics there.": "リクは新しい自転車を持っています。それは赤くてかっこいいです。彼は毎週土曜日、それに乗って図書館へ行きます。彼はそこでマンガを読むのが大好きです。",
+        "Our school lunch is delicious. Today we have curry and rice. I drink milk every day. My friend Mei likes bread.": "私たちの学校の給食はおいしいです。今日はカレーライスです。私は毎日牛乳を飲みます。私の友だちのメイはパンが好きです。",
+        "Yuna is at the zoo with her family. She is looking at the elephants now. They are very big. Her little brother is eating ice cream. They are having a great time.": "ユナは家族と動物園にいます。彼女は今、ゾウを見ています。ゾウはとても大きいです。彼女の弟はアイスクリームを食べています。彼らはとても楽しい時間を過ごしています。",
+        "Daichi practices the piano every day. He gets up early and practices before school. His teacher is Ms. Ito. He practices for one hour. He wants to play in a concert in December.": "ダイチは毎日ピアノを練習します。彼は早起きして、学校の前に練習します。彼の先生はイトウ先生です。彼は1時間練習します。彼は12月のコンサートで演奏したいと思っています。",
+        "Look at this photo. My grandfather is fishing by the river. My grandmother is making sandwiches. My cousins are swimming. It is a happy summer day.": "この写真を見てください。私の祖父は川のそばでつりをしています。私の祖母はサンドイッチを作っています。私のいとこたちは泳いでいます。楽しい夏の1日です。",
+        "Mio wants to be a baker. She makes bread with her mother on Sundays. Their bread is very popular in the family. She reads books about bread. She wants her own shop one day.": "ミオはパン屋さんになりたいと思っています。彼女は日曜日に母といっしょにパンを作ります。彼女たちのパンは家族の中でとても人気です。彼女はパンについての本を読んでいます。彼女はいつか自分の店を持ちたいと思っています。",
+        "The school festival is next week. Class 1-3 is doing a play. Ren is acting, and Aoi is singing. I am making posters for the play. We practice after school every day.": "文化祭は来週です。1年3組は劇をします。レンは演技をして、アオイは歌を歌います。私は劇のポスターを作っています。私たちは毎日放課後に練習しています。",
+        "Haru is on the soccer team. He practices on Tuesdays and Fridays. He is a goalkeeper. His team has a game this Sunday. He wants to win the game.": "ハルはサッカー部に入っています。彼は火曜日と金曜日に練習します。彼はゴールキーパーです。彼のチームは今週の日曜日に試合があります。彼はその試合に勝ちたいと思っています。",
+        "Yui went to Kyoto last Sunday. She visited a famous temple. She took many pictures there.": "ユイはこの前の日曜日に京都へ行きました。彼女は有名なお寺を訪れました。彼女はそこでたくさんの写真をとりました。",
+        "It rained yesterday. Sota stayed at home all day. He watched a movie with his sister.": "昨日は雨が降りました。ソウタは1日じゅう家にいました。彼は姉（妹）と映画を見ました。",
+        "Rin was studying in the library at five. Her friend called her then. She went home at six.": "リンは5時に図書館で勉強していました。そのとき、友だちが彼女に電話をかけてきました。彼女は6時に家に帰りました。",
+        "We will go on a school trip tomorrow. We will visit a museum in the morning. I will take my camera.": "私たちは明日、修学旅行に行きます。午前中は博物館を訪れる予定です。私はカメラを持っていくつもりです。",
+        "Haruka is going to study English in Canada this summer. She is going to stay with a host family. She is very excited.": "ハルカはこの夏、カナダで英語を勉強する予定です。彼女はホストファミリーの家に滞在する予定です。彼女はとてもわくわくしています。",
+        "You must be quiet in the library. You must not eat or drink there. Please return books on time.": "図書館では静かにしなければなりません。そこで食べたり飲んだりしてはいけません。本は期限どおりに返してください。",
+        "Daiki wants to be a soccer player. He practices hard every day. He wants to play in the World Cup one day.": "ダイキはサッカー選手になりたいと思っています。彼は毎日一生けんめい練習しています。彼はいつかワールドカップでプレーしたいと思っています。",
+        "Tom is tall. His brother Jack is taller than Tom. Their father is the tallest in the family. They all like basketball.": "トムは背が高いです。彼の兄（弟）のジャックはトムより背が高いです。彼らの父は家族の中でいちばん背が高いです。彼らはみんなバスケットボールが好きです。",
+        "I like summer the best of all seasons. I can swim in the sea in summer. Winter is the coldest season in my town. It snows a lot in January.": "私はすべての季節の中で夏がいちばん好きです。夏は海で泳ぐことができます。冬は私の町でいちばん寒い季節です。1月には雪がたくさん降ります。",
+        "Aoi was late for school this morning. She got up at seven thirty. The bus was late, so she ran to school. Her teacher was not angry.": "アオイは今朝、学校に遅刻しました。彼女は7時30分に起きました。バスが遅れたので、彼女は学校まで走りました。彼女の先生は怒っていませんでした。",
+        "When I got home, my mother was cooking dinner. I helped her in the kitchen. We made curry and salad. It was very delicious.": "私が家に帰ったとき、母は夕食を作っていました。私は台所で母を手伝いました。私たちはカレーとサラダを作りました。それはとてもおいしかったです。",
+        "Yesterday was Mei's birthday. Her friends gave her nice presents. Ken gave her a book about stars. She was very happy.": "昨日はメイの誕生日でした。彼女の友だちは彼女にすてきなプレゼントをあげました。ケンは彼女に星についての本をあげました。彼女はとても喜びました。",
+        "Ryo enjoys playing the guitar. He started it two years ago. He practices it every day after school. He wants to join a band someday.": "リョウはギターをひくことを楽しんでいます。彼は2年前にそれを始めました。彼は毎日放課後にそれを練習しています。彼はいつかバンドに入りたいと思っています。",
+        "I have to help my father this weekend. We have to clean the garden. My sister has to wash the car. We will finish everything by noon.": "私は今週末、父を手伝わなければなりません。私たちは庭をそうじしなければなりません。姉（妹）は車を洗わなければなりません。私たちは正午までにすべてを終わらせるつもりです。",
+        "This bridge is very old. It was built in 1920. It is loved by the people in this town. Many tourists visit it every year. Photos of the bridge are taken every day.": "この橋はとても古いです。それは1920年に建てられました。それはこの町の人々に愛されています。毎年たくさんの観光客がそれを訪れます。橋の写真は毎日とられています。",
+        "I went to the zoo last Friday. I saw elephants, giraffes, and pandas. The elephants were as big as a small car. The baby panda was the cutest animal for me. I took many pictures of it.": "私はこの前の金曜日に動物園へ行きました。私はゾウ、キリン、パンダを見ました。ゾウは小さな車と同じくらい大きかったです。私にとっては、赤ちゃんパンダがいちばんかわいい動物でした。私はそのパンダの写真をたくさんとりました。",
+        "The weather news says it will rain tomorrow. If it rains, our soccer game will be canceled. We will practice in the gym then. I hope it will be sunny. I want to play outside.": "天気予報によると、明日は雨が降るそうです。もし雨が降ったら、私たちのサッカーの試合は中止になります。そのときは体育館で練習します。晴れるといいなと思います。私は外でプレーしたいです。",
+        "There is a new shop near the station. I went there to buy a birthday card for my mother. I found something nice to give her. The shop sells many cute cards. I bought a card with flowers on it.": "駅の近くに新しい店があります。私は母への誕生日カードを買うためにそこへ行きました。私は母にあげるのにすてきなものを見つけました。その店はたくさんのかわいいカードを売っています。私は花の絵がついたカードを買いました。",
+        "I was doing my homework at eight last night. Then my friend Kaito called me. We talked about our school trip. While we were talking, my mother brought me some tea. I finished my homework at nine thirty.": "私は昨夜8時に宿題をしていました。そのとき、友だちのカイトが電話をかけてきました。私たちは修学旅行について話しました。私たちが話している間に、母がお茶を持ってきてくれました。私は9時30分に宿題を終えました。",
+        "We visited an art museum yesterday. A guide told us the rules there. We must not touch the pictures. We may take photos in some rooms. We should walk quietly and enjoy the art.": "私たちは昨日、美術館を訪れました。ガイドの人がそこでのルールを教えてくれました。絵にさわってはいけません。いくつかの部屋では写真をとってもかまいません。静かに歩いて、芸術を楽しむべきです。",
+        "Misaki has visited London twice. She went there with her family last year. She has also eaten fish and chips there.": "ミサキはロンドンを2回訪れたことがあります。彼女は去年、家族といっしょにそこへ行きました。彼女はそこでフィッシュアンドチップスを食べたこともあります。",
+        "Takumi has had a dog for five years. The dog's name is Pochi. They have lived together since Takumi was eight.": "タクミは5年間犬を飼っています。その犬の名前はポチです。タクミが8歳のときから、彼らはいっしょに暮らしています。",
+        "Yuna has just finished her homework. She is going to watch TV now. Her brother has not finished his yet.": "ユナはちょうど宿題を終えたところです。彼女はこれからテレビを見るつもりです。彼女の兄（弟）はまだ自分の宿題を終えていません。",
+        "This song is loved by many people around the world. It was written about fifty years ago. It is often sung at school concerts.": "この歌は世界中の多くの人々に愛されています。それは約50年前に書かれました。それは学校のコンサートでよく歌われます。",
+        "We have a new teacher who came from Australia. His name is Mr. Brown. He teaches us English songs.": "私たちにはオーストラリアから来た新しい先生がいます。彼の名前はブラウン先生です。彼は私たちに英語の歌を教えてくれます。",
+        "I have a bike which my father gave me. It is red and very fast. I ride it to school every day.": "私は父がくれた自転車を持っています。それは赤くて、とても速いです。私は毎日それに乗って学校へ行きます。",
+        "It is important to get up early. Saki gets up at five thirty every morning. She studies English before breakfast.": "早起きすることは大切です。サキは毎朝5時30分に起きます。彼女は朝ごはんの前に英語を勉強します。",
+        "Have you ever been to Hawaii? I have been there once. I swam in the beautiful sea. I want to go there again someday.": "あなたはハワイに行ったことがありますか。私は1度そこに行ったことがあります。私は美しい海で泳ぎました。私はいつかまたそこへ行きたいです。",
+        "Emi has played the piano since she was six. She practices it for two hours every day. She has joined many concerts. Her dream is to become a pianist.": "エミは6歳のときからピアノをひいています。彼女は毎日2時間それを練習しています。彼女はたくさんのコンサートに参加してきました。彼女の夢はピアニストになることです。",
+        "The book that I read last week was very interesting. It was about a boy in space. I borrowed it from the library. I have already returned it.": "私が先週読んだ本はとてもおもしろかったです。それは宇宙にいる少年についての話でした。私はそれを図書館で借りました。私はもうそれを返しました。",
+        "Look at the bird singing in the tree. It has beautiful blue feathers. The picture taken by my sister won a prize. She is good at taking photos.": "木の上で歌っている鳥を見てください。それは美しい青い羽をしています。私の姉（妹）がとった写真が賞をとりました。彼女は写真をとるのが得意です。",
+        "A tourist asked me a question yesterday. He asked where the station was. I showed him the way on my map. He thanked me with a smile.": "昨日、観光客の人が私に質問をしました。彼は駅がどこにあるかたずねました。私は地図で彼に道を教えました。彼は笑顔で私にお礼を言いました。",
+        "My mother asked me to clean my room. I cleaned it this morning. She also told my brother to wash the dishes. He did it after lunch.": "母は私に部屋をそうじするように頼みました。私は今朝それをそうじしました。母は兄（弟）にも皿を洗うように言いました。彼は昼食の後にそれをしました。",
+        "It has been raining since this morning. The river is getting higher. We have been watching the news all afternoon. I hope the rain will stop soon.": "今朝からずっと雨が降り続いています。川の水位がだんだん高くなっています。私たちは午後の間ずっとニュースを見続けています。早く雨がやむといいなと思います。",
+        "Ren is not good at swimming. He wishes he could swim fast like his friends. He practices at the pool every Sunday. His coach says he is getting better. He wants to join the school swim team next year.": "レンは泳ぐのが得意ではありません。彼は友だちのように速く泳げたらいいのにと思っています。彼は毎週日曜日にプールで練習しています。コーチは彼が上達していると言っています。彼は来年、学校の水泳部に入りたいと思っています。",
+        "If I were a bird, I would fly to many countries. I would visit famous cities around the world. I would see the sea from the sky. But I am a student now. I will travel a lot when I grow up.": "もし私が鳥だったら、たくさんの国へ飛んでいくでしょう。世界中の有名な都市を訪れるでしょう。空から海をながめるでしょう。でも、今の私は生徒です。大人になったら、たくさん旅をするつもりです。",
+        "There is a small library in my village. The woman who works there knows many books. She often recommends books that children can enjoy. I have read many books which she chose for me. Reading has changed my life.": "私の村には小さな図書館があります。そこで働いている女性は、たくさんの本を知っています。彼女は子どもたちが楽しめる本をよくすすめてくれます。私は彼女が選んでくれた本をたくさん読んできました。読書は私の人生を変えました。",
+        "A new bridge has been built across the river. It was opened to the public last month. Many people use it to go to school or work. It is called the Rainbow Bridge by everyone. I am proud of my town.": "川に新しい橋がかけられました。それは先月、一般に開通しました。多くの人々が通学や通勤のためにそれを使っています。それはみんなから「レインボーブリッジ」と呼ばれています。私は自分の町をほこりに思います。",
+        "My grandmother often lets me help her in the kitchen. Yesterday she let me make miso soup. She said it was delicious. Cooking with her makes me happy. I want to learn more recipes from her.": "祖母はよく、台所で私に手伝いをさせてくれます。昨日、祖母は私にみそ汁を作らせてくれました。祖母はそれがおいしいと言ってくれました。祖母といっしょに料理をすると、私は幸せな気持ちになります。私は祖母からもっとたくさんのレシピを学びたいです。",
+        "I have a pen pal in Canada. We have known each other for three years. We have exchanged many letters and photos. She has never been to Japan. I hope she will visit me next spring.": "私にはカナダにペンフレンドがいます。私たちは知り合って3年になります。私たちはたくさんの手紙や写真を交換してきました。彼女は1度も日本に来たことがありません。来年の春に彼女が私に会いに来てくれるといいなと思います。"
+};
+      function jaOf(en) { return Object.prototype.hasOwnProperty.call(JA_TR, en) ? JA_TR[en] : ""; }
       var STORY_SETS = [SET_G1, SET_G2, SET_G3];
       var GRADE_NAMES = ["中1", "中2", "中3"];
       var selectedGrade = 0;
@@ -875,6 +940,7 @@
         el("countBadge").textContent = presentedCount + "問目";
         el("storyTitle").textContent = "📖 ストーリー" + (next.qi + 1) + "：" + s.title;
         el("storyText").textContent = s.text;
+        el("storyTextJa").textContent = jaOf(s.text);
         el("questionText").textContent = "Q. " + s.q;
         el("questionJp").textContent = s.qj;
         el("feedback").classList.add("hidden");
@@ -1020,6 +1086,56 @@
       renderBoard(false);
     </script>
   
+<!-- ELP JP translation toggle (日本語訳 ON/OFF) -->
+<style>
+  .jp-tr { display: none !important; }
+  body.jp-on .jp-tr { display: block !important; }
+  .jp-tr {
+    margin: 6px 0 0; padding: 4px 0 4px 10px;
+    border-left: 3px solid #f2a93b;
+    font-family: "Hiragino Sans", "Noto Sans JP", "Meiryo", sans-serif;
+    font-size: 0.86em; font-weight: 600; line-height: 1.65; letter-spacing: 0;
+    text-align: left; text-transform: none;
+    color: inherit; opacity: 0.82;
+  }
+  #elpJpToggle {
+    position: fixed; left: 14px; bottom: 14px; z-index: 99999;
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #ffffff; color: #173b26; border: 2px solid #173b26;
+    font-family: sans-serif; font-size: 15px; font-weight: 700;
+    padding: 9px 16px; border-radius: 999px; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0,0,0,.3);
+  }
+  #elpJpToggle .jp-ico {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: #d9dee2; color: #173b26; font-size: 13px;
+  }
+  #elpJpToggle[aria-pressed="true"] { background: #f2a93b; color: #1f1300; border-color: #1f1300; }
+  #elpJpToggle[aria-pressed="true"] .jp-ico { background: #ffffff; }
+  #elpJpToggle:focus-visible { outline: 3px solid #1c7fc4; outline-offset: 2px; }
+  @media print { #elpJpToggle { display: none; } }
+</style>
+<button type="button" id="elpJpToggle" aria-pressed="false" title="英文の日本語訳を表示／非表示にします"><span class="jp-ico" aria-hidden="true">あ</span><span class="jp-label">日本語訳 OFF</span></button>
+<script>
+  (function () {
+    var KEY = "elp-jp-translation";
+    var btn = document.getElementById("elpJpToggle");
+    function apply(on) {
+      document.body.classList.toggle("jp-on", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.querySelector(".jp-label").textContent = on ? "日本語訳 ON" : "日本語訳 OFF";
+    }
+    var on = false;
+    try { on = sessionStorage.getItem(KEY) === "1"; } catch (e) {}
+    apply(on);
+    btn.addEventListener("click", function () {
+      on = !document.body.classList.contains("jp-on");
+      apply(on);
+      try { sessionStorage.setItem(KEY, on ? "1" : "0"); } catch (e) {}
+    });
+  })();
+</script>
 <!-- ELP home button -->
 <a href="index.html" aria-label="ELPホームへ戻る" style="position:fixed;right:14px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:8px;background:#173b26;color:#ffffff;font-family:sans-serif;font-size:15px;font-weight:700;padding:11px 18px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.35);border:2px solid #ffffff;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>ELPホームへ戻る</a>
 <!-- ELP learning log (anonymous stats only) -->

@@ -185,6 +185,8 @@
       .speak-btn svg{ width:18px; height:18px; }
       .passage-text{ font-size:1.06rem; line-height:1.95; font-weight:500; }
       .passage-text .s{ border-radius:6px; padding:1px 2px; transition:background .3s; }
+      .passage-text .sj{ border-radius:4px; padding:1px 0; transition:background .3s; }
+      .passage-text .sj.hit{ background:var(--ev); box-shadow:0 0 0 2px var(--ev); }
       .passage-text .s.hit{ background:var(--ev); font-weight:700; box-shadow:0 0 0 2px var(--ev); }
 
       .qtype{
@@ -350,6 +352,7 @@
             </button>
           </div>
           <div class="passage-text en" id="p-text"></div>
+          <div class="passage-text jp-tr" id="p-text-ja"></div>
         </div>
 
         <span class="qtype" id="q-type"></span>
@@ -587,6 +590,81 @@
     }
     ];
 
+      /* 日本語訳（英文 → 訳）。日本語訳ボタンがONのときだけ表示 */
+      var JA_TR = {
+        "Hi, Yuki! I am Emma, your new pen pal from Australia.": "こんにちは、ユキ！ 私はエマ。オーストラリアに住む、あなたの新しいペンフレンドです。",
+        "I am thirteen years old, and I live in Sydney.": "私は13歳で、シドニーに住んでいます。",
+        "I go to school by bus every day.": "私は毎日バスで学校に通っています。",
+        "My favorite subject is science because I love animals.": "動物が大好きなので、いちばん好きな教科は理科です。",
+        "I have a dog. His name is Coco, and he is very friendly.": "私は犬を飼っています。名前はココで、とても人なつっこい犬です。",
+        "On Sundays, I play soccer with my friends in the park.": "日曜日には、公園で友だちとサッカーをします。",
+        "Our school festival is on October 18, and I will sing a song with my class.": "私たちの学校の文化祭は10月18日で、私はクラスのみんなと歌を歌います。",
+        "Please write to me soon!": "すぐにお返事をくださいね！",
+        "Last Saturday, Ken got up at seven.": "この前の土曜日、ケンは7時に起きました。",
+        "He ate toast and eggs for breakfast.": "彼は朝ごはんにトーストと卵を食べました。",
+        "In the morning, he studied English at home for one hour.": "午前中、彼は家で1時間英語を勉強しました。",
+        "Then he went to the library with his sister Mika.": "それから、妹のミカといっしょに図書館へ行きました。",
+        "They read books there for two hours.": "彼らはそこで2時間本を読みました。",
+        "In the afternoon, Ken played basketball with his friends.": "午後、ケンは友だちとバスケットボールをしました。",
+        "He scored ten points, and his team won the game.": "彼は10点を入れ、彼のチームは試合に勝ちました。",
+        "At night, he was very tired, but he was happy.": "夜、彼はとてもつかれていましたが、幸せな気持ちでした。",
+        "The school library is open from 8:00 a.m. to 4:30 p.m. on school days.": "学校図書館は、登校日の午前8時から午後4時30分まで開いています。",
+        "You can borrow up to three books at one time.": "1度に3冊まで本を借りることができます。",
+        "Please return your books in two weeks.": "本は2週間以内に返してください。",
+        "This month, we have twenty new English picture books.": "今月は、新しい英語の絵本が20冊入りました。",
+        "On Friday afternoons, Ms. Tanaka reads English stories to students in the library.": "金曜日の午後には、タナカ先生が図書館で生徒たちに英語の物語を読み聞かせます。",
+        "Please be quiet and enjoy reading!": "静かにして、読書を楽しんでください！",
+        "Last month, our class went to Kyoto on a school trip.": "先月、私たちのクラスは修学旅行で京都へ行きました。",
+        "On the first day, we visited Kinkaku-ji, the famous golden temple.": "1日目は、有名な金色のお寺、金閣寺を訪れました。",
+        "It was more beautiful than in the photos.": "それは写真で見るよりも美しかったです。",
+        "In the evening, we cooked dinner at the hotel by ourselves.": "夕方には、ホテルで自分たちだけで夕食を作りました。",
+        "On the second day, it rained in the morning, so we changed our plan.": "2日目は、午前中に雨が降ったので、私たちは計画を変更しました。",
+        "We went to a museum and learned about the history of Kyoto.": "私たちは博物館へ行き、京都の歴史について学びました。",
+        "In the afternoon, the rain stopped, and we walked around Gion.": "午後には雨がやんだので、私たちは祇園を歩いて回りました。",
+        "I bought some yatsuhashi for my family as a souvenir.": "私は家族へのおみやげに八つ橋を買いました。",
+        "It was a short trip, but we made many good memories.": "短い旅行でしたが、私たちはたくさんのよい思い出を作りました。",
+        "A new park opened in our town last Sunday.": "この前の日曜日、私たちの町に新しい公園がオープンしました。",
+        "The park is bigger than the old one near the station.": "その公園は、駅の近くにある古い公園よりも大きいです。",
+        "It has a large field, a small pond, and about fifty cherry trees.": "公園には広い広場と小さな池、そして約50本の桜の木があります。",
+        "Many families came to the opening event.": "たくさんの家族がオープニングイベントに来ました。",
+        "Children played soccer, and some people enjoyed a picnic under the trees.": "子どもたちはサッカーをし、木の下でピクニックを楽しむ人たちもいました。",
+        "The town will plant more flowers in the park next spring.": "町は来年の春、公園にもっと花を植える予定です。",
+        "Volunteers clean the park every Saturday morning.": "毎週土曜日の朝には、ボランティアの人たちが公園をそうじします。",
+        "The mayor said, \"I hope this park will be a place for everyone to relax.\"": "町長は「この公園が、みんながくつろげる場所になることを願っています」と言いました。",
+        "Dear Saki, thank you for your email.": "サキさんへ。メールをありがとう。",
+        "You asked about the seasons in Canada, so let me tell you about them.": "カナダの季節について質問してくれたので、そのことを話しますね。",
+        "Winter here is very long and cold.": "ここの冬はとても長くて寒いです。",
+        "It often snows from November to April, and the temperature goes down to minus twenty degrees.": "11月から4月までよく雪が降り、気温はマイナス20度まで下がります。",
+        "But children enjoy skiing and ice skating.": "でも、子どもたちはスキーやアイススケートを楽しみます。",
+        "Summer is short but warm, and many people go camping near lakes.": "夏は短いけれどあたたかく、たくさんの人が湖の近くでキャンプをします。",
+        "My favorite season is fall because the maple leaves are beautiful.": "カエデの葉が美しいので、私のいちばん好きな季節は秋です。",
+        "I want to visit Japan in spring to see the cherry blossoms someday.": "いつか春に日本を訪れて、桜を見てみたいです。",
+        "When Yui was fifteen, she noticed that many plastic bottles were thrown away near her school.": "ユイは15歳のとき、学校の近くでたくさんのペットボトルが捨てられていることに気づきました。",
+        "She thought something had to be done about the problem.": "彼女は、この問題について何かしなければならないと考えました。",
+        "For two years, she worked on a small machine that turns plastic bottles into thread.": "2年間、彼女はペットボトルを糸に変える小さな機械づくりに取り組みました。",
+        "The thread can be used to make bags and clothes.": "その糸は、かばんや服を作るのに使うことができます。",
+        "At first, many people did not believe a student could succeed.": "最初、多くの人は、学生が成功できるとは信じていませんでした。",
+        "However, she never gave up, and her machine won a national science prize last year.": "しかし、彼女は決してあきらめず、去年、彼女の機械は全国の科学賞を受賞しました。",
+        "Now her idea is used by three companies in Japan.": "今では、彼女のアイデアは日本の3つの会社で使われています。",
+        "Yui says, \"A small idea can change the world if you keep working on it.\"": "ユイは「小さなアイデアでも、取り組み続ければ世界を変えることができる」と言います。",
+        "Every year, millions of tons of plastic flow into the ocean.": "毎年、何百万トンものプラスチックが海に流れこんでいます。",
+        "Plastic does not disappear easily, so it stays in the water for hundreds of years.": "プラスチックは簡単にはなくならないので、何百年も水の中に残り続けます。",
+        "Sea animals often mistake plastic bags for food and eat them.": "海の動物たちは、よくビニール袋を食べ物とまちがえて食べてしまいます。",
+        "As a result, many turtles and fish are in danger.": "その結果、多くのウミガメや魚が危険にさらされています。",
+        "Some countries have already stopped giving free plastic bags in shops.": "店で無料のレジ袋を配るのをすでにやめた国もあります。",
+        "In Japan, shoppers have had to pay for plastic bags since 2020.": "日本では、2020年から買い物客はレジ袋にお金をはらわなければならなくなりました。",
+        "Scientists say that the problem will become more serious if we do nothing.": "科学者たちは、私たちが何もしなければ、この問題はさらに深刻になると言っています。",
+        "Using our own bags and bottles is a small step, but it is a step everyone can take today.": "自分のバッグや水筒を使うことは小さな一歩ですが、それはだれもが今日から始められる一歩なのです。",
+        "Our school is discussing whether students should be allowed to use smartphones at school.": "私たちの学校では、生徒が学校でスマートフォンを使うことを許可すべきかどうかを話し合っています。",
+        "Some students say smartphones are useful because they can look up words and check information quickly.": "スマートフォンは単語を調べたり情報をすばやく確かめたりできるので便利だ、と言う生徒もいます。",
+        "Others worry that students will play games during breaks and cannot concentrate on their studies.": "一方で、生徒が休み時間にゲームをして、勉強に集中できなくなるのではないかと心配する人もいます。",
+        "A survey at our school showed that 60 percent of students use their phones for more than three hours a day.": "私たちの学校の調査では、60パーセントの生徒が1日に3時間以上スマートフォンを使っていることがわかりました。",
+        "In my opinion, smartphones should be allowed only for learning.": "私の意見では、スマートフォンは学習のためだけに許可されるべきです。",
+        "For example, they are helpful in English classes when students listen to native speakers' voices.": "たとえば、英語の授業でネイティブスピーカーの声を聞くときには、スマートフォンが役に立ちます。",
+        "Rules are important, but learning how to use technology wisely is also important.": "ルールは大切ですが、テクノロジーを賢く使う方法を学ぶことも大切です。",
+        "We should discuss this more and find rules that everyone can accept.": "私たちはこのことについてもっと話し合い、みんなが納得できるルールを見つけるべきです。"
+};
+      function jaOf(en) { return Object.prototype.hasOwnProperty.call(JA_TR, en) ? JA_TR[en] : ""; }
     var TYPE_INFO = {
       detail:{label:"情報ハンター", cls:""},
       tf:{label:"真偽ジャッジ", cls:"tf"},
@@ -705,6 +783,12 @@
       $("p-text").innerHTML = p.sentences.map(function(s,i){
         return '<span class="s" data-i="'+i+'">' + s + "</span>";
       }).join(" ");
+      $("p-text-ja").innerHTML = p.sentences.map(function(s,i){
+        return '<span class="sj" data-i="'+i+'"></span>';
+      }).join("");
+      Array.prototype.forEach.call($("p-text-ja").querySelectorAll(".sj"), function(el, i){
+        el.textContent = jaOf(p.sentences[i]);
+      });
       var ti = TYPE_INFO[q.type];
       var qt = $("q-type");
       qt.textContent = ti.label;
@@ -768,6 +852,8 @@
       $("fb-explain").textContent = q.ex;
       if(q.ev >= 0){
         var sEl = $("p-text").querySelector('.s[data-i="'+q.ev+'"]');
+        var jEl = $("p-text-ja").querySelector('.sj[data-i="'+q.ev+'"]');
+        if(jEl) jEl.classList.add("hit");
         if(sEl){
           sEl.classList.add("hit");
           $("fb-ev").textContent = "根拠は、本文で黄色く光っている文です。もう一度読んでみよう。";
@@ -838,6 +924,56 @@
     $("home-btn").addEventListener("click", function(){ show("start"); });
     </script>
   
+<!-- ELP JP translation toggle (日本語訳 ON/OFF) -->
+<style>
+  .jp-tr { display: none !important; }
+  body.jp-on .jp-tr { display: block !important; }
+  .jp-tr {
+    margin: 6px 0 0; padding: 4px 0 4px 10px;
+    border-left: 3px solid #f2a93b;
+    font-family: "Hiragino Sans", "Noto Sans JP", "Meiryo", sans-serif;
+    font-size: 0.86em; font-weight: 600; line-height: 1.65; letter-spacing: 0;
+    text-align: left; text-transform: none;
+    color: inherit; opacity: 0.82;
+  }
+  #elpJpToggle {
+    position: fixed; left: 14px; bottom: 14px; z-index: 99999;
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #ffffff; color: #173b26; border: 2px solid #173b26;
+    font-family: sans-serif; font-size: 15px; font-weight: 700;
+    padding: 9px 16px; border-radius: 999px; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0,0,0,.3);
+  }
+  #elpJpToggle .jp-ico {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: #d9dee2; color: #173b26; font-size: 13px;
+  }
+  #elpJpToggle[aria-pressed="true"] { background: #f2a93b; color: #1f1300; border-color: #1f1300; }
+  #elpJpToggle[aria-pressed="true"] .jp-ico { background: #ffffff; }
+  #elpJpToggle:focus-visible { outline: 3px solid #1c7fc4; outline-offset: 2px; }
+  @media print { #elpJpToggle { display: none; } }
+</style>
+<button type="button" id="elpJpToggle" aria-pressed="false" title="英文の日本語訳を表示／非表示にします"><span class="jp-ico" aria-hidden="true">あ</span><span class="jp-label">日本語訳 OFF</span></button>
+<script>
+  (function () {
+    var KEY = "elp-jp-translation";
+    var btn = document.getElementById("elpJpToggle");
+    function apply(on) {
+      document.body.classList.toggle("jp-on", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.querySelector(".jp-label").textContent = on ? "日本語訳 ON" : "日本語訳 OFF";
+    }
+    var on = false;
+    try { on = sessionStorage.getItem(KEY) === "1"; } catch (e) {}
+    apply(on);
+    btn.addEventListener("click", function () {
+      on = !document.body.classList.contains("jp-on");
+      apply(on);
+      try { sessionStorage.setItem(KEY, on ? "1" : "0"); } catch (e) {}
+    });
+  })();
+</script>
 <!-- ELP home button -->
 <a href="index.html" aria-label="ELPホームへ戻る" style="position:fixed;right:14px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:8px;background:#173b26;color:#ffffff;font-family:sans-serif;font-size:15px;font-weight:700;padding:11px 18px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.35);border:2px solid #ffffff;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>ELPホームへ戻る</a>
 <!-- ELP learning log (anonymous stats only) -->
