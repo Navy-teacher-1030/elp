@@ -37,6 +37,10 @@
 3. 教材を新規追加する場合は、ファイル作成に加えて `index.html` にカードを1枚追加し、更新履歴にも1行追加する（スキル別セクションとTYPE表記を既存カードに合わせる）
 4. commit メッセージは変更内容が分かる簡潔な英語で（例: `Add grade 3 questions to dong-ci-kiyatuti`）
 5. push 後、公開サイトで該当ページを開き、反映を確認する（Pagesの反映には数分かかることがある）
+6. あわせて **Google版ポータル（Apps Script配信）** でも反映と動作を確認する
+   - URL: https://script.google.com/macros/s/AKfycbzhX3corSbDcHMCK2pUojfVKf8sVNVj-kGoB4p0dDRRzhhiHLPuWvVZWyI3rcuC8bdNLg/exec （教材は `?page=<slug>`）
+   - ポータルで技能（例: リーディング）を選ぶとカードが出る。カードから教材を開き、変更した機能を実際に操作して確認する
+   - 教材本体は Apps Script のサンドボックス iframe（`n-…-0lu-script.googleusercontent.com`）の中で動く。マイクが使えないなど GitHub版と挙動が違う点がある
 
 ## 注意
 
