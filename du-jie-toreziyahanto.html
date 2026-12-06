@@ -1083,7 +1083,7 @@
       });
 
       /* grade select buttons */
-      var gradeBtns = document.querySelectorAll(".grade-btn");
+      var gradeBtns = document.querySelectorAll(".grade-btn[data-grade]");
       gradeBtns.forEach(function (b) {
         b.addEventListener("click", function () {
           sndClick();

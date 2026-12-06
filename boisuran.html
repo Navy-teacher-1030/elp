@@ -100,6 +100,14 @@
       }
       .grade-btn.selected{ background:var(--teal); color:#fff; }
       .grade-btn:active{ transform:scale(.96); }
+      .level-btn{
+        border:3px solid var(--teal); background:#fff; color:var(--teal-dark);
+        border-radius:999px; padding:10px 22px;
+        font-size:1.05rem; font-weight:900; min-height:52px; min-width:104px;
+        transition:transform .08s ease, background .15s ease;
+      }
+      .level-btn.selected{ background:var(--teal); color:#fff; }
+      .level-btn:active{ transform:scale(.96); }
       .best-line{ margin:16px 0 0; font-weight:700; color:var(--ink-soft); font-size:1rem; }
       .best-line .best-num{ color:var(--coral-dark); font-size:1.25rem; font-weight:900; }
       .start-btn{
@@ -269,6 +277,12 @@
           <button type="button" class="grade-btn" data-grade="1">中1</button>
           <button type="button" class="grade-btn" data-grade="2">中2</button>
           <button type="button" class="grade-btn" data-grade="3">中3</button>
+        </div>
+        <p class="section-label">レベルを えらんでね</p>
+        <div class="grade-row" role="group" aria-label="レベル選択">
+          <button type="button" class="level-btn" data-level="1">やさしい</button>
+          <button type="button" class="level-btn" data-level="2">ふつう</button>
+          <button type="button" class="level-btn" data-level="3">むずかしい</button>
         </div>
         <p class="best-line" id="bestLine"></p>
         <button type="button" class="start-btn" id="startBtn">スタート！</button>
@@ -486,6 +500,23 @@
       });
     });
     document.querySelector('.grade-btn[data-grade="1"]').classList.add("selected");
+
+    /* レベル（3段階）：速さ・障害物の間隔・音声認識の判定のゆるさが変わる */
+    var level = 2;
+    var LEVELS = {
+      1: { speed: 200, maxSpeed: 320, accel: 2.0, spawnMin: 1.35, spawnVar: 0.8, need: 0.6 },
+      2: { speed: 250, maxSpeed: 430, accel: 3.2, spawnMin: 0.9, spawnVar: 0.7, need: 0.75 },
+      3: { speed: 300, maxSpeed: 520, accel: 4.2, spawnMin: 0.75, spawnVar: 0.55, need: 0.9 }
+    };
+    var levelBtns = document.querySelectorAll(".level-btn");
+    levelBtns.forEach(function(btn){
+      btn.addEventListener("click", function(){
+        level = parseInt(btn.getAttribute("data-level"), 10);
+        levelBtns.forEach(function(b){ b.classList.toggle("selected", b === btn); });
+        ensureAudio(); beep(700, 0.07, "sine", 0.08, 0);
+      });
+    });
+    document.querySelector('.level-btn[data-level="2"]').classList.add("selected");
     renderStartInfo();
 
     /* =========================================================
@@ -519,7 +550,7 @@
         dist: 0, score: 0,
         combo: 0, maxCombo: 0, clears: 0,
         lives: 3,
-        speed: 250,               /* px/秒 */
+        speed: LEVELS[level].speed,               /* px/秒 */
         runnerY: 0, runnerVY: 0, /* ジャンプの高さ(px) */
         bob: 0,
         obstacles: [],
@@ -618,17 +649,75 @@
     /* ---------- 音声認識 ---------- */
     var recog = null, recogWanted = false, recogRestartTimer = null, recogSilentRestarts = 0;
 
+    var CONTRACTIONS = {
+      "i'm": "i am", "you're": "you are", "he's": "he is", "she's": "she is",
+      "it's": "it is", "we're": "we are", "they're": "they are",
+      "don't": "do not", "doesn't": "does not", "didn't": "did not",
+      "can't": "can not", "cannot": "can not", "won't": "will not",
+      "isn't": "is not", "aren't": "are not", "wasn't": "was not", "weren't": "were not",
+      "let's": "let us", "i'll": "i will", "you'll": "you will", "he'll": "he will",
+      "she'll": "she will", "we'll": "we will", "they'll": "they will",
+      "i've": "i have", "we've": "we have", "they've": "they have",
+      "what's": "what is", "that's": "that is", "there's": "there is", "here's": "here is"
+    };
     function normalize(s){
-      return (s || "").toLowerCase().replace(/[^a-z0-9\s']/g, " ").replace(/\s+/g, " ").trim();
+      var t = (s || "").toLowerCase().replace(/['’]/g, "'").replace(/[^a-z0-9\s']/g, " ").replace(/\s+/g, " ").trim();
+      if(!t) return "";
+      t = t.split(" ").map(function(w){ return CONTRACTIONS[w] || w; }).join(" ");
+      return t.replace(/'/g, "").replace(/\s+/g, " ").trim();
     }
+    function levDist(a, b){
+      var m = a.length, n = b.length;
+      if(!m) return n;
+      if(!n) return m;
+      var prev = [], cur = [], i, j;
+      for(j = 0; j <= n; j++) prev[j] = j;
+      for(i = 1; i <= m; i++){
+        cur[0] = i;
+        for(j = 1; j <= n; j++){
+          var cost = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1;
+          cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+        }
+        var tmp = prev; prev = cur; cur = tmp;
+      }
+      return prev[n];
+    }
+    /* 単語同士の「近さ」：完全一致のほか、つづりの1〜2文字違いや語尾変化（like/likes, swim/swimming）も一致とみなす */
+    function wordMatch(a, b){
+      if(a === b) return true;
+      if(a.length >= 3 && b.length >= 3){
+        if(a.indexOf(b) === 0 || b.indexOf(a) === 0) return true;
+        var d = levDist(a, b);
+        var maxLen = Math.max(a.length, b.length);
+        if(maxLen >= 4 && d <= 1) return true;
+        if(maxLen >= 7 && d <= 2) return true;
+        if(maxLen >= 5 && d <= 2 && a.slice(0, 2) === b.slice(0, 2)) return true;
+      }
+      return false;
+    }
+    var STOPWORDS = { i:1, you:1, he:1, she:1, it:1, we:1, they:1, me:1, him:1, her:1, us:1, them:1,
+      my:1, your:1, his:1, its:1, our:1, their:1, a:1, an:1, the:1, is:1, am:1, are:1, was:1, were:1,
+      be:1, been:1, do:1, does:1, did:1, can:1, could:1, will:1, would:1, shall:1, should:1,
+      may:1, might:1, must:1, to:1, of:1, in:1, on:1, at:1, for:1, with:1, from:1, by:1,
+      and:1, or:1, but:1, not:1, this:1, that:1 };
     function matchesTarget(heard, target){
       var h = normalize(heard), t = normalize(target);
       if(!h || !t) return false;
       if(h === t) return true;
       if(h.indexOf(t) !== -1) return true;
       var hw = h.split(" "), tw = t.split(" ");
-      var allIn = tw.every(function(w){ return hw.indexOf(w) !== -1; });
-      return allIn;
+      var used = {}, matched = 0, contentTotal = 0, contentMatched = 0;
+      tw.forEach(function(w){
+        var isContent = w.length >= 3 && !STOPWORDS[w];
+        if(isContent) contentTotal++;
+        for(var i = 0; i < hw.length; i++){
+          if(!used[i] && wordMatch(hw[i], w)){ used[i] = true; matched++; if(isContent) contentMatched++; break; }
+        }
+      });
+      /* 内容語（名詞・動詞など）が聞き取れていない場合は、似た音でも正解にしない */
+      if(contentTotal > 0 && contentMatched < contentTotal) return false;
+      if(tw.length <= 2) return matched === tw.length;
+      return (matched / tw.length) >= LEVELS[level].need;
     }
 
     function startRecognition(){
@@ -859,7 +948,7 @@
       if(G.timeLeft <= 0){ G.timeLeft = 0; updateHUD(); finishGame(true); return; }
 
       /* 速度は少しずつアップ */
-      G.speed = Math.min(430, G.speed + dt * 3.2);
+      G.speed = Math.min(LEVELS[level].maxSpeed, G.speed + dt * LEVELS[level].accel);
       G.dist += G.speed * dt / 16;
       G.groundOff += G.speed * dt;
       G.bob += dt * 11;
@@ -883,7 +972,7 @@
       var lastOb = G.obstacles[G.obstacles.length - 1];
       if(G.spawnIn <= 0 && (!lastOb || lastOb.x < canvas.width - 320)){
         spawnObstacle();
-        G.spawnIn = 0.9 + Math.random() * 0.7;
+        G.spawnIn = LEVELS[level].spawnMin + Math.random() * LEVELS[level].spawnVar;
       }
 
       /* 障害物の移動と判定 */

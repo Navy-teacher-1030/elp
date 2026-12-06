@@ -741,6 +741,7 @@
       silenceTimer: null,
       shouldKeepListening: false,
       restartCount: 0,
+      recognitionUsed: false,
       micToastShown: false,
       detectedGender: null,
       askedTopics: [],
@@ -984,12 +985,15 @@
       }
 
       state.recognition = new SpeechRecognition();
+      state.recognitionUsed = false;
+      const rec = state.recognition;
       state.recognition.lang = 'en-US';
       state.recognition.continuous = true;
       state.recognition.interimResults = true;
       state.recognition.maxAlternatives = 1;
 
       state.recognition.onstart = () => {
+        state.recognitionUsed = true;
         state.isRecording = true;
         const ring = document.getElementById('micRing');
         const icon = document.getElementById('micIcon');
@@ -1060,6 +1064,7 @@
       };
 
       state.recognition.onend = () => {
+        if (state.recognition !== rec) return; // 作り直した後の古いインスタンスの終了イベントは無視する
         if (state.shouldKeepListening) {
           state.restartCount = (state.restartCount || 0) + 1;
           if (state.restartCount > 3) {
@@ -1071,11 +1076,15 @@
           }
           // 即時再起動せず、少し間を空けてから再起動する（ポップアップ頻発の防止）
           setTimeout(() => {
-            if (!state.shouldKeepListening) return;
+            if (!state.shouldKeepListening || state.recognition !== rec) return;
             try {
-              state.recognition.start();
+              rec.start();
             } catch (e) {
-              cleanupSpeechUI();
+              // 同じインスタンスで再開できない場合は、作り直して一度だけ再試行する
+              setupSpeechRecognition();
+              if (state.shouldKeepListening) {
+                try { state.recognition.start(); } catch (e2) { cleanupSpeechUI(); }
+              }
             }
           }, 400);
           return;
@@ -1117,6 +1126,10 @@
           preview.classList.remove('text-amber-950', 'font-medium');
         }
 
+        if (state.recognitionUsed) {
+          // 前のやり取りで使った認識インスタンスは再利用せず作り直す（再利用すると2回目のやり取り以降に認識が始まらないことがあるため）
+          setupSpeechRecognition();
+        }
         state.shouldKeepListening = true;
         state.restartCount = 0;
         state.micToastShown = false;
