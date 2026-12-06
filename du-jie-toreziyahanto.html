@@ -1054,7 +1054,8 @@
       });
 
       /* grade select buttons */
-      var gradeBtns = document.querySelectorAll(".grade-btn");
+      /* レベルボタンも見た目共通の .grade-btn を持つので、data-grade を持つものだけを学年ボタンとして扱う */
+      var gradeBtns = document.querySelectorAll(".grade-btn[data-grade]");
       gradeBtns.forEach(function (b) {
         b.addEventListener("click", function () {
           sndClick();
@@ -1063,7 +1064,7 @@
         });
       });
       /* level select buttons */
-      var levelBtns = document.querySelectorAll(".level-btn");
+      var levelBtns = document.querySelectorAll(".level-btn[data-level]");
       levelBtns.forEach(function (b) {
         b.addEventListener("click", function () {
           sndClick();
