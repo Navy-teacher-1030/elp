@@ -748,7 +748,7 @@
       ]
     };
 
-      /* 日本語訳（英文 → 訳）。日本語訳ボタンがONのときだけ表示 */
+      /* 日本語訳（英文 → 訳）。英文の下の「日本語訳」をタップしたときだけ表示 */
       var JA_TR = {
         "It is Saturday afternoon. Yui makes a big chocolate cake in the kitchen. She puts the cake on the table and goes to her room to study.": "土曜日の午後です。ユイは台所で大きなチョコレートケーキを作ります。彼女はケーキをテーブルの上に置いて、勉強するために自分の部屋へ行きます。",
         "Ten minutes later, Yui comes back to the kitchen. The cake is not on the table! Who took the cake?": "10分後、ユイは台所にもどってきます。ケーキがテーブルの上にありません！だれがケーキを持っていったのでしょう？",
@@ -1537,10 +1537,10 @@
     renderHome();
     </script>
   
-<!-- ELP JP translation toggle (日本語訳 ON/OFF) -->
+<!-- ELP JP translation (英文の下の「日本語訳」をタップすると訳を表示) -->
 <style>
   .jp-tr { display: none !important; }
-  body.jp-on .jp-tr { display: block !important; }
+  .jp-tr.jp-open { display: block !important; }
   .jp-tr {
     margin: 6px 0 0; padding: 4px 0 4px 10px;
     border-left: 3px solid #f2a93b;
@@ -1549,42 +1549,75 @@
     text-align: left; text-transform: none;
     color: inherit; opacity: 0.82;
   }
-  #elpJpToggle {
-    position: fixed; left: 14px; bottom: 14px; z-index: 99999;
-    display: inline-flex; align-items: center; gap: 8px;
-    background: #ffffff; color: #173b26; border: 2px solid #173b26;
-    font-family: sans-serif; font-size: 15px; font-weight: 700;
-    padding: 9px 16px; border-radius: 999px; cursor: pointer;
-    box-shadow: 0 4px 14px rgba(0,0,0,.3);
+  .jp-tr-btn {
+    display: flex; align-items: center; gap: 5px; width: fit-content;
+    margin: 6px 0 0; padding: 3px 11px 3px 4px;
+    background: #fff6e6; color: #6b4300; border: 1.5px solid #f2a93b; border-radius: 999px;
+    font-family: "Hiragino Sans", "Noto Sans JP", "Meiryo", sans-serif;
+    font-size: 12.5px; font-weight: 700; line-height: 1.5; letter-spacing: 0;
+    text-align: left; text-transform: none; cursor: pointer; user-select: none;
   }
-  #elpJpToggle .jp-ico {
+  .jp-tr-btn .jp-ico {
     display: inline-flex; align-items: center; justify-content: center;
-    width: 24px; height: 24px; border-radius: 50%;
-    background: #d9dee2; color: #173b26; font-size: 13px;
+    width: 19px; height: 19px; border-radius: 50%;
+    background: #f2a93b; color: #1f1300; font-size: 11px;
   }
-  #elpJpToggle[aria-pressed="true"] { background: #f2a93b; color: #1f1300; border-color: #1f1300; }
-  #elpJpToggle[aria-pressed="true"] .jp-ico { background: #ffffff; }
-  #elpJpToggle:focus-visible { outline: 3px solid #1c7fc4; outline-offset: 2px; }
-  @media print { #elpJpToggle { display: none; } }
+  .jp-tr-btn[aria-expanded="true"] { background: #f2a93b; color: #1f1300; }
+  .jp-tr-btn[aria-expanded="true"] .jp-ico { background: #ffffff; }
+  .jp-tr-btn:focus-visible { outline: 3px solid #1c7fc4; outline-offset: 2px; }
+  .jp-tr-btn.jp-empty { display: none !important; }
 </style>
-<button type="button" id="elpJpToggle" aria-pressed="false" title="英文の日本語訳を表示／非表示にします"><span class="jp-ico" aria-hidden="true">あ</span><span class="jp-label">日本語訳 OFF</span></button>
 <script>
   (function () {
-    var KEY = "elp-jp-translation";
-    var btn = document.getElementById("elpJpToggle");
-    function apply(on) {
-      document.body.classList.toggle("jp-on", on);
-      btn.setAttribute("aria-pressed", on ? "true" : "false");
-      btn.querySelector(".jp-label").textContent = on ? "日本語訳 ON" : "日本語訳 OFF";
+    var busy = false;
+    function setOpen(tr, btn, open) {
+      tr.classList.toggle("jp-open", open);
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.querySelector(".jp-label").textContent = open ? "訳をかくす" : "日本語訳";
     }
-    var on = false;
-    try { on = sessionStorage.getItem(KEY) === "1"; } catch (e) {}
-    apply(on);
-    btn.addEventListener("click", function () {
-      on = !document.body.classList.contains("jp-on");
-      apply(on);
-      try { sessionStorage.setItem(KEY, on ? "1" : "0"); } catch (e) {}
-    });
+    function makeBtn(tr) {
+      /* ボタンの中（並べ替えのピースなど）では入れ子のbuttonにできないのでspanで作る */
+      var inButton = !!(tr.parentElement && tr.parentElement.closest("button"));
+      var btn = document.createElement(inButton ? "span" : "button");
+      if (inButton) { btn.setAttribute("role", "button"); btn.tabIndex = 0; } else { btn.type = "button"; }
+      btn.className = "jp-tr-btn";
+      btn.title = "タップすると日本語訳を表示します";
+      btn.innerHTML = '<span class="jp-ico" aria-hidden="true">あ</span><span class="jp-label"></span>';
+      function toggle(e) {
+        e.preventDefault(); e.stopPropagation();
+        setOpen(tr, btn, !tr.classList.contains("jp-open"));
+      }
+      btn.addEventListener("click", toggle);
+      btn.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") toggle(e);
+      });
+      tr.parentNode.insertBefore(btn, tr);
+      tr._jpBtn = btn;
+      setOpen(tr, btn, false);
+      return btn;
+    }
+    function scan(changed) {
+      if (busy) return;
+      busy = true;
+      Array.prototype.forEach.call(document.querySelectorAll(".jp-tr"), function (tr) {
+        var btn = tr._jpBtn;
+        if (!btn || btn.parentNode !== tr.parentNode) btn = makeBtn(tr);
+        /* 訳の中身が入れ替わったら（次の問題など）、英語表示にもどす */
+        if (changed && changed.indexOf(tr) >= 0) setOpen(tr, btn, false);
+        btn.classList.toggle("jp-empty", !tr.textContent.trim());
+      });
+      busy = false;
+    }
+    scan();
+    new MutationObserver(function (list) {
+      var changed = [];
+      list.forEach(function (m) {
+        var t = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+        var tr = t && t.closest && t.closest(".jp-tr");
+        if (tr) changed.push(tr);
+      });
+      scan(changed);
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
   })();
 </script>
 <!-- ELP home button -->
