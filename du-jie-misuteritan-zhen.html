@@ -338,6 +338,18 @@
       }
       .back-link:hover{ color:var(--red); }
       .deduce-note{ font-size:14.5px; font-weight:700; margin-top:14px; }
+      /* ---------- japanese translation toggle ---------- */
+      .ja-toggle[aria-pressed="true"]{ background:var(--amber); border-color:var(--amber); color:#241a02; }
+      .ja-toggle .ja-state{ font-weight:900; }
+      .ja-line{ display:none; }
+      .show-ja .ja-line{ display:block; }
+      .story-text p.ja-line{
+        font-family:var(--gothic); font-size:13.5px; line-height:1.7; color:var(--ink-soft);
+        margin:-8px 0 14px;
+      }
+      .suspect .s-said-ja{
+        font-family:var(--gothic); font-size:13px; line-height:1.6; color:var(--ink-soft); margin-top:5px;
+      }
       .hidden{ display:none !important; }
       @media (prefers-reduced-motion: reduce){
         *{ animation:none !important; transition:none !important; }
@@ -358,10 +370,15 @@
             'Ten minutes later, Yui comes back to the kitchen. The cake is not on the table! Who took the cake?',
             'Yui looks around the house. Ken\u2019s shoes are by the door. They are clean and dry. But in the garden, the grass is wet. It rained at two o\u2019clock.'
           ],
+          storyJa:[
+            '土曜日の午後です。ユイはキッチンで大きなチョコレートケーキを作ります。ユイはケーキをテーブルの上に置いて、自分の部屋へ勉強しに行きます。',
+            '10分後、ユイはキッチンに戻ってきます。ケーキがテーブルの上にありません！だれがケーキを持って行ったのでしょう？',
+            'ユイは家の中を見回します。ケンの靴がドアのそばにあります。靴はきれいで、乾いています。でも庭では、芝生がぬれています。2時に雨が降ったのです。'
+          ],
           suspects:[
-            { name:'Ken', role:'YUI\u2019S BROTHER', said:'I was in the garden. I played soccer with my friends.' },
-            { name:'Father', role:'YUI\u2019S FATHER', said:'I was in the living room. I read a book.' },
-            { name:'Grandmother', role:'YUI\u2019S GRANDMOTHER', said:'I was in my room. I slept.' }
+            { name:'Ken', role:'YUI\u2019S BROTHER', said:'I was in the garden. I played soccer with my friends.', saidJa:'ぼくは庭にいたよ。友だちとサッカーをしたんだ。' },
+            { name:'Father', role:'YUI\u2019S FATHER', said:'I was in the living room. I read a book.', saidJa:'わたしはリビングにいた。本を読んでいたよ。' },
+            { name:'Grandmother', role:'YUI\u2019S GRANDMOTHER', said:'I was in my room. I slept.', saidJa:'わたしは自分の部屋にいたの。寝ていたわ。' }
           ],
           questions:[
             { q:'Where did Yui put the cake?', choices:['On the table','In her room','In the garden'], answer:0,
@@ -381,10 +398,15 @@
             'At lunch time, it rains again. After lunch, Mr. Tanaka looks for his umbrella. It is not there!',
             'Mr. Tanaka looks at Leo\u2019s desk. There is a new comic book on it. The school shop is closed today. The comic book shop is across the street \u2014 outside the school.'
           ],
+          storyJa:[
+            '月曜日の朝です。雨が降っています。英語の先生の田中先生が、赤い傘を教室のドアの近くに置きます。',
+            '昼休みの時間に、また雨が降ります。昼食の後、田中先生は自分の傘を探します。傘がありません！',
+            '田中先生はレオの机を見ます。机の上には新しいマンガ本があります。学校の売店は今日はお休みです。マンガ本を売る店は通りの向かい、つまり学校の外にあります。'
+          ],
           suspects:[
-            { name:'Aya', role:'STUDENT', said:'I was in the library. I read a storybook.' },
-            { name:'Leo', role:'STUDENT', said:'I was in the music room. I played the piano.' },
-            { name:'Mia', role:'STUDENT', said:'I was in the classroom. I studied math.' }
+            { name:'Aya', role:'STUDENT', said:'I was in the library. I read a storybook.', saidJa:'わたしは図書室にいたよ。物語の本を読んでいたの。' },
+            { name:'Leo', role:'STUDENT', said:'I was in the music room. I played the piano.', saidJa:'ぼくは音楽室にいたよ。ピアノを弾いていたんだ。' },
+            { name:'Mia', role:'STUDENT', said:'I was in the classroom. I studied math.', saidJa:'わたしは教室にいたよ。算数（数学）の勉強をしていたの。' }
           ],
           questions:[
             { q:'When did it rain?', choices:['In the morning and at lunch time','Only in the morning','Only at lunch time'], answer:0,
@@ -404,10 +426,15 @@
             'At lunch, Ms. Lee, the teacher, opens the box. Kenji\u2019s notebook is not in the box!',
             'After school, Ms. Lee finds a notebook under her desk. It has small teeth marks on it. Near the desk, Moko, the school dog, is sleeping. There is a piece of paper on Moko\u2019s nose.'
           ],
+          storyJa:[
+            '火曜日の朝、ケンジは英語の宿題ノートを宿題ボックスに入れます。ケンジは「昨日の夜、宿題をやったよ」と言います。',
+            '昼休み、先生のリー先生がボックスを開けます。ケンジのノートがボックスの中にありません！',
+            '放課後、リー先生は自分の机の下でノートを見つけます。ノートには小さな歯の跡がついています。机の近くでは、学校の犬のモコが寝ています。モコの鼻の上には、紙きれがのっています。'
+          ],
           suspects:[
-            { name:'Nana', role:'STUDENT', said:'I put my notebook in the box at eight o\u2019clock.' },
-            { name:'Shun', role:'STUDENT', said:'I was in the gym this morning.' },
-            { name:'Moko', role:'SCHOOL DOG', said:'Woof!' }
+            { name:'Nana', role:'STUDENT', said:'I put my notebook in the box at eight o\u2019clock.', saidJa:'わたしは8時にノートをボックスに入れたよ。' },
+            { name:'Shun', role:'STUDENT', said:'I was in the gym this morning.', saidJa:'ぼくは今朝、体育館にいたよ。' },
+            { name:'Moko', role:'SCHOOL DOG', said:'Woof!', saidJa:'ワン！' }
           ],
           questions:[
             { q:'Where did Kenji put his notebook?', choices:['In the homework box','Under the teacher\u2019s desk','In his school bag'], answer:0,
@@ -429,10 +456,15 @@
             'Ms. Kato and Mr. Ono, the janitor, packed the box together. They told no one the color of the box. It was their secret.',
             'On Monday morning, the glass case was open and the book was gone. Three people were asked questions.'
           ],
+          storyJa:[
+            '先週の金曜日、とても古い絵本が私たちの学校の図書室に届きました。有名な作家からのプレゼントでした。司書の加藤先生は、その本を箱に入れ、箱をガラスのケースの中に入れて鍵をかけました。',
+            '加藤先生と用務員の小野さんは、2人で本を箱に入れました。2人は箱の色をだれにも教えませんでした。それは2人だけの秘密だったのです。',
+            '月曜日の朝、ガラスのケースが開いていて、本がなくなっていました。3人が事情を聞かれました。'
+          ],
           suspects:[
-            { name:'Mr. Ono', role:'JANITOR', said:'I cleaned the library on Saturday. The case was locked.' },
-            { name:'Riku', role:'LIBRARY HELPER', said:'I was busy with soccer practice all weekend. Anyway, I never opened that red box!' },
-            { name:'Ms. Kato', role:'LIBRARIAN', said:'I was at home on Sunday. I didn\u2019t come to school.' }
+            { name:'Mr. Ono', role:'JANITOR', said:'I cleaned the library on Saturday. The case was locked.', saidJa:'土曜日に図書室を掃除しました。ケースには鍵がかかっていましたよ。' },
+            { name:'Riku', role:'LIBRARY HELPER', said:'I was busy with soccer practice all weekend. Anyway, I never opened that red box!', saidJa:'週末はずっとサッカーの練習で忙しかったんだ。それに、ぼくはあの赤い箱なんて開けていないよ！' },
+            { name:'Ms. Kato', role:'LIBRARIAN', said:'I was at home on Sunday. I didn\u2019t come to school.', saidJa:'日曜日は家にいました。学校には来ていません。' }
           ],
           questions:[
             { q:'Who packed the box together?', choices:['Ms. Kato and Mr. Ono','Riku and Ms. Kato','The famous writer and Riku'], answer:0,
@@ -452,10 +484,15 @@
             'The science teacher, Mr. Ito, said, \u201CIf a ball hits the window from outside, the glass falls inside the room. This glass is outside. So the window was broken from inside the room.\u201D',
             'Only three students were in the school building on Sunday. The guard wrote in his notebook: \u201C5:10 p.m. \u2014 a girl ran out of the science building.\u201D'
           ],
+          storyJa:[
+            '月曜日の朝、理科室の窓が割れていました。部屋の外の地面には、割れたガラスがたくさん落ちていました。',
+            '理科の伊藤先生は言いました。「ボールが外から窓に当たれば、ガラスは部屋の中に落ちます。このガラスは外にあります。つまり、この窓は部屋の内側から割れたのです。」',
+            '日曜日に校舎の中にいた生徒は3人だけでした。警備員は手帳にこう書いていました。「午後5時10分、女の子が理科棟から走り出た。」'
+          ],
           suspects:[
-            { name:'Haru', role:'BASEBALL CLUB', said:'I played baseball on the ground all afternoon.' },
-            { name:'Yuna', role:'SCIENCE CLUB', said:'I did an experiment, but I left school at three o\u2019clock.' },
-            { name:'Mei', role:'ART CLUB', said:'I was in the art room. I painted a picture.' }
+            { name:'Haru', role:'BASEBALL CLUB', said:'I played baseball on the ground all afternoon.', saidJa:'ぼくは午後ずっとグラウンドで野球をしていたよ。' },
+            { name:'Yuna', role:'SCIENCE CLUB', said:'I did an experiment, but I left school at three o\u2019clock.', saidJa:'実験はしたけど、わたしは3時に学校を出たよ。' },
+            { name:'Mei', role:'ART CLUB', said:'I was in the art room. I painted a picture.', saidJa:'わたしは美術室にいたよ。絵を描いていたの。' }
           ],
           questions:[
             { q:'Where was the broken glass?', choices:['On the ground outside the room','Inside the science room','In the art room'], answer:0,
@@ -475,10 +512,15 @@
             'Ms. Sato, the teacher, found the note at 8:15 when she came into the classroom. The note was written in blue ink.',
             'Ms. Sato looked at the students\u2019 hands. There was blue ink on Haru\u2019s right hand.'
           ],
+          storyJa:[
+            'ある朝、アオイは自分の机の上にメモを見つけました。メモには「あなたは私の友だちじゃない」と書かれていました。アオイはとても悲しくなって、泣いてしまいました。',
+            '先生の佐藤先生は、教室に入ってきた8時15分にそのメモを見つけました。メモは青いインクで書かれていました。',
+            '佐藤先生は生徒たちの手を見ました。ハルの右手には、青いインクがついていました。'
+          ],
           suspects:[
-            { name:'Haru', role:'STUDENT', said:'I didn\u2019t write it. I lost my pen yesterday, so I have no pen.' },
-            { name:'Mei', role:'STUDENT', said:'I was in the library before school.' },
-            { name:'Kaito', role:'STUDENT', said:'I came to school at 8:20. I don\u2019t know anything.' }
+            { name:'Haru', role:'STUDENT', said:'I didn\u2019t write it. I lost my pen yesterday, so I have no pen.', saidJa:'ぼくは書いていないよ。昨日ペンをなくしたから、ペンを持っていないんだ。' },
+            { name:'Mei', role:'STUDENT', said:'I was in the library before school.', saidJa:'わたしは学校が始まる前、図書室にいたよ。' },
+            { name:'Kaito', role:'STUDENT', said:'I came to school at 8:20. I don\u2019t know anything.', saidJa:'ぼくは8時20分に学校に来たよ。何も知らないよ。' }
           ],
           questions:[
             { q:'When did Ms. Sato find the note?', choices:['At 8:15','At 8:20','Yesterday'], answer:0,
@@ -500,10 +542,15 @@
             'That day, there was an accident on the train line. All trains were stopped from 4:30 to 6:00 p.m., and no trains ran during that time.',
             'Three students were near the staff room that evening. The teacher asked them where they had been.'
           ],
+          storyJa:[
+            '文化祭の間、私たちのクラスは外国の子どもたちのために募金を集めていました。募金箱は職員室に置かれていました。金曜日、午後5時から6時の間に、だれかがその箱を持って行きました。',
+            'その日、鉄道路線で事故がありました。午後4時30分から6時まで、すべての電車が止まり、その間、電車は1本も走りませんでした。',
+            'その夕方、3人の生徒が職員室の近くにいました。先生は3人に、どこにいたのかを聞きました。'
+          ],
           suspects:[
-            { name:'Ren', role:'STUDENT', said:'I left school at five and took the 5:10 train home.' },
-            { name:'Mio', role:'STUDENT', said:'I was at the convenience store near the station. I have a receipt for 5:45.' },
-            { name:'Saki', role:'STUDENT', said:'I was reading in the library until six. The librarian saw me there.' }
+            { name:'Ren', role:'STUDENT', said:'I left school at five and took the 5:10 train home.', saidJa:'ぼくは5時に学校を出て、5時10分の電車で帰ったよ。' },
+            { name:'Mio', role:'STUDENT', said:'I was at the convenience store near the station. I have a receipt for 5:45.', saidJa:'わたしは駅の近くのコンビニにいたよ。5時45分のレシートを持っているの。' },
+            { name:'Saki', role:'STUDENT', said:'I was reading in the library until six. The librarian saw me there.', saidJa:'わたしは6時まで図書室で本を読んでいたよ。司書の先生が、そこにいた私を見ているの。' }
           ],
           questions:[
             { q:'When was the money box taken?', choices:['Between 5:00 and 6:00 p.m.','In the morning','After 6:30 p.m.'], answer:0,
@@ -523,10 +570,15 @@
             'But the test was not canceled. Mr. Ito said, \u201CI didn\u2019t send that email. It was sent at 3:42 p.m., while I was in a meeting.\u201D',
             'It rained heavily that afternoon, so soccer practice and baseball practice were both canceled. Three students were in the classroom building at that time.'
           ],
+          storyJa:[
+            '水曜日の午後、2年1組の生徒全員に、伊藤先生のパソコンからメールが届きました。メールには「明日の英語のテストは中止です。ゆっくり過ごしてね！」と書かれていました。',
+            'でも、テストは中止ではありませんでした。伊藤先生は言いました。「私はそのメールを送っていません。メールが送られたのは午後3時42分で、私はその時、会議中でした。」',
+            'その日の午後は大雨だったので、サッカー部の練習も野球部の練習も、両方とも中止になりました。その時間、教室棟には3人の生徒がいました。'
+          ],
           suspects:[
-            { name:'Kaito', role:'SOCCER CLUB', said:'I was at soccer practice until five.' },
-            { name:'Yuna', role:'STUDENT', said:'I was in the library. The librarian gave me a new book at 3:50.' },
-            { name:'Mei', role:'STUDENT', said:'I went home at 3:30. My mother was waiting for me.' }
+            { name:'Kaito', role:'SOCCER CLUB', said:'I was at soccer practice until five.', saidJa:'ぼくは5時までサッカーの練習にいたよ。' },
+            { name:'Yuna', role:'STUDENT', said:'I was in the library. The librarian gave me a new book at 3:50.', saidJa:'わたしは図書室にいたよ。3時50分に司書の先生から新しい本をもらったの。' },
+            { name:'Mei', role:'STUDENT', said:'I went home at 3:30. My mother was waiting for me.', saidJa:'わたしは3時30分に家に帰ったよ。お母さんが待っていてくれたの。' }
           ],
           questions:[
             { q:'When was the fake email sent?', choices:['At 3:42 p.m.','In the morning','At five o\u2019clock'], answer:0,
@@ -546,10 +598,15 @@
             'Last week, Daichi hurt his right hand in basketball practice. For three days after that, nobody heard the piano.',
             'Ms. Aoki, the music teacher, leaves school at five every day. Mr. Sudo, the janitor, works until seven, but he says he cannot play the piano.'
           ],
+          storyJa:[
+            '毎晩6時30分になると、だれかが音楽室でピアノを弾きます。それがだれなのか、だれも知りません。生徒たちはその弾き手を「ピアノの幽霊」と呼んでいます。曲はいつも「エリーゼのために」です。',
+            '先週、ダイチはバスケットボールの練習で右手をけがしました。その後の3日間、ピアノの音は聞こえませんでした。',
+            '音楽の青木先生は、毎日5時に学校を出ます。用務員の須藤さんは7時まで仕事をしていますが、ピアノは弾けないと言っています。'
+          ],
           suspects:[
-            { name:'Ms. Aoki', role:'MUSIC TEACHER', said:'I go home at five. I practice the piano at home.' },
-            { name:'Daichi', role:'STUDENT', said:'I like music, but I can\u2019t play the piano well.' },
-            { name:'Mr. Sudo', role:'JANITOR', said:'I clean the music room at six. I never touch the piano.' }
+            { name:'Ms. Aoki', role:'MUSIC TEACHER', said:'I go home at five. I practice the piano at home.', saidJa:'わたしは5時に帰ります。ピアノは家で練習しています。' },
+            { name:'Daichi', role:'STUDENT', said:'I like music, but I can\u2019t play the piano well.', saidJa:'音楽は好きだけど、ピアノは上手に弾けないよ。' },
+            { name:'Mr. Sudo', role:'JANITOR', said:'I clean the music room at six. I never touch the piano.', saidJa:'6時に音楽室を掃除します。ピアノには決して触りませんよ。' }
           ],
           questions:[
             { q:'What song does the \u201Cpiano ghost\u201D always play?', choices:['F\u00FCr Elise','A Japanese school song','A different song every day'], answer:0,
@@ -748,190 +805,12 @@
       ]
     };
 
-      /* 日本語訳（英文 → 訳）。英文の下の「日本語訳」をタップしたときだけ表示 */
-      var JA_TR = {
-        "It is Saturday afternoon. Yui makes a big chocolate cake in the kitchen. She puts the cake on the table and goes to her room to study.": "土曜日の午後です。ユイは台所で大きなチョコレートケーキを作ります。彼女はケーキをテーブルの上に置いて、勉強するために自分の部屋へ行きます。",
-        "Ten minutes later, Yui comes back to the kitchen. The cake is not on the table! Who took the cake?": "10分後、ユイは台所にもどってきます。ケーキがテーブルの上にありません！だれがケーキを持っていったのでしょう？",
-        "Yui looks around the house. Ken’s shoes are by the door. They are clean and dry. But in the garden, the grass is wet. It rained at two o’clock.": "ユイは家の中を見て回ります。ケンのくつがドアのそばにあります。くつはきれいで、乾いています。でも、庭では芝生がぬれています。2時に雨が降ったのです。",
-        "I was in the garden. I played soccer with my friends.": "ぼくは庭にいたよ。友だちとサッカーをしたんだ。",
-        "I was in the living room. I read a book.": "私は居間にいたよ。本を読んでいた。",
-        "I was in my room. I slept.": "私は自分の部屋にいたよ。寝ていたの。",
-        "Where did Yui put the cake?": "ユイはケーキをどこに置きましたか。",
-        "What did Ken say?": "ケンは何と言いましたか。",
-        "Why is Ken’s story strange?": "ケンの話はなぜおかしいのですか。",
-        "It is Monday morning. It is raining. Mr. Tanaka, an English teacher, puts his red umbrella near the classroom door.": "月曜日の朝です。雨が降っています。英語の先生のタナカ先生は、教室のドアの近くに赤い傘を置きます。",
-        "At lunch time, it rains again. After lunch, Mr. Tanaka looks for his umbrella. It is not there!": "昼休みに、また雨が降ります。昼食の後、タナカ先生は傘を探します。傘がありません！",
-        "Mr. Tanaka looks at Leo’s desk. There is a new comic book on it. The school shop is closed today. The comic book shop is across the street — outside the school.": "タナカ先生はレオの机を見ます。その上に新しいマンガ本があります。学校の売店は今日はお休みです。マンガ屋さんは通りの向かい――学校の外にあります。",
-        "I was in the library. I read a storybook.": "私は図書館にいました。物語の本を読みました。",
-        "I was in the music room. I played the piano.": "ぼくは音楽室にいました。ピアノをひきました。",
-        "I was in the classroom. I studied math.": "私は教室にいました。数学を勉強しました。",
-        "When did it rain?": "雨はいつ降りましたか。",
-        "What is on Leo’s desk?": "レオの机の上には何がありますか。",
-        "Why is Leo’s story strange?": "レオの話はなぜおかしいのですか。",
-        "On Tuesday morning, Kenji puts his English homework notebook in the homework box. He says, “I did my homework last night.”": "火曜日の朝、ケンジは英語の宿題ノートを宿題ボックスに入れます。彼は「昨日の夜、宿題をやったよ」と言います。",
-        "At lunch, Ms. Lee, the teacher, opens the box. Kenji’s notebook is not in the box!": "昼休みに、リー先生がボックスを開けます。ケンジのノートがボックスの中にありません！",
-        "After school, Ms. Lee finds a notebook under her desk. It has small teeth marks on it. Near the desk, Moko, the school dog, is sleeping. There is a piece of paper on Moko’s nose.": "放課後、リー先生は自分の机の下でノートを見つけます。そのノートには小さな歯の跡がついています。机の近くでは、学校の犬のモコが眠っています。モコの鼻の上には紙きれがついています。",
-        "I put my notebook in the box at eight o’clock.": "私は8時にノートをボックスに入れました。",
-        "I was in the gym this morning.": "ぼくは今朝、体育館にいました。",
-        "Woof!": "ワン！",
-        "Where did Kenji put his notebook?": "ケンジはノートをどこに入れましたか。",
-        "What is on the notebook under the desk?": "机の下のノートには何がついていますか。",
-        "Who is sleeping near the desk?": "机の近くで眠っているのはだれですか。",
-        "Tom has a red bicycle. He rides it to school every day. Today is Sunday. Tom is at home. He is reading a book.": "トムは赤い自転車を持っています。彼は毎日それに乗って学校に行きます。今日は日曜日です。トムは家にいます。彼は本を読んでいます。",
-        "Tom rides his bicycle to school on Sundays.": "トムは日曜日に自転車で学校へ行く。",
-        "Tom’s bicycle is red.": "トムの自転車は赤い。",
-        "Tom is reading a book today.": "トムは今日、本を読んでいる。",
-        "Emma has two cats. Their names are Mimi and Coco. Mimi is black. Coco is white. They like fish.": "エマはねこを2匹飼っています。名前はミミとココです。ミミは黒色です。ココは白色です。2匹は魚が好きです。",
-        "Emma has three cats.": "エマはねこを3匹飼っている。",
-        "Coco is white.": "ココは白い。",
-        "The cats like fish.": "ねこたちは魚が好きだ。",
-        "It is winter. Ken wears a blue coat. He plays in the snow with his sister. They make a big snowman.": "冬です。ケンは青いコートを着ています。彼は姉（妹）と雪の中で遊んでいます。彼らは大きな雪だるまを作ります。",
-        "Ken’s coat is blue.": "ケンのコートは青い。",
-        "Ken plays in the snow with his brother.": "ケンは兄（弟）と雪の中で遊んでいる。",
-        "They make a big snowman.": "彼らは大きな雪だるまを作る。",
-        "Sara gets up at six. She eats bread and milk for breakfast. She goes to school by bus.": "サラは6時に起きます。彼女は朝ごはんにパンと牛乳をとります。彼女はバスで学校に行きます。",
-        "Sara goes to school by bus.": "サラはバスで学校に行く。",
-        "Sara eats rice for breakfast.": "サラは朝ごはんにごはんを食べる。",
-        "Sara gets up at six.": "サラは6時に起きる。",
-        "One morning, Ana looked out the window.": "ある朝、アナは窓の外を見ました。",
-        "It was raining hard.": "雨が強く降っていました。",
-        "She took her umbrella and went to school.": "彼女は傘を持って学校へ行きました。",
-        "At school, her friend Ben had no umbrella.": "学校で、友だちのベンは傘を持っていませんでした。",
-        "After school, Ana and Ben walked home together under one umbrella.": "放課後、アナとベンは1本の傘に入っていっしょに歩いて帰りました。",
-        "Sam put a small seed in the garden.": "サムは庭に小さな種をまきました。",
-        "He gave it water every day.": "彼は毎日それに水をあげました。",
-        "One week later, a green leaf came out.": "1週間後、緑の葉が出てきました。",
-        "In summer, the plant was tall.": "夏には、その植物は背が高くなっていました。",
-        "Big red tomatoes grew on it.": "大きな赤いトマトがそれになりました。",
-        "One day, Mia’s dog ran away.": "ある日、ミアの犬がにげてしまいました。",
-        "She looked for him in the park.": "彼女は公園で犬を探しました。",
-        "She asked a police officer for help.": "彼女はおまわりさんに助けを求めました。",
-        "The officer found the dog near the river.": "おまわりさんは川の近くで犬を見つけました。",
-        "Mia was happy and said thank you.": "ミアは喜んで、お礼を言いました。",
-        "Last Friday, a very old picture book came to our school library. It was a present from a famous writer. Ms. Kato, the librarian, put the book in a box and locked the box in a glass case.": "この前の金曜日、とても古い絵本が私たちの学校の図書館にやって来ました。それは有名な作家からの贈り物でした。司書のカトウ先生はその本を箱に入れ、その箱をガラスケースの中にしまってかぎをかけました。",
-        "Ms. Kato and Mr. Ono, the janitor, packed the box together. They told no one the color of the box. It was their secret.": "カトウ先生と用務員のオノさんは、いっしょに箱をこん包しました。2人は箱の色をだれにも言いませんでした。それは2人だけの秘密でした。",
-        "On Monday morning, the glass case was open and the book was gone. Three people were asked questions.": "月曜日の朝、ガラスケースが開いていて、本がなくなっていました。3人が質問を受けました。",
-        "I cleaned the library on Saturday. The case was locked.": "私は土曜日に図書館をそうじしました。ケースにはかぎがかかっていました。",
-        "I was busy with soccer practice all weekend. Anyway, I never opened that red box!": "ぼくは週末ずっとサッカーの練習でいそがしかったよ。とにかく、あの赤い箱なんて一度も開けてない！",
-        "I was at home on Sunday. I didn’t come to school.": "私は日曜日は家にいました。学校には来ていません。",
-        "Who packed the box together?": "だれがいっしょに箱をこん包しましたか。",
-        "What was the secret?": "秘密は何でしたか。",
-        "Why is Riku’s story strange?": "リクの話はなぜおかしいのですか。",
-        "On Monday morning, the science room window was broken. There was a lot of broken glass on the ground outside the room.": "月曜日の朝、理科室の窓が割れていました。部屋の外の地面に、割れたガラスがたくさん落ちていました。",
-        "The science teacher, Mr. Ito, said, “If a ball hits the window from outside, the glass falls inside the room. This glass is outside. So the window was broken from inside the room.”": "理科のイトウ先生は言いました。「もしボールが外から窓に当たったら、ガラスは部屋の中に落ちます。このガラスは外にあります。だから、窓は部屋の中から割られたのです」",
-        "Only three students were in the school building on Sunday. The guard wrote in his notebook: “5:10 p.m. — a girl ran out of the science building.”": "日曜日に校舎にいた生徒は3人だけでした。警備員さんはノートにこう書いていました。「午後5時10分――女の子が1人、理科棟から走って出ていった」",
-        "I played baseball on the ground all afternoon.": "ぼくは午後ずっとグラウンドで野球をしていました。",
-        "I did an experiment, but I left school at three o’clock.": "私は実験をしましたが、3時に学校を出ました。",
-        "I was in the art room. I painted a picture.": "私は美術室にいました。絵をかいていました。",
-        "Where was the broken glass?": "割れたガラスはどこにありましたか。",
-        "What did the guard write in his notebook?": "警備員さんはノートに何と書きましたか。",
-        "Why is Yuna’s story strange?": "ユナの話はなぜおかしいのですか。",
-        "One morning, Aoi found a note on her desk. It said, “You are not my friend.” Aoi was very sad and cried.": "ある朝、アオイは自分の机の上にメモを見つけました。それには「あなたは私の友だちじゃない」と書かれていました。アオイはとても悲しくなって泣きました。",
-        "Ms. Sato, the teacher, found the note at 8:15 when she came into the classroom. The note was written in blue ink.": "担任のサトウ先生が教室に来た8時15分に、そのメモを見つけました。メモは青いインクで書かれていました。",
-        "Ms. Sato looked at the students’ hands. There was blue ink on Haru’s right hand.": "サトウ先生は生徒たちの手を見ました。ハルの右手に青いインクがついていました。",
-        "I didn’t write it. I lost my pen yesterday, so I have no pen.": "ぼくは書いていません。昨日ペンをなくしたので、ペンを持っていないんです。",
-        "I was in the library before school.": "私は始業前、図書館にいました。",
-        "I came to school at 8:20. I don’t know anything.": "ぼくは8時20分に学校に来ました。何も知りません。",
-        "When did Ms. Sato find the note?": "サトウ先生はいつメモを見つけましたか。",
-        "What color was the ink of the note?": "メモのインクは何色でしたか。",
-        "Why is Haru’s story strange?": "ハルの話はなぜおかしいのですか。",
-        "Last summer, Yuki went to the mountains with her family. They stayed in a small hotel for two nights. On the second day, it rained, so they visited a museum.": "去年の夏、ユキは家族と山へ行きました。彼らは小さなホテルに2泊しました。2日目は雨が降ったので、博物館を訪れました。",
-        "Yuki’s family stayed in the hotel for three nights.": "ユキの家族はホテルに3泊した。",
-        "It rained on the second day.": "2日目に雨が降った。",
-        "They visited a museum.": "彼らは博物館を訪れた。",
-        "Mr. Brown teaches science. Yesterday, his class made a volcano in the science room. The students were excited because the volcano “erupted” with red water.": "ブラウン先生は理科を教えています。昨日、先生のクラスは理科室で火山を作りました。火山が赤い水を「噴火」させたので、生徒たちはわくわくしました。",
-        "The class made a volcano in the gym.": "そのクラスは体育館で火山を作った。",
-        "Mr. Brown teaches science.": "ブラウン先生は理科を教えている。",
-        "The students were excited.": "生徒たちはわくわくした。",
-        "Hiro saves money every week. He wants to buy a guitar. The guitar costs 30,000 yen. He has 18,000 yen now.": "ヒロは毎週お金をためています。彼はギターを買いたいと思っています。そのギターは3万円です。彼は今、1万8千円持っています。",
-        "Hiro has enough money to buy the guitar now.": "ヒロは今、ギターを買うのに十分なお金を持っている。",
-        "Hiro saves money every week.": "ヒロは毎週お金をためている。",
-        "The guitar costs 30,000 yen.": "そのギターは3万円する。",
-        "The library opens at nine and closes at six. On Mondays, it is closed. Today is Monday, so Aya studies at home.": "図書館は9時に開いて6時に閉まります。月曜日は休館日です。今日は月曜日なので、アヤは家で勉強します。",
-        "The library is open today.": "図書館は今日開いている。",
-        "The library closes at six.": "図書館は6時に閉まる。",
-        "Aya studies at home today.": "アヤは今日、家で勉強する。",
-        "Our class went to the zoo by bus last Friday.": "この前の金曜日、私たちのクラスはバスで動物園へ行きました。",
-        "First, we saw the pandas and took many photos.": "まず、私たちはパンダを見て、写真をたくさんとりました。",
-        "Then we had lunch near the elephants.": "それから、ゾウの近くで昼ごはんを食べました。",
-        "In the afternoon, it began to rain, so we went into the aquarium.": "午後に雨が降り始めたので、私たちは水族館に入りました。",
-        "We came back to school at four, tired but happy.": "私たちは4時に、つかれたけれど楽しい気持ちで学校にもどりました。",
-        "Yuto got a letter from his grandmother in Hokkaido.": "ユウトは北海道に住むおばあちゃんから手紙をもらいました。",
-        "She wrote about the snow festival.": "おばあちゃんは雪まつりのことを書いていました。",
-        "Yuto decided to write back that night.": "ユウトはその夜、返事を書くことにしました。",
-        "He drew a picture of his school and put it in the envelope.": "彼は自分の学校の絵をかいて、それを封筒に入れました。",
-        "The next morning, he posted the letter at the post office.": "次の朝、彼は郵便局で手紙を出しました。",
-        "Ren joined the soccer team in April.": "レンは4月にサッカーチームに入りました。",
-        "At first, he couldn’t kick the ball well.": "最初、彼はボールをうまくけることができませんでした。",
-        "He practiced with his older brother every evening.": "彼は毎晩、お兄さんといっしょに練習しました。",
-        "In October, he scored his first goal in a game.": "10月、彼は試合で初めてゴールを決めました。",
-        "His teammates ran to him and cheered.": "チームメイトが彼のもとへかけ寄って、喜びの声をあげました。",
-        "During the school festival, our class collected money for children in other countries. The money box was kept in the staff room. On Friday, between 5:00 and 6:00 p.m., someone took the box.": "文化祭の間、私たちのクラスは外国の子どもたちのために募金を集めました。募金箱は職員室に保管されていました。金曜日の午後5時から6時の間に、だれかがその箱を持ち去りました。",
-        "That day, there was an accident on the train line. All trains were stopped from 4:30 to 6:00 p.m., and no trains ran during that time.": "その日、電車の路線で事故がありました。午後4時30分から6時まで電車はすべて止まっていて、その間は1本も走っていませんでした。",
-        "Three students were near the staff room that evening. The teacher asked them where they had been.": "その夕方、3人の生徒が職員室の近くにいました。先生は彼らにどこにいたのかをたずねました。",
-        "I left school at five and took the 5:10 train home.": "ぼくは5時に学校を出て、5時10分の電車で家に帰りました。",
-        "I was at the convenience store near the station. I have a receipt for 5:45.": "私は駅の近くのコンビニにいました。5時45分のレシートがあります。",
-        "I was reading in the library until six. The librarian saw me there.": "私は6時まで図書館で本を読んでいました。司書の先生が私を見ています。",
-        "When was the money box taken?": "募金箱はいつ持ち去られましたか。",
-        "What happened to the trains that day?": "その日、電車に何がありましたか。",
-        "Why is Ren’s story impossible?": "レンの話はなぜありえないのですか。",
-        "On Wednesday afternoon, all the students in Class 2-1 got an email from Mr. Ito’s computer. It said, “Tomorrow’s English test is canceled. Enjoy your day!”": "水曜日の午後、2年1組の生徒全員に、イトウ先生のコンピューターからメールが届きました。そこには「明日の英語のテストは中止です。楽しい1日を！」と書かれていました。",
-        "But the test was not canceled. Mr. Ito said, “I didn’t send that email. It was sent at 3:42 p.m., while I was in a meeting.”": "しかし、テストは中止ではありませんでした。イトウ先生は言いました。「私はあのメールを送っていません。あれは午後3時42分に送られていますが、そのとき私は会議中でした」",
-        "It rained heavily that afternoon, so soccer practice and baseball practice were both canceled. Three students were in the classroom building at that time.": "その日の午後は大雨だったので、サッカー部と野球部の練習はどちらも中止になりました。そのとき教室棟には3人の生徒がいました。",
-        "I was at soccer practice until five.": "ぼくは5時までサッカーの練習をしていました。",
-        "I was in the library. The librarian gave me a new book at 3:50.": "私は図書館にいました。3時50分に司書の先生が新しい本をくれました。",
-        "I went home at 3:30. My mother was waiting for me.": "ぼくは3時30分に家に帰りました。母が待っていました。",
-        "When was the fake email sent?": "にせのメールはいつ送られましたか。",
-        "Why were the practices canceled?": "練習はなぜ中止になったのですか。",
-        "Why is Kaito’s story strange?": "カイトの話はなぜおかしいのですか。",
-        "Every evening at 6:30, someone plays the piano in the music room. No one knows who it is. Students call the player “the piano ghost.” The song is always “Für Elise.”": "毎晩6時30分になると、だれかが音楽室でピアノをひきます。それがだれなのか、だれも知りません。生徒たちはそのひき手を「ピアノの幽霊」と呼んでいます。曲はいつも『エリーゼのために』です。",
-        "Last week, Daichi hurt his right hand in basketball practice. For three days after that, nobody heard the piano.": "先週、ダイチはバスケットボールの練習中に右手をけがしました。その後3日間、だれもピアノの音を聞きませんでした。",
-        "Ms. Aoki, the music teacher, leaves school at five every day. Mr. Sudo, the janitor, works until seven, but he says he cannot play the piano.": "音楽のアオキ先生は毎日5時に学校を出ます。用務員のスドウさんは7時まで働いていますが、ピアノはひけないと言っています。",
-        "I go home at five. I practice the piano at home.": "ぼくは5時に家に帰ります。ピアノは家で練習しています。",
-        "I like music, but I can’t play the piano well.": "私は音楽が好きですが、ピアノはうまくひけません。",
-        "I clean the music room at six. I never touch the piano.": "私は6時に音楽室をそうじします。ピアノには一度もさわりません。",
-        "What song does the “piano ghost” always play?": "「ピアノの幽霊」はいつも何の曲をひきますか。",
-        "What happened last week?": "先週、何がありましたか。",
-        "Which is the most important clue?": "いちばん重要な手がかりはどれですか。",
-        "The concert had been planned for months. However, because the hall was being repaired, it was moved to the gym. About two hundred people came, and the choir sang five songs.": "そのコンサートは何か月も前から計画されていました。しかし、ホールが修理中だったため、体育館に変更されました。約200人が来場し、合唱団は5曲歌いました。",
-        "The concert was held in the hall as planned.": "コンサートは予定どおりホールで開かれた。",
-        "About two hundred people came to the concert.": "約200人がコンサートに来た。",
-        "The choir sang five songs.": "合唱団は5曲歌った。",
-        "Although Kenji had practiced the piano every day, he was nervous before the contest. His teacher told him that making mistakes was not a problem. In the end, he won second prize.": "ケンジは毎日ピアノを練習してきましたが、コンテストの前は緊張していました。先生は彼に、まちがえることは問題ではないと言いました。最終的に、彼は2位に入賞しました。",
-        "Kenji won first prize in the contest.": "ケンジはコンテストで1位をとった。",
-        "Kenji practiced the piano every day.": "ケンジは毎日ピアノを練習した。",
-        "Kenji’s teacher encouraged him before the contest.": "ケンジの先生はコンテストの前に彼をはげました。",
-        "The new bridge, which was built last year, is used by many students. Before it was built, they had to take a bus to school. Now most of them walk or ride bicycles.": "去年建てられた新しい橋は、多くの生徒に使われています。橋ができる前、生徒たちはバスで学校に通わなければなりませんでした。今では、そのほとんどが歩くか自転車で通っています。",
-        "Students had to take a bus before the bridge was built.": "橋ができる前、生徒たちはバスに乗らなければならなかった。",
-        "Most students still take the bus to school.": "ほとんどの生徒は今もバスで学校に通っている。",
-        "The bridge was built last year.": "その橋は去年建てられた。",
-        "If it rains tomorrow, the baseball game will be played on Sunday instead. The players have trained hard for this game, which is the final of the tournament.": "もし明日雨が降ったら、野球の試合は代わりに日曜日に行われます。選手たちはこの試合のために一生けんめい練習してきました。この試合はトーナメントの決勝戦です。",
-        "The game will be canceled if it rains tomorrow.": "明日雨が降ったら、試合は中止になる。",
-        "The players have trained hard for the game.": "選手たちはその試合のために一生けんめい練習してきた。",
-        "The game is the final of the tournament.": "その試合はトーナメントの決勝戦だ。",
-        "A new student named Lucas came to our school from Australia in September.": "9月に、ルーカスという新しい生徒がオーストラリアから私たちの学校にやって来ました。",
-        "At first, he couldn’t speak Japanese well, so he felt lonely.": "最初、彼は日本語がうまく話せなかったので、さびしい思いをしていました。",
-        "One day, I invited him to join our basketball practice.": "ある日、私は彼をバスケットボールの練習にさそいました。",
-        "We became friends, and his Japanese improved quickly.": "私たちは友だちになり、彼の日本語はどんどん上達しました。",
-        "When he left in March, he gave a speech in Japanese at the farewell party.": "3月に帰国するとき、彼はお別れ会で日本語のスピーチをしました。",
-        "There was an old cherry tree in our schoolyard.": "私たちの校庭には古い桜の木がありました。",
-        "Last winter, a strong typhoon damaged it badly.": "去年の冬、強い台風がその木に大きな被害をあたえました。",
-        "Many students asked the teachers to save the tree.": "多くの生徒が、木を救ってほしいと先生たちに頼みました。",
-        "The town sent experts, and they treated the tree carefully.": "町が専門家を派遣し、彼らはその木をていねいに治療しました。",
-        "This spring, beautiful flowers bloomed on it again.": "この春、その木にふたたび美しい花がさきました。",
-        "Mika had never run a long distance before she entered the marathon.": "ミカはマラソンに申しこむまで、長い距離を走ったことが一度もありませんでした。",
-        "She trained for six months with her coach.": "彼女はコーチといっしょに6か月間トレーニングしました。",
-        "On the race day, it was cold and windy.": "レースの日は、寒くて風が強い日でした。",
-        "Although she wanted to stop at 30 kilometers, she kept running.": "30キロ地点でやめたくなりましたが、彼女は走り続けました。",
-        "She finished the race, and her family was waiting at the goal with flowers.": "彼女は完走し、ゴールでは家族が花束を持って待っていました。"
-};
-      function jaOf(en) { return Object.prototype.hasOwnProperty.call(JA_TR, en) ? JA_TR[en] : ""; }
-      function jaHtml(en) { var t = jaOf(en); return t ? '<span class="jp-tr">' + esc(t) + '</span>' : ''; }
     /* ==================== STATE ==================== */
     var app = document.getElementById('app');
     var state = {
       grade: 1,
       mode: 'case',
+      showJa: false,
       totalPoints: 0,
       solvedCases: {},   /* caseId -> true */
       doneStories: {},   /* storyId -> true */
@@ -1121,6 +1000,23 @@
       });
     }
 
+    function jaToggleHtml(){
+      return '<div class="speak-row"><button type="button" class="speak-btn ja-toggle" id="ja-toggle" aria-pressed="' + (state.showJa ? 'true' : 'false') + '">🌐 日本語訳 <span class="ja-state">' + (state.showJa ? 'ON' : 'OFF') + '</span></button></div>';
+    }
+    function bindJaToggle(){
+      var b = document.getElementById('ja-toggle');
+      if (!b) return;
+      b.addEventListener('click', function(){
+        state.showJa = !state.showJa;
+        app.classList.toggle('show-ja', state.showJa);
+        b.setAttribute('aria-pressed', state.showJa ? 'true' : 'false');
+        var st = b.querySelector('.ja-state');
+        if (st) st.textContent = state.showJa ? 'ON' : 'OFF';
+        var jp = document.getElementById('ord-jp');
+        if (jp) jp.classList.toggle('show', state.showJa || (orderRun && orderRun.done));
+      });
+    }
+
     /* ==================== RESULT ==================== */
     function showResult(opt){
       var pct = opt.max > 0 ? Math.round(opt.score / opt.max * 100) : 0;
@@ -1158,7 +1054,8 @@
       c.suspects.forEach(function(s, i){
         var inner = '<span class="s-name"><span class="avatar">' + esc(s.name.charAt(0)) + '</span>' + esc(s.name) + '</span>'
           + '<span class="s-role">' + esc(s.role) + '</span>'
-          + '<p class="s-said">' + esc(s.said) + '</p>' + jaHtml(s.said);
+          + '<p class="s-said">' + esc(s.said) + '</p>'
+          + (s.saidJa ? '<p class="s-said-ja ja-line">' + esc(s.saidJa) + '</p>' : '');
         if (asButtons){
           html += '<button type="button" class="suspect" data-suspect="' + i + '">' + inner + '</button>';
         } else {
@@ -1185,14 +1082,16 @@
       var html = backButtonHtml();
       html += '<div class="file">'
         + '<div class="f-head"><span class="f-no">' + c.no + ' ・ 中' + state.grade + '</span><h2>' + esc(c.title) + '</h2><span class="f-en">' + esc(c.titleEn) + '</span></div>'
-        + '<div class="story-text">' + c.story.map(function(p){ return '<p>' + esc(p) + jaHtml(p) + '</p>'; }).join('') + '</div>'
+        + '<div class="story-text">' + c.story.map(function(p, i){ return '<p>' + esc(p) + '</p>' + (c.storyJa && c.storyJa[i] ? '<p class="ja-line">' + esc(c.storyJa[i]) + '</p>' : ''); }).join('') + '</div>'
         + speakRowHtml(c.story, 'ストーリーを読み上げ')
+        + jaToggleHtml()
         + '</div>';
       html += suspectsHtml(c, r.phase === 'deduce');
       html += '<div id="play-area"></div>';
       app.innerHTML = html;
       bindBack();
       bindSpeak(app);
+      bindJaToggle();
       window.scrollTo({ top: 0 });
       if (r.phase === 'quiz') renderCaseQuestion();
       else if (r.phase === 'deduce') renderDeduce();
@@ -1214,7 +1113,7 @@
         + (item.review ? '<span class="review-badge">↻ 復習問題</span>' : '')
         + '<span class="score-chip">スコア <b>' + r.score + '</b> pt</span></div>'
         + '<div class="pbar"><div style="width:' + Math.round(doneCount / total * 100) + '%"></div></div>'
-        + '<p class="q-text">' + esc(q.q) + jaHtml(q.q) + '</p>'
+        + '<p class="q-text">' + esc(q.q) + '</p>'
         + '<div class="choices">';
       order.forEach(function(ci, pos){
         html += '<button type="button" class="choice" data-choice="' + ci + '"><span class="c-key">' + 'ABC'.charAt(pos) + '</span><span>' + esc(q.choices[ci]) + '</span></button>';
@@ -1353,7 +1252,7 @@
       var order = shuffle(set.statements.map(function(_, i){ return i; }));
       var html = '<div class="file">'
         + '<div class="f-head"><span class="f-no">SCENE ・ 中' + state.grade + '</span><h2 style="font-size:20px;">場面文</h2></div>'
-        + '<div class="story-text"><p>' + esc(set.scene) + jaHtml(set.scene) + '</p></div>'
+        + '<div class="story-text"><p>' + esc(set.scene) + '</p></div>'
         + speakRowHtml([set.scene], '場面文を読み上げ')
         + '</div>';
       html += '<div class="qbox">'
@@ -1365,7 +1264,7 @@
         + '<div class="choices">';
       order.forEach(function(si){
         var st = set.statements[si];
-        html += '<button type="button" class="stmt" data-stmt="' + si + '"><span class="st-who">' + esc(st.who) + '</span><span class="st-text">' + esc(st.text) + jaHtml(st.text) + '</span></button>';
+        html += '<button type="button" class="stmt" data-stmt="' + si + '"><span class="st-who">' + esc(st.who) + '</span><span class="st-text">' + esc(st.text) + '</span></button>';
       });
       html += '</div><div class="feedback" id="l-fb"></div>'
         + '<div class="btn-row"><button type="button" class="btn red hidden" id="l-next">次へ進む</button></div>'
@@ -1452,10 +1351,11 @@
       html += '<div class="file">'
         + '<div class="f-head"><span class="f-no">STORY ' + (r.idx + 1) + ' ・ 中' + state.grade + '</span><h2>' + esc(s.title) + '</h2><span class="f-en">' + esc(s.titleEn) + '</span></div>'
         + '<p class="howto" style="margin-top:12px;">下の文を正しい順番にタップして、物語を完成させよう。</p>'
+        + jaToggleHtml()
         + '<div class="placed-list" id="placed">';
       for (var i = 0; i < s.sentences.length; i++){
         if (i < r.placed.length){
-          html += '<div class="placed-item"><span class="p-num">' + (i + 1) + '</span><span>' + esc(s.sentences[r.placed[i]]) + jaHtml(s.sentences[r.placed[i]]) + '</span></div>';
+          html += '<div class="placed-item"><span class="p-num">' + (i + 1) + '</span><span>' + esc(s.sentences[r.placed[i]]) + '</span></div>';
         } else {
           html += '<div class="slot-empty">' + (i + 1) + ' 文目</div>';
         }
@@ -1467,14 +1367,15 @@
         + '</div>'
         + '<div class="pool" id="pool">';
       r.pool.forEach(function(si){
-        html += '<button type="button" class="pool-item" data-sent="' + si + '">' + esc(s.sentences[si]) + jaHtml(s.sentences[si]) + '</button>';
+        html += '<button type="button" class="pool-item" data-sent="' + si + '">' + esc(s.sentences[si]) + '</button>';
       });
       html += '</div>'
-        + '<div class="translation" id="ord-jp"><div class="tr-title">日本語訳</div><div>' + esc(s.jp) + '</div></div>'
+        + '<div class="translation' + (state.showJa ? ' show' : '') + '" id="ord-jp"><div class="tr-title">日本語訳</div><div>' + esc(s.jp) + '</div></div>'
         + '<div id="ord-after"></div>'
         + '</div>';
       app.innerHTML = html;
       bindBack();
+      bindJaToggle();
       window.scrollTo({ top: 0 });
       document.getElementById('ord-undo').addEventListener('click', function(){
         if (orderRun.done || orderRun.placed.length === 0) return;
@@ -1537,89 +1438,6 @@
     renderHome();
     </script>
   
-<!-- ELP JP translation (英文の下の「日本語訳」をタップすると訳を表示) -->
-<style>
-  .jp-tr { display: none !important; }
-  .jp-tr.jp-open { display: block !important; }
-  .jp-tr {
-    margin: 6px 0 0; padding: 4px 0 4px 10px;
-    border-left: 3px solid #f2a93b;
-    font-family: "Hiragino Sans", "Noto Sans JP", "Meiryo", sans-serif;
-    font-size: 0.86em; font-weight: 600; line-height: 1.65; letter-spacing: 0;
-    text-align: left; text-transform: none;
-    color: inherit; opacity: 0.82;
-  }
-  .jp-tr-btn {
-    display: flex; align-items: center; gap: 5px; width: fit-content;
-    margin: 6px 0 0; padding: 3px 11px 3px 4px;
-    background: #fff6e6; color: #6b4300; border: 1.5px solid #f2a93b; border-radius: 999px;
-    font-family: "Hiragino Sans", "Noto Sans JP", "Meiryo", sans-serif;
-    font-size: 12.5px; font-weight: 700; line-height: 1.5; letter-spacing: 0;
-    text-align: left; text-transform: none; cursor: pointer; user-select: none;
-  }
-  .jp-tr-btn .jp-ico {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 19px; height: 19px; border-radius: 50%;
-    background: #f2a93b; color: #1f1300; font-size: 11px;
-  }
-  .jp-tr-btn[aria-expanded="true"] { background: #f2a93b; color: #1f1300; }
-  .jp-tr-btn[aria-expanded="true"] .jp-ico { background: #ffffff; }
-  .jp-tr-btn:focus-visible { outline: 3px solid #1c7fc4; outline-offset: 2px; }
-  .jp-tr-btn.jp-empty { display: none !important; }
-</style>
-<script>
-  (function () {
-    var busy = false;
-    function setOpen(tr, btn, open) {
-      tr.classList.toggle("jp-open", open);
-      btn.setAttribute("aria-expanded", open ? "true" : "false");
-      btn.querySelector(".jp-label").textContent = open ? "訳をかくす" : "日本語訳";
-    }
-    function makeBtn(tr) {
-      /* ボタンの中（並べ替えのピースなど）では入れ子のbuttonにできないのでspanで作る */
-      var inButton = !!(tr.parentElement && tr.parentElement.closest("button"));
-      var btn = document.createElement(inButton ? "span" : "button");
-      if (inButton) { btn.setAttribute("role", "button"); btn.tabIndex = 0; } else { btn.type = "button"; }
-      btn.className = "jp-tr-btn";
-      btn.title = "タップすると日本語訳を表示します";
-      btn.innerHTML = '<span class="jp-ico" aria-hidden="true">あ</span><span class="jp-label"></span>';
-      function toggle(e) {
-        e.preventDefault(); e.stopPropagation();
-        setOpen(tr, btn, !tr.classList.contains("jp-open"));
-      }
-      btn.addEventListener("click", toggle);
-      btn.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" || e.key === " ") toggle(e);
-      });
-      tr.parentNode.insertBefore(btn, tr);
-      tr._jpBtn = btn;
-      setOpen(tr, btn, false);
-      return btn;
-    }
-    function scan(changed) {
-      if (busy) return;
-      busy = true;
-      Array.prototype.forEach.call(document.querySelectorAll(".jp-tr"), function (tr) {
-        var btn = tr._jpBtn;
-        if (!btn || btn.parentNode !== tr.parentNode) btn = makeBtn(tr);
-        /* 訳の中身が入れ替わったら（次の問題など）、英語表示にもどす */
-        if (changed && changed.indexOf(tr) >= 0) setOpen(tr, btn, false);
-        btn.classList.toggle("jp-empty", !tr.textContent.trim());
-      });
-      busy = false;
-    }
-    scan();
-    new MutationObserver(function (list) {
-      var changed = [];
-      list.forEach(function (m) {
-        var t = m.target.nodeType === 1 ? m.target : m.target.parentElement;
-        var tr = t && t.closest && t.closest(".jp-tr");
-        if (tr) changed.push(tr);
-      });
-      scan(changed);
-    }).observe(document.body, { childList: true, subtree: true, characterData: true });
-  })();
-</script>
 <!-- ELP home button -->
 <a href="index.html" aria-label="ELPホームへ戻る" style="position:fixed;right:14px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:8px;background:#173b26;color:#ffffff;font-family:sans-serif;font-size:15px;font-weight:700;padding:11px 18px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.35);border:2px solid #ffffff;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>ELPホームへ戻る</a>
 <!-- ELP learning log (anonymous stats only) -->

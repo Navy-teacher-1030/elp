@@ -216,6 +216,15 @@
       .wrong-list .ans { color: var(--ok); font-weight: 800; }
 
       .mini-passage { background: var(--sky); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; font-size: 1.02rem; line-height: 1.8; font-weight: 500; }
+      /* japanese translation toggle */
+      .ja-row { margin-top: 12px; }
+      .ja-btn { min-height: 40px; padding: 6px 18px; font-size: .95rem; }
+      .ja-btn.on { background: var(--teal); border-color: var(--teal-dark); color: #fff; }
+      @media (prefers-color-scheme: dark) { .ja-btn.on { color: #0d201b; } }
+      .ja-text { display: none; margin-top: 10px; padding: 12px 14px; background: var(--sky); border: 2px dashed var(--teal); border-radius: 12px; font-size: .98rem; line-height: 1.85; color: var(--ink-soft); font-weight: 500; }
+      body.ja-on .ja-text { display: block; }
+      .ja-line { display: none; font-size: .92rem; line-height: 1.6; color: var(--ink-soft); font-weight: 500; padding: 0 0 4px 34px; }
+      body.ja-on .ja-line { display: block; }
       .foot-note { text-align: center; color: var(--ink-soft); font-weight: 500; font-size: .85rem; margin-top: 26px; }
     </style>
   </head>
@@ -271,18 +280,21 @@
     const QUEST = {
       1: [
         { title: "Mika and the Library", text: `Mika loves books. Every Saturday, she goes to the library near her house. Last Saturday, she found a book about stars. She read it all afternoon. "I want to be an astronaut," she said.`,
+          textJa: `ミカは本が大好きです。毎週土曜日、家の近くの図書館へ行きます。先週の土曜日、星についての本を見つけました。彼女は午後ずっとその本を読みました。「宇宙飛行士になりたいな」と彼女は言いました。`,
           qs: [
             { q: "Where does Mika go every Saturday?", choices: ["To the library", "To the park", "To school"], a: 0 },
             { q: "What was the book about?", choices: ["Animals", "Stars", "The sea"], a: 1 },
             { q: "What does Mika want to be?", choices: ["A teacher", "A doctor", "An astronaut"], a: 2 }
           ] },
         { title: "The Lost Cat", text: `Ken has a cat named Mimi. One morning, Mimi was not in the house. Ken looked in the garden and under the table. Then he heard a small sound from the box in his room. Mimi was sleeping in the box!`,
+          textJa: `ケンにはミミという名前の猫がいます。ある朝、ミミが家の中にいませんでした。ケンは庭やテーブルの下を探しました。すると、自分の部屋の箱の中から小さな音が聞こえました。ミミは箱の中で寝ていたのです！`,
           qs: [
             { q: "What is Ken's cat's name?", choices: ["Pochi", "Mimi", "Kuro"], a: 1 },
             { q: "Where did Ken look first?", choices: ["In the garden", "In his room", "At school"], a: 0 },
             { q: "Where was Mimi?", choices: ["Under the table", "In the garden", "In a box in Ken's room"], a: 2 }
           ] },
         { title: "A Rainy Day", text: `It rained all day on Sunday. Sora could not play soccer. He stayed home and made a cake with his mother. The cake was very good. "Rainy days are not bad," Sora said with a smile.`,
+          textJa: `日曜日は一日中雨が降っていました。ソラはサッカーができませんでした。家にいて、お母さんと一緒にケーキを作りました。ケーキはとてもおいしかったです。「雨の日も悪くないね」とソラは笑顔で言いました。`,
           qs: [
             { q: "Why could Sora not play soccer?", choices: ["Because he was sick", "Because it rained", "Because he was busy"], a: 1 },
             { q: "What did Sora do at home?", choices: ["He watched TV", "He read a book", "He made a cake"], a: 2 },
@@ -291,18 +303,21 @@
       ],
       2: [
         { title: "The School Festival", text: `Last month, our school had a big festival. My class sold takoyaki. At first, no one came to our shop. Then my friend Aya started singing, and many people came. We sold all the takoyaki by three o'clock. It was hard work, but we had a great time.`,
+          textJa: `先月、私たちの学校で大きな文化祭がありました。私のクラスはたこ焼きを売りました。最初は、だれも私たちのお店に来てくれませんでした。すると、友だちのアヤが歌い始めて、たくさんの人が来てくれました。3時までにたこ焼きは全部売れました。大変な作業でしたが、とても楽しい時間でした。`,
           qs: [
             { q: "What did the class sell?", choices: ["Yakisoba", "Takoyaki", "Hot dogs"], a: 1 },
             { q: "Why did many people come to the shop?", choices: ["Because Aya started singing", "Because it was free", "Because the teacher called them"], a: 0 },
             { q: "When did they sell all the takoyaki?", choices: ["By noon", "By five o'clock", "By three o'clock"], a: 2 }
           ] },
         { title: "A Trip to the Mountains", text: `During summer vacation, Haru went camping with his family in the mountains. On the second day, they climbed a small mountain. At the top, Haru saw a sea of clouds. He took many pictures. "This is the best day of my summer," he wrote in his diary that night.`,
+          textJa: `夏休みの間、ハルは家族と山へキャンプに行きました。2日目に、小さな山に登りました。頂上では、ハルは雲の海（雲海）を見ました。彼はたくさん写真を撮りました。「今日はこの夏で一番いい日だ」と、その夜、彼は日記に書きました。`,
           qs: [
             { q: "Where did Haru go camping?", choices: ["By the sea", "In the mountains", "In a forest near his house"], a: 1 },
             { q: "What did Haru see at the top of the mountain?", choices: ["A sea of clouds", "A big lake", "Many animals"], a: 0 },
             { q: "What did Haru do that night?", choices: ["He took pictures", "He climbed again", "He wrote in his diary"], a: 2 }
           ] },
         { title: "The New Student", text: `A new student came to our class in April. Her name is Emma, and she is from Australia. She speaks English very fast, so I was nervous. But she is very kind. Now we teach each other: I teach her Japanese, and she teaches me English.`,
+          textJa: `4月に、新しい生徒が私たちのクラスに来ました。彼女の名前はエマで、オーストラリア出身です。彼女は英語をとても速く話すので、私は緊張しました。でも、彼女はとても親切です。今では教え合っています。私が彼女に日本語を教え、彼女が私に英語を教えてくれます。`,
           qs: [
             { q: "Where is Emma from?", choices: ["Canada", "Australia", "The UK"], a: 1 },
             { q: "Why was the writer nervous?", choices: ["Because Emma was not kind", "Because Emma speaks English very fast", "Because Emma came in April"], a: 1 },
@@ -311,18 +326,21 @@
       ],
       3: [
         { title: "The Old Bookshop", text: `There is an old bookshop near the station. The owner, Mr. Sato, has worked there for forty years. He knows every book in his shop. When I was looking for a book about the sea, he found three books for me in one minute. "Books are friends," he always says. "You just have to meet the right one."`,
+          textJa: `駅の近くに古い本屋があります。店主の佐藤さんは、そこで40年間働いてきました。彼はお店の本をすべて知っています。私が海についての本を探していたとき、彼は1分で3冊見つけてくれました。「本は友だちだよ」と彼はいつも言います。「ぴったりの一冊に出会えばいいんだよ」`,
           qs: [
             { q: "How long has Mr. Sato worked at the bookshop?", choices: ["For fourteen years", "For forty years", "For four years"], a: 1 },
             { q: "What kind of book was the writer looking for?", choices: ["A book about the sea", "A book about history", "A book about cooking"], a: 0 },
             { q: "What does Mr. Sato always say about books?", choices: ["Books are expensive", "Books are difficult", "Books are friends"], a: 2 }
           ] },
         { title: "Running in the Morning", text: `Three months ago, I started running every morning. At first, I could run only five minutes. It was very hard, and I wanted to stop many times. But my older sister ran with me and cheered me on. Now I can run for thirty minutes. Next month, I will join a ten-kilometer race in our town.`,
+          textJa: `3か月前、私は毎朝走り始めました。最初は5分しか走れませんでした。とてもきつくて、何度もやめたくなりました。でも、姉が一緒に走って応援してくれました。今では30分走れます。来月、私は町の10キロレースに参加します。`,
           qs: [
             { q: "How long could the writer run at first?", choices: ["Thirty minutes", "Five minutes", "Ten minutes"], a: 1 },
             { q: "Who helped the writer keep running?", choices: ["The writer's older sister", "The writer's friend", "The writer's teacher"], a: 0 },
             { q: "What will the writer do next month?", choices: ["Stop running", "Run every evening", "Join a ten-kilometer race"], a: 2 }
           ] },
         { title: "The Last Train", text: `One night, Kenji missed the last train home. He had only a little money, so he could not take a taxi. He decided to walk home — it was twelve kilometers away. On the way, an old man in a small shop gave him a warm drink. "Young people should not give up," the man said. Kenji got home at two in the morning, but he never forgot the man's kindness.`,
+          textJa: `ある夜、ケンジは家に帰る終電を逃しました。お金が少ししかなかったので、タクシーには乗れませんでした。彼は歩いて帰ることにしました。家まで12キロありました。途中で、小さなお店の年配の男性が温かい飲み物をくれました。「若い人はあきらめちゃいけないよ」と男性は言いました。ケンジは午前2時に家に着きましたが、その男性の親切を決して忘れませんでした。`,
           qs: [
             { q: "Why did Kenji walk home?", choices: ["Because he wanted exercise", "Because he missed the last train", "Because the taxi was full"], a: 1 },
             { q: "How far was Kenji's home?", choices: ["Two kilometers", "Twenty kilometers", "Twelve kilometers"], a: 2 },
@@ -334,21 +352,39 @@
     /* ================= data: STORY PUZZLE ================= */
     const PUZZLE = {
       1: [
-        { title: "Making Breakfast", lines: [
+        { title: "Making Breakfast", linesJa: [
+          "今朝、私は7時に起きました。",
+          "顔を洗って、服を着替えました。",
+          "それから、台所へ行きました。",
+          "トーストと目玉焼きを作りました。",
+          "家族みんなで朝ごはんを食べました。"
+        ], lines: [
           "I got up at seven this morning.",
           "I washed my face and changed my clothes.",
           "Then I went to the kitchen.",
           "I made toast and fried eggs.",
           "My family ate breakfast together."
         ] },
-        { title: "At the Zoo", lines: [
+        { title: "At the Zoo", linesJa: [
+          "私たちはバスで動物園へ行きました。",
+          "まず、パンダを見ました。",
+          "パンダは竹を食べていました。",
+          "次に、ゾウを見ました。",
+          "動物園でとても楽しい時間を過ごしました。"
+        ], lines: [
           "We went to the zoo by bus.",
           "First, we saw the pandas.",
           "The pandas were eating bamboo.",
           "Next, we watched the elephants.",
           "We had a lot of fun at the zoo."
         ] },
-        { title: "My Birthday", lines: [
+        { title: "My Birthday", linesJa: [
+          "先週の日曜日は私の誕生日でした。",
+          "友だちが私の家に来ました。",
+          "庭でゲームをして遊びました。",
+          "それから、大きなチョコレートケーキを食べました。",
+          "父から新しいサッカーボールをもらいました。"
+        ], lines: [
           "Last Sunday was my birthday.",
           "My friends came to my house.",
           "We played games in the garden.",
@@ -357,21 +393,39 @@
         ] }
       ],
       2: [
-        { title: "The School Trip", lines: [
+        { title: "The School Trip", linesJa: [
+          "私たちは朝8時に学校を出発しました。",
+          "バスの中で、みんなで歌を歌いました。",
+          "10時に博物館に着きました。",
+          "ガイドさんが日本の古い家について話してくれました。",
+          "帰る前に、たくさん写真を撮りました。"
+        ], lines: [
           "We left school at eight in the morning.",
           "On the bus, we sang songs together.",
           "We arrived at the museum at ten.",
           "A guide told us about old Japanese houses.",
           "We took many pictures before we went home."
         ] },
-        { title: "Helping a Tourist", lines: [
+        { title: "Helping a Tourist", linesJa: [
+          "駅の近くで、観光客に呼び止められました。",
+          "彼はお城への道を私に尋ねました。",
+          "私は彼と一緒に大通りまで歩きました。",
+          "それから、丘の上のお城を彼に示しました。",
+          "彼はほほえんで「どうもありがとう」と言いました。"
+        ], lines: [
           "A tourist stopped me near the station.",
           "He asked me the way to the castle.",
           "I walked with him to the big street.",
           "Then I showed him the castle on the hill.",
           "He smiled and said, \"Thank you very much.\""
         ] },
-        { title: "Baking Cookies", lines: [
+        { title: "Baking Cookies", linesJa: [
+          "まず、手を洗ってエプロンを着けました。",
+          "ボウルに小麦粉と砂糖とバターを混ぜました。",
+          "それから、生地で小さなボールを作りました。",
+          "オーブンで15分焼きました。",
+          "クッキーはとてもいいにおいがしました。"
+        ], lines: [
           "First, I washed my hands and put on an apron.",
           "I mixed flour, sugar, and butter in a bowl.",
           "Then I made small balls with the dough.",
@@ -380,21 +434,39 @@
         ] }
       ],
       3: [
-        { title: "Studying Abroad", lines: [
+        { title: "Studying Abroad", linesJa: [
+          "ユイは3月の寒い朝、カナダに着きました。",
+          "ホストファミリーが空港で彼女を待っていました。",
+          "最初、彼女は学校の授業が理解できませんでした。",
+          "彼女は夕食のあと、毎晩一生懸命英語を勉強しました。",
+          "3か月後、彼女はクラスの前で英語のスピーチをしました。"
+        ], lines: [
           "Yui arrived in Canada on a cold morning in March.",
           "Her host family was waiting for her at the airport.",
           "At first, she could not understand the classes at school.",
           "She studied English hard every night after dinner.",
           "Three months later, she made a speech in English in front of her class."
         ] },
-        { title: "The Village Festival", lines: [
+        { title: "The Village Festival", linesJa: [
+          "その祭りは200年以上、村で開かれてきました。",
+          "若い人たちは何週間も伝統の踊りの練習をします。",
+          "祭りの日には、みんなが色鮮やかな服を着ます。",
+          "観光客がいろいろな場所から踊りを見に来ます。",
+          "夜には、美しい明かりが川面に輝きます。"
+        ], lines: [
           "The festival has been held in the village for over 200 years.",
           "Young people practice the traditional dance for weeks.",
           "On the day of the festival, everyone wears colorful clothes.",
           "Tourists come from many places to watch the dance.",
           "At night, beautiful lights shine on the river."
         ] },
-        { title: "The Young Inventor", lines: [
+        { title: "The Young Inventor", linesJa: [
+          "ダイチは小さい子どものころから、物を作ることが大好きでした。",
+          "去年、彼は科学コンテストのために小さなロボットを作りました。",
+          "そのロボットは最初はうまく動きませんでした。",
+          "彼は何度も設計を変え、決してあきらめませんでした。",
+          "ついに、彼のロボットはコンテストで優勝しました。"
+        ], lines: [
           "Daichi has loved making things since he was a small child.",
           "Last year, he built a small robot for the science contest.",
           "The robot did not work well at first.",
@@ -408,7 +480,7 @@
     /* segs: 文字列と {opts, a}（空らん）を交互に並べる */
     const CLOZE = {
       1: [
-        { title: "My Family", segs: [
+        { title: "My Family", textJa: `私の名前はアオイです。私は家族と小さな町に住んでいます。毎朝、家族と一緒に朝ごはんを食べます。父は先生で、母は病院で働いています。放課後、私は友だちとサッカーをします。日曜日には、よく公園へ行きます。私は家族がとても大好きです。家族は私にとって大切な存在です。`, segs: [
           "My name is Aoi. I live in a small town with my family. Every morning, I eat breakfast with my ",
           { opts: ["family", "school", "dog"], a: 0 },
           ". My father is a teacher, and my mother works at a hospital. After school, I play soccer with my ",
@@ -419,7 +491,7 @@
           { opts: ["difficult", "cold", "important"], a: 2 },
           " to me."
         ] },
-        { title: "Four Seasons", segs: [
+        { title: "Four Seasons", textJa: `日本には四季があります。私は春が一番好きです。春は暖かく、桜が美しいです。多くの人が公園へ桜を見に行きます。夏はとても暑いので、私は海で泳ぎます。泳ぐことは私の大好きなスポーツです。`, segs: [
           "Japan has four seasons. I like spring the best. In spring, the weather is ",
           { opts: ["warm", "cold", "snowy"], a: 0 },
           " and cherry blossoms are beautiful. Many people go to parks to ",
@@ -430,7 +502,7 @@
           { opts: ["food", "sport", "color"], a: 1 },
           "."
         ] },
-        { title: "The School Library", segs: [
+        { title: "The School Library", textJa: `私たちの学校の図書室は大きくて静かです。中にはたくさんの本があります。私は昼食のあと、毎日そこへ行きます。私のお気に入りの本は、アフリカの動物についての本です。司書の先生は親切です。いつもよい本が見つかるように手伝ってくれます。読書は私にとって楽しいものです。`, segs: [
           "Our school library is big and quiet. There are many ",
           { opts: ["books", "desks", "balls"], a: 0 },
           " in it. I go there every ",
@@ -443,7 +515,7 @@
         ] }
       ],
       2: [
-        { title: "Smartphones", segs: [
+        { title: "Smartphones", textJa: `多くの生徒が毎日スマートフォンを使っています。単語をすぐに調べられるので、とても便利です。しかし、使いすぎは健康によくありません。何時間も動画を見て、夜遅くまで起きている生徒もいます。私たちはルールを作って、それを守るべきです。たとえば、夜10時以降はスマートフォンを使わないことです。テクノロジーは、賢く使えば便利なものです。`, segs: [
           "Many students use smartphones every day. They are very ",
           { opts: ["useful", "dangerous", "expensive"], a: 0 },
           " because we can look up words quickly. But using them too much is not good for our ",
@@ -454,7 +526,7 @@
           { opts: ["wisely", "loudly", "quickly"], a: 0 },
           "."
         ] },
-        { title: "The Beach Cleanup", segs: [
+        { title: "The Beach Cleanup", textJa: `先週の日曜日、約50人の生徒が海岸清掃に参加しました。私たちはプラスチックのボトルや缶、袋を拾いました。2時間の作業のあと、海岸はきれいになりました。地元の漁師さんが「ありがとう。海は私たちにとって大切なものなんだ」と言いました。私は、小さな行動でも環境を守れるのだと学びました。来月も清掃に参加したいです。`, segs: [
           "Last Sunday, about fifty students joined a beach cleanup. We picked up plastic bottles, cans, and bags. The beach became ",
           { opts: ["dirty", "clean", "noisy"], a: 1 },
           " after two hours of work. A local fisherman said, \"Thank you. The sea is ",
@@ -465,7 +537,7 @@
           { opts: ["again", "never", "yesterday"], a: 0 },
           " next month."
         ] },
-        { title: "Learning English", segs: [
+        { title: "Learning English", textJa: `私は毎日30分、英語を勉強しています。英語の歌を聞いて、単語をノートに書きます。新しい単語を見つけたら、辞書で調べます。話すことはまだ難しいですが、授業では話すようにしています。先生は「間違いは大丈夫。間違いが学びの助けになるんだよ」と言います。いつか英語が話される国を訪れたいです。`, segs: [
           "I study English for thirty minutes every day. I listen to English songs and ",
           { opts: ["write", "sing", "eat"], a: 0 },
           " the words in my notebook. When I find a new word, I look it up in a ",
@@ -478,7 +550,7 @@
         ] }
       ],
       3: [
-        { title: "Our Changing Earth", segs: [
+        { title: "Our Changing Earth", textJa: `地球の気候は変化しています。夏はますます暑くなり、大雨が多くの場所で洪水を引き起こしています。科学者たちは、人間の活動がこの変化の主な原因だと言います。私たちの未来を守るために、エネルギーの使用を減らさなければなりません。たとえば、家庭で電気を節約したり、自転車にもっと乗ったりできます。みんなが少しずつ変われば、大きな違いが生まれます。地球は私たちの唯一の家です。だから、みんなで守っていくべきです。`, segs: [
           "The earth's climate is changing. Summers are getting hotter, and heavy rains cause floods in many places. Scientists say that human activities are the main ",
           { opts: ["cause", "result", "answer"], a: 0 },
           " of this change. To protect our future, we must use less energy. For example, we can ",
@@ -489,7 +561,7 @@
           { opts: ["protect", "forget", "leave"], a: 0 },
           " it together."
         ] },
-        { title: "Volunteering", segs: [
+        { title: "Volunteering", textJa: `2年生のとき、私は子どもセンターでボランティアを始めました。最初は、子どもたちとゲームをして遊ぶだけでした。しかしすぐに、宿題を手伝ってくれる人がいない子どもがいることに気づきました。そこで、放課後に子どもたちに教え始めました。教えるのは簡単ではありませんでしたが、子どもたちの笑顔が私に力をくれました。この経験を通して、私は自分自身について多くのことを学びました。大人になってもボランティアを続けたいです。`, segs: [
           "When I was in the second year, I started volunteering at a children's center. At first, I just played games with the children. But soon I noticed that some children had no one to help them with homework. So I began to ",
           { opts: ["teach", "watch", "leave"], a: 0 },
           " them after school. Teaching was not easy, but their smiles gave me ",
@@ -500,7 +572,7 @@
           { opts: ["adult", "child", "baby"], a: 0 },
           "."
         ] },
-        { title: "Jobs of the Future", segs: [
+        { title: "Jobs of the Future", textJa: `人工知能は私たちの働き方を変えています。なくなる仕事もあるでしょうが、新しい仕事も生まれます。専門家は、創造性やコミュニケーションのようなスキルが将来ますます重要になると言います。機械は計算が得意ですが、人間のように人の気持ちを理解することはできません。だからこそ、私たちは一生を通して学び続け、新しいことに挑戦し続けるべきなのです。`, segs: [
           "Artificial intelligence is changing the way we work. Some jobs will disappear, but new jobs will also be ",
           { opts: ["created", "closed", "forgotten"], a: 0 },
           ". Experts say that skills like creativity and communication will become more ",
@@ -518,6 +590,7 @@
     const TF = {
       1: [
         { title: "Pandas", text: `Pandas live in China. They are black and white. Pandas eat bamboo. They eat for a long time every day — about twelve hours! Baby pandas are very small and pink. Pandas can climb trees, but they cannot run fast.`,
+          textJa: `パンダは中国に住んでいます。白と黒の体をしています。パンダは竹を食べます。毎日長い時間、約12時間も食べます！ 赤ちゃんパンダはとても小さくてピンク色です。パンダは木に登れますが、速く走ることはできません。`,
           stmts: [
             { s: "Pandas live in Japan.", t: false },
             { s: "Pandas eat bamboo.", t: true },
@@ -525,6 +598,7 @@
             { s: "Pandas can climb trees.", t: true }
           ] },
         { title: "My School", text: `My school is near the sea. There are about 300 students. School starts at 8:30. My favorite subject is music. After school, I play tennis on Monday and Wednesday. On Friday, I go to the library club.`,
+          textJa: `私の学校は海の近くにあります。生徒は約300人います。学校は8時30分に始まります。私の好きな科目は音楽です。放課後、私は月曜日と水曜日にテニスをします。金曜日には図書クラブに行きます。`,
           stmts: [
             { s: "The school is near a mountain.", t: false },
             { s: "School starts at 8:30.", t: true },
@@ -532,6 +606,7 @@
             { s: "The writer's favorite subject is music.", t: true }
           ] },
         { title: "Penguins", text: `Penguins are birds, but they cannot fly. They swim very well. Penguins live in cold places. They eat fish. A father penguin keeps the egg warm on his feet.`,
+          textJa: `ペンギンは鳥ですが、飛ぶことができません。とても上手に泳ぎます。ペンギンは寒い場所に住んでいます。魚を食べます。お父さんペンギンは、卵を足の上で温めます。`,
           stmts: [
             { s: "Penguins can fly.", t: false },
             { s: "Penguins swim very well.", t: true },
@@ -541,6 +616,7 @@
       ],
       2: [
         { title: "Recycling in Our Town", text: `In our town, we recycle cans, bottles, and paper. Every Tuesday, trucks collect cans and bottles. Paper is collected on Friday. Last year, our town recycled 60% of its garbage. The town's goal is 80% by 2030.`,
+          textJa: `私たちの町では、缶や瓶、紙をリサイクルしています。毎週火曜日、トラックが缶と瓶を集めます。紙は金曜日に集められます。去年、私たちの町はごみの60％をリサイクルしました。町の目標は、2030年までに80％にすることです。`,
           stmts: [
             { s: "Trucks collect paper on Tuesday.", t: false },
             { s: "The town recycled 60% of its garbage last year.", t: true },
@@ -548,6 +624,7 @@
             { s: "Cans are collected on Friday.", t: false }
           ] },
         { title: "The City Marathon", text: `The city marathon is held every November. About 10,000 people run in it. The course is 42 kilometers long. Last year, the winner finished in two hours and ten minutes. Many volunteers give water to the runners along the course.`,
+          textJa: `市民マラソンは毎年11月に開かれます。約1万人が参加して走ります。コースは42キロの長さです。去年、優勝者は2時間10分でゴールしました。コース沿いでは、多くのボランティアがランナーに水を渡します。`,
           stmts: [
             { s: "The marathon is held in summer.", t: false },
             { s: "About 10,000 people run in the marathon.", t: true },
@@ -555,6 +632,7 @@
             { s: "Volunteers give water to the runners.", t: true }
           ] },
         { title: "Bees", text: `Bees are very important for farming. They carry pollen from flower to flower, so plants can make seeds and fruit. About one third of the food we eat needs bees. However, the number of bees is going down around the world because of chemicals and climate change.`,
+          textJa: `ミツバチは農業にとってとても重要です。花から花へ花粉を運ぶので、植物は種や実をつけることができます。私たちが食べる食べ物の約3分の1はミツバチを必要としています。しかし、化学物質や気候変動のために、世界中でミツバチの数が減っています。`,
           stmts: [
             { s: "Bees help plants make seeds and fruit.", t: true },
             { s: "Half of the food we eat needs bees.", t: false },
@@ -564,6 +642,7 @@
       ],
       3: [
         { title: "Learning on the Internet", text: `The internet has changed how we learn. Students can now watch lessons from famous universities for free. However, not all information online is correct. Experts say we should check who wrote the information and compare it with other sources before we believe it.`,
+          textJa: `インターネットは私たちの学び方を変えました。生徒は今や、有名な大学の授業を無料で見ることができます。しかし、オンラインの情報がすべて正しいわけではありません。専門家は、信じる前に、だれが書いた情報なのかを確認し、ほかの情報源と比べるべきだと言います。`,
           stmts: [
             { s: "Students can watch university lessons for free online.", t: true },
             { s: "All information on the internet is correct.", t: false },
@@ -571,6 +650,7 @@
             { s: "Experts say checking one source is enough.", t: false }
           ] },
         { title: "Sleep and Study", text: `Doctors say that junior high school students need about nine hours of sleep every night. Sleep helps the brain remember what we learned during the day. Students who sleep well get better grades and feel less stressed. Using smartphones just before bed makes it harder to fall asleep.`,
+          textJa: `医師によると、中学生は毎晩約9時間の睡眠が必要です。睡眠は、昼間に学んだことを脳が覚える助けになります。よく眠る生徒は成績がよくなり、ストレスも少なく感じます。就寝直前にスマートフォンを使うと、眠りにくくなります。`,
           stmts: [
             { s: "Junior high students need about six hours of sleep.", t: false },
             { s: "Sleep helps us remember what we learned.", t: true },
@@ -578,6 +658,7 @@
             { s: "Smartphones before bed help us fall asleep.", t: false }
           ] },
         { title: "The Space Station", text: `The International Space Station goes around the Earth every 90 minutes. Astronauts from many countries live and work there together. They study how the human body changes in space. Their research will help future trips to the Moon and Mars.`,
+          textJa: `国際宇宙ステーションは90分ごとに地球を1周します。多くの国の宇宙飛行士が一緒にそこで暮らし、働いています。彼らは、宇宙で人間の体がどのように変化するかを研究しています。その研究は、将来の月や火星への旅に役立つでしょう。`,
           stmts: [
             { s: "The space station goes around the Earth every 90 minutes.", t: true },
             { s: "Only American astronauts work on the space station.", t: false },
@@ -587,146 +668,6 @@
       ]
     };
 
-      /* 日本語訳（英文 → 訳）。英文の下の「日本語訳」をタップしたときだけ表示 */
-      var JA_TR = {
-        "Mika loves books. Every Saturday, she goes to the library near her house. Last Saturday, she found a book about stars. She read it all afternoon. \"I want to be an astronaut,\" she said.": "ミカは本が大好きです。毎週土曜日、彼女は家の近くの図書館へ行きます。この前の土曜日、彼女は星についての本を見つけました。彼女は午後の間ずっとそれを読みました。「私は宇宙飛行士になりたい」と彼女は言いました。",
-        "Where does Mika go every Saturday?": "ミカは毎週土曜日にどこへ行きますか。",
-        "What was the book about?": "その本は何についての本でしたか。",
-        "What does Mika want to be?": "ミカは何になりたいと思っていますか。",
-        "Ken has a cat named Mimi. One morning, Mimi was not in the house. Ken looked in the garden and under the table. Then he heard a small sound from the box in his room. Mimi was sleeping in the box!": "ケンはミミという名前のねこを飼っています。ある朝、ミミが家の中にいませんでした。ケンは庭やテーブルの下を探しました。すると、自分の部屋の箱から小さな音が聞こえました。ミミは箱の中で眠っていたのです！",
-        "What is Ken's cat's name?": "ケンのねこの名前は何ですか。",
-        "Where did Ken look first?": "ケンは最初にどこを探しましたか。",
-        "Where was Mimi?": "ミミはどこにいましたか。",
-        "It rained all day on Sunday. Sora could not play soccer. He stayed home and made a cake with his mother. The cake was very good. \"Rainy days are not bad,\" Sora said with a smile.": "日曜日は1日じゅう雨が降りました。ソラはサッカーができませんでした。彼は家にいて、母といっしょにケーキを作りました。ケーキはとてもおいしかったです。「雨の日も悪くないね」とソラは笑顔で言いました。",
-        "Why could Sora not play soccer?": "ソラはなぜサッカーができなかったのですか。",
-        "What did Sora do at home?": "ソラは家で何をしましたか。",
-        "Who did Sora make the cake with?": "ソラはだれといっしょにケーキを作りましたか。",
-        "I got up at seven this morning.": "私は今朝7時に起きました。",
-        "I washed my face and changed my clothes.": "私は顔を洗って、服を着がえました。",
-        "Then I went to the kitchen.": "それから台所へ行きました。",
-        "I made toast and fried eggs.": "私はトーストと目玉焼きを作りました。",
-        "My family ate breakfast together.": "家族みんなでいっしょに朝ごはんを食べました。",
-        "We went to the zoo by bus.": "私たちはバスで動物園へ行きました。",
-        "First, we saw the pandas.": "まず、私たちはパンダを見ました。",
-        "The pandas were eating bamboo.": "パンダは竹を食べていました。",
-        "Next, we watched the elephants.": "次に、私たちはゾウを見ました。",
-        "We had a lot of fun at the zoo.": "私たちは動物園でとても楽しく過ごしました。",
-        "Last Sunday was my birthday.": "この前の日曜日は私の誕生日でした。",
-        "My friends came to my house.": "友だちが私の家に来てくれました。",
-        "We played games in the garden.": "私たちは庭でゲームをしました。",
-        "Then we ate a big chocolate cake.": "それから大きなチョコレートケーキを食べました。",
-        "I got a new soccer ball from my father.": "私は父から新しいサッカーボールをもらいました。",
-        "Pandas live in China. They are black and white. Pandas eat bamboo. They eat for a long time every day — about twelve hours! Baby pandas are very small and pink. Pandas can climb trees, but they cannot run fast.": "パンダは中国に住んでいます。パンダは白と黒です。パンダは竹を食べます。パンダは毎日長い時間食べ続けます――およそ12時間も！パンダの赤ちゃんはとても小さくて、ピンク色です。パンダは木に登ることができますが、速く走ることはできません。",
-        "Pandas live in Japan.": "パンダは日本に住んでいる。",
-        "Pandas eat bamboo.": "パンダは竹を食べる。",
-        "Baby pandas are black and white.": "パンダの赤ちゃんは白と黒である。",
-        "Pandas can climb trees.": "パンダは木に登ることができる。",
-        "My school is near the sea. There are about 300 students. School starts at 8:30. My favorite subject is music. After school, I play tennis on Monday and Wednesday. On Friday, I go to the library club.": "私の学校は海の近くにあります。生徒は約300人います。学校は8時30分に始まります。私のいちばん好きな教科は音楽です。放課後、私は月曜日と水曜日にテニスをします。金曜日は図書部に行きます。",
-        "The school is near a mountain.": "その学校は山の近くにある。",
-        "School starts at 8:30.": "学校は8時30分に始まる。",
-        "The writer plays tennis every day.": "筆者は毎日テニスをする。",
-        "The writer's favorite subject is music.": "筆者のいちばん好きな教科は音楽である。",
-        "Penguins are birds, but they cannot fly. They swim very well. Penguins live in cold places. They eat fish. A father penguin keeps the egg warm on his feet.": "ペンギンは鳥ですが、飛ぶことができません。ペンギンはとても上手に泳ぎます。ペンギンは寒い場所に住んでいます。ペンギンは魚を食べます。お父さんペンギンは、足の上で卵をあたためます。",
-        "Penguins can fly.": "ペンギンは飛ぶことができる。",
-        "Penguins swim very well.": "ペンギンはとても上手に泳ぐ。",
-        "Penguins eat bamboo.": "ペンギンは竹を食べる。",
-        "Penguins live in cold places.": "ペンギンは寒い場所に住んでいる。",
-        "Last month, our school had a big festival. My class sold takoyaki. At first, no one came to our shop. Then my friend Aya started singing, and many people came. We sold all the takoyaki by three o'clock. It was hard work, but we had a great time.": "先月、私たちの学校で大きな文化祭がありました。私のクラスはたこ焼きを売りました。最初は、だれも私たちの店に来ませんでした。すると、友だちのアヤが歌い始めて、たくさんの人が来ました。私たちは3時までにたこ焼きを全部売り切りました。大変な仕事でしたが、とても楽しい時間を過ごしました。",
-        "What did the class sell?": "そのクラスは何を売りましたか。",
-        "Why did many people come to the shop?": "なぜたくさんの人が店に来たのですか。",
-        "When did they sell all the takoyaki?": "彼らはいつまでにたこ焼きを全部売りましたか。",
-        "During summer vacation, Haru went camping with his family in the mountains. On the second day, they climbed a small mountain. At the top, Haru saw a sea of clouds. He took many pictures. \"This is the best day of my summer,\" he wrote in his diary that night.": "夏休みの間、ハルは家族と山へキャンプに行きました。2日目、彼らは小さな山に登りました。頂上で、ハルは雲海を見ました。彼はたくさん写真をとりました。「今日はこの夏いちばんの日だ」と、彼はその夜、日記に書きました。",
-        "Where did Haru go camping?": "ハルはどこへキャンプに行きましたか。",
-        "What did Haru see at the top of the mountain?": "ハルは山の頂上で何を見ましたか。",
-        "What did Haru do that night?": "ハルはその夜、何をしましたか。",
-        "A new student came to our class in April. Her name is Emma, and she is from Australia. She speaks English very fast, so I was nervous. But she is very kind. Now we teach each other: I teach her Japanese, and she teaches me English.": "4月に、新しい生徒が私たちのクラスにやって来ました。彼女の名前はエマで、オーストラリア出身です。彼女は英語をとても速く話すので、私は緊張しました。でも、彼女はとても親切です。今、私たちはおたがいに教え合っています。私は彼女に日本語を教え、彼女は私に英語を教えてくれます。",
-        "Where is Emma from?": "エマはどこの出身ですか。",
-        "Why was the writer nervous?": "筆者はなぜ緊張したのですか。",
-        "What do the writer and Emma do now?": "筆者とエマは今、何をしていますか。",
-        "We left school at eight in the morning.": "私たちは朝8時に学校を出発しました。",
-        "On the bus, we sang songs together.": "バスの中で、私たちはいっしょに歌を歌いました。",
-        "We arrived at the museum at ten.": "私たちは10時に博物館に着きました。",
-        "A guide told us about old Japanese houses.": "ガイドの人が昔の日本の家について教えてくれました。",
-        "We took many pictures before we went home.": "私たちは家に帰る前に、たくさん写真をとりました。",
-        "A tourist stopped me near the station.": "駅の近くで、観光客の人が私を呼び止めました。",
-        "He asked me the way to the castle.": "彼は私にお城への道をたずねました。",
-        "I walked with him to the big street.": "私は彼といっしょに大通りまで歩きました。",
-        "Then I showed him the castle on the hill.": "それから、丘の上のお城を彼に見せました。",
-        "He smiled and said, \"Thank you very much.\"": "彼はほほえんで「どうもありがとう」と言いました。",
-        "First, I washed my hands and put on an apron.": "まず、私は手を洗ってエプロンをつけました。",
-        "I mixed flour, sugar, and butter in a bowl.": "ボウルの中で小麦粉、砂糖、バターを混ぜました。",
-        "Then I made small balls with the dough.": "それから、生地で小さな丸をいくつも作りました。",
-        "I put them in the oven for fifteen minutes.": "それらをオーブンに15分間入れました。",
-        "The cookies smelled very good.": "クッキーはとてもいいにおいがしました。",
-        "In our town, we recycle cans, bottles, and paper. Every Tuesday, trucks collect cans and bottles. Paper is collected on Friday. Last year, our town recycled 60% of its garbage. The town's goal is 80% by 2030.": "私たちの町では、缶、びん、紙をリサイクルしています。毎週火曜日に、トラックが缶とびんを回収します。紙は金曜日に回収されます。昨年、私たちの町はごみの60%をリサイクルしました。町の目標は、2030年までに80%にすることです。",
-        "Trucks collect paper on Tuesday.": "トラックは火曜日に紙を回収する。",
-        "The town recycled 60% of its garbage last year.": "町は昨年、ごみの60%をリサイクルした。",
-        "The town's goal is 80% by 2030.": "町の目標は2030年までに80%である。",
-        "Cans are collected on Friday.": "缶は金曜日に回収される。",
-        "The city marathon is held every November. About 10,000 people run in it. The course is 42 kilometers long. Last year, the winner finished in two hours and ten minutes. Many volunteers give water to the runners along the course.": "市民マラソンは毎年11月に開かれます。約1万人がそれを走ります。コースの長さは42キロメートルです。昨年、優勝者は2時間10分でゴールしました。コースのあちこちで、たくさんのボランティアがランナーに水を配ります。",
-        "The marathon is held in summer.": "そのマラソンは夏に開かれる。",
-        "About 10,000 people run in the marathon.": "約1万人がそのマラソンを走る。",
-        "The course is 20 kilometers long.": "コースの長さは20キロメートルである。",
-        "Volunteers give water to the runners.": "ボランティアがランナーに水を配る。",
-        "Bees are very important for farming. They carry pollen from flower to flower, so plants can make seeds and fruit. About one third of the food we eat needs bees. However, the number of bees is going down around the world because of chemicals and climate change.": "ハチは農業にとってとても大切です。ハチは花から花へと花粉を運ぶので、植物は種や実をつけることができます。私たちが食べる食べ物の約3分の1は、ハチを必要としています。しかし、化学物質や気候変動のために、世界中でハチの数が減っています。",
-        "Bees help plants make seeds and fruit.": "ハチは植物が種や実をつけるのを助ける。",
-        "Half of the food we eat needs bees.": "私たちが食べる食べ物の半分はハチを必要とする。",
-        "The number of bees is going down.": "ハチの数は減っている。",
-        "Chemicals are one reason bees are decreasing.": "化学物質はハチが減っている理由の1つである。",
-        "There is an old bookshop near the station. The owner, Mr. Sato, has worked there for forty years. He knows every book in his shop. When I was looking for a book about the sea, he found three books for me in one minute. \"Books are friends,\" he always says. \"You just have to meet the right one.\"": "駅の近くに古い本屋があります。店主のサトウさんは、そこで40年間働いています。彼は店にあるすべての本を知っています。私が海についての本を探していたとき、彼は1分で3冊の本を見つけてくれました。「本は友だちだよ」と彼はいつも言います。「ぴったりの1冊に出会えばいいだけなんだ」",
-        "How long has Mr. Sato worked at the bookshop?": "サトウさんはその本屋でどのくらいの間働いていますか。",
-        "What kind of book was the writer looking for?": "筆者はどんな種類の本を探していましたか。",
-        "What does Mr. Sato always say about books?": "サトウさんは本についていつも何と言っていますか。",
-        "Three months ago, I started running every morning. At first, I could run only five minutes. It was very hard, and I wanted to stop many times. But my older sister ran with me and cheered me on. Now I can run for thirty minutes. Next month, I will join a ten-kilometer race in our town.": "3か月前、私は毎朝走り始めました。最初は、たった5分しか走れませんでした。とてもつらくて、何度もやめたいと思いました。でも、姉がいっしょに走って応援してくれました。今では30分走ることができます。来月、私は町の10キロメートルのレースに参加するつもりです。",
-        "How long could the writer run at first?": "筆者は最初、どのくらいの時間走ることができましたか。",
-        "Who helped the writer keep running?": "筆者が走り続けるのを助けたのはだれですか。",
-        "What will the writer do next month?": "筆者は来月、何をするつもりですか。",
-        "One night, Kenji missed the last train home. He had only a little money, so he could not take a taxi. He decided to walk home — it was twelve kilometers away. On the way, an old man in a small shop gave him a warm drink. \"Young people should not give up,\" the man said. Kenji got home at two in the morning, but he never forgot the man's kindness.": "ある夜、ケンジは家に帰る終電に乗り遅れました。お金を少ししか持っていなかったので、タクシーに乗ることができませんでした。彼は歩いて帰ることにしました――家までは12キロメートルありました。帰り道、小さな店のおじいさんが温かい飲み物をくれました。「若い人はあきらめちゃいけないよ」とその人は言いました。ケンジが家に着いたのは午前2時でしたが、彼はその人の親切を決して忘れませんでした。",
-        "Why did Kenji walk home?": "ケンジはなぜ歩いて帰ったのですか。",
-        "How far was Kenji's home?": "ケンジの家はどのくらい遠かったですか。",
-        "What did the old man give Kenji?": "おじいさんはケンジに何をあげましたか。",
-        "Yui arrived in Canada on a cold morning in March.": "ユイは3月の寒い朝、カナダに到着しました。",
-        "Her host family was waiting for her at the airport.": "ホストファミリーが空港で彼女を待っていました。",
-        "At first, she could not understand the classes at school.": "最初、彼女は学校の授業が理解できませんでした。",
-        "She studied English hard every night after dinner.": "彼女は毎晩、夕食の後に英語を一生けんめい勉強しました。",
-        "Three months later, she made a speech in English in front of her class.": "3か月後、彼女はクラスのみんなの前で英語のスピーチをしました。",
-        "The festival has been held in the village for over 200 years.": "その祭りは、村で200年以上も開かれてきました。",
-        "Young people practice the traditional dance for weeks.": "若者たちは何週間も伝統的な踊りを練習します。",
-        "On the day of the festival, everyone wears colorful clothes.": "祭りの日には、みんながカラフルな服を着ます。",
-        "Tourists come from many places to watch the dance.": "踊りを見るために、いろいろな場所から観光客がやって来ます。",
-        "At night, beautiful lights shine on the river.": "夜には、美しい明かりが川を照らします。",
-        "Daichi has loved making things since he was a small child.": "ダイチは小さな子どものころから、ものを作ることが大好きです。",
-        "Last year, he built a small robot for the science contest.": "去年、彼は科学コンテストのために小さなロボットを作りました。",
-        "The robot did not work well at first.": "最初、そのロボットはうまく動きませんでした。",
-        "He changed the design many times and never gave up.": "彼は何度も設計を変え、決してあきらめませんでした。",
-        "Finally, his robot won first prize at the contest.": "ついに、彼のロボットはコンテストで1等賞をとりました。",
-        "The internet has changed how we learn. Students can now watch lessons from famous universities for free. However, not all information online is correct. Experts say we should check who wrote the information and compare it with other sources before we believe it.": "インターネットは私たちの学び方を変えました。今では、生徒たちは有名な大学の授業を無料で見ることができます。しかし、インターネット上の情報がすべて正しいわけではありません。専門家は、情報を信じる前に、だれがそれを書いたのかを確かめ、ほかの情報源と比べるべきだと言っています。",
-        "Students can watch university lessons for free online.": "生徒たちはインターネットで大学の授業を無料で見ることができる。",
-        "All information on the internet is correct.": "インターネット上の情報はすべて正しい。",
-        "We should check who wrote the information.": "私たちはだれがその情報を書いたのかを確かめるべきだ。",
-        "Experts say checking one source is enough.": "専門家は、情報源を1つ確かめれば十分だと言っている。",
-        "Doctors say that junior high school students need about nine hours of sleep every night. Sleep helps the brain remember what we learned during the day. Students who sleep well get better grades and feel less stressed. Using smartphones just before bed makes it harder to fall asleep.": "医者によると、中学生は毎晩約9時間の睡眠が必要だそうです。睡眠は、脳がその日に学んだことを覚えるのを助けます。よく眠る生徒は成績がよく、ストレスも少なく感じます。寝る直前にスマートフォンを使うと、寝つきにくくなります。",
-        "Junior high students need about six hours of sleep.": "中学生には約6時間の睡眠が必要である。",
-        "Sleep helps us remember what we learned.": "睡眠は、学んだことを覚えるのを助ける。",
-        "Students who sleep well feel less stressed.": "よく眠る生徒はストレスを感じにくい。",
-        "Smartphones before bed help us fall asleep.": "寝る前のスマートフォンは、寝つきをよくしてくれる。",
-        "The International Space Station goes around the Earth every 90 minutes. Astronauts from many countries live and work there together. They study how the human body changes in space. Their research will help future trips to the Moon and Mars.": "国際宇宙ステーションは、90分ごとに地球を1周します。いろいろな国の宇宙飛行士が、そこでいっしょに暮らし、働いています。彼らは宇宙で人間の体がどのように変化するかを研究しています。彼らの研究は、将来の月や火星への旅に役立つでしょう。",
-        "The space station goes around the Earth every 90 minutes.": "宇宙ステーションは90分ごとに地球を1周する。",
-        "Only American astronauts work on the space station.": "アメリカの宇宙飛行士だけが宇宙ステーションで働いている。",
-        "Astronauts study how the human body changes in space.": "宇宙飛行士は、宇宙で人間の体がどのように変化するかを研究している。",
-        "The research will help only trips to the Moon.": "その研究は月への旅だけに役立つ。",
-        "cloze:My Family": "私の名前はアオイです。私は家族と小さな町に住んでいます。毎朝、私は（ 1 ）と朝ごはんを食べます。父は先生で、母は病院で働いています。放課後、私は（ 2 ）とサッカーをします。日曜日には、私たちはよく公園に行きます。私は家族のことがとても（ 3 ）。家族は私にとって（ 4 ）存在です。",
-        "cloze:Four Seasons": "日本には四季があります。私は春がいちばん好きです。春は天気が（ 1 ）、桜の花が美しいです。多くの人が桜を（ 2 ）ために公園に行きます。夏はとても（ 3 ）ので、私は海で泳ぎます。水泳は私のいちばん好きな（ 4 ）です。",
-        "cloze:The School Library": "私たちの学校の図書館は大きくて静かです。そこにはたくさんの（ 1 ）があります。私は毎（ 2 ）、昼食の後にそこへ行きます。私のいちばん好きな本は、アフリカの動物についての本です。司書の先生は親切です。先生はいつも、私がよい本を見つけるのを（ 3 ）。読書は私にとって（ 4 ）。",
-        "cloze:Smartphones": "多くの生徒が毎日スマートフォンを使っています。すぐに言葉を調べられるので、スマートフォンはとても（ 1 ）です。でも、使いすぎは私たちの（ 2 ）によくありません。何時間も動画を見て、夜おそく寝る生徒もいます。私たちはルールを作って、それを（ 3 ）べきです。たとえば、夜10時以降はスマートフォンを使わない、などです。テクノロジーは、（ 4 ）使えば役に立つものです。",
-        "cloze:The Beach Cleanup": "この前の日曜日、約50人の生徒が海岸のそうじに参加しました。私たちはペットボトルや缶、袋を拾いました。2時間の作業の後、海岸は（ 1 ）なりました。地元の漁師さんが「ありがとう。海は私たちにとって（ 2 ）なんだ」と言いました。私は、小さな行動でも環境を（ 3 ）ことができると学びました。来月、（ 4 ）そうじに参加したいです。",
-        "cloze:Learning English": "私は毎日30分、英語を勉強しています。英語の歌を聞いて、その言葉をノートに（ 1 ）。新しい単語を見つけたら、（ 2 ）で調べます。話すことはまだ難しいですが、授業では話すようにしています。先生は「まちがえても大丈夫。まちがいはあなたが（ 3 ）のを助けてくれるよ」と言います。私は（ 4 ）英語を話す国を訪れたいです。",
-        "cloze:Our Changing Earth": "地球の気候は変わりつつあります。夏はだんだん暑くなり、大雨が多くの場所で洪水を引き起こしています。科学者たちは、人間の活動がこの変化のおもな（ 1 ）だと言っています。私たちの未来を守るために、使うエネルギーを減らさなければなりません。たとえば、家で電気を（ 2 ）、もっと自転車に乗ることができます。みんなが少しずつ変われば、大きな（ 3 ）が生まれるでしょう。地球は私たちのたった1つの家なので、みんなでいっしょに地球を（ 4 ）べきです。",
-        "cloze:Volunteering": "2年生のとき、私は児童センターでボランティアを始めました。最初は、子どもたちとゲームをして遊ぶだけでした。でもすぐに、宿題を手伝ってくれる人がいない子どもたちがいることに気づきました。そこで私は、放課後に子どもたちに（ 1 ）始めました。教えることは簡単ではありませんでしたが、子どもたちの笑顔が私に（ 2 ）をくれました。この経験を通して、私は自分自身について多くのことを（ 3 ）。私は（ 4 ）になってもボランティアを続けたいです。",
-        "cloze:Jobs of the Future": "人工知能（AI）は、私たちの働き方を変えつつあります。なくなる仕事もありますが、新しい仕事も（ 1 ）でしょう。専門家によると、創造力やコミュニケーション力のような能力は、将来ますます（ 2 ）なるそうです。機械は計算が得意ですが、人間のように人の（ 3 ）を理解することはできません。だからこそ、私たちは一生を通して学び続け、新しいことに（ 4 ）べきなのです。"
-};
-      function jaOf(en) { return Object.prototype.hasOwnProperty.call(JA_TR, en) ? JA_TR[en] : ""; }
-      function jaHtml(en) { const t = jaOf(en); return t ? '<span class="jp-tr">' + esc(t) + '</span>' : ""; }
     /* ================= state ================= */
     let grade = 1;
     const best = { quest: 0, puzzle: 0, cloze: 0, tf: 0 };
@@ -809,6 +750,23 @@
     }
     function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
+    /* ============ 日本語訳トグル（アプリ全体で状態を保持） ============ */
+    let showJa = false;
+    function jaBtnHTML() {
+      return '<button class="btn ja-btn' + (showJa ? ' on' : '') + '" onclick="toggleJa()">🌐 日本語訳 ' + (showJa ? 'ON' : 'OFF') + '</button>';
+    }
+    function jaHTML(ja) {
+      return '<div class="ja-row">' + jaBtnHTML() + '</div>' + (ja ? '<div class="ja-text">' + esc(ja) + '</div>' : '');
+    }
+    function toggleJa() {
+      showJa = !showJa;
+      document.body.classList.toggle("ja-on", showJa);
+      document.querySelectorAll(".ja-btn").forEach(b => {
+        b.classList.toggle("on", showJa);
+        b.textContent = "🌐 日本語訳 " + (showJa ? "ON" : "OFF");
+      });
+    }
+
     /* ============ STORY QUEST ============ */
     let Q = null;
     function startQuest() {
@@ -818,7 +776,7 @@
       document.getElementById("game-body").innerHTML =
         '<div class="panel">' +
           '<h3>📖 ' + esc(story.title) + '</h3>' +
-          '<p class="passage">' + esc(story.text) + jaHtml(story.text) + '</p>' +
+          '<p class="passage">' + esc(story.text) + '</p>' + jaHTML(story.textJa) +
           '<div class="btn-row">' +
             '<button class="btn listen" onclick="speak(Q.story.text)">🔊 読み上げを聞く</button>' +
             '<button class="btn primary" onclick="questBegin()">クイズスタート ▶</button>' +
@@ -837,10 +795,10 @@
       const bar = document.querySelector(".progress > div");
       if (bar) bar.style.width = Math.round(doneCount / Q.story.qs.length * 100) + "%";
       document.getElementById("game-body").innerHTML =
-        '<div class="mini-passage">' + esc(Q.story.text) + jaHtml(Q.story.text) + '</div>' +
+        '<div class="mini-passage">' + esc(Q.story.text) + '</div>' + jaHTML(Q.story.textJa) +
         '<div class="panel">' +
           '<div class="q-label">Question ' + (Q.qi + 1) + (item.review ? ' <span class="review-badge">↻ 復習問題</span>' : "") + '</div>' +
-          '<p class="question">' + esc(item.q) + jaHtml(item.q) + '</p>' +
+          '<p class="question">' + esc(item.q) + '</p>' +
           '<div class="choices">' +
             item.choices.map((c, i) => '<button class="choice" id="qc-' + i + '" onclick="questAnswer(' + i + ')">' + esc(c.t) + '</button>').join("") +
           '</div>' +
@@ -912,13 +870,14 @@
       const placedHTML = P.placed === 0
         ? '<div class="empty-note">下の文を、物語の順番にタップしていこう。</div>'
         : P.pz.lines.slice(0, P.placed).map((l, i) =>
-            '<div class="placed-line"><span class="num">' + (i + 1) + '</span>' + esc(l) + jaHtml(l) + '</div>').join("");
+            '<div class="placed-line"><span class="num">' + (i + 1) + '</span>' + esc(l) + '</div><div class="ja-line">' + esc(P.pz.linesJa[i]) + '</div>').join("");
       document.getElementById("game-body").innerHTML =
         '<div class="panel">' +
           '<h3>🧩 ' + esc(P.pz.title) + '</h3>' +
           '<div class="story-box">' + placedHTML + '</div>' +
+          '<div class="ja-row">' + jaBtnHTML() + '</div>' +
           '<div class="pool">' +
-            P.pool.map(li => '<button class="pool-chip" id="pc-' + li + '" onclick="puzzleTap(' + li + ')">' + esc(P.pz.lines[li]) + jaHtml(P.pz.lines[li]) + '</button>').join("") +
+            P.pool.map(li => '<button class="pool-chip" id="pc-' + li + '" onclick="puzzleTap(' + li + ')">' + esc(P.pz.lines[li]) + '</button>').join("") +
           '</div>' +
           '<div class="mistake-note">まちがえた回数：' + P.mistakes + ' 回</div>' +
         '</div>';
@@ -934,8 +893,9 @@
             '<div class="panel">' +
               '<h3>🧩 ' + esc(P.pz.title) + '</h3>' +
               '<div class="story-box">' +
-                P.pz.lines.map((l, i) => '<div class="placed-line"><span class="num">' + (i + 1) + '</span>' + esc(l) + jaHtml(l) + '</div>').join("") +
+                P.pz.lines.map((l, i) => '<div class="placed-line"><span class="num">' + (i + 1) + '</span>' + esc(l) + '</div><div class="ja-line">' + esc(P.pz.linesJa[i]) + '</div>').join("") +
               '</div>' +
+              '<div class="ja-row">' + jaBtnHTML() + '</div>' +
               '<div class="btn-row"><button class="btn listen" onclick="speak(P.pz.lines.join(\' \'))">🔊 物語を聞く</button></div>' +
             '</div>';
           showResultAfterPuzzle(stars);
@@ -1004,7 +964,7 @@
       document.getElementById("game-body").innerHTML =
         '<div class="panel">' +
           '<h3>✏️ ' + esc(C.item.title) + '</h3>' +
-          '<p class="passage">' + clozePassageHTML() + jaHtml("cloze:" + C.item.title) + '</p>' +
+          '<p class="passage">' + clozePassageHTML() + '</p>' + jaHTML(C.item.textJa) +
           '<div class="q-label">空らん（ ' + (active + 1) + ' ）に入る言葉は？' +
             (cur.review ? ' <span class="review-badge">↻ 復習問題</span>' : "") + '</div>' +
           '<div class="choices">' +
@@ -1054,7 +1014,7 @@
         document.getElementById("game-body").innerHTML =
           '<div class="panel">' +
             '<h3>✏️ ' + esc(C.item.title) + '（完成）</h3>' +
-            '<p class="passage">' + clozePassageHTML() + jaHtml("cloze:" + C.item.title) + '</p>' +
+            '<p class="passage">' + clozePassageHTML() + '</p>' + jaHTML(C.item.textJa) +
             '<div class="btn-row"><button class="btn listen" onclick="speak(CFULL)">🔊 完成した文を聞く</button></div>' +
           '</div><div style="height:16px"></div>';
         const body = document.getElementById("game-body");
@@ -1087,7 +1047,7 @@
       document.getElementById("game-body").innerHTML =
         '<div class="panel">' +
           '<h3>⚡ ' + esc(item.title) + '</h3>' +
-          '<p class="passage">' + esc(item.text) + jaHtml(item.text) + '</p>' +
+          '<p class="passage">' + esc(item.text) + '</p>' + jaHTML(item.textJa) +
           '<div class="btn-row">' +
             '<button class="btn listen" onclick="speak(T.item.text)">🔊 読み上げを聞く</button>' +
             '<button class="btn primary" onclick="tfBegin()">判定スタート ▶</button>' +
@@ -1115,10 +1075,10 @@
       const bar = document.querySelector(".progress > div");
       if (bar) bar.style.width = Math.min(100, Math.round(doneN / T.item.stmts.length * 100)) + "%";
       document.getElementById("game-body").innerHTML =
-        '<div class="mini-passage">' + esc(T.item.text) + jaHtml(T.item.text) + '</div>' +
+        '<div class="mini-passage">' + esc(T.item.text) + '</div>' + jaHTML(T.item.textJa) +
         '<div class="panel">' +
           '<div class="q-label">Statement ' + (T.qi + 1) + (item.review ? ' <span class="review-badge">↻ 復習問題</span>' : "") + ' ― 本文と合っている？</div>' +
-          '<p class="statement">' + esc(item.s) + jaHtml(item.s) + '</p>' +
+          '<p class="statement">' + esc(item.s) + '</p>' +
           '<div class="tf-row">' +
             '<button class="tf-btn t" id="tf-true" onclick="tfAnswer(true)">○<small>TRUE</small></button>' +
             '<button class="tf-btn f" id="tf-false" onclick="tfAnswer(false)">×<small>FALSE</small></button>' +
@@ -1170,89 +1130,6 @@
     renderHome();
     </script>
   
-<!-- ELP JP translation (英文の下の「日本語訳」をタップすると訳を表示) -->
-<style>
-  .jp-tr { display: none !important; }
-  .jp-tr.jp-open { display: block !important; }
-  .jp-tr {
-    margin: 6px 0 0; padding: 4px 0 4px 10px;
-    border-left: 3px solid #f2a93b;
-    font-family: "Hiragino Sans", "Noto Sans JP", "Meiryo", sans-serif;
-    font-size: 0.86em; font-weight: 600; line-height: 1.65; letter-spacing: 0;
-    text-align: left; text-transform: none;
-    color: inherit; opacity: 0.82;
-  }
-  .jp-tr-btn {
-    display: flex; align-items: center; gap: 5px; width: fit-content;
-    margin: 6px 0 0; padding: 3px 11px 3px 4px;
-    background: #fff6e6; color: #6b4300; border: 1.5px solid #f2a93b; border-radius: 999px;
-    font-family: "Hiragino Sans", "Noto Sans JP", "Meiryo", sans-serif;
-    font-size: 12.5px; font-weight: 700; line-height: 1.5; letter-spacing: 0;
-    text-align: left; text-transform: none; cursor: pointer; user-select: none;
-  }
-  .jp-tr-btn .jp-ico {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 19px; height: 19px; border-radius: 50%;
-    background: #f2a93b; color: #1f1300; font-size: 11px;
-  }
-  .jp-tr-btn[aria-expanded="true"] { background: #f2a93b; color: #1f1300; }
-  .jp-tr-btn[aria-expanded="true"] .jp-ico { background: #ffffff; }
-  .jp-tr-btn:focus-visible { outline: 3px solid #1c7fc4; outline-offset: 2px; }
-  .jp-tr-btn.jp-empty { display: none !important; }
-</style>
-<script>
-  (function () {
-    var busy = false;
-    function setOpen(tr, btn, open) {
-      tr.classList.toggle("jp-open", open);
-      btn.setAttribute("aria-expanded", open ? "true" : "false");
-      btn.querySelector(".jp-label").textContent = open ? "訳をかくす" : "日本語訳";
-    }
-    function makeBtn(tr) {
-      /* ボタンの中（並べ替えのピースなど）では入れ子のbuttonにできないのでspanで作る */
-      var inButton = !!(tr.parentElement && tr.parentElement.closest("button"));
-      var btn = document.createElement(inButton ? "span" : "button");
-      if (inButton) { btn.setAttribute("role", "button"); btn.tabIndex = 0; } else { btn.type = "button"; }
-      btn.className = "jp-tr-btn";
-      btn.title = "タップすると日本語訳を表示します";
-      btn.innerHTML = '<span class="jp-ico" aria-hidden="true">あ</span><span class="jp-label"></span>';
-      function toggle(e) {
-        e.preventDefault(); e.stopPropagation();
-        setOpen(tr, btn, !tr.classList.contains("jp-open"));
-      }
-      btn.addEventListener("click", toggle);
-      btn.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" || e.key === " ") toggle(e);
-      });
-      tr.parentNode.insertBefore(btn, tr);
-      tr._jpBtn = btn;
-      setOpen(tr, btn, false);
-      return btn;
-    }
-    function scan(changed) {
-      if (busy) return;
-      busy = true;
-      Array.prototype.forEach.call(document.querySelectorAll(".jp-tr"), function (tr) {
-        var btn = tr._jpBtn;
-        if (!btn || btn.parentNode !== tr.parentNode) btn = makeBtn(tr);
-        /* 訳の中身が入れ替わったら（次の問題など）、英語表示にもどす */
-        if (changed && changed.indexOf(tr) >= 0) setOpen(tr, btn, false);
-        btn.classList.toggle("jp-empty", !tr.textContent.trim());
-      });
-      busy = false;
-    }
-    scan();
-    new MutationObserver(function (list) {
-      var changed = [];
-      list.forEach(function (m) {
-        var t = m.target.nodeType === 1 ? m.target : m.target.parentElement;
-        var tr = t && t.closest && t.closest(".jp-tr");
-        if (tr) changed.push(tr);
-      });
-      scan(changed);
-    }).observe(document.body, { childList: true, subtree: true, characterData: true });
-  })();
-</script>
 <!-- ELP home button -->
 <a href="index.html" aria-label="ELPホームへ戻る" style="position:fixed;right:14px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:8px;background:#173b26;color:#ffffff;font-family:sans-serif;font-size:15px;font-weight:700;padding:11px 18px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.35);border:2px solid #ffffff;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>ELPホームへ戻る</a>
 <!-- ELP learning log (anonymous stats only) -->

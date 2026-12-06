@@ -208,6 +208,9 @@
         transition: background .25s ease, color .25s ease, border-color .25s ease;
       }
       .story-line .ja { display: block; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); margin-top: 2px; }
+      .story-lines.hide-ja .ja { display: none; }
+      .piece .ja, .slot .ja { display: block; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); margin-top: 2px; }
+      .btn.ja-toggle.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
       .story-line.now { background: var(--gold-soft); border-color: var(--gold); color: var(--ink); }
       .story-line.done { color: var(--ink); }
       .explain {
@@ -310,6 +313,7 @@
           <div class="pool" id="pool"></div>
           <div class="hint-box" id="hintBox"></div>
           <div class="btn-row">
+            <button class="btn ghost ja-toggle" id="btnJa" type="button" aria-pressed="false">🌐 日本語訳：OFF</button>
             <button class="btn ghost" id="btnHint" type="button">💡 ヒント</button>
             <button class="btn ghost" id="btnReset" type="button">↺ リセット</button>
             <button class="btn primary" id="btnCheck" type="button" disabled>✔ チェック</button>
@@ -334,6 +338,7 @@
           <div class="story-lines" id="storyLines"></div>
           <div class="explain" id="explainBox"></div>
           <div class="btn-row">
+            <button class="btn ghost ja-toggle" id="btnJaPlay" type="button" aria-pressed="false">🌐 日本語訳：OFF</button>
             <button class="btn ghost" id="btnReplay" type="button">🎬 もう一度 再生</button>
             <button class="btn ghost" id="btnSpeak" type="button">🔊 音声で聞く</button>
             <button class="btn primary" id="btnNext" type="button">つぎへ ▶</button>
@@ -689,6 +694,7 @@ var attempted = {}; // id -> true once presented at least once
 var pendingReview = {}; // id -> true while waiting to be mastered after a miss
 var totalTries = 0;
 var current = null; // { story, order:[shuffled sentence idx], placed:[sentence idx...], isReview}
+var showJa = false; // 日本語訳の表示状態（セッション中は保持）
 var playTimer = null;
 
 /* ================= Helpers ================= */
@@ -799,6 +805,22 @@ renderPool();
 updateCheckBtn();
 }
 
+/* ================= 日本語訳トグル ================= */
+function applyJaState() {
+document.querySelectorAll(".ja-toggle").forEach(function (b) {
+b.classList.toggle("on", showJa);
+b.setAttribute("aria-pressed", showJa? "true": "false");
+b.textContent = showJa? "🌐 日本語訳：ON": "🌐 日本語訳：OFF";
+});
+$("storyLines").classList.toggle("hide-ja", !showJa);
+if (current) { renderSlots(); renderPool(); }
+}
+function toggleJa() {
+showJa = !showJa;
+sndTap();
+applyJaState();
+}
+
 function renderSlots() {
 var story = current.story;
 var box = $("slots");
@@ -814,7 +836,11 @@ if (pos < current.placed.length) {
 btn.className = "slot filled";
 txt.className = "txt en";
 txt.textContent = story.sentences[current.placed[pos]].en;
-addJa(txt, story.sentences[current.placed[pos]].ja);
+if (showJa) {
+var jaS = document.createElement("span");
+jaS.className = "ja"; jaS.textContent = story.sentences[current.placed[pos]].ja;
+txt.appendChild(jaS);
+}
 btn.setAttribute("aria-label", "置いた文 " + (pos + 1) + "。タップで下にもどす");
 btn.addEventListener("click", function () { unplace(pos);});
 } else {
@@ -829,13 +855,6 @@ box.appendChild(btn);
 }
 }
 
-/* 「日本語訳」をタップしたときだけ表示される訳を付ける */
-function addJa(parent, text) {
-if (!text) return;
-var ja = document.createElement("span");
-ja.className = "jp-tr"; ja.textContent = text;
-parent.appendChild(ja);
-}
 function renderPool() {
 var story = current.story;
 var box = $("pool");
@@ -848,7 +867,11 @@ var grip = document.createElement("span");
 grip.className = "grip"; grip.textContent = "⠿"; grip.setAttribute("aria-hidden", "true");
 var txt = document.createElement("span");
 txt.className = "txt en"; txt.textContent = story.sentences[sIdx].en;
-addJa(txt, story.sentences[sIdx].ja);
+if (showJa) {
+var jaP = document.createElement("span");
+jaP.className = "ja"; jaP.textContent = story.sentences[sIdx].ja;
+txt.appendChild(jaP);
+}
 btn.appendChild(grip); btn.appendChild(txt);
 btn.addEventListener("click", function () { place(sIdx);});
 box.appendChild(btn);
@@ -928,10 +951,11 @@ div.id = "line-" + i;
 var en = document.createElement("span");
 en.className = "en"; en.textContent = (i + 1) + ". " + s.en;
 var ja = document.createElement("span");
-ja.className = "ja jp-tr"; ja.textContent = s.ja;
+ja.className = "ja"; ja.textContent = s.ja;
 div.appendChild(en); div.appendChild(ja);
 lines.appendChild(div);
 });
+lines.classList.toggle("hide-ja", !showJa);
 var dots = $("stageDots");
 dots.innerHTML = "";
 story.sentences.forEach(function () {
@@ -1035,92 +1059,12 @@ $("btnHint").addEventListener("click", function () { $("hintBox").classList.togg
 $("btnNext").addEventListener("click", function () { qPos++; nextQuestion();});
 $("btnReplay").addEventListener("click", playStory);
 $("btnSpeak").addEventListener("click", speakStory);
+document.querySelectorAll(".ja-toggle").forEach(function (b) {
+  b.addEventListener("click", toggleJa);
+});
 updateHUD();
 </script>
 
-<!-- ELP JP translation (英文の下の「日本語訳」をタップすると訳を表示) -->
-<style>
-  .jp-tr { display: none !important; }
-  .jp-tr.jp-open { display: block !important; }
-  .jp-tr {
-    margin: 6px 0 0; padding: 4px 0 4px 10px;
-    border-left: 3px solid #f2a93b;
-    font-family: "Hiragino Sans", "Noto Sans JP", "Meiryo", sans-serif;
-    font-size: 0.86em; font-weight: 600; line-height: 1.65; letter-spacing: 0;
-    text-align: left; text-transform: none;
-    color: inherit; opacity: 0.82;
-  }
-  .jp-tr-btn {
-    display: flex; align-items: center; gap: 5px; width: fit-content;
-    margin: 6px 0 0; padding: 3px 11px 3px 4px;
-    background: #fff6e6; color: #6b4300; border: 1.5px solid #f2a93b; border-radius: 999px;
-    font-family: "Hiragino Sans", "Noto Sans JP", "Meiryo", sans-serif;
-    font-size: 12.5px; font-weight: 700; line-height: 1.5; letter-spacing: 0;
-    text-align: left; text-transform: none; cursor: pointer; user-select: none;
-  }
-  .jp-tr-btn .jp-ico {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 19px; height: 19px; border-radius: 50%;
-    background: #f2a93b; color: #1f1300; font-size: 11px;
-  }
-  .jp-tr-btn[aria-expanded="true"] { background: #f2a93b; color: #1f1300; }
-  .jp-tr-btn[aria-expanded="true"] .jp-ico { background: #ffffff; }
-  .jp-tr-btn:focus-visible { outline: 3px solid #1c7fc4; outline-offset: 2px; }
-  .jp-tr-btn.jp-empty { display: none !important; }
-</style>
-<script>
-  (function () {
-    var busy = false;
-    function setOpen(tr, btn, open) {
-      tr.classList.toggle("jp-open", open);
-      btn.setAttribute("aria-expanded", open ? "true" : "false");
-      btn.querySelector(".jp-label").textContent = open ? "訳をかくす" : "日本語訳";
-    }
-    function makeBtn(tr) {
-      /* ボタンの中（並べ替えのピースなど）では入れ子のbuttonにできないのでspanで作る */
-      var inButton = !!(tr.parentElement && tr.parentElement.closest("button"));
-      var btn = document.createElement(inButton ? "span" : "button");
-      if (inButton) { btn.setAttribute("role", "button"); btn.tabIndex = 0; } else { btn.type = "button"; }
-      btn.className = "jp-tr-btn";
-      btn.title = "タップすると日本語訳を表示します";
-      btn.innerHTML = '<span class="jp-ico" aria-hidden="true">あ</span><span class="jp-label"></span>';
-      function toggle(e) {
-        e.preventDefault(); e.stopPropagation();
-        setOpen(tr, btn, !tr.classList.contains("jp-open"));
-      }
-      btn.addEventListener("click", toggle);
-      btn.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" || e.key === " ") toggle(e);
-      });
-      tr.parentNode.insertBefore(btn, tr);
-      tr._jpBtn = btn;
-      setOpen(tr, btn, false);
-      return btn;
-    }
-    function scan(changed) {
-      if (busy) return;
-      busy = true;
-      Array.prototype.forEach.call(document.querySelectorAll(".jp-tr"), function (tr) {
-        var btn = tr._jpBtn;
-        if (!btn || btn.parentNode !== tr.parentNode) btn = makeBtn(tr);
-        /* 訳の中身が入れ替わったら（次の問題など）、英語表示にもどす */
-        if (changed && changed.indexOf(tr) >= 0) setOpen(tr, btn, false);
-        btn.classList.toggle("jp-empty", !tr.textContent.trim());
-      });
-      busy = false;
-    }
-    scan();
-    new MutationObserver(function (list) {
-      var changed = [];
-      list.forEach(function (m) {
-        var t = m.target.nodeType === 1 ? m.target : m.target.parentElement;
-        var tr = t && t.closest && t.closest(".jp-tr");
-        if (tr) changed.push(tr);
-      });
-      scan(changed);
-    }).observe(document.body, { childList: true, subtree: true, characterData: true });
-  })();
-</script>
 <!-- ELP home button -->
 <a href="index.html" aria-label="ELPホームへ戻る" style="position:fixed;right:14px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:8px;background:#173b26;color:#ffffff;font-family:sans-serif;font-size:15px;font-weight:700;padding:11px 18px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.35);border:2px solid #ffffff;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>ELPホームへ戻る</a>
 <!-- ELP learning log (anonymous stats only) -->

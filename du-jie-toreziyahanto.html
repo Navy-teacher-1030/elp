@@ -234,6 +234,20 @@
         font-size: 1.22rem; line-height: 1.75; font-weight: 700; margin: 0;
         letter-spacing: .01em;
       }
+      .story-tools { display: flex; justify-content: flex-end; margin: -2px 0 8px; }
+      .jp-toggle {
+        font-family: inherit; cursor: pointer;
+        background: var(--card); color: var(--ink-soft);
+        border: 2px solid var(--card-line); border-radius: 999px;
+        padding: 5px 14px; font-size: .85rem; font-weight: 800;
+        min-height: 36px;
+      }
+      .jp-toggle.on { background: var(--sea); border-color: var(--sea-dark); color: #fff; }
+      @media (prefers-color-scheme: dark) { .jp-toggle.on { color: #062a30; } }
+      .story-jp {
+        margin: 10px 0 0; font-size: .95rem; line-height: 1.7;
+        font-weight: 700; color: var(--ink-soft);
+      }
       .question { margin: 16px 0 4px; font-size: 1.12rem; font-weight: 800; line-height: 1.5; }
       .question-jp { margin: 0 0 6px; color: var(--ink-soft); font-weight: 700; font-size: .92rem; }
 
@@ -368,8 +382,11 @@
         </div>
         <div class="story-card">
           <div class="story-title" id="storyTitle"></div>
+          <div class="story-tools">
+            <button type="button" class="jp-toggle" id="btnJpToggle" aria-pressed="false">🌐 日本語訳</button>
+          </div>
           <p class="story-text" id="storyText"></p>
-          <p class="jp-tr" id="storyTextJa"></p>
+          <p class="story-jp hidden" id="storyJp"></p>
           <p class="question" id="questionText"></p>
           <p class="question-jp" id="questionJp"></p>
         </div>
@@ -424,103 +441,123 @@
       var SET_G1 = [
         { stage: 1, title: "ケンとサッカー",
           text: "Ken is a student. He lives in Matsuyama. He likes soccer.",
+          jtext: "ケンは生徒です。彼は松山に住んでいます。彼はサッカーが好きです。",
           q: "Where does Ken live?", qj: "ケンはどこに住んでいますか。",
           choices: ["In Matsuyama", "In Tokyo", "In Kyoto", "In Osaka"], answer: 0,
           exp: "2文目「He lives in Matsuyama.」に答えがあります。" },
         { stage: 1, title: "ユキのねこ",
           text: "This is Yuki. She has a cat. The cat's name is Mimi.",
+          jtext: "こちらはユキです。彼女は猫を飼っています。その猫の名前はミミです。",
           q: "What does Yuki have?", qj: "ユキは何を飼っていますか。",
           choices: ["A dog", "A bird", "A cat", "A fish"], answer: 2,
           exp: "2文目「She has a cat.」がヒントです。" },
         { stage: 1, title: "トムのテニス",
           text: "Tom plays tennis on Sundays. He plays with his friends. They play at the park.",
+          jtext: "トムは日曜日にテニスをします。彼は友達とテニスをします。彼らは公園でテニスをします。",
           q: "Where do they play tennis?", qj: "彼らはどこでテニスをしますか。",
           choices: ["At school", "At home", "In the gym", "At the park"], answer: 3,
           exp: "3文目「They play at the park.」に場所が出てきます。" },
         { stage: 1, title: "泳ぎが得意なアヤ",
           text: "Aya is my friend. She can swim very well. She swims in the sea in summer.",
+          jtext: "アヤは私の友達です。彼女はとても上手に泳ぐことができます。彼女は夏に海で泳ぎます。",
           q: "What can Aya do?", qj: "アヤは何ができますか。",
           choices: ["She can sing well.", "She can swim very well.", "She can dance.", "She can run fast."], answer: 1,
           exp: "2文目「She can swim very well.」が答えです。" },
         { stage: 1, title: "田中先生",
           text: "Mr. Tanaka is an English teacher. He is from Ehime. He likes English songs.",
+          jtext: "田中先生は英語の先生です。彼は愛媛の出身です。彼は英語の歌が好きです。",
           q: "What does Mr. Tanaka teach?", qj: "田中先生は何を教えていますか。",
           choices: ["Math", "Music", "English", "Science"], answer: 2,
           exp: "1文目「an English teacher（英語の先生）」から分かります。" },
         { stage: 1, title: "サキの朝",
           text: "Saki gets up at six. She eats breakfast at six thirty. She goes to school by bike.",
+          jtext: "サキは6時に起きます。彼女は6時30分に朝食を食べます。彼女は自転車で学校へ行きます。",
           q: "How does Saki go to school?", qj: "サキはどうやって学校へ行きますか。",
           choices: ["By bus", "On foot", "By train", "By bike"], answer: 3,
           exp: "3文目「She goes to school by bike.」の by bike がヒントです。" },
         { stage: 1, title: "ぼくの弟レン",
           text: "I have a brother. His name is Ren. He is ten years old.",
+          jtext: "私には弟がいます。彼の名前はレンです。彼は10歳です。",
           q: "How old is Ren?", qj: "レンは何歳ですか。",
           choices: ["Ten", "Nine", "Eleven", "Twelve"], answer: 0,
           exp: "3文目「He is ten years old.」が答えです。" },
 
         { stage: 2, title: "図書室のヒナ",
           text: "Hina is in the library now. She is reading a book about animals. She likes dogs and cats. Her favorite animal is the panda.",
+          jtext: "ヒナは今、図書室にいます。彼女は動物についての本を読んでいます。彼女は犬と猫が好きです。彼女のお気に入りの動物はパンダです。",
           q: "What is Hina doing now?", qj: "ヒナは今、何をしていますか。",
           choices: ["She is playing soccer.", "She is eating lunch.", "She is reading a book.", "She is sleeping."], answer: 2,
           exp: "2文目「She is reading a book about animals.」が答えです。" },
         { stage: 2, title: "お父さんの仕事",
           text: "My father works at a hospital. He is a doctor. He helps sick people. He goes to work by train.",
+          jtext: "私の父は病院で働いています。彼は医者です。彼は病気の人たちを助けています。彼は電車で仕事に行きます。",
           q: "Where does he work?", qj: "お父さんはどこで働いていますか。",
           choices: ["At a school", "At a hospital", "At a station", "At a shop"], answer: 1,
           exp: "1文目「My father works at a hospital.」に場所が出てきます。" },
         { stage: 2, title: "カイトとソラ",
           text: "Kaito and Sora are friends. They are in the same class. After school, they play basketball together. They are on the school team.",
+          jtext: "カイトとソラは友達です。彼らは同じクラスです。放課後、彼らは一緒にバスケットボールをします。彼らは学校のチームに入っています。",
           q: "What do Kaito and Sora play after school?", qj: "2人は放課後、何をしますか。",
           choices: ["Tennis", "Baseball", "Volleyball", "Basketball"], answer: 3,
           exp: "3文目「they play basketball together」がヒントです。" },
         { stage: 2, title: "わたしの町",
           text: "This is my town. There is a big park near my house. I play there with my sister on weekends. We fly a kite in spring.",
+          jtext: "ここは私の町です。私の家の近くに大きな公園があります。私は週末にそこで姉妹と遊びます。私たちは春にたこあげをします。",
           q: "When do they fly a kite?", qj: "彼らはいつ、たこあげをしますか。",
           choices: ["In spring", "In summer", "In fall", "In winter"], answer: 0,
           exp: "4文目「We fly a kite in spring.」の in spring が答えです。" },
         { stage: 2, title: "グリーン先生",
           text: "Ms. Green is our ALT. She is from Canada. She can speak Japanese a little. She teaches English with Mr. Sato.",
+          jtext: "グリーン先生は私たちのALTです。彼女はカナダの出身です。彼女は日本語を少し話すことができます。彼女は佐藤先生と一緒に英語を教えています。",
           q: "Where is Ms. Green from?", qj: "グリーン先生はどこの出身ですか。",
           choices: ["America", "Canada", "Australia", "England"], answer: 1,
           exp: "2文目「She is from Canada.」が答えです。" },
         { stage: 2, title: "リクの自転車",
           text: "Riku has a new bike. It is red and cool. He rides it to the library every Saturday. He loves reading comics there.",
+          jtext: "リクは新しい自転車を持っています。それは赤くてかっこいいです。彼は毎週土曜日にその自転車に乗って図書館へ行きます。彼はそこで漫画を読むのが大好きです。",
           q: "What color is Riku's bike?", qj: "リクの自転車は何色ですか。",
           choices: ["Blue", "Black", "Green", "Red"], answer: 3,
           exp: "2文目「It is red and cool.」の red が答えです。It は bike を指します。" },
         { stage: 2, title: "今日の給食",
           text: "Our school lunch is delicious. Today we have curry and rice. I drink milk every day. My friend Mei likes bread.",
+          jtext: "私たちの学校の給食はおいしいです。今日はカレーライスです。私は毎日牛乳を飲みます。私の友達のメイはパンが好きです。",
           q: "What do they have for lunch today?", qj: "今日の給食は何ですか。",
           choices: ["Curry and rice", "Sushi", "Noodles", "Pizza"], answer: 0,
           exp: "2文目「Today we have curry and rice.」が答えです。" },
 
         { stage: 3, title: "動物園のユナ",
           text: "Yuna is at the zoo with her family. She is looking at the elephants now. They are very big. Her little brother is eating ice cream. They are having a great time.",
+          jtext: "ユナは家族と一緒に動物園にいます。彼女は今、ゾウを見ています。ゾウはとても大きいです。彼女の弟はアイスクリームを食べています。彼らはとても楽しい時間を過ごしています。",
           q: "Who is eating ice cream?", qj: "アイスクリームを食べているのは誰ですか。",
           choices: ["Yuna", "Her father", "Her little brother", "Her mother"], answer: 2,
           exp: "4文目「Her little brother is eating ice cream.」が答えです。" },
         { stage: 3, title: "ダイチのピアノ",
           text: "Daichi practices the piano every day. He gets up early and practices before school. His teacher is Ms. Ito. He practices for one hour. He wants to play in a concert in December.",
+          jtext: "ダイチは毎日ピアノを練習します。彼は早起きして、学校の前に練習します。彼の先生は伊藤先生です。彼は1時間練習します。彼は12月にコンサートで演奏したいと思っています。",
           q: "When is the concert?", qj: "コンサートはいつですか。",
           choices: ["In October", "In November", "In January", "In December"], answer: 3,
           exp: "5文目「a concert in December」の in December が答えです。" },
         { stage: 3, title: "夏の写真",
           text: "Look at this photo. My grandfather is fishing by the river. My grandmother is making sandwiches. My cousins are swimming. It is a happy summer day.",
+          jtext: "この写真を見てください。私の祖父は川のそばで釣りをしています。私の祖母はサンドイッチを作っています。私のいとこたちは泳いでいます。楽しい夏の一日です。",
           q: "What is the grandfather doing?", qj: "おじいさんは何をしていますか。",
           choices: ["Fishing", "Swimming", "Making sandwiches", "Sleeping"], answer: 0,
           exp: "2文目「My grandfather is fishing by the river.」が答えです。" },
         { stage: 3, title: "ミオの夢",
           text: "Mio wants to be a baker. She makes bread with her mother on Sundays. Their bread is very popular in the family. She reads books about bread. She wants her own shop one day.",
+          jtext: "ミオはパン屋さんになりたいと思っています。彼女は日曜日にお母さんと一緒にパンを作ります。彼女たちのパンは家族にとても人気があります。彼女はパンについての本を読みます。彼女はいつか自分の店を持ちたいと思っています。",
           q: "What does Mio want to be?", qj: "ミオは何になりたいですか。",
           choices: ["A teacher", "A singer", "A baker", "A nurse"], answer: 2,
           exp: "1文目「Mio wants to be a baker.」が答えです。" },
         { stage: 3, title: "学校祭の劇",
           text: "The school festival is next week. Class 1-3 is doing a play. Ren is acting, and Aoi is singing. I am making posters for the play. We practice after school every day.",
+          jtext: "学校祭は来週です。1年3組は劇をします。レンは演技をしていて、アオイは歌っています。私は劇のポスターを作っています。私たちは毎日放課後に練習します。",
           q: "Who is singing in the play?", qj: "劇で歌っているのは誰ですか。",
           choices: ["Ren", "Aoi", "The teacher", "The writer"], answer: 1,
           exp: "3文目「Aoi is singing」が答えです。Ren is acting と読み分けましょう。" },
         { stage: 3, title: "ハルのサッカー",
           text: "Haru is on the soccer team. He practices on Tuesdays and Fridays. He is a goalkeeper. His team has a game this Sunday. He wants to win the game.",
+          jtext: "ハルはサッカーチームに入っています。彼は火曜日と金曜日に練習します。彼はゴールキーパーです。彼のチームは今週の日曜日に試合があります。彼は試合に勝ちたいと思っています。",
           q: "When does Haru practice?", qj: "ハルはいつ練習しますか。",
           choices: ["Every day", "On Mondays and Thursdays", "On Tuesdays and Fridays", "On the weekend"], answer: 2,
           exp: "2文目「He practices on Tuesdays and Fridays.」が答えです。this Sunday は試合の日です。" }
@@ -530,103 +567,123 @@
       var SET_G2 = [
         { stage: 1, title: "ユイの京都旅行",
           text: "Yui went to Kyoto last Sunday. She visited a famous temple. She took many pictures there.",
+          jtext: "ユイはこの前の日曜日に京都へ行きました。彼女は有名なお寺を訪れました。彼女はそこでたくさんの写真を撮りました。",
           q: "Where did Yui go last Sunday?", qj: "ユイはこの前の日曜日にどこへ行きましたか。",
           choices: ["To Nara", "To Kyoto", "To Osaka", "To Kobe"], answer: 1,
           exp: "1文目「Yui went to Kyoto last Sunday.」が答えです。went は go の過去形です。" },
         { stage: 1, title: "雨の日のソウタ",
           text: "It rained yesterday. Sota stayed at home all day. He watched a movie with his sister.",
+          jtext: "昨日は雨が降りました。ソウタは一日中家にいました。彼は姉妹と一緒に映画を見ました。",
           q: "What did Sota do yesterday?", qj: "ソウタは昨日、何をしましたか。",
           choices: ["He played soccer.", "He went shopping.", "He watched a movie.", "He studied math."], answer: 2,
           exp: "3文目「He watched a movie with his sister.」が答えです。" },
         { stage: 1, title: "図書室のリン",
           text: "Rin was studying in the library at five. Her friend called her then. She went home at six.",
+          jtext: "リンは5時に図書室で勉強していました。そのとき、彼女の友達が電話をかけてきました。彼女は6時に帰宅しました。",
           q: "Where was Rin at five?", qj: "5時のとき、リンはどこにいましたか。",
           choices: ["At home", "In the library", "At school", "In the park"], answer: 1,
           exp: "1文目「Rin was studying in the library」が答えです。was studying は過去進行形です。" },
         { stage: 1, title: "明日の遠足",
           text: "We will go on a school trip tomorrow. We will visit a museum in the morning. I will take my camera.",
+          jtext: "私たちは明日、遠足に行きます。午前中に博物館を訪れます。私はカメラを持っていきます。",
           q: "What will the writer take?", qj: "書いた人は何を持っていきますか。",
           choices: ["A notebook", "A camera", "An umbrella", "A lunch box"], answer: 1,
           exp: "3文目「I will take my camera.」が答えです。will は未来を表します。" },
         { stage: 1, title: "ハルカの夏休み",
           text: "Haruka is going to study English in Canada this summer. She is going to stay with a host family. She is very excited.",
+          jtext: "ハルカはこの夏、カナダで英語を勉強する予定です。彼女はホストファミリーの家に滞在する予定です。彼女はとてもわくわくしています。",
           q: "Where is Haruka going to study English?", qj: "ハルカはどこで英語を勉強する予定ですか。",
           choices: ["In America", "In Australia", "In Canada", "In England"], answer: 2,
           exp: "1文目「study English in Canada」が答えです。be going to は「〜する予定」です。" },
         { stage: 1, title: "図書室のルール",
           text: "You must be quiet in the library. You must not eat or drink there. Please return books on time.",
+          jtext: "図書室では静かにしなければなりません。そこで食べたり飲んだりしてはいけません。本は期限までに返してください。",
           q: "What must you do in the library?", qj: "図書室では何をしなければなりませんか。",
           choices: ["Be quiet", "Eat lunch", "Run fast", "Speak loudly"], answer: 0,
           exp: "1文目「You must be quiet in the library.」が答えです。must は「〜しなければならない」です。" },
         { stage: 1, title: "ダイキの夢",
           text: "Daiki wants to be a soccer player. He practices hard every day. He wants to play in the World Cup one day.",
+          jtext: "ダイキはサッカー選手になりたいと思っています。彼は毎日一生懸命練習しています。彼はいつかワールドカップでプレーしたいと思っています。",
           q: "What does Daiki want to be?", qj: "ダイキは何になりたいですか。",
           choices: ["A baseball player", "A doctor", "A teacher", "A soccer player"], answer: 3,
           exp: "1文目「Daiki wants to be a soccer player.」が答えです。want to は「〜したい」です。" },
 
         { stage: 2, title: "トムの家族",
           text: "Tom is tall. His brother Jack is taller than Tom. Their father is the tallest in the family. They all like basketball.",
+          jtext: "トムは背が高いです。彼の兄弟のジャックはトムより背が高いです。彼らのお父さんは家族の中でいちばん背が高いです。彼らはみんなバスケットボールが好きです。",
           q: "Who is the tallest in the family?", qj: "家族の中でいちばん背が高いのは誰ですか。",
           choices: ["Tom", "Jack", "Their father", "Their mother"], answer: 2,
           exp: "3文目「Their father is the tallest」が答えです。the tallest は最上級です。" },
         { stage: 2, title: "いちばん好きな季節",
           text: "I like summer the best of all seasons. I can swim in the sea in summer. Winter is the coldest season in my town. It snows a lot in January.",
+          jtext: "私はすべての季節の中で夏がいちばん好きです。夏には海で泳ぐことができます。冬は私の町でいちばん寒い季節です。1月には雪がたくさん降ります。",
           q: "Which season does the writer like the best?", qj: "書いた人がいちばん好きな季節はどれですか。",
           choices: ["Spring", "Summer", "Fall", "Winter"], answer: 1,
           exp: "1文目「I like summer the best」が答えです。" },
         { stage: 2, title: "遅れたアオイ",
           text: "Aoi was late for school this morning. She got up at seven thirty. The bus was late, so she ran to school. Her teacher was not angry.",
+          jtext: "アオイは今朝、学校に遅刻しました。彼女は7時30分に起きました。バスが遅れたので、彼女は走って学校へ行きました。彼女の先生は怒りませんでした。",
           q: "Why did Aoi run to school?", qj: "アオイはなぜ走って学校へ行きましたか。",
           choices: ["Because she likes running.", "Because the bus was late.", "Because she was hungry.", "Because it was raining."], answer: 1,
           exp: "3文目「The bus was late, so she ran」が理由です。so は「だから」という結果を表します。" },
         { stage: 2, title: "帰宅したとき",
           text: "When I got home, my mother was cooking dinner. I helped her in the kitchen. We made curry and salad. It was very delicious.",
+          jtext: "私が帰宅したとき、お母さんは夕食を作っていました。私は台所でお母さんを手伝いました。私たちはカレーとサラダを作りました。とてもおいしかったです。",
           q: "What was the mother doing when the writer got home?", qj: "書いた人が帰宅したとき、お母さんは何をしていましたか。",
           choices: ["She was sleeping.", "She was watching TV.", "She was cooking dinner.", "She was reading a book."], answer: 2,
           exp: "1文目「my mother was cooking dinner」が答えです。when は「〜したとき」です。" },
         { stage: 2, title: "メイの誕生日",
           text: "Yesterday was Mei's birthday. Her friends gave her nice presents. Ken gave her a book about stars. She was very happy.",
+          jtext: "昨日はメイの誕生日でした。彼女の友達は彼女に素敵なプレゼントをあげました。ケンは彼女に星についての本をあげました。彼女はとても喜びました。",
           q: "What did Ken give Mei?", qj: "ケンはメイに何をあげましたか。",
           choices: ["A book about stars", "A pen", "Some flowers", "A CD"], answer: 0,
           exp: "3文目「Ken gave her a book about stars.」が答えです。give 人 もの の語順に注目しましょう。" },
         { stage: 2, title: "リョウとギター",
           text: "Ryo enjoys playing the guitar. He started it two years ago. He practices it every day after school. He wants to join a band someday.",
+          jtext: "リョウはギターを弾くのを楽しんでいます。彼は2年前にそれを始めました。彼は毎日放課後に練習しています。彼はいつかバンドに入りたいと思っています。",
           q: "What does Ryo enjoy doing?", qj: "リョウは何をするのを楽しんでいますか。",
           choices: ["Playing the piano", "Playing the guitar", "Singing songs", "Dancing"], answer: 1,
           exp: "1文目「Ryo enjoys playing the guitar.」が答えです。enjoy の後ろは 〜ing の形になります。" },
         { stage: 2, title: "週末のお手伝い",
           text: "I have to help my father this weekend. We have to clean the garden. My sister has to wash the car. We will finish everything by noon.",
+          jtext: "私はこの週末、お父さんを手伝わなければなりません。私たちは庭を掃除しなければなりません。私の姉妹は車を洗わなければなりません。私たちは正午までにすべてを終えるつもりです。",
           q: "What does the writer have to do this weekend?", qj: "書いた人は週末に何をしなければなりませんか。",
           choices: ["Wash the car", "Cook lunch", "Help his father", "Study English"], answer: 2,
           exp: "1文目「I have to help my father」が答えです。have to は「〜しなければならない」です。" },
 
         { stage: 3, title: "古い橋",
           text: "This bridge is very old. It was built in 1920. It is loved by the people in this town. Many tourists visit it every year. Photos of the bridge are taken every day.",
+          jtext: "この橋はとても古いです。それは1920年に建てられました。それはこの町の人々に愛されています。毎年たくさんの観光客がそれを訪れます。その橋の写真は毎日撮られています。",
           q: "When was this bridge built?", qj: "この橋はいつ建てられましたか。",
           choices: ["In 1902", "In 1920", "In 2012", "In 2000"], answer: 1,
           exp: "2文目「It was built in 1920.」が答えです。was built は受け身（受動態）です。" },
         { stage: 3, title: "動物園の一日",
           text: "I went to the zoo last Friday. I saw elephants, giraffes, and pandas. The elephants were as big as a small car. The baby panda was the cutest animal for me. I took many pictures of it.",
+          jtext: "私はこの前の金曜日に動物園へ行きました。私はゾウやキリン、パンダを見ました。ゾウは小さな車と同じくらい大きかったです。赤ちゃんパンダは私にとって一番かわいい動物でした。私はそのパンダの写真をたくさん撮りました。",
           q: "What was the cutest animal for the writer?", qj: "書いた人にとって、いちばんかわいかった動物はどれですか。",
           choices: ["The elephant", "The giraffe", "The baby panda", "The lion"], answer: 2,
           exp: "4文目「The baby panda was the cutest animal」が答えです。the cutest は最上級、as big as は「〜と同じくらい大きい」です。" },
         { stage: 3, title: "明日の天気と試合",
           text: "The weather news says it will rain tomorrow. If it rains, our soccer game will be canceled. We will practice in the gym then. I hope it will be sunny. I want to play outside.",
+          jtext: "天気予報では、明日は雨が降るそうです。もし雨が降ったら、私たちのサッカーの試合は中止になります。そのときは体育館で練習します。晴れるといいなと思います。私は外でプレーしたいです。",
           q: "What will happen if it rains tomorrow?", qj: "明日雨が降ったら、どうなりますか。",
           choices: ["The game will be canceled.", "They will play in the rain.", "They will go home early.", "The game will start late."], answer: 0,
           exp: "2文目「If it rains, our soccer game will be canceled.」が答えです。if は「もし〜なら」です。" },
         { stage: 3, title: "駅前の新しい店",
           text: "There is a new shop near the station. I went there to buy a birthday card for my mother. I found something nice to give her. The shop sells many cute cards. I bought a card with flowers on it.",
+          jtext: "駅の近くに新しい店があります。私はお母さんのための誕生日カードを買いにそこへ行きました。私は彼女にあげるのにちょうどよいものを見つけました。その店はかわいいカードをたくさん売っています。私は花の絵のついたカードを買いました。",
           q: "Why did the writer go to the shop?", qj: "書いた人はなぜその店へ行きましたか。",
           choices: ["To meet a friend", "To buy a birthday card", "To buy flowers", "To see the station"], answer: 1,
           exp: "2文目「I went there to buy a birthday card」が理由です。to buy は「買うために」という目的を表します。" },
         { stage: 3, title: "昨夜の電話",
           text: "I was doing my homework at eight last night. Then my friend Kaito called me. We talked about our school trip. While we were talking, my mother brought me some tea. I finished my homework at nine thirty.",
+          jtext: "私は昨夜8時に宿題をしていました。そのとき、友達のカイトが電話をかけてきました。私たちは遠足について話しました。話している間に、お母さんがお茶を持ってきてくれました。私は9時30分に宿題を終えました。",
           q: "What was the writer doing at eight last night?", qj: "昨夜8時のとき、書いた人は何をしていましたか。",
           choices: ["Watching TV", "Talking with Kaito", "Doing his homework", "Drinking tea"], answer: 2,
           exp: "1文目「I was doing my homework at eight」が答えです。電話がかかってきたのはその後です。" },
         { stage: 3, title: "美術館のルール",
           text: "We visited an art museum yesterday. A guide told us the rules there. We must not touch the pictures. We may take photos in some rooms. We should walk quietly and enjoy the art.",
+          jtext: "私たちは昨日、美術館を訪れました。ガイドさんがそこのルールを教えてくれました。絵に触ってはいけません。いくつかの部屋では写真を撮ってもよいです。静かに歩いて芸術を楽しみましょう。",
           q: "What may visitors do in some rooms?", qj: "いくつかの部屋では、見学者は何をしてもよいですか。",
           choices: ["Touch the pictures", "Take photos", "Run around", "Eat lunch"], answer: 1,
           exp: "4文目「We may take photos in some rooms.」が答えです。may は「〜してもよい」です。" }
@@ -636,172 +693,128 @@
       var SET_G3 = [
         { stage: 1, title: "ミサキとロンドン",
           text: "Misaki has visited London twice. She went there with her family last year. She has also eaten fish and chips there.",
+          jtext: "ミサキはロンドンを2回訪れたことがあります。彼女は昨年、家族と一緒にそこへ行きました。彼女はそこでフィッシュ・アンド・チップスも食べたことがあります。",
           q: "How many times has Misaki visited London?", qj: "ミサキはロンドンを何回訪れましたか。",
           choices: ["Once", "Twice", "Three times", "Never"], answer: 1,
           exp: "1文目「Misaki has visited London twice.」が答えです。has visited は現在完了（経験）です。" },
         { stage: 1, title: "タクミの犬ポチ",
           text: "Takumi has had a dog for five years. The dog's name is Pochi. They have lived together since Takumi was eight.",
+          jtext: "タクミは5年間犬を飼っています。その犬の名前はポチです。タクミが8歳のときから、彼らは一緒に暮らしています。",
           q: "How long has Takumi had a dog?", qj: "タクミはどれくらいの間、犬を飼っていますか。",
           choices: ["For three years", "For eight years", "For five years", "Since last year"], answer: 2,
           exp: "1文目「has had a dog for five years」が答えです。for は期間を表します。" },
         { stage: 1, title: "宿題が終わったユナ",
           text: "Yuna has just finished her homework. She is going to watch TV now. Her brother has not finished his yet.",
+          jtext: "ユナはちょうど宿題を終えたところです。彼女はこれからテレビを見るつもりです。彼女の兄弟はまだ自分の宿題を終えていません。",
           q: "Who has not finished the homework yet?", qj: "まだ宿題が終わっていないのは誰ですか。",
           choices: ["Yuna", "Her brother", "Her mother", "Her friend"], answer: 1,
           exp: "3文目「Her brother has not finished his yet.」が答えです。yet は「まだ」という意味です。" },
         { stage: 1, title: "世界中で歌われる歌",
           text: "This song is loved by many people around the world. It was written about fifty years ago. It is often sung at school concerts.",
+          jtext: "この歌は世界中の多くの人々に愛されています。それは約50年前に書かれました。それは学校のコンサートでよく歌われます。",
           q: "When was this song written?", qj: "この歌はいつ書かれましたか。",
           choices: ["Ten years ago", "About fifty years ago", "Last year", "A hundred years ago"], answer: 1,
           exp: "2文目「It was written about fifty years ago.」が答えです。was written は受け身です。" },
         { stage: 1, title: "ブラウン先生",
           text: "We have a new teacher who came from Australia. His name is Mr. Brown. He teaches us English songs.",
+          jtext: "私たちにはオーストラリアから来た新しい先生がいます。彼の名前はブラウン先生です。彼は私たちに英語の歌を教えてくれます。",
           q: "Where did Mr. Brown come from?", qj: "ブラウン先生はどこの出身ですか。",
           choices: ["Canada", "America", "Australia", "England"], answer: 2,
           exp: "1文目「a new teacher who came from Australia」が答えです。who は人を説明する関係代名詞です。" },
         { stage: 1, title: "父にもらった自転車",
           text: "I have a bike which my father gave me. It is red and very fast. I ride it to school every day.",
+          jtext: "私は父がくれた自転車を持っています。それは赤くてとても速いです。私は毎日それに乗って学校へ行きます。",
           q: "Who gave the bike to the writer?", qj: "書いた人に自転車をくれたのは誰ですか。",
           choices: ["His mother", "His friend", "His brother", "His father"], answer: 3,
           exp: "1文目「a bike which my father gave me」が答えです。which はものを説明する関係代名詞です。" },
         { stage: 1, title: "早起きのサキ",
           text: "It is important to get up early. Saki gets up at five thirty every morning. She studies English before breakfast.",
+          jtext: "早起きすることは大切です。サキは毎朝5時30分に起きます。彼女は朝食の前に英語を勉強します。",
           q: "What does Saki do before breakfast?", qj: "サキは朝食の前に何をしますか。",
           choices: ["She studies English.", "She plays soccer.", "She watches TV.", "She cooks breakfast."], answer: 0,
           exp: "3文目「She studies English before breakfast.」が答えです。It is important to 〜 は「〜することが大切だ」です。" },
 
         { stage: 2, title: "ハワイへの旅",
           text: "Have you ever been to Hawaii? I have been there once. I swam in the beautiful sea. I want to go there again someday.",
+          jtext: "あなたはハワイへ行ったことがありますか。私は1回行ったことがあります。私は美しい海で泳ぎました。私はいつかまたそこへ行きたいです。",
           q: "How many times has the writer been to Hawaii?", qj: "書いた人はハワイへ何回行ったことがありますか。",
           choices: ["Never", "Once", "Twice", "Many times"], answer: 1,
           exp: "2文目「I have been there once.」が答えです。once は「1回」です。" },
         { stage: 2, title: "エミとピアノ",
           text: "Emi has played the piano since she was six. She practices it for two hours every day. She has joined many concerts. Her dream is to become a pianist.",
+          jtext: "エミは6歳のときからピアノを弾いています。彼女は毎日2時間練習します。彼女はたくさんのコンサートに参加してきました。彼女の夢はピアニストになることです。",
           q: "When did Emi start playing the piano?", qj: "エミはいつピアノを始めましたか。",
           choices: ["Two years ago", "Last year", "When she was six", "When she was ten"], answer: 2,
           exp: "1文目「since she was six」が答えです。since は「〜以来」という起点を表します。" },
         { stage: 2, title: "宇宙の少年の本",
           text: "The book that I read last week was very interesting. It was about a boy in space. I borrowed it from the library. I have already returned it.",
+          jtext: "私が先週読んだ本はとてもおもしろかったです。それは宇宙にいる少年についての本でした。私はそれを図書館で借りました。私はもうそれを返しました。",
           q: "Where did the writer borrow the book?", qj: "書いた人はその本をどこで借りましたか。",
           choices: ["From a friend", "From the library", "From a bookstore", "From his teacher"], answer: 1,
           exp: "3文目「I borrowed it from the library.」が答えです。that I read は関係代名詞です。" },
         { stage: 2, title: "姉の写真",
           text: "Look at the bird singing in the tree. It has beautiful blue feathers. The picture taken by my sister won a prize. She is good at taking photos.",
+          jtext: "木の中で鳴いている鳥を見てください。その鳥は美しい青い羽を持っています。私の姉が撮った写真が賞を取りました。彼女は写真を撮るのが上手です。",
           q: "Who took the picture that won a prize?", qj: "賞を取った写真を撮ったのは誰ですか。",
           choices: ["The writer", "The writer's sister", "The writer's mother", "A friend"], answer: 1,
           exp: "3文目「The picture taken by my sister」が答えです。taken by 〜 で「〜によって撮られた」です。" },
         { stage: 2, title: "駅をたずねた観光客",
           text: "A tourist asked me a question yesterday. He asked where the station was. I showed him the way on my map. He thanked me with a smile.",
+          jtext: "昨日、ある観光客が私に質問をしました。彼は駅がどこかとたずねました。私は地図で彼に道を教えました。彼は笑顔で私にお礼を言いました。",
           q: "What did the tourist ask?", qj: "観光客は何をたずねましたか。",
           choices: ["Where the station was", "What time it was", "How much the ticket was", "When the train came"], answer: 0,
           exp: "2文目「He asked where the station was.」が答えです。間接疑問文では語順が「疑問詞＋主語＋動詞」になります。" },
         { stage: 2, title: "お母さんのお願い",
           text: "My mother asked me to clean my room. I cleaned it this morning. She also told my brother to wash the dishes. He did it after lunch.",
+          jtext: "お母さんは私に部屋を掃除するよう頼みました。私は今朝それを掃除しました。お母さんは弟にも皿を洗うよう言いました。彼は昼食の後にそれをしました。",
           q: "What did the mother tell the brother to do?", qj: "お母さんは弟に何をするよう言いましたか。",
           choices: ["To clean his room", "To wash the dishes", "To cook lunch", "To study English"], answer: 1,
           exp: "3文目「told my brother to wash the dishes」が答えです。tell 人 to 〜 は「人に〜するよう言う」です。" },
         { stage: 2, title: "雨の午後",
           text: "It has been raining since this morning. The river is getting higher. We have been watching the news all afternoon. I hope the rain will stop soon.",
+          jtext: "今朝から雨が降り続いています。川の水位が上がってきています。私たちは午後ずっとニュースを見ています。雨が早くやむといいなと思います。",
           q: "How long has it been raining?", qj: "雨はどれくらいの間、降り続いていますか。",
           choices: ["Since this morning", "For two days", "Since last night", "All week"], answer: 0,
           exp: "1文目「It has been raining since this morning.」が答えです。has been raining は現在完了進行形です。" },
 
         { stage: 3, title: "泳ぎたいレン",
           text: "Ren is not good at swimming. He wishes he could swim fast like his friends. He practices at the pool every Sunday. His coach says he is getting better. He wants to join the school swim team next year.",
+          jtext: "レンは泳ぐのが得意ではありません。彼は友達のように速く泳げたらいいのにと思っています。彼は毎週日曜日にプールで練習します。彼のコーチは、彼が上手になってきていると言います。彼は来年、学校の水泳部に入りたいと思っています。",
           q: "What does Ren wish?", qj: "レンはどんな願いを持っていますか。",
           choices: ["He could run fast.", "He could swim fast.", "He could play soccer well.", "He could speak English well."], answer: 1,
           exp: "2文目「He wishes he could swim fast」が答えです。wish＋仮定法で「〜ならいいのに」という願いを表します。" },
         { stage: 3, title: "もし鳥だったら",
           text: "If I were a bird, I would fly to many countries. I would visit famous cities around the world. I would see the sea from the sky. But I am a student now. I will travel a lot when I grow up.",
+          jtext: "もし私が鳥だったら、たくさんの国へ飛んでいくでしょう。世界中の有名な都市を訪れるでしょう。空から海を見るでしょう。でも私は今、生徒です。大人になったらたくさん旅行するつもりです。",
           q: "What would the writer do if he were a bird?", qj: "もし鳥だったら、書いた人は何をしますか。",
           choices: ["Sing songs", "Build a house", "Fly to many countries", "Swim in the sea"], answer: 2,
           exp: "1文目「I would fly to many countries.」が答えです。If I were 〜 は仮定法です。" },
         { stage: 3, title: "村の小さな図書館",
           text: "There is a small library in my village. The woman who works there knows many books. She often recommends books that children can enjoy. I have read many books which she chose for me. Reading has changed my life.",
+          jtext: "私の村には小さな図書館があります。そこで働いている女性はたくさんの本を知っています。彼女は子どもたちが楽しめる本をよくすすめてくれます。私は彼女が私のために選んでくれた本をたくさん読んできました。読書は私の人生を変えました。",
           q: "Who works at the library?", qj: "その図書館で働いているのは誰ですか。",
           choices: ["A man from the city", "A woman who knows many books", "The writer's teacher", "The writer's mother"], answer: 1,
           exp: "2文目「The woman who works there」が答えです。who works there は関係代名詞の文です。" },
         { stage: 3, title: "新しい橋の完成",
           text: "A new bridge has been built across the river. It was opened to the public last month. Many people use it to go to school or work. It is called the Rainbow Bridge by everyone. I am proud of my town.",
+          jtext: "川に新しい橋が架けられました。それは先月、一般に開通しました。多くの人々が通学や通勤のためにそれを使っています。それはみんなにレインボーブリッジと呼ばれています。私は自分の町を誇りに思っています。",
           q: "When was the new bridge opened?", qj: "新しい橋はいつ開通しましたか。",
           choices: ["Last year", "Last month", "Yesterday", "Two years ago"], answer: 1,
           exp: "2文目「It was opened to the public last month.」が答えです。has been built は現在完了の受け身です。" },
         { stage: 3, title: "祖母との料理",
           text: "My grandmother often lets me help her in the kitchen. Yesterday she let me make miso soup. She said it was delicious. Cooking with her makes me happy. I want to learn more recipes from her.",
+          jtext: "私の祖母はよく、私に台所で手伝わせてくれます。昨日、彼女は私にみそ汁を作らせてくれました。彼女はおいしいと言いました。彼女と一緒に料理をすると私は幸せになります。私は彼女からもっとレシピを習いたいです。",
           q: "What did the grandmother let the writer make yesterday?", qj: "昨日、おばあさんは書いた人に何を作らせてくれましたか。",
           choices: ["Curry", "Salad", "Miso soup", "A cake"], answer: 2,
           exp: "2文目「she let me make miso soup」が答えです。let 人＋動詞の原形で「人に〜させてあげる」です。" },
         { stage: 3, title: "カナダのペンパル",
           text: "I have a pen pal in Canada. We have known each other for three years. We have exchanged many letters and photos. She has never been to Japan. I hope she will visit me next spring.",
+          jtext: "私にはカナダにペンパルがいます。私たちは3年間知り合いです。私たちはたくさんの手紙や写真を交換してきました。彼女は日本に来たことがありません。彼女が来年の春に私を訪ねてくれるといいなと思います。",
           q: "How long have they known each other?", qj: "2人はどれくらいの間、知り合いですか。",
           choices: ["For one year", "For three years", "Since last spring", "For ten years"], answer: 1,
           exp: "2文目「We have known each other for three years.」が答えです。現在完了（継続）です。" }
       ];
 
-      /* 日本語訳（英文 → 訳）。英文の下の「日本語訳」をタップしたときだけ表示 */
-      var JA_TR = {
-        "Ken is a student. He lives in Matsuyama. He likes soccer.": "ケンは生徒です。彼は松山に住んでいます。彼はサッカーが好きです。",
-        "This is Yuki. She has a cat. The cat's name is Mimi.": "こちらはユキです。彼女はねこを飼っています。そのねこの名前はミミです。",
-        "Tom plays tennis on Sundays. He plays with his friends. They play at the park.": "トムは日曜日にテニスをします。彼は友だちとテニスをします。彼らは公園でテニスをします。",
-        "Aya is my friend. She can swim very well. She swims in the sea in summer.": "アヤは私の友だちです。彼女はとても上手に泳げます。彼女は夏に海で泳ぎます。",
-        "Mr. Tanaka is an English teacher. He is from Ehime. He likes English songs.": "タナカ先生は英語の先生です。彼は愛媛出身です。彼は英語の歌が好きです。",
-        "Saki gets up at six. She eats breakfast at six thirty. She goes to school by bike.": "サキは6時に起きます。彼女は6時30分に朝ごはんを食べます。彼女は自転車で学校に行きます。",
-        "I have a brother. His name is Ren. He is ten years old.": "私には兄弟が1人います。彼の名前はレンです。彼は10歳です。",
-        "Hina is in the library now. She is reading a book about animals. She likes dogs and cats. Her favorite animal is the panda.": "ヒナは今、図書館にいます。彼女は動物についての本を読んでいます。彼女は犬とねこが好きです。彼女のいちばん好きな動物はパンダです。",
-        "My father works at a hospital. He is a doctor. He helps sick people. He goes to work by train.": "私の父は病院で働いています。彼は医者です。彼は病気の人々を助けています。彼は電車で仕事に行きます。",
-        "Kaito and Sora are friends. They are in the same class. After school, they play basketball together. They are on the school team.": "カイトとソラは友だちです。彼らは同じクラスです。放課後、彼らはいっしょにバスケットボールをします。彼らは学校のチームに入っています。",
-        "This is my town. There is a big park near my house. I play there with my sister on weekends. We fly a kite in spring.": "これが私の町です。私の家の近くに大きな公園があります。週末、私はそこで姉（妹）と遊びます。春には、私たちはたこをあげます。",
-        "Ms. Green is our ALT. She is from Canada. She can speak Japanese a little. She teaches English with Mr. Sato.": "グリーン先生は私たちのALTです。彼女はカナダ出身です。彼女は日本語を少し話せます。彼女はサトウ先生といっしょに英語を教えています。",
-        "Riku has a new bike. It is red and cool. He rides it to the library every Saturday. He loves reading comics there.": "リクは新しい自転車を持っています。それは赤くてかっこいいです。彼は毎週土曜日、それに乗って図書館へ行きます。彼はそこでマンガを読むのが大好きです。",
-        "Our school lunch is delicious. Today we have curry and rice. I drink milk every day. My friend Mei likes bread.": "私たちの学校の給食はおいしいです。今日はカレーライスです。私は毎日牛乳を飲みます。私の友だちのメイはパンが好きです。",
-        "Yuna is at the zoo with her family. She is looking at the elephants now. They are very big. Her little brother is eating ice cream. They are having a great time.": "ユナは家族と動物園にいます。彼女は今、ゾウを見ています。ゾウはとても大きいです。彼女の弟はアイスクリームを食べています。彼らはとても楽しい時間を過ごしています。",
-        "Daichi practices the piano every day. He gets up early and practices before school. His teacher is Ms. Ito. He practices for one hour. He wants to play in a concert in December.": "ダイチは毎日ピアノを練習します。彼は早起きして、学校の前に練習します。彼の先生はイトウ先生です。彼は1時間練習します。彼は12月のコンサートで演奏したいと思っています。",
-        "Look at this photo. My grandfather is fishing by the river. My grandmother is making sandwiches. My cousins are swimming. It is a happy summer day.": "この写真を見てください。私の祖父は川のそばでつりをしています。私の祖母はサンドイッチを作っています。私のいとこたちは泳いでいます。楽しい夏の1日です。",
-        "Mio wants to be a baker. She makes bread with her mother on Sundays. Their bread is very popular in the family. She reads books about bread. She wants her own shop one day.": "ミオはパン屋さんになりたいと思っています。彼女は日曜日に母といっしょにパンを作ります。彼女たちのパンは家族の中でとても人気です。彼女はパンについての本を読んでいます。彼女はいつか自分の店を持ちたいと思っています。",
-        "The school festival is next week. Class 1-3 is doing a play. Ren is acting, and Aoi is singing. I am making posters for the play. We practice after school every day.": "文化祭は来週です。1年3組は劇をします。レンは演技をして、アオイは歌を歌います。私は劇のポスターを作っています。私たちは毎日放課後に練習しています。",
-        "Haru is on the soccer team. He practices on Tuesdays and Fridays. He is a goalkeeper. His team has a game this Sunday. He wants to win the game.": "ハルはサッカー部に入っています。彼は火曜日と金曜日に練習します。彼はゴールキーパーです。彼のチームは今週の日曜日に試合があります。彼はその試合に勝ちたいと思っています。",
-        "Yui went to Kyoto last Sunday. She visited a famous temple. She took many pictures there.": "ユイはこの前の日曜日に京都へ行きました。彼女は有名なお寺を訪れました。彼女はそこでたくさんの写真をとりました。",
-        "It rained yesterday. Sota stayed at home all day. He watched a movie with his sister.": "昨日は雨が降りました。ソウタは1日じゅう家にいました。彼は姉（妹）と映画を見ました。",
-        "Rin was studying in the library at five. Her friend called her then. She went home at six.": "リンは5時に図書館で勉強していました。そのとき、友だちが彼女に電話をかけてきました。彼女は6時に家に帰りました。",
-        "We will go on a school trip tomorrow. We will visit a museum in the morning. I will take my camera.": "私たちは明日、修学旅行に行きます。午前中は博物館を訪れる予定です。私はカメラを持っていくつもりです。",
-        "Haruka is going to study English in Canada this summer. She is going to stay with a host family. She is very excited.": "ハルカはこの夏、カナダで英語を勉強する予定です。彼女はホストファミリーの家に滞在する予定です。彼女はとてもわくわくしています。",
-        "You must be quiet in the library. You must not eat or drink there. Please return books on time.": "図書館では静かにしなければなりません。そこで食べたり飲んだりしてはいけません。本は期限どおりに返してください。",
-        "Daiki wants to be a soccer player. He practices hard every day. He wants to play in the World Cup one day.": "ダイキはサッカー選手になりたいと思っています。彼は毎日一生けんめい練習しています。彼はいつかワールドカップでプレーしたいと思っています。",
-        "Tom is tall. His brother Jack is taller than Tom. Their father is the tallest in the family. They all like basketball.": "トムは背が高いです。彼の兄（弟）のジャックはトムより背が高いです。彼らの父は家族の中でいちばん背が高いです。彼らはみんなバスケットボールが好きです。",
-        "I like summer the best of all seasons. I can swim in the sea in summer. Winter is the coldest season in my town. It snows a lot in January.": "私はすべての季節の中で夏がいちばん好きです。夏は海で泳ぐことができます。冬は私の町でいちばん寒い季節です。1月には雪がたくさん降ります。",
-        "Aoi was late for school this morning. She got up at seven thirty. The bus was late, so she ran to school. Her teacher was not angry.": "アオイは今朝、学校に遅刻しました。彼女は7時30分に起きました。バスが遅れたので、彼女は学校まで走りました。彼女の先生は怒っていませんでした。",
-        "When I got home, my mother was cooking dinner. I helped her in the kitchen. We made curry and salad. It was very delicious.": "私が家に帰ったとき、母は夕食を作っていました。私は台所で母を手伝いました。私たちはカレーとサラダを作りました。それはとてもおいしかったです。",
-        "Yesterday was Mei's birthday. Her friends gave her nice presents. Ken gave her a book about stars. She was very happy.": "昨日はメイの誕生日でした。彼女の友だちは彼女にすてきなプレゼントをあげました。ケンは彼女に星についての本をあげました。彼女はとても喜びました。",
-        "Ryo enjoys playing the guitar. He started it two years ago. He practices it every day after school. He wants to join a band someday.": "リョウはギターをひくことを楽しんでいます。彼は2年前にそれを始めました。彼は毎日放課後にそれを練習しています。彼はいつかバンドに入りたいと思っています。",
-        "I have to help my father this weekend. We have to clean the garden. My sister has to wash the car. We will finish everything by noon.": "私は今週末、父を手伝わなければなりません。私たちは庭をそうじしなければなりません。姉（妹）は車を洗わなければなりません。私たちは正午までにすべてを終わらせるつもりです。",
-        "This bridge is very old. It was built in 1920. It is loved by the people in this town. Many tourists visit it every year. Photos of the bridge are taken every day.": "この橋はとても古いです。それは1920年に建てられました。それはこの町の人々に愛されています。毎年たくさんの観光客がそれを訪れます。橋の写真は毎日とられています。",
-        "I went to the zoo last Friday. I saw elephants, giraffes, and pandas. The elephants were as big as a small car. The baby panda was the cutest animal for me. I took many pictures of it.": "私はこの前の金曜日に動物園へ行きました。私はゾウ、キリン、パンダを見ました。ゾウは小さな車と同じくらい大きかったです。私にとっては、赤ちゃんパンダがいちばんかわいい動物でした。私はそのパンダの写真をたくさんとりました。",
-        "The weather news says it will rain tomorrow. If it rains, our soccer game will be canceled. We will practice in the gym then. I hope it will be sunny. I want to play outside.": "天気予報によると、明日は雨が降るそうです。もし雨が降ったら、私たちのサッカーの試合は中止になります。そのときは体育館で練習します。晴れるといいなと思います。私は外でプレーしたいです。",
-        "There is a new shop near the station. I went there to buy a birthday card for my mother. I found something nice to give her. The shop sells many cute cards. I bought a card with flowers on it.": "駅の近くに新しい店があります。私は母への誕生日カードを買うためにそこへ行きました。私は母にあげるのにすてきなものを見つけました。その店はたくさんのかわいいカードを売っています。私は花の絵がついたカードを買いました。",
-        "I was doing my homework at eight last night. Then my friend Kaito called me. We talked about our school trip. While we were talking, my mother brought me some tea. I finished my homework at nine thirty.": "私は昨夜8時に宿題をしていました。そのとき、友だちのカイトが電話をかけてきました。私たちは修学旅行について話しました。私たちが話している間に、母がお茶を持ってきてくれました。私は9時30分に宿題を終えました。",
-        "We visited an art museum yesterday. A guide told us the rules there. We must not touch the pictures. We may take photos in some rooms. We should walk quietly and enjoy the art.": "私たちは昨日、美術館を訪れました。ガイドの人がそこでのルールを教えてくれました。絵にさわってはいけません。いくつかの部屋では写真をとってもかまいません。静かに歩いて、芸術を楽しむべきです。",
-        "Misaki has visited London twice. She went there with her family last year. She has also eaten fish and chips there.": "ミサキはロンドンを2回訪れたことがあります。彼女は去年、家族といっしょにそこへ行きました。彼女はそこでフィッシュアンドチップスを食べたこともあります。",
-        "Takumi has had a dog for five years. The dog's name is Pochi. They have lived together since Takumi was eight.": "タクミは5年間犬を飼っています。その犬の名前はポチです。タクミが8歳のときから、彼らはいっしょに暮らしています。",
-        "Yuna has just finished her homework. She is going to watch TV now. Her brother has not finished his yet.": "ユナはちょうど宿題を終えたところです。彼女はこれからテレビを見るつもりです。彼女の兄（弟）はまだ自分の宿題を終えていません。",
-        "This song is loved by many people around the world. It was written about fifty years ago. It is often sung at school concerts.": "この歌は世界中の多くの人々に愛されています。それは約50年前に書かれました。それは学校のコンサートでよく歌われます。",
-        "We have a new teacher who came from Australia. His name is Mr. Brown. He teaches us English songs.": "私たちにはオーストラリアから来た新しい先生がいます。彼の名前はブラウン先生です。彼は私たちに英語の歌を教えてくれます。",
-        "I have a bike which my father gave me. It is red and very fast. I ride it to school every day.": "私は父がくれた自転車を持っています。それは赤くて、とても速いです。私は毎日それに乗って学校へ行きます。",
-        "It is important to get up early. Saki gets up at five thirty every morning. She studies English before breakfast.": "早起きすることは大切です。サキは毎朝5時30分に起きます。彼女は朝ごはんの前に英語を勉強します。",
-        "Have you ever been to Hawaii? I have been there once. I swam in the beautiful sea. I want to go there again someday.": "あなたはハワイに行ったことがありますか。私は1度そこに行ったことがあります。私は美しい海で泳ぎました。私はいつかまたそこへ行きたいです。",
-        "Emi has played the piano since she was six. She practices it for two hours every day. She has joined many concerts. Her dream is to become a pianist.": "エミは6歳のときからピアノをひいています。彼女は毎日2時間それを練習しています。彼女はたくさんのコンサートに参加してきました。彼女の夢はピアニストになることです。",
-        "The book that I read last week was very interesting. It was about a boy in space. I borrowed it from the library. I have already returned it.": "私が先週読んだ本はとてもおもしろかったです。それは宇宙にいる少年についての話でした。私はそれを図書館で借りました。私はもうそれを返しました。",
-        "Look at the bird singing in the tree. It has beautiful blue feathers. The picture taken by my sister won a prize. She is good at taking photos.": "木の上で歌っている鳥を見てください。それは美しい青い羽をしています。私の姉（妹）がとった写真が賞をとりました。彼女は写真をとるのが得意です。",
-        "A tourist asked me a question yesterday. He asked where the station was. I showed him the way on my map. He thanked me with a smile.": "昨日、観光客の人が私に質問をしました。彼は駅がどこにあるかたずねました。私は地図で彼に道を教えました。彼は笑顔で私にお礼を言いました。",
-        "My mother asked me to clean my room. I cleaned it this morning. She also told my brother to wash the dishes. He did it after lunch.": "母は私に部屋をそうじするように頼みました。私は今朝それをそうじしました。母は兄（弟）にも皿を洗うように言いました。彼は昼食の後にそれをしました。",
-        "It has been raining since this morning. The river is getting higher. We have been watching the news all afternoon. I hope the rain will stop soon.": "今朝からずっと雨が降り続いています。川の水位がだんだん高くなっています。私たちは午後の間ずっとニュースを見続けています。早く雨がやむといいなと思います。",
-        "Ren is not good at swimming. He wishes he could swim fast like his friends. He practices at the pool every Sunday. His coach says he is getting better. He wants to join the school swim team next year.": "レンは泳ぐのが得意ではありません。彼は友だちのように速く泳げたらいいのにと思っています。彼は毎週日曜日にプールで練習しています。コーチは彼が上達していると言っています。彼は来年、学校の水泳部に入りたいと思っています。",
-        "If I were a bird, I would fly to many countries. I would visit famous cities around the world. I would see the sea from the sky. But I am a student now. I will travel a lot when I grow up.": "もし私が鳥だったら、たくさんの国へ飛んでいくでしょう。世界中の有名な都市を訪れるでしょう。空から海をながめるでしょう。でも、今の私は生徒です。大人になったら、たくさん旅をするつもりです。",
-        "There is a small library in my village. The woman who works there knows many books. She often recommends books that children can enjoy. I have read many books which she chose for me. Reading has changed my life.": "私の村には小さな図書館があります。そこで働いている女性は、たくさんの本を知っています。彼女は子どもたちが楽しめる本をよくすすめてくれます。私は彼女が選んでくれた本をたくさん読んできました。読書は私の人生を変えました。",
-        "A new bridge has been built across the river. It was opened to the public last month. Many people use it to go to school or work. It is called the Rainbow Bridge by everyone. I am proud of my town.": "川に新しい橋がかけられました。それは先月、一般に開通しました。多くの人々が通学や通勤のためにそれを使っています。それはみんなから「レインボーブリッジ」と呼ばれています。私は自分の町をほこりに思います。",
-        "My grandmother often lets me help her in the kitchen. Yesterday she let me make miso soup. She said it was delicious. Cooking with her makes me happy. I want to learn more recipes from her.": "祖母はよく、台所で私に手伝いをさせてくれます。昨日、祖母は私にみそ汁を作らせてくれました。祖母はそれがおいしいと言ってくれました。祖母といっしょに料理をすると、私は幸せな気持ちになります。私は祖母からもっとたくさんのレシピを学びたいです。",
-        "I have a pen pal in Canada. We have known each other for three years. We have exchanged many letters and photos. She has never been to Japan. I hope she will visit me next spring.": "私にはカナダにペンフレンドがいます。私たちは知り合って3年になります。私たちはたくさんの手紙や写真を交換してきました。彼女は1度も日本に来たことがありません。来年の春に彼女が私に会いに来てくれるといいなと思います。"
-};
-      function jaOf(en) { return Object.prototype.hasOwnProperty.call(JA_TR, en) ? JA_TR[en] : ""; }
       var STORY_SETS = [SET_G1, SET_G2, SET_G3];
       var GRADE_NAMES = ["中1", "中2", "中3"];
       var selectedGrade = 0;
@@ -818,6 +831,7 @@
       /* ================= state ================= */
       var mainQueue, reviews, mastered, attempted, firstTryCorrect, missedFirst;
       var presentedCount, current, answered;
+      var showJp = false;   // 日本語訳の表示状態（セッション中は保持）
 
       function resetState() {
         mainQueue = [];
@@ -940,7 +954,8 @@
         el("countBadge").textContent = presentedCount + "問目";
         el("storyTitle").textContent = "📖 ストーリー" + (next.qi + 1) + "：" + s.title;
         el("storyText").textContent = s.text;
-        el("storyTextJa").textContent = jaOf(s.text);
+        el("storyJp").textContent = s.jtext;
+        el("storyJp").classList.toggle("hidden", !showJp);
         el("questionText").textContent = "Q. " + s.q;
         el("questionJp").textContent = s.qj;
         el("feedback").classList.add("hidden");
@@ -1053,9 +1068,18 @@
         showQuestion();
       });
 
+      /* 日本語訳トグル */
+      el("btnJpToggle").addEventListener("click", function () {
+        sndClick();
+        showJp = !showJp;
+        var b = el("btnJpToggle");
+        b.classList.toggle("on", showJp);
+        b.setAttribute("aria-pressed", showJp ? "true" : "false");
+        el("storyJp").classList.toggle("hidden", !showJp);
+      });
+
       /* grade select buttons */
-      /* レベルボタンも見た目共通の .grade-btn を持つので、data-grade を持つものだけを学年ボタンとして扱う */
-      var gradeBtns = document.querySelectorAll(".grade-btn[data-grade]");
+      var gradeBtns = document.querySelectorAll(".grade-btn");
       gradeBtns.forEach(function (b) {
         b.addEventListener("click", function () {
           sndClick();
@@ -1064,7 +1088,7 @@
         });
       });
       /* level select buttons */
-      var levelBtns = document.querySelectorAll(".level-btn[data-level]");
+      var levelBtns = document.querySelectorAll(".level-btn");
       levelBtns.forEach(function (b) {
         b.addEventListener("click", function () {
           sndClick();
@@ -1087,89 +1111,6 @@
       renderBoard(false);
     </script>
   
-<!-- ELP JP translation (英文の下の「日本語訳」をタップすると訳を表示) -->
-<style>
-  .jp-tr { display: none !important; }
-  .jp-tr.jp-open { display: block !important; }
-  .jp-tr {
-    margin: 6px 0 0; padding: 4px 0 4px 10px;
-    border-left: 3px solid #f2a93b;
-    font-family: "Hiragino Sans", "Noto Sans JP", "Meiryo", sans-serif;
-    font-size: 0.86em; font-weight: 600; line-height: 1.65; letter-spacing: 0;
-    text-align: left; text-transform: none;
-    color: inherit; opacity: 0.82;
-  }
-  .jp-tr-btn {
-    display: flex; align-items: center; gap: 5px; width: fit-content;
-    margin: 6px 0 0; padding: 3px 11px 3px 4px;
-    background: #fff6e6; color: #6b4300; border: 1.5px solid #f2a93b; border-radius: 999px;
-    font-family: "Hiragino Sans", "Noto Sans JP", "Meiryo", sans-serif;
-    font-size: 12.5px; font-weight: 700; line-height: 1.5; letter-spacing: 0;
-    text-align: left; text-transform: none; cursor: pointer; user-select: none;
-  }
-  .jp-tr-btn .jp-ico {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 19px; height: 19px; border-radius: 50%;
-    background: #f2a93b; color: #1f1300; font-size: 11px;
-  }
-  .jp-tr-btn[aria-expanded="true"] { background: #f2a93b; color: #1f1300; }
-  .jp-tr-btn[aria-expanded="true"] .jp-ico { background: #ffffff; }
-  .jp-tr-btn:focus-visible { outline: 3px solid #1c7fc4; outline-offset: 2px; }
-  .jp-tr-btn.jp-empty { display: none !important; }
-</style>
-<script>
-  (function () {
-    var busy = false;
-    function setOpen(tr, btn, open) {
-      tr.classList.toggle("jp-open", open);
-      btn.setAttribute("aria-expanded", open ? "true" : "false");
-      btn.querySelector(".jp-label").textContent = open ? "訳をかくす" : "日本語訳";
-    }
-    function makeBtn(tr) {
-      /* ボタンの中（並べ替えのピースなど）では入れ子のbuttonにできないのでspanで作る */
-      var inButton = !!(tr.parentElement && tr.parentElement.closest("button"));
-      var btn = document.createElement(inButton ? "span" : "button");
-      if (inButton) { btn.setAttribute("role", "button"); btn.tabIndex = 0; } else { btn.type = "button"; }
-      btn.className = "jp-tr-btn";
-      btn.title = "タップすると日本語訳を表示します";
-      btn.innerHTML = '<span class="jp-ico" aria-hidden="true">あ</span><span class="jp-label"></span>';
-      function toggle(e) {
-        e.preventDefault(); e.stopPropagation();
-        setOpen(tr, btn, !tr.classList.contains("jp-open"));
-      }
-      btn.addEventListener("click", toggle);
-      btn.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" || e.key === " ") toggle(e);
-      });
-      tr.parentNode.insertBefore(btn, tr);
-      tr._jpBtn = btn;
-      setOpen(tr, btn, false);
-      return btn;
-    }
-    function scan(changed) {
-      if (busy) return;
-      busy = true;
-      Array.prototype.forEach.call(document.querySelectorAll(".jp-tr"), function (tr) {
-        var btn = tr._jpBtn;
-        if (!btn || btn.parentNode !== tr.parentNode) btn = makeBtn(tr);
-        /* 訳の中身が入れ替わったら（次の問題など）、英語表示にもどす */
-        if (changed && changed.indexOf(tr) >= 0) setOpen(tr, btn, false);
-        btn.classList.toggle("jp-empty", !tr.textContent.trim());
-      });
-      busy = false;
-    }
-    scan();
-    new MutationObserver(function (list) {
-      var changed = [];
-      list.forEach(function (m) {
-        var t = m.target.nodeType === 1 ? m.target : m.target.parentElement;
-        var tr = t && t.closest && t.closest(".jp-tr");
-        if (tr) changed.push(tr);
-      });
-      scan(changed);
-    }).observe(document.body, { childList: true, subtree: true, characterData: true });
-  })();
-</script>
 <!-- ELP home button -->
 <a href="index.html" aria-label="ELPホームへ戻る" style="position:fixed;right:14px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:8px;background:#173b26;color:#ffffff;font-family:sans-serif;font-size:15px;font-weight:700;padding:11px 18px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.35);border:2px solid #ffffff;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>ELPホームへ戻る</a>
 <!-- ELP learning log (anonymous stats only) -->
