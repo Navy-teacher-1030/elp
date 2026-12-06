@@ -429,7 +429,7 @@
         { pre: "My birthday is ", u: "in May", post: ".", jp: "私の誕生日は5月です。", frame: "___ is your birthday?", answer: "When", exp: "in May は「いつ」。月や曜日など、時をたずねるときは When です。" },
         { pre: "We have English ", u: "on Tuesday", post: ".", jp: "私たちは火曜日に英語の授業があります。", frame: "___ do you have English?", answer: "When", exp: "on Tuesday は「いつ」。曜日をたずねるので When を使います。" },
         { pre: "The school festival is ", u: "in October", post: ".", jp: "文化祭（学校祭）は10月です。", frame: "___ is the school festival?", answer: "When", exp: "in October は「いつ」。行事がいつあるかをたずねる When です。" },
-        { pre: "He studies English ", u: "at night", post: ".", jp: "彼は夜に英語を勉強します。", frame: "___ does he study English?", answer: "When", exp: "at night は「いつのことか」を表します。時をたずねる When です。" },
+        { pre: "He studies English ", u: "on Sundays", post: ".", jp: "彼は日曜日に英語を勉強します。", frame: "___ does he study English?", answer: "When", exp: "on Sundays は「いつのことか」を表します。時をたずねる When です。" },
         // ---- Where ----
         { pre: "She lives ", u: "in Ehime", post: ".", jp: "彼女は愛媛に住んでいます。", frame: "___ does she live?", answer: "Where", exp: "in Ehime は「場所」。場所をたずねるときは Where を使います。" },
         { pre: "I play soccer ", u: "in the park", post: ".", jp: "私は公園でサッカーをします。", frame: "___ do you play soccer?", answer: "Where", exp: "in the park は「場所」。どこでするのかをたずねる Where です。" },
@@ -466,7 +466,7 @@
         // ---- Which ----
         { pre: "I want ", u: "the smaller", post: " bag.", jp: "私は小さいほうのカバンがほしいです。", frame: "___ bag do you want, the bigger one or the smaller one?", answer: "Which", exp: "2つのうち「どちら」かを選ぶときは Which を使います。" },
         { pre: "He took ", u: "the morning", post: " train.", jp: "彼は朝の電車に乗りました。", frame: "___ train did he take, the morning train or the evening train?", answer: "Which", exp: "候補の中から「どれ」を選ぶときは Which です。" },
-        { pre: "She chose ", u: "the chocolate", post: " cake.", jp: "彼女はチョコレートのケーキを選びました。", frame: "___ cake did she choose?", answer: "Which", exp: "the chocolate は種類の選択。「どれを選んだ？」は Which で聞きます。" },
+        { pre: "She chose ", u: "the chocolate", post: " cake.", jp: "彼女はチョコレートのケーキを選びました。", frame: "___ cake did she choose, the chocolate cake or the strawberry cake?", answer: "Which", exp: "2つのケーキからの選択。「どれを選んだ？」は Which で聞きます。" },
         { pre: "I like ", u: "the blue", post: " one.", jp: "私は青いほうが好きです。", frame: "___ do you like, the blue one or the red one?", answer: "Which", exp: "the blue one は2つからの選択。Which do you like? は決まり文句です。" },
         // ---- How many ----
         { pre: "There are ", u: "thirty", post: " students in my class.", jp: "私のクラスには30人の生徒がいます。", frame: "___ students are there in your class?", answer: "How many", exp: "thirty は数えられるものの「数」。数をたずねるときは How many です。" },
@@ -506,8 +506,8 @@
         { pre: "We walked ", u: "three kilometers", post: " yesterday.", jp: "私たちは昨日3キロメートル歩きました。", frame: "___ did you walk yesterday?", answer: "How far", exp: "three kilometers は歩いた「距離」。How far did you 〜? です。" },
         // ---- Which ----
         { pre: "I like ", u: "summer", post: " better.", jp: "私は夏のほうが好きです。", frame: "___ do you like better, summer or winter?", answer: "Which", exp: "summer or winter の「どちら」を選ぶので Which。比較の文でも Which を使います。" },
-        { pre: "", u: "This book", post: " is more interesting than that one.", jp: "この本はあの本よりおもしろいです。", frame: "___ book is more interesting?", answer: "Which", exp: "This book は2冊のうちの「こちら」。どちらかを聞く Which book 〜? です。" },
-        { pre: "He chose ", u: "the cheaper", post: " shoes.", jp: "彼は安いほうの靴を選びました。", frame: "___ shoes did he choose?", answer: "Which", exp: "the cheaper は2つからの選択。Which shoes 〜? と聞きます。" },
+        { pre: "", u: "This book", post: " is more interesting than that one.", jp: "この本はあの本よりおもしろいです。", frame: "___ book is more interesting, this one or that one?", answer: "Which", exp: "This book は2冊のうちの「こちら」。どちらかを聞く Which book 〜? です。" },
+        { pre: "He chose ", u: "the cheaper", post: " shoes.", jp: "彼は安いほうの靴を選びました。", frame: "___ shoes did he choose, the cheaper ones or the more expensive ones?", answer: "Which", exp: "the cheaper は2つからの選択。Which shoes 〜? と聞きます。" },
         // ---- How many / How much ----
         { pre: "There were ", u: "more than one hundred", post: " people at the concert.", jp: "コンサートには100人を超える人がいました。", frame: "___ people were there at the concert?", answer: "How many", exp: "more than one hundred は人の「数」。How many people 〜? と聞きます。" },
         { pre: "She has ", u: "very little", post: " time today.", jp: "彼女は今日、時間がほとんどありません。", frame: "___ time does she have today?", answer: "How much", exp: "time は数えられないもの。その量を聞くので How much です。" },
@@ -561,7 +561,9 @@
 
       // 6 choices: the answer + 5 distractors from the level's word list
       function buildChoices(answer) {
-        var others = WORDS.filter(function (w) { return w !== answer; });
+        // What time には When、What kind of には What も正解になりうるため、その場合はダミーから外す
+        var exclude = answer === "What time" ? ["When"] : (answer === "What kind of" ? ["What"] : []);
+        var others = WORDS.filter(function (w) { return w !== answer && exclude.indexOf(w) === -1; });
         var picks = shuffle(others).slice(0, 5);
         picks.push(answer);
         return shuffle(picks);

@@ -505,7 +505,7 @@ var QUESTIONS_G1 = [
    exp:"What are you doing?（今何をしていますか）には、〜ing を使った文で答えます。Yes, I am. は Am / Is / Are で始まる質問への答え方です。"},
   /* ---- 24 疑問文・並べ替え（What） ---- */
   {t:"reorder", jp:"彼は今、何をしていますか。",
-   words:["doing","he","What","now","is"], ansWords:["What","is","he","doing","now"], end:"?",
+   words:["doing","he","What","now","is"], ansWords:["What","is","he","doing","now"], alts:[["What","is","he","now","doing"]], end:"?",
    exp:"「今何をしていますか」は What＋is＋主語＋doing の順です。now（今）は文の最後に置きます。"},
   /* ---- 25 否定文・穴埋め ---- */
   {t:"fill", before:"I", after:"not listening to music.", options:["is","am","are"], ans:1,
@@ -617,7 +617,7 @@ var QUESTIONS_G2 = [
    options:["They was not playing soccer then.","They were not playing soccer then.","They were not play soccer then.","They not were playing soccer then."], ans:1,
    exp:"主語 They の過去進行形は were を使います。否定文は were の後に not を入れ、動詞は ing形にします。"},
   {t:"reorder", jp:"昨日の今ごろ、彼は勉強していましたか。",
-   words:["studying","he","Was","time","this","at","yesterday"], ansWords:["Was","he","studying","at","this","time","yesterday"], end:"?",
+   words:["studying","he","Was","time","this","at","yesterday"], ansWords:["Was","he","studying","at","this","time","yesterday"], alts:[["Was","he","studying","yesterday","at","this","time"]], end:"?",
    exp:"過去進行形の疑問文は Was を文の最初に出します。at this time yesterday は「昨日の今ごろ」という決まった言い方です。"},
   {t:"fill", before:"What", after:"you doing at nine last night?", options:["was","were","are"], ans:1,
    correctText:"What were you doing at nine last night?",
@@ -639,7 +639,7 @@ var QUESTIONS_G2 = [
    options:["We meeting our teacher tomorrow.","We are meeting our teacher tomorrow.","We met our teacher tomorrow.","We are meet our teacher tomorrow."], ans:1,
    exp:"現在進行形は、近い未来の予定にも使えます。tomorrow があるので We are meeting 〜 が正解です。"},
   {t:"reorder", jp:"明日、私は友達と映画を見に行く予定です。",
-   words:["movie","I","a","am","watching","tomorrow","with","friend","my"], ansWords:["I","am","watching","a","movie","with","my","friend","tomorrow"], end:".",
+   words:["movie","I","a","am","watching","tomorrow","with","friend","my"], ansWords:["I","am","watching","a","movie","with","my","friend","tomorrow"], alts:[["I","am","watching","a","movie","tomorrow","with","my","friend"]], end:".",
    exp:"現在進行形＋tomorrow で未来の予定を表します。「I＋am＋watching」の順です。"},
   {t:"fill", before:"Who", after:"she talking with now?", options:["are","is","am"], ans:1,
    correctText:"Who is she talking with now?",
@@ -650,7 +650,7 @@ var QUESTIONS_G2 = [
    options:["It was not raining yesterday afternoon.","It is not raining yesterday afternoon.","It was not rain yesterday afternoon.","It not was raining yesterday afternoon."], ans:0,
    exp:"yesterday afternoon（昨日の午後）の話なので過去進行形 was を使います。否定文は was の後に not です。"},
   {t:"reorder", jp:"あなたは昨夜10時に何をしていましたか。",
-   words:["doing","you","What","last","were","ten","at","night"], ansWords:["What","were","you","doing","at","ten","last","night"], end:"?",
+   words:["doing","you","What","last","were","ten","at","night"], ansWords:["What","were","you","doing","at","ten","last","night"], alts:[["What","were","you","doing","last","night","at","ten"]], end:"?",
    exp:"「何をしていましたか」は What＋were＋you＋doing の順です。時刻は at ten のように at を付けます。"},
   {t:"fill", before:"They", after:"not listening at that time.", options:["was","were","is"], ans:1,
    correctText:"They were not listening at that time.",
@@ -672,7 +672,7 @@ var QUESTIONS_G2 = [
    options:["My parents was watching TV then.","My parents were watching TV then.","My parents were watch TV then.","My parents watching TV then."], ans:1,
    exp:"My parents は複数（They と同じ）なので were を使います。動詞は ing形にして were watching です。"},
   {t:"reorder", jp:"彼は今、どこへ行くところですか。",
-   words:["going","he","Where","now","is"], ansWords:["Where","is","he","going","now"], end:"?",
+   words:["going","he","Where","now","is"], ansWords:["Where","is","he","going","now"], alts:[["Where","is","he","now","going"]], end:"?",
    exp:"「今どこへ行くところですか」は Where＋is＋主語＋going の順です。now は文の最後に置きます。"},
   {t:"fill", before:"My parents", after:"watching TV at that time.", options:["was","were","is"], ans:1,
    correctText:"My parents were watching TV at that time.",
@@ -683,7 +683,7 @@ var QUESTIONS_G2 = [
    options:["She is running to catch the bus.","Yes, she is.","She runs every morning.","She is run fast."], ans:0,
    exp:"Why（なぜ）と聞かれたら理由を答えます。to catch the bus（バスに乗るために）と現在進行形で答えた文が合います。"},
   {t:"reorder", jp:"その生徒たちは放課後、図書館で勉強していません。",
-   words:["studying","students","The","not","are","in","library","the","after","school"], ansWords:["The","students","are","not","studying","in","the","library","after","school"], end:".",
+   words:["studying","students","The","not","are","in","library","the","after","school"], ansWords:["The","students","are","not","studying","in","the","library","after","school"], alts:[["The","students","are","not","studying","after","school","in","the","library"]], end:".",
    exp:"否定文は「主語＋are＋not＋ing形」の順です。場所（in the library）と時（after school）は文の後ろに置きます。"},
   {t:"fill", before:"", after:"you sleeping at midnight?", options:["Was","Were","Are"], ans:1,
    correctText:"Were you sleeping at midnight?",
@@ -747,7 +747,7 @@ var QUESTIONS_G3 = [
    options:["Yes, she is.","She is studying in her room.","She does her homework.","No, she isn't."], ans:1,
    exp:"what she is doing（彼女が何をしているか）を聞いているので、She is 〜ing. の文で内容を答えます。"},
   {t:"reorder", jp:"彼女が今何をしているか知っていますか。",
-   words:["doing","know","you","Do","she","what","is","now"], ansWords:["Do","you","know","what","she","is","doing","now"], end:"?",
+   words:["doing","know","you","Do","she","what","is","now"], ansWords:["Do","you","know","what","she","is","doing","now"], alts:[["Do","you","know","what","she","is","now","doing"]], end:"?",
    exp:"Do you know what 〜? の後ろは「what＋主語＋be動詞＋ing形」の語順です。what is she doing とはならない点がポイントです。"},
   {t:"fill", before:"My sister", after:"been studying French for two years.", options:["have","has","is"], ans:1,
    correctText:"My sister has been studying French for two years.",
@@ -758,7 +758,7 @@ var QUESTIONS_G3 = [
    options:["No, they haven't.","No, they aren't.","Yes, they do.","No, they hasn't."], ans:0,
    exp:"Have they been 〜ing? への「いいえ」の答えは No, they haven't. です。be動詞や do では返しません。"},
   {t:"reorder", jp:"彼女は1時間ずっと電話で話し続けています。",
-   words:["talking","She","been","has","phone","the","on","for","hour","an"], ansWords:["She","has","been","talking","on","the","phone","for","an","hour"], end:".",
+   words:["talking","She","been","has","phone","the","on","for","hour","an"], ansWords:["She","has","been","talking","on","the","phone","for","an","hour"], alts:[["She","has","been","talking","for","an","hour","on","the","phone"]], end:".",
    exp:"on the phone は「電話で」という決まった言い方です。期間は for an hour（1時間ずっと）です。"},
   {t:"fill", before:"The baby", after:"not been sleeping since noon.", options:["have","has","is"], ans:1,
    correctText:"The baby has not been sleeping since noon.",
@@ -1136,7 +1136,8 @@ function doCheck(){
     if(picked.length !== q.words.length){ answered = false; }
     else {
       var built = picked.map(function(ci){ return q.words[ci]; }).join(" ");
-      ok = (built === q.ansWords.join(" "));
+      ok = (built === q.ansWords.join(" "))
+        || (q.alts || []).some(function(alt){ return built === alt.join(" "); });
     }
   }
 

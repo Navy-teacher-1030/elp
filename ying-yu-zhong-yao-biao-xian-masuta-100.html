@@ -404,6 +404,7 @@
         jp: "ケンはハワイについてたくさん勉強しています。",
         words: ["Ken", "studies", "a lot", "about", "Hawaii."],
         correct: "Ken studies a lot about Hawaii.",
+        alts: ["Ken studies about Hawaii a lot."],
         explanation: "study の三単現は y を i に変えて es を足した studies です。〈a lot〉は「たくさん」、〈about 〜〉は「〜について」という意味です。"
       },
       {
@@ -432,7 +433,7 @@
         type: "choice",
         jp: "何か質問はありますか？",
         question: "空欄に入る語を選びなさい。\nDo you have (     ) questions?",
-        options: ["any", "some", "a", "one"],
+        options: ["any", "something", "a", "one"],
         correctIndex: 0,
         explanation: "疑問文で「いくつかの／何か」と尋ねる時は、通例 some ではなく any を用います。"
       },
@@ -481,7 +482,7 @@
         jp: "彼は週末にビーチに行きます。",
         sentence: "He goes to the beach {blank} weekends.",
         correct: "on",
-        options: ["on", "in", "at", "to"],
+        options: ["on", "in", "by", "to"],
         explanation: "「週末に」は on weekends と前置詞 on を使います。"
       },
       {
@@ -501,6 +502,7 @@
         jp: "彼は友達と一緒に泳いだりサーフィンをしたりします。",
         words: ["He", "swims", "and", "surfs", "with", "his", "friends."],
         correct: "He swims and surfs with his friends.",
+        alts: ["He surfs and swims with his friends."],
         explanation: "主語 He に対して swims と surfs の両方の動詞に三単現の -s を付けます。"
       },
       {
@@ -510,7 +512,7 @@
         jp: "彼はハワイでの生活をとても楽しんでいます。",
         sentence: "He really enjoys {blank} in Hawaii.",
         correct: "life",
-        options: ["life", "live", "living", "lives"],
+        options: ["life", "live", "to live", "lives"],
         explanation: "「ハワイでの生活」は名詞 life を用いて life in Hawaii と表します。"
       },
       {
@@ -794,7 +796,7 @@
         jp: "ショーがあと5分で始まります。",
         sentence: "The show starts {blank} five minutes.",
         correct: "in",
-        options: ["in", "at", "after", "on"],
+        options: ["in", "at", "for", "on"],
         explanation: "時間の経過を表し、「今から〜（分／時間）後に」と言うときは前置詞 in を使います。"
       },
       {
@@ -929,7 +931,7 @@
         jp: "座布団の上に座った演者が様々な役を演じます。",
         sentence: "A performer on a cushion plays different {blank}.",
         correct: "roles",
-        options: ["roles", "rules", "rolls", "parts"],
+        options: ["roles", "rules", "rolls", "costumes"],
         explanation: "（劇などの）「役・役割」を表す名詞は role(s) です。"
       },
       {
@@ -949,6 +951,7 @@
         jp: "うどんとラーメン、あなたはどちらが好きですか？",
         words: ["Which", "do", "you", "like,", "udon", "or", "ramen?"],
         correct: "Which do you like, udon or ramen?",
+        alts: ["Which do you like, ramen or udon?"],
         explanation: "選択疑問文は〈Which do you like, A or B?〉の形をとります。"
       },
       {
@@ -1017,6 +1020,7 @@
         jp: "演者はたった2つの小道具だけを使います。",
         words: ["The", "performer", "uses", "only", "two", "props."],
         correct: "The performer uses only two props.",
+        alts: ["The performer only uses two props."],
         explanation: "主語 The performer（単数）に三単現の uses、only two props（たった2つの小道具）と続きます。"
       },
       {
@@ -1164,6 +1168,7 @@
         jp: "サッカーと野球、あなたはどちらが好きですか？",
         words: ["Which", "do", "you", "like,", "soccer", "or", "baseball?"],
         correct: "Which do you like, soccer or baseball?",
+        alts: ["Which do you like, baseball or soccer?"],
         explanation: "選択疑問文の定型です。カンマを入れて soccer or baseball を後ろに並べます。"
       },
       {
@@ -1280,7 +1285,7 @@
         jp: "それは良い質問ですね！",
         sentence: "That's a {blank} question.",
         correct: "good",
-        options: ["good", "well", "fine", "better"],
+        options: ["good", "well", "true", "better"],
         explanation: "「良い質問」は名詞 question を修飾する形容詞 good を用います。"
       },
       {
@@ -2083,8 +2088,9 @@
         if (selected.length === 0) return;
 
         const userSentence = selected.map(item => item.word).join(" ");
-        // 正解判定（前後の余分な空白を除去して完全一致判定）
-        const isCorrect = (userSentence.trim() === q.correct.trim());
+        // 正解判定（前後の余分な空白を除去して完全一致判定。alts がある問題は別解も正解とする）
+        const isCorrect = (userSentence.trim() === q.correct.trim())
+          || (q.alts || []).some(function(alt){ return userSentence.trim() === alt.trim(); });
 
         recordAnswer(qid, userSentence, isCorrect);
         delete reorderSelection[qid];

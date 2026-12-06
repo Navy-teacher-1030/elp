@@ -758,7 +758,7 @@ function buildChoices(q){
   ];
   /* 単語モードは半分の問題で4択にする */
   if(q.mode === "word" && Math.random() < 0.5){
-    var others = shuffle(PAIRS.filter(function(x){ return x !== p; }));
+    var others = shuffle(PAIRS.filter(function(x){ return x !== p && x.a !== p.a && x.a !== p.b && x.b !== p.a && x.b !== p.b; }));
     var extra = [];
     for(var i=0;i<others.length && extra.length<2;i++){
       extra.push({ label: others[i].a, value: "x" + i + "a", sentence:false });

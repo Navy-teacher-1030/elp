@@ -422,7 +422,7 @@ var QUESTIONS = [
    exp:"主語が He のとき be動詞は is です。現在進行形には be動詞が必ず必要なので、4つ目の文は不完全です。"},
   /* ---- 4 ---- */
   {t:"reorder", jp:"私は今、サッカーをしています。",
-   words:["playing","I","now","soccer","am"], ansWords:["I","am","playing","soccer","now"],
+   words:["playing","I","now","soccer","am"], ansWords:["I","am","playing","soccer","now"], alts:[["I","am","now","playing","soccer"]],
    exp:"「主語 I ＋ am ＋ playing」の順です。now（今）は文の最後に置くことが多いです。"},
   /* ---- 5 ---- */
   {t:"fill", before:"He", after:"watching TV.", options:["am","is","are"], ans:1,
@@ -482,7 +482,7 @@ var QUESTIONS = [
    exp:"主語 We には are を使い、run は n を重ねて running にします。2つのポイントがそろった文が正解です。"},
   /* ---- 20 ---- */
   {t:"reorder", jp:"私たちは今、英語を勉強しています。",
-   words:["studying","We","now","English","are"], ansWords:["We","are","studying","English","now"],
+   words:["studying","We","now","English","are"], ansWords:["We","are","studying","English","now"], alts:[["We","are","now","studying","English"]],
    exp:"「We ＋ are ＋ studying」の順です。study は y のまま ing を付けます。"},
   /* ---- 21 ---- */
   {t:"fill", before:"My brother is", after:"a letter.", options:["write","writing","writting"], ans:1,
@@ -572,7 +572,7 @@ var QUESTIONS = [
    exp:"The girls は複数の人（They と同じ）なので be動詞は are です。sing はそのまま ing を付けます。"},
   /* ---- 44 ---- */
   {t:"reorder", jp:"私は今、手紙を書いています。",
-   words:["writing","letter","I","a","now","am"], ansWords:["I","am","writing","a","letter","now"],
+   words:["writing","letter","I","a","now","am"], ansWords:["I","am","writing","a","letter","now"], alts:[["I","am","now","writing","a","letter"]],
    exp:"「I ＋ am ＋ writing」です。write は e を取って writing になります。"},
   /* ---- 45 ---- */
   {t:"fill", before:"He is", after:"at his desk.", options:["siting","sitting","sit"], ans:1,
@@ -611,7 +611,7 @@ var QUESTIONS_L2 = [
    options:["Ken and Yui is taking pictures.","Ken and Yui are taking pictures.","Ken and Yui am taking pictures.","Ken and Yui taking pictures."], ans:1,
    exp:"「Ken and Yui」は2人なので複数扱いで are を使います。take は e を取って taking です。"},
   {t:"reorder", jp:"私たちは今、宿題をしています。",
-   words:["doing","We","homework","our","are","now"], ansWords:["We","are","doing","our","homework","now"],
+   words:["doing","We","homework","our","are","now"], ansWords:["We","are","doing","our","homework","now"], alts:[["We","are","now","doing","our","homework"]],
    exp:"「We ＋ are ＋ doing」の順です。do はそのまま ing を付けます。"},
   {t:"fill", before:"Listen! Someone", after:"playing the piano in the next room.", options:["am","is","are"], ans:1,
    correctText:"Listen! Someone is playing the piano in the next room.",
@@ -622,7 +622,7 @@ var QUESTIONS_L2 = [
    options:["She is geting on the train.","She is getting on the train.","She is gets on the train.","She getting on the train."], ans:1,
    exp:"get は「短い母音＋子音」で終わるので、t を重ねて getting にします。"},
   {t:"reorder", jp:"彼は電話で友だちと話しています。",
-   words:["talking","He","on","friend","is","the","phone","with","his"], ansWords:["He","is","talking","with","his","friend","on","the","phone"],
+   words:["talking","He","on","friend","is","the","phone","with","his"], ansWords:["He","is","talking","with","his","friend","on","the","phone"], alts:[["He","is","talking","on","the","phone","with","his","friend"]],
    exp:"「He ＋ is ＋ talking」の順です。talk with 〜（〜と話す）、on the phone（電話で）の語順も確認しましょう。"},
   {t:"fill", before:"The baby", after:"sleeping in the bedroom now.", options:["am","is","are"], ans:1,
    correctText:"The baby is sleeping in the bedroom now.",
@@ -644,7 +644,7 @@ var QUESTIONS_L2 = [
    options:["My sister and I am cooking dinner.","My sister and I is cooking dinner.","My sister and I are cooking dinner.","My sister and I cooking dinner."], ans:2,
    exp:"「My sister and I」は「私たち」（We）と同じ複数なので、be動詞は are です。"},
   {t:"reorder", jp:"雨が降っています。",
-   words:["raining","is","It","now"], ansWords:["It","is","raining","now"],
+   words:["raining","is","It","now"], ansWords:["It","is","raining","now"], alts:[["It","is","now","raining"]],
    exp:"天気を表すとき、主語には It を使います。「It is raining.」は決まった言い方です。"},
   {t:"fill", before:"It", after:"hard outside now.", options:["is raining","are raining","raining"], ans:0,
    correctText:"It is raining hard outside now.",
@@ -677,7 +677,7 @@ var QUESTIONS_L2 = [
    options:["Watch out! You are droping your bag.","Watch out! You are dropping your bag.","Watch out! You are drops your bag.","Watch out! You dropping your bag."], ans:1,
    exp:"drop は「短い母音＋子音」で終わるので、p を重ねて dropping にします。"},
   {t:"reorder", jp:"私たちは駅で先生を待っています。",
-   words:["waiting","We","for","at","are","teacher","the","our","station"], ansWords:["We","are","waiting","for","our","teacher","at","the","station"],
+   words:["waiting","We","for","at","are","teacher","the","our","station"], ansWords:["We","are","waiting","for","our","teacher","at","the","station"], alts:[["We","are","waiting","at","the","station","for","our","teacher"]],
    exp:"「We ＋ are ＋ waiting」の順です。wait for our teacher（私たちの先生を待つ）、at the station（駅で）の場所の表現も確認しましょう。"},
   {t:"fill", before:"The children", after:"in the park happily.", options:["am playing","is playing","are playing"], ans:2,
    correctText:"The children are playing in the park happily.",
@@ -732,7 +732,7 @@ var QUESTIONS_L3 = [
    options:["Our town is becomeing more and more popular.","Our town is becoming more and more popular.","Our town are becoming more and more popular.","Our town becoming more and more popular."], ans:1,
    exp:"become は e を取って becoming になります。Our town は単数なので is です。「だんだん〜になってきている」という変化も現在進行形で表せます。"},
   {t:"reorder", jp:"世界中の人々がそのニュースについて話しています。",
-   words:["talking","People","about","are","world","the","all","over","news","the"], ansWords:["People","all","over","the","world","are","talking","about","the","news"],
+   words:["talking","People","about","are","world","the","all","over","news","the"], ansWords:["People","all","over","the","world","are","talking","about","the","news"], alts:[["People","are","talking","about","the","news","all","over","the","world"]],
    exp:"People all over the world（世界中の人々）が主語で、複数扱いなので are です。talk about 〜（〜について話す）も大切な形です。"},
   {t:"fill", before:"I", after:"my best to finish this report by tomorrow.", options:["am doing","is doing","are doing"], ans:0,
    correctText:"I am doing my best to finish this report by tomorrow.",
@@ -1061,7 +1061,8 @@ function doCheck(){
     if(picked.length !== q.words.length){ answered = false; }
     else {
       var built = picked.map(function(ci){ return q.words[ci]; }).join(" ");
-      ok = (built === q.ansWords.join(" "));
+      ok = (built === q.ansWords.join(" "))
+        || (q.alts || []).some(function(alt){ return built === alt.join(" "); });
     }
   }
 

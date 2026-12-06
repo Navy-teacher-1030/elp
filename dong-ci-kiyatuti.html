@@ -870,8 +870,22 @@
       var lastTs = 0;
       var colorIdx = 0;
 
+      function jaOverlap(a, b) {
+        var ta = a.split("・");
+        return b.split("・").some(function (t) { return ta.indexOf(t) !== -1; });
+      }
       function randWord(excludeEns) {
         var pool = poolWords().filter(function (w) { return excludeEns.indexOf(w.en) === -1; });
+        // お題（正解の語）や画面上のチップと訳が重なる語は出さない（例：「選ぶ」のお題に pick が出ると両方正解になってしまうため）
+        var topics = [];
+        if (answerWord) topics.push(answerWord.ja);
+        chips.forEach(function (c) { topics.push(c.word.ja); });
+        if (topics.length) {
+          var filtered = pool.filter(function (w) {
+            return topics.every(function (ja) { return !jaOverlap(w.ja, ja); });
+          });
+          if (filtered.length) pool = filtered;
+        }
         return pool[Math.floor(Math.random() * pool.length)];
       }
       function onScreenEns() {

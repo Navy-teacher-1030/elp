@@ -742,8 +742,10 @@
           if (cand !== answer && picks.indexOf(cand) === -1) picks.push(cand);
         }
         // もう1つの形（過去形⇔過去分詞形）も混ぜてひっかけにする
+        // ただし show / forget は過去形（showed / forgot）も過去分詞として辞書に載っている正しい形なので、過去分詞の問題では混ぜない
         var otherForm = formOf(v, form === "past" ? "part" : "past");
-        if (otherForm !== answer && picks.length > 0 && Math.random() < 0.6) {
+        var bothPart = (v[0] === "show" || v[0] === "forget") && form === "part";
+        if (!bothPart && otherForm !== answer && picks.length > 0 && Math.random() < 0.6) {
           picks[Math.floor(Math.random() * picks.length)] = otherForm;
         }
         return shuffle(picks.concat([answer]));
@@ -751,7 +753,14 @@
 
       function acceptedAnswers(answer) {
         // "was / were" のような複数形はどちらでも正解にする
-        return answer.split("/").map(function (s) { return s.trim().toLowerCase(); });
+        var list = answer.split("/").map(function (s) { return s.trim().toLowerCase(); });
+        // 辞書に載っている異形（過去分詞の showed / forgot、米式 gotten、英式の綴り等）も正解にする
+        var variants = { shown: ["showed"], forgotten: ["forgot"], got: ["gotten"],
+          traveled: ["travelled"], dreamed: ["dreamt"] };
+        list.slice().forEach(function (a) {
+          (variants[a] || []).forEach(function (x) { if (list.indexOf(x) === -1) list.push(x); });
+        });
+        return list;
       }
 
       function answerQuiz(btn, chosen) {

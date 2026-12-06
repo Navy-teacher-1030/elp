@@ -2294,7 +2294,9 @@
       const grammarTips = [];
 
       if (state.grade === 1) {
-        if (lower.match(/\b(he|she)\s+(play|sing|run|like|live|practice|study|work)\b/)) {
+        // 疑問文（Can he play〜? / Does she live〜?）では原形が正しいので、助動詞＋he/she＋原形のパターンを除いてから判定する
+        const declarativeText = lower.replace(/\b(can|could|do|does|did|will|would|should|may|might|must)\s+(he|she)\s+(play|sing|run|like|live|practice|study|work)\b/g, " ");
+        if (declarativeText.match(/\b(he|she)\s+(play|sing|run|like|live|practice|study|work)\b/)) {
           grammarTips.push({
             title: "三人称単数現在の「-s」を意識しよう！ （三単現）",
             explanation: `主語が ${pronounSub} のとき、一般動詞の後ろに「-s」または「-es」がつきます。`,
@@ -2308,7 +2310,8 @@
           });
         }
 
-        if (lower.match(/\b(like|know|see|respect)\s+(he|she)\b/)) {
+        // he/she の直後に動詞が続く場合は従属節の主語（I know he is 〜.）なので、目的格の誤りとして扱わない
+        if (lower.match(/\b(like|know|see|respect)\s+(he|she)\b(?!\s+(is|was|are|were|has|have|can|could|will|would|do|does|did|play|plays|sing|sings|run|runs|like|likes|live|lives|practice|practices|study|studies|work|works|go|goes|come|comes|want|wants|love|loves|know|knows|see|sees|think|thinks|say|says|get|gets|make|makes|take|takes|give|gives|help|helps|watch|watches|speak|speaks|look|looks|seem|seems)\b)/)) {
           grammarTips.push({
             title: "代名詞の目的格（〜を、〜に）の復習 （代名詞）",
             explanation: `動詞の後ろで「彼を」「彼女を」と言うときは、${pronounSub} ではなく ${pronounObj} を使います。`,
