@@ -1,0 +1,27 @@
+# ELP 自動チェック: push / PR のたびに tests/smoke.js を実行する。
+# 失敗すると GitHub の Actions タブに ✗ が付き、push した人にメールで通知される。
+name: ELP check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright (Chromium)
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+      - name: Run ELP checks
+        run: node tests/smoke.js
