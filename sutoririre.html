@@ -340,6 +340,7 @@
 
     <div style="text-align:center; margin-top:16px;">
       <button class="mini-btn" id="btn-quit">やめて物語をえらび直す</button>
+      <button class="mini-btn" id="btn-settings">⚙ レベル設定に戻る</button>
     </div>
   </section>
 
@@ -352,6 +353,7 @@
       <p style="font-weight:700;">クリアすると <strong style="color:var(--coral-dark);">+50点</strong> ボーナス！</p>
       <button class="btn btn-coral" id="btn-start-review">↻ 復習をはじめる</button>
       <button class="btn btn-ghost" id="btn-skip-review">復習をスキップ</button>
+      <button class="btn btn-ghost" id="btn-settings-review">⚙ レベル設定に戻る</button>
     </div>
   </section>
 
@@ -370,6 +372,7 @@
     <div class="result-actions">
       <button class="btn btn-teal" id="btn-again">🔁 もう一度あそぶ</button>
       <button class="btn btn-coral" id="btn-to-start">📚 物語をえらぶ</button>
+      <button class="btn btn-ghost" id="btn-settings-result">⚙ レベル設定に戻る</button>
       <button class="btn btn-ghost" id="btn-result-collection">完成した物語を見る</button>
     </div>
   </section>
@@ -658,6 +661,7 @@ function sndFanfare(){ var n=[523,659,784,1047,784,1047]; for(var i=0;i<n.length
 ================================================================ */
 var LS_KEY = "sutori-rire-collection-v1";
 var state = null;
+var advanceTimer = null;   // setTimeout id for advancing after feedback (cleared when leaving the game)
 var currentGrade = 1;
 
 function $(id){ return document.getElementById(id); }
@@ -932,7 +936,7 @@ function onClear(){
     sndGood();
     area.innerHTML = '<div class="feedback good">🎉 復習クリア！ +50点<br /><span class="reveal-answer">' + sentence + '</span></div>';
     lockButtons();
-    setTimeout(nextReview, 1600);
+    advanceTimer = setTimeout(nextReview, 1600);
     return;
   }
   var pts = state.attempts === 0 ? 100 : state.attempts === 1 ? 80 : state.attempts === 2 ? 60 : 40;
@@ -948,7 +952,7 @@ function onClear(){
   lockButtons();
   renderProgress();
   renderStoryPanel();
-  setTimeout(nextMission, 1700);
+  advanceTimer = setTimeout(nextMission, 1700);
 }
 
 function passMission(){
@@ -958,7 +962,7 @@ function passMission(){
   if(state.phase === "review"){
     area.innerHTML = '<div class="feedback bad">今回はここまでにしよう。正解は…<br /><span class="reveal-answer">' + sentence + '</span></div>';
     lockButtons();
-    setTimeout(nextReview, 1800);
+    advanceTimer = setTimeout(nextReview, 1800);
     return;
   }
   state.results[state.idx] = { clearedFirst: false, passed: true };
@@ -969,7 +973,7 @@ function passMission(){
   lockButtons();
   renderProgress();
   renderStoryPanel();
-  setTimeout(nextMission, 2200);
+  advanceTimer = setTimeout(nextMission, 2200);
 }
 
 function lockButtons(){
@@ -1101,11 +1105,16 @@ $("btn-hint").addEventListener("click", function(){
   state.hintLevel = Math.min(state.hintLevel + 1, 3);
   $("feedback-area").innerHTML = hintHtml(state.hintLevel, currentMission());
 });
-$("btn-quit").addEventListener("click", function(){
+function backToSettings(){
+  if(advanceTimer){ clearTimeout(advanceTimer); advanceTimer = null; }
   sndClick();
   renderStories();
   show("screen-start");
-});
+}
+$("btn-quit").addEventListener("click", backToSettings);
+$("btn-settings").addEventListener("click", backToSettings);
+$("btn-settings-review").addEventListener("click", backToSettings);
+$("btn-settings-result").addEventListener("click", backToSettings);
 $("btn-start-review").addEventListener("click", function(){
   state.phase = "review";
   state.reviewIdx = 0;

@@ -255,6 +255,7 @@
             <span class="score-chip you">あなた <span id="score-you">0</span>勝</span>
             <span class="score-chip rival">ライバル <span id="score-rival">0</span>勝</span>
           </div>
+          <button type="button" class="quit-btn" id="settings-btn">⚙ レベル設定に戻る</button>
           <button type="button" class="quit-btn" id="quit-btn">やめる</button>
         </div>
 
@@ -328,6 +329,7 @@
           <div class="btn-row">
             <button type="button" class="btn btn-coral" id="again-btn">🏁 もう一度レース</button>
             <button type="button" class="btn btn-ghost" id="home-screen-btn">スタートに戻る</button>
+            <button type="button" class="btn btn-ghost" id="settings-btn-result">⚙ レベル設定に戻る</button>
           </div>
         </div>
       </section>
@@ -830,6 +832,15 @@
       if("speechSynthesis" in window) speechSynthesis.cancel();
       renderBestBox();
       showScreen("screen-start");
+    });
+    $("settings-btn").addEventListener("click", function(){
+      stopRival();
+      if("speechSynthesis" in window) speechSynthesis.cancel();
+      renderBestBox();
+      showScreen("screen-start");
+    });
+    $("settings-btn-result").addEventListener("click", function(){
+      stopRival(); renderBestBox(); showScreen("screen-start");
     });
     $("review-start-btn").addEventListener("click", function(){
       state.reviewMode = true;

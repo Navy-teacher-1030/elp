@@ -260,6 +260,9 @@
         <div class="actions hidden" id="nextRow">
           <button class="btn teal big" id="nextBtn">つぎの素材へ →</button>
         </div>
+        <div class="actions">
+          <button class="btn sub" id="toSettingsBtn" type="button">⚙ レベル設定に戻る</button>
+        </div>
       </section>
 
       <!-- RESULT -->
@@ -276,6 +279,7 @@
           <div class="actions">
             <button class="btn sub hidden" id="retryWrongBtn">まちがえた問題だけもう一度</button>
             <button class="btn" id="restartBtn">最初からもう一度</button>
+            <button class="btn sub" id="toSettingsBtn2" type="button">⚙ レベル設定に戻る</button>
           </div>
         </div>
         <div class="sec-ttl">📦 完成した文コレクション</div>
@@ -841,6 +845,14 @@
       $("undoBtn").addEventListener("click", undo);
       $("nextBtn").addEventListener("click", next);
       $("restartBtn").addEventListener("click", function(){ startGame(); });
+      function backToSettings(){
+        $("gameScreen").classList.add("hidden");
+        $("resultScreen").classList.add("hidden");
+        $("startScreen").classList.remove("hidden");
+        window.scrollTo({top:0});
+      }
+      $("toSettingsBtn").addEventListener("click", backToSettings);
+      $("toSettingsBtn2").addEventListener("click", backToSettings);
       $("retryWrongBtn").addEventListener("click", function(){
         startGame(Object.keys(wrongEver).map(Number).sort(function(a,b){return a-b;}));
       });

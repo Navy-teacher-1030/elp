@@ -336,6 +336,7 @@
           <div class="hud-pill combo" id="comboPill"><div class="label">コンボ</div><div class="value" id="hudCombo">0</div></div>
           <div class="hud-pill"><div class="label">倍率</div><div class="value" id="hudMult">×1</div></div>
           <button type="button" class="quit-btn" id="quitBtn">やめる</button>
+          <button type="button" class="quit-btn" id="settingsBtn">⚙ レベル設定に戻る</button>
         </div>
         <div class="qbar">
           <span class="q-progress" id="qProgress">第 1 問 / 10問</span>
@@ -371,6 +372,7 @@
           <div class="result-btns">
             <button type="button" class="again-btn" id="againBtn">もう一度あそぶ</button>
             <button type="button" class="home-btn" id="toStartBtn">学年をかえる</button>
+            <button type="button" class="home-btn" id="settingsBtnResult">⚙ レベル設定に戻る</button>
           </div>
         </div>
       </section>
@@ -873,12 +875,15 @@
         stopSpeak();
         show("startScreen");
       });
-      $("quitBtn").addEventListener("click", function(){
+      function backToSettings(){
         if (S && S.rafId) cancelAnimationFrame(S.rafId);
         if (S) S.finished = true;
         stopSpeak();
         show("startScreen");
-      });
+      }
+      $("quitBtn").addEventListener("click", backToSettings);
+      $("settingsBtn").addEventListener("click", backToSettings);
+      $("settingsBtnResult").addEventListener("click", backToSettings);
       document.addEventListener("visibilitychange", function(){
         if (document.hidden) stopSpeak();
       });

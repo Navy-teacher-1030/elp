@@ -257,6 +257,7 @@
         background:#fff; font-size:1.1rem; font-weight:900;
         box-shadow:0 5px 0 rgba(180,150,90,.4);
       }
+      .settings-btn{ width:100%; margin-top:12px; min-height:48px; font-size:1rem; }
 
       .screen{ display:none; }
       .screen.active{ display:block; }
@@ -350,6 +351,7 @@
             <button type="button" class="send-btn" id="send-btn">送信する ➤</button>
           </div>
         </div>
+        <button type="button" class="back-btn settings-btn" id="settings-btn">⚙ レベル設定に戻る</button>
       </section>
 
       <!-- ================= 結果画面 ================= -->
@@ -374,6 +376,7 @@
           <div class="result-btns">
             <button type="button" class="again-btn" id="again-btn">もう一度あそぶ</button>
             <button type="button" class="back-btn" id="back-btn">学年を変える（スタートへ）</button>
+            <button type="button" class="back-btn" id="settings-btn-result">⚙ レベル設定に戻る</button>
           </div>
         </div>
       </section>
@@ -568,6 +571,7 @@
 
       var state = null;
       var selectedGrade = 1;
+      var advanceTimer = null;   // setTimeout id for advancing after feedback (cleared when leaving the game)
 
       var el = {};
       ["screen-start","screen-game","screen-result","best-line","start-btn",
@@ -614,6 +618,15 @@
         updateBestLine();
         showScreen("screen-start");
       });
+      function backToSettings(){
+        ensureAudio(); sndTap();
+        if(advanceTimer){ clearTimeout(advanceTimer); advanceTimer = null; }
+        stopTimer();
+        updateBestLine();
+        showScreen("screen-start");
+      }
+      document.getElementById("settings-btn").addEventListener("click", backToSettings);
+      document.getElementById("settings-btn-result").addEventListener("click", backToSettings);
 
       /* ---------- ラウンド開始 ---------- */
       function startGame(grade){
@@ -829,7 +842,7 @@
         fb.appendChild(line);
         updateHud();
         lockInputs();
-        setTimeout(function(){
+        advanceTimer = setTimeout(function(){
           state.idx += 1;
           presentCurrent();
         }, 1100);
@@ -859,7 +872,7 @@
         addSystemBubble(timedOut ? "時間切れでした" : "返信できませんでした", true);
         updateHud();
         lockInputs();
-        setTimeout(function(){
+        advanceTimer = setTimeout(function(){
           state.idx += 1;
           presentCurrent();
         }, 2400);

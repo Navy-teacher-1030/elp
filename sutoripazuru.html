@@ -316,6 +316,7 @@
             <button class="btn ghost ja-toggle" id="btnJa" type="button" aria-pressed="false">🌐 日本語訳：OFF</button>
             <button class="btn ghost" id="btnHint" type="button">💡 ヒント</button>
             <button class="btn ghost" id="btnReset" type="button">↺ リセット</button>
+            <button class="btn ghost" id="btnSettings" type="button">⚙ レベル設定に戻る</button>
             <button class="btn primary" id="btnCheck" type="button" disabled>✔ チェック</button>
           </div>
         </div>
@@ -341,6 +342,7 @@
             <button class="btn ghost ja-toggle" id="btnJaPlay" type="button" aria-pressed="false">🌐 日本語訳：OFF</button>
             <button class="btn ghost" id="btnReplay" type="button">🎬 もう一度 再生</button>
             <button class="btn ghost" id="btnSpeak" type="button">🔊 音声で聞く</button>
+            <button class="btn ghost" id="btnSettingsPlay" type="button">⚙ レベル設定に戻る</button>
             <button class="btn primary" id="btnNext" type="button">つぎへ ▶</button>
           </div>
         </div>
@@ -373,6 +375,7 @@
           <p class="result-note" id="resNote"></p>
           <div class="btn-row">
             <button class="btn pop" id="btnAgain" type="button">🔁 もう一度 あそぶ</button>
+            <button class="btn ghost" id="btnSettingsResult" type="button">⚙ レベル設定に戻る</button>
           </div>
         </div>
       </section>
@@ -1057,6 +1060,14 @@ $("btnCheck").addEventListener("click", checkAnswer);
 $("btnReset").addEventListener("click", resetPlacement);
 $("btnHint").addEventListener("click", function () { $("hintBox").classList.toggle("show");});
 $("btnNext").addEventListener("click", function () { qPos++; nextQuestion();});
+function backToSettings() {
+stopPlayer();
+if (window.speechSynthesis) speechSynthesis.cancel();
+showScreen("scrStart");
+}
+$("btnSettings").addEventListener("click", backToSettings);
+$("btnSettingsPlay").addEventListener("click", backToSettings);
+$("btnSettingsResult").addEventListener("click", backToSettings);
 $("btnReplay").addEventListener("click", playStory);
 $("btnSpeak").addEventListener("click", speakStory);
 document.querySelectorAll(".ja-toggle").forEach(function (b) {

@@ -207,6 +207,9 @@
           <span id="turnCounter" class="bg-white text-slate-600 text-xs px-2.5 py-1 rounded-full border border-slate-200 font-medium shadow-2xs">
             やり取り: <strong id="turnCount" class="text-sky-600 font-bold">0</strong> / 12 回
           </span>
+          <button id="settingsBtn" onclick="backToLevelSettings()" class="bg-white hover:bg-slate-100 text-slate-700 text-xs px-3 py-1.5 rounded-lg shadow-sm font-bold transition flex items-center gap-1 border border-slate-300">
+            <span>⚙ レベル設定に戻る</span>
+          </button>
           <button id="endChatBtn" onclick="finishAndGenerateFeedback()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-1.5 rounded-lg shadow-sm font-bold transition flex items-center gap-1">
             <i class="fa-solid fa-clipboard-check"></i>
             <span>終了＆解説へ</span>
@@ -510,6 +513,9 @@
           <button onclick="restartChatSession()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs px-3.5 py-2 rounded-xl font-bold transition flex items-center gap-1">
             <i class="fa-solid fa-rotate-left"></i>
             <span>もう一度練習する</span>
+          </button>
+          <button onclick="backToLevelSettings()" class="bg-white hover:bg-slate-100 text-slate-700 text-xs px-3.5 py-2 rounded-xl font-bold transition border border-slate-300">
+            ⚙ レベル設定に戻る
           </button>
         </div>
       </div>
@@ -2564,6 +2570,18 @@
 
     function closeFeedbackModal() {
       document.getElementById('feedbackModal').classList.add('hidden');
+    }
+
+    function backToLevelSettings() {
+      // End the session using the existing cleanup: stop speech recognition (mic) and any TTS playback,
+      // then reset the chat with the existing session reset. Grade / practice-round selections are kept.
+      stopSpeechRecognition();
+      if (window.speechSynthesis) {
+        try { window.speechSynthesis.cancel(); } catch(e) {}
+      }
+      restartChatSession(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast("学年・練習回数は、上のメニューで変えられます");
     }
 
     function restartChatSession(autoAdvance = true) {

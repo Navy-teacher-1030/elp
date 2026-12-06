@@ -399,6 +399,7 @@
             <span class="lane-key">→ キー / D キー</span>
           </button>
         </div>
+        <button class="big-btn" id="btnQuitToSettings" type="button" style="margin-top:12px;background:var(--bg-panel);color:var(--ink);border-color:var(--line);box-shadow:0 5px 0 var(--line)">⚙ レベル設定に戻る</button>
       </section>
 
       <!-- RESULT -->
@@ -866,6 +867,7 @@
       el("btnStart").addEventListener("click", startGame);
       el("btnAgain").addEventListener("click", startGame);
       el("btnBackStart").addEventListener("click", function () { if (S) S.playing = false; showScreen("start"); });
+      el("btnQuitToSettings").addEventListener("click", function () { if (S) { S.playing = false; cancelAnimationFrame(S.rafId); } showScreen("start"); });
       btnBe.addEventListener("click", function () { judge("be"); });
       btnGen.addEventListener("click", function () { judge("gen"); });
       document.addEventListener("keydown", function (e) {

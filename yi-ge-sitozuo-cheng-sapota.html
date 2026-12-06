@@ -112,7 +112,7 @@ select.typeSel{width:100%;padding:10px;border-radius:10px;border:2px solid #D9D0
   </div>
 
   <!-- STEP 0 -->
-  <section class="card no-print" style="margin-top:14px">
+  <section class="card no-print" id="step0Card" style="margin-top:14px">
     <h2>STEP 0｜学年・タイプ・役割を選ぼう</h2>
     <p class="small" style="background:#FFF8D6;border:1.5px solid #E8C87A;border-radius:10px;padding:10px 12px">この版はELP公開用の汎用版です。教科書の本文・物語の内容・固有の単元名は入れていません。授業で読んだ文章については、本文を写さず、自分の言葉で短く入力してください。</p>
     <div class="grid grid3">
@@ -159,6 +159,7 @@ select.typeSel{width:100%;padding:10px;border-radius:10px;border:2px solid #D9D0
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
       <button class="btn yellow" id="hintBtn">💡 ヒントを1つ見る</button>
       <button class="btn sub" id="modelBtn">👀 短いモデル例を見る</button>
+      <button class="btn sub" id="toSettingsBtn1">⚙ レベル設定に戻る</button>
       <span class="small" style="align-self:center" id="hintCount"></span>
     </div>
     <div class="hintbox" id="hintBox" style="display:none"><b>ヒント（1つずつ出ます）</b><ul id="hintList"></ul></div>
@@ -201,6 +202,7 @@ select.typeSel{width:100%;padding:10px;border-radius:10px;border:2px solid #D9D0
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
       <button class="btn" id="printBtn">🖨 印刷用シートを表示する</button>
       <button class="btn sub" id="clearBtn">🗑 この役割をリセット</button>
+      <button class="btn sub" id="toSettingsBtn2">⚙ レベル設定に戻る</button>
     </div>
     <div id="sheetPreview" style="display:none;margin-top:14px;border:2px solid #111827;border-radius:14px;padding:16px;background:#fff">
       <h3 style="margin:0 0 6px" id="sheetTitle">役割シート</h3>
@@ -402,6 +404,9 @@ document.getElementById('speakBtn').onclick=function(){ var txt=buildScript(); i
 document.getElementById('stopBtn').onclick=function(){ try{speechSynthesis.cancel();}catch(e){} };
 document.getElementById('copyBtn').onclick=function(){ var txt=buildScript(); if(navigator.clipboard&&txt) navigator.clipboard.writeText(txt); showToast(); };
 document.getElementById('printBtn').onclick=function(){ var sp=document.getElementById('sheetPreview'); var show=sp.style.display==='none'; sp.style.display=show?'block':'none'; if(show){ document.getElementById('sheetTitle').textContent='役割シート — '+state.role.charAt(0).toUpperCase()+state.role.slice(1); document.getElementById('sheetMeta').textContent='学年：中学'+state.grade+'年生 ／ タイプ：'+UNIT[state.unit].name+' ／ 役割：'+state.role; document.getElementById('sheetBody').textContent=buildScript()||'（まだ入力がありません）'; sp.scrollIntoView({behavior:'smooth',block:'start'}); } };
+function backToSettings(){ try{ speechSynthesis.cancel(); }catch(e){} var t=document.getElementById('step0Card'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); }
+document.getElementById('toSettingsBtn1').onclick=backToSettings;
+document.getElementById('toSettingsBtn2').onclick=backToSettings;
 document.getElementById('clearBtn').onclick=function(){ var slots=getSlots(); slots.forEach(function(s){delete state.inputs[s.id]}); delete state.inputs['q_memo']; state.hintIdx[state.role]=0; Object.keys(state.checks).forEach(function(k){ if(k.indexOf(state.role+'_')===0) delete state.checks[k];}); save(); render(); };
 render();
 </script>

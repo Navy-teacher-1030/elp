@@ -336,6 +336,7 @@
         font-family:var(--gothic); font-weight:900; font-size:14px; color:var(--ink-soft);
         padding:8px 4px; min-height:40px;
       }
+      .back-row{ display:flex; flex-wrap:wrap; gap:2px 20px; align-items:center; }
       .back-link:hover{ color:var(--red); }
       .deduce-note{ font-size:14.5px; font-weight:700; margin-top:14px; }
       /* ---------- japanese translation toggle ---------- */
@@ -985,11 +986,19 @@
     }
 
     function backButtonHtml(){
-      return '<button type="button" class="back-link" id="back-home">← 探偵事務所に戻る</button>';
+      return '<div class="back-row">'
+        + '<button type="button" class="back-link" id="back-home">← 探偵事務所に戻る</button>'
+        + '<button type="button" class="back-link" id="back-settings">⚙ レベル設定に戻る</button>'
+        + '</div>';
     }
     function bindBack(){
       var b = document.getElementById('back-home');
       if (b) b.addEventListener('click', renderHome);
+      var s = document.getElementById('back-settings');
+      if (s) s.addEventListener('click', function(){
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+        renderHome();
+      });
     }
     function speakRowHtml(texts, label){
       return '<div class="speak-row"><button type="button" class="speak-btn" data-speak="' + esc(texts.join(' ')) + '">' + ICON_SPEAK + (label || '読み上げ') + '</button></div>';

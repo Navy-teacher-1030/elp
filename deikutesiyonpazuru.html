@@ -329,6 +329,10 @@
           <button type="button" class="btn-check" id="checkBtn" disabled>✔ こたえ合わせ</button>
         </div>
 
+        <div class="actions" style="margin-top:10px;">
+          <button type="button" class="btn-clear" id="settingsBtn">⚙ レベル設定に戻る</button>
+        </div>
+
         <div class="feedback" id="feedback">
           <div class="fb-title" id="fbTitle"></div>
           <div class="fb-sentence en" id="fbSentence"></div>
@@ -358,6 +362,7 @@
             <button type="button" class="big-start hidden" id="retryMissedBtn">↻ まちがえた問題だけもう一度</button>
             <button type="button" class="btn-clear" id="againBtn" style="min-height:3.2rem;font-size:1rem;font-weight:800;">🔁 最初から全問やる</button>
             <button type="button" class="btn-clear" id="backStartBtn" style="min-height:3.2rem;font-size:1rem;font-weight:800;">モードを変える</button>
+            <button type="button" class="btn-clear" id="settingsBtnResult" style="min-height:3.2rem;font-size:1rem;font-weight:800;">⚙ レベル設定に戻る</button>
           </div>
         </div>
       </section>
@@ -923,6 +928,20 @@
         if (ids.length) startGame(ids);
       });
       $("backStartBtn").addEventListener("click", function(){
+        $("resultScreen").classList.add("hidden");
+        $("startScreen").classList.remove("hidden");
+        updateStartBtn();
+        window.scrollTo({ top:0 });
+      });
+      $("settingsBtn").addEventListener("click", function(){
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        $("gameScreen").classList.add("hidden");
+        $("resultScreen").classList.add("hidden");
+        $("startScreen").classList.remove("hidden");
+        updateStartBtn();
+        window.scrollTo({ top:0 });
+      });
+      $("settingsBtnResult").addEventListener("click", function(){
         $("resultScreen").classList.add("hidden");
         $("startScreen").classList.remove("hidden");
         updateStartBtn();

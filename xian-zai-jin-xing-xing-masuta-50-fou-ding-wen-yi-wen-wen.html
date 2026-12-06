@@ -393,6 +393,9 @@
       <button type="button" class="check-btn" id="checkBtn">答え合わせ</button>
       <button type="button" class="next-btn hidden" id="nextBtn">次の問題へ →</button>
     </div>
+    <div style="text-align:center">
+      <button type="button" class="level-btn" id="quitToSetupBtn">⚙ レベル設定に戻る</button>
+    </div>
   </section>
 
   <section class="result-card hidden" id="resultCard">
@@ -403,7 +406,7 @@
     <p class="result-comment" id="resultComment"></p>
     <button type="button" class="retry-btn" id="retryBtn">もう一度 はじめから</button>
     <br>
-    <button type="button" class="level-btn" id="levelBtn">学年・難易度を変える</button>
+    <button type="button" class="level-btn" id="levelBtn">⚙ レベル設定に戻る</button>
   </section>
 </main>
 
@@ -1254,6 +1257,7 @@ el("retryBtn").addEventListener("click", function(){
   startApp(GRADE_KEY);
 });
 el("levelBtn").addEventListener("click", backToSetup);
+el("quitToSetupBtn").addEventListener("click", backToSetup);
 
 /* 学年・難易度セレクト */
 var gradeBtns = document.querySelectorAll("[data-grade]");

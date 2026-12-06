@@ -103,6 +103,10 @@
       }
       .pill.review { border-color: var(--warn); color: var(--warn); }
       .pill.review.zero { border-color: var(--line); color: var(--ink-soft); }
+      .pill.settings-btn {
+        font: inherit; font-weight: 800; cursor: pointer; margin-left: auto;
+        background: var(--panel); color: var(--accent-dark); border-color: var(--accent);
+      }
       .bar {
         margin-top: 7px; height: 9px; border-radius: 999px;
         background: var(--timer-track); overflow: hidden;
@@ -327,6 +331,7 @@
         <span class="pill review zero" id="reviewPill">復習待ち <span id="reviewVal">0</span>問</span>
         <span class="pill" id="modePill">中1 ・ ふつう</span>
         <span class="pill">残り時間 <span id="timeVal">30</span>秒</span>
+        <button type="button" class="pill settings-btn" id="settingsBtn">⚙ レベル設定に戻る</button>
       </div>
       <div class="bar"><div id="masterBar"></div></div>
     </div>
@@ -1119,6 +1124,12 @@
       });
       document.getElementById("againBtn").addEventListener("click", startGame);
       document.getElementById("changeSetBtn").addEventListener("click", function () {
+        stopTimer();
+        document.getElementById("resultScreen").classList.add("hidden");
+        document.getElementById("startScreen").classList.remove("hidden");
+        refreshSetInfo();
+      });
+      document.getElementById("settingsBtn").addEventListener("click", function () {
         stopTimer();
         document.getElementById("resultScreen").classList.add("hidden");
         document.getElementById("startScreen").classList.remove("hidden");

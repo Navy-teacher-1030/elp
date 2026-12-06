@@ -396,6 +396,9 @@
           <div class="fb-exp" id="fbExp"></div>
           <button class="btn btn-primary" id="btnNext" type="button">つぎへ ▶</button>
         </div>
+        <div style="text-align:center; margin-top:14px;">
+          <button class="btn btn-ghost" id="btnSettings" type="button">⚙ レベル設定に戻る</button>
+        </div>
       </section>
 
       <!-- result screen -->
@@ -422,6 +425,7 @@
           <div class="result-btns">
             <button class="btn btn-primary" id="btnRetry" type="button">↻ もう一度挑戦する</button>
             <button class="btn btn-ghost" id="btnGrade" type="button">🎓 学年を変える</button>
+            <button class="btn btn-ghost" id="btnSettingsResult" type="button">⚙ レベル設定に戻る</button>
           </div>
         </div>
       </section>
@@ -1079,8 +1083,7 @@
       });
 
       /* grade select buttons */
-      /* レベルボタンも見た目共通の .grade-btn を持つので、data-grade を持つものだけを学年ボタンとして扱う */
-      var gradeBtns = document.querySelectorAll(".grade-btn[data-grade]");
+      var gradeBtns = document.querySelectorAll(".grade-btn");
       gradeBtns.forEach(function (b) {
         b.addEventListener("click", function () {
           sndClick();
@@ -1089,7 +1092,7 @@
         });
       });
       /* level select buttons */
-      var levelBtns = document.querySelectorAll(".level-btn[data-level]");
+      var levelBtns = document.querySelectorAll(".level-btn");
       levelBtns.forEach(function (b) {
         b.addEventListener("click", function () {
           sndClick();
@@ -1097,7 +1100,7 @@
           levelBtns.forEach(function (x) { x.classList.toggle("selected", x === b); });
         });
       });
-      el("btnGrade").addEventListener("click", function () {
+      function backToSettings() {
         sndClick();
         applySelection();
         resetState();
@@ -1106,7 +1109,10 @@
         el("screenGame").classList.add("hidden");
         el("screenStart").classList.remove("hidden");
         window.scrollTo({ top: 0, behavior: "smooth" });
-      });
+      }
+      el("btnGrade").addEventListener("click", backToSettings);
+      el("btnSettings").addEventListener("click", backToSettings);
+      el("btnSettingsResult").addEventListener("click", backToSettings);
 
       resetState();
       renderBoard(false);

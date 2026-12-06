@@ -311,6 +311,7 @@
       <section id="screen-game" class="panel hidden" aria-live="polite">
         <div class="quiz-top">
           <button type="button" class="quit-btn" id="btn-quit">← やめる</button>
+          <button type="button" class="quit-btn" id="btn-settings">⚙ レベル設定に戻る</button>
           <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
           <span class="stat-chip" id="stat-count">1 / 10</span>
           <span class="stat-chip" id="stat-score">0 点</span>
@@ -362,6 +363,7 @@
         <div class="result-btns">
           <button type="button" class="big-btn" id="btn-again">もう一度チャレンジ</button>
           <button type="button" class="big-btn sub" id="btn-home">ホームへもどる</button>
+          <button type="button" class="big-btn sub" id="btn-settings-result">⚙ レベル設定に戻る</button>
         </div>
       </section>
 
@@ -912,6 +914,8 @@
       $("btn-study").addEventListener("click", function () { renderStudy(); show("screen-study"); });
       $("btn-study-back").addEventListener("click", function () { show("screen-home"); });
       $("btn-quit").addEventListener("click", function () { show("screen-home"); });
+      $("btn-settings").addEventListener("click", function () { show("screen-home"); });
+      $("btn-settings-result").addEventListener("click", function () { show("screen-home"); });
       $("btn-next").addEventListener("click", nextQuestion);
       $("btn-check").addEventListener("click", answerTyping);
       $("type-input").addEventListener("keydown", function (e) {

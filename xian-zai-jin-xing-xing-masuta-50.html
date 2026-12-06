@@ -385,6 +385,9 @@
       <button type="button" class="check-btn" id="checkBtn">答え合わせ</button>
       <button type="button" class="next-btn hidden" id="nextBtn">次の問題へ →</button>
     </div>
+    <div style="text-align:center">
+      <button type="button" class="change-level-btn" id="quitToLevelBtn">⚙ レベル設定に戻る</button>
+    </div>
   </section>
 
   <section class="result-card hidden" id="resultCard">
@@ -395,7 +398,7 @@
     <p class="result-comment" id="resultComment"></p>
     <button type="button" class="retry-btn" id="retryBtn">もう一度 はじめから</button>
     <br>
-    <button type="button" class="change-level-btn" id="changeLevelBtn">レベルを選び直す</button>
+    <button type="button" class="change-level-btn" id="changeLevelBtn">⚙ レベル設定に戻る</button>
   </section>
 </main>
 
@@ -1183,6 +1186,12 @@ el("retryBtn").addEventListener("click", function(){
 });
 el("changeLevelBtn").addEventListener("click", function(){
   el("resultCard").classList.add("hidden");
+  el("introBox").classList.remove("hidden");
+  el("startCard").classList.remove("hidden");
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+el("quitToLevelBtn").addEventListener("click", function(){
+  el("quizCard").classList.add("hidden");
   el("introBox").classList.remove("hidden");
   el("startCard").classList.remove("hidden");
   window.scrollTo({top:0, behavior:"smooth"});

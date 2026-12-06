@@ -302,6 +302,9 @@
           <div class="choices" id="choices"></div>
           <p class="tap-hint">看板と おなじ文の カードを タップしてね！</p>
         </div>
+        <div style="text-align:center;margin:16px 0 4px;">
+          <button type="button" class="sub-btn" id="settingsBtn">⚙ レベル設定に戻る</button>
+        </div>
       </section>
 
       <!-- ======== 結果画面 ======== -->
@@ -318,6 +321,7 @@
         <div class="result-btns">
           <button type="button" class="start-btn" id="againBtn" style="margin-top:0;">もう一度 走る</button>
           <button type="button" class="sub-btn" id="backBtn">学年を 変える</button>
+          <button type="button" class="sub-btn" id="settingsBtnResult">⚙ レベル設定に戻る</button>
         </div>
       </section>
 
@@ -990,6 +994,22 @@
     $("backBtn").addEventListener("click", function(){
       resultScreen.classList.add("hidden");
       startScreen.classList.remove("hidden");
+      window.scrollTo(0, 0);
+    });
+    $("settingsBtnResult").addEventListener("click", function(){
+      resultScreen.classList.add("hidden");
+      startScreen.classList.remove("hidden");
+      window.scrollTo(0, 0);
+    });
+    $("settingsBtn").addEventListener("click", function(){
+      cancelAnimationFrame(rafId);
+      stopRecognition();
+      G = null;
+      countOverlay.classList.add("hidden");
+      gameScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+      startScreen.classList.remove("hidden");
+      renderStartInfo();
       window.scrollTo(0, 0);
     });
     </script>
