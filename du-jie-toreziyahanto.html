@@ -340,10 +340,18 @@
             <button type="button" class="grade-btn" data-grade="2">中3<span>現在完了・関係代名詞・仮定法</span></button>
           </div>
         </div>
+        <div class="grade-select">
+          <p class="grade-label">📏 文の長さをえらぼう</p>
+          <div class="grade-btns" role="group" aria-label="レベルの選択">
+            <button type="button" class="grade-btn level-btn selected" data-level="1">Short<span>短い文（3文）</span></button>
+            <button type="button" class="grade-btn level-btn" data-level="2">Medium<span>ふつうの文（4文）</span></button>
+            <button type="button" class="grade-btn level-btn" data-level="3">Long<span>長い文（5文）</span></button>
+          </div>
+        </div>
         <ul class="howto">
           <li>📖 短い英文を読んで、内容についての問いに答えます。
-            <span class="stage-line">ステージが進むと英文は 3文 → 4文 → 5文 と少しずつ長くなります。</span></li>
-          <li>⭕ 正解すると、地図のマスが1つ進みます。全20問でゴールです。</li>
+            <span class="stage-line">レベルで英文の長さが変わります。Short（3文）・Medium（4文）・Long（5文）から選べます。</span></li>
+          <li>⭕ 正解すると、地図のマスが1つ進みます。選んだレベルの問題を全部解くとゴールです。</li>
           <li>↻ まちがえた問題は、3問後に「復習問題」としてもう一度出ます。正解するまでくり返し出題されます。</li>
           <li>🔎 「だれが・何を・どこで・いつ」を素早く見つけるのがコツです。</li>
         </ul>
@@ -409,7 +417,9 @@
          All passages are original short texts written for this app
          (no textbook text). Three grade sets (中1 / 中2 / 中3),
          20 stories each. Within a set:
-         Stage 1: 3 sentences / Stage 2: 4 / Stage 3: 5 */
+         Stage 1: 3 sentences (Short) / Stage 2: 4 (Medium) / Stage 3: 5 (Long).
+         The player picks a grade and a length level (Short / Medium / Long);
+         a run uses only that level's stories from the grade set. */
       var SET_G1 = [
         { stage: 1, title: "ケンとサッカー",
           text: "Ken is a student. He lives in Matsuyama. He likes soccer.",
@@ -730,9 +740,15 @@
       var STORY_SETS = [SET_G1, SET_G2, SET_G3];
       var GRADE_NAMES = ["中1", "中2", "中3"];
       var selectedGrade = 0;
+      var selectedLevel = 1;
       var STORIES = SET_G1;
       var TOTAL = STORIES.length;
-      var STAGE_NAMES = { 1: "ステージ1（3文）", 2: "ステージ2（4文）", 3: "ステージ3（5文）" };
+      var STAGE_NAMES = { 1: "Short（短い文）", 2: "Medium（ふつう）", 3: "Long（長い文）" };
+
+      function applySelection() {
+        STORIES = STORY_SETS[selectedGrade].filter(function (s) { return s.stage === selectedLevel; });
+        TOTAL = STORIES.length;
+      }
 
       /* ================= state ================= */
       var mainQueue, reviews, mastered, attempted, firstTryCorrect, missedFirst;
@@ -926,9 +942,10 @@
         el("resFirst").textContent = firstTryCorrect;
         el("resMissed").textContent = missedFirst.length;
         var rank;
-        if (firstTryCorrect >= 18) rank = "🏆 伝説のトレジャーハンター！";
-        else if (firstTryCorrect >= 14) rank = "✨ じゅんちょうな宝探し！";
-        else if (firstTryCorrect >= 10) rank = "👍 よくがんばった宝探し！";
+        var ratio = TOTAL ? firstTryCorrect / TOTAL : 0;
+        if (ratio >= 0.9) rank = "🏆 伝説のトレジャーハンター！";
+        else if (ratio >= 0.7) rank = "✨ じゅんちょうな宝探し！";
+        else if (ratio >= 0.5) rank = "👍 よくがんばった宝探し！";
         else rank = "🌱 復習でしっかり身につけた宝探し！";
         el("rankText").textContent = rank;
         var box = el("missedBox");
@@ -948,8 +965,7 @@
       /* ================= wiring ================= */
       el("btnStart").addEventListener("click", function () {
         ac(); sndClick();
-        STORIES = STORY_SETS[selectedGrade];
-        TOTAL = STORIES.length;
+        applySelection();
         resetState();
         renderBoard(false);
         el("screenStart").classList.add("hidden");
@@ -980,10 +996,18 @@
           gradeBtns.forEach(function (x) { x.classList.toggle("selected", x === b); });
         });
       });
+      /* level select buttons */
+      var levelBtns = document.querySelectorAll(".level-btn");
+      levelBtns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          sndClick();
+          selectedLevel = parseInt(b.getAttribute("data-level"), 10);
+          levelBtns.forEach(function (x) { x.classList.toggle("selected", x === b); });
+        });
+      });
       el("btnGrade").addEventListener("click", function () {
         sndClick();
-        STORIES = STORY_SETS[selectedGrade];
-        TOTAL = STORIES.length;
+        applySelection();
         resetState();
         renderBoard(false);
         el("screenResult").classList.add("hidden");
