@@ -690,6 +690,11 @@
       document.getElementById("star-total").textContent = total;
     }
     function setGrade(g) { grade = g; renderHome(); }
+    function goSettings() {
+      try { if (T && T.timerId) { clearInterval(T.timerId); T.timerId = null; } } catch (e) {}
+      try { speechSynthesis.cancel(); } catch (e) {}
+      renderHome();
+    }
 
     /* ================= home ================= */
     function renderHome() {
@@ -725,6 +730,7 @@
     function frameHTML(key, pct, extra) {
       return '<div class="topbar">' +
         '<button class="back-btn" onclick="renderHome()">← もどる</button>' +
+        '<button class="back-btn" onclick="goSettings()">⚙ レベル設定に戻る</button>' +
         '<div class="gtitle">' + GAMES[key].name + '<small>' + GAMES[key].en + '</small></div>' +
         (extra || "") +
         '<span class="chip-grade">中' + grade + '</span>' +
@@ -743,6 +749,7 @@
           '<div class="btn-row">' +
             '<button class="btn primary" onclick="' + ({ quest: "startQuest()", puzzle: "startPuzzle()", cloze: "startCloze()", tf: "startTF()" })[key] + '">もう一度あそぶ</button>' +
             '<button class="btn" onclick="renderHome()">ホームへ</button>' +
+            '<button class="btn" onclick="goSettings()">⚙ レベル設定に戻る</button>' +
           '</div>' +
         '</div>';
       const bar = document.querySelector(".progress > div");
@@ -922,6 +929,7 @@
           '<div class="btn-row">' +
             '<button class="btn primary" onclick="startPuzzle()">もう一度あそぶ</button>' +
             '<button class="btn" onclick="renderHome()">ホームへ</button>' +
+            '<button class="btn" onclick="goSettings()">⚙ レベル設定に戻る</button>' +
           '</div>' +
         '</div>';
       body.appendChild(div);
@@ -1027,6 +1035,7 @@
             '<div class="btn-row">' +
               '<button class="btn primary" onclick="startCloze()">もう一度あそぶ</button>' +
               '<button class="btn" onclick="renderHome()">ホームへ</button>' +
+              '<button class="btn" onclick="goSettings()">⚙ レベル設定に戻る</button>' +
             '</div>' +
           '</div>';
         body.appendChild(div);

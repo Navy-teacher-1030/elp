@@ -348,6 +348,7 @@
           <span class="pill">あと <span id="hud-left">0</span> 問</span>
           <span class="spacer"></span>
           <button class="quit-btn" id="quit-btn">やめる</button>
+          <button class="quit-btn" id="settings-btn">⚙ レベル設定に戻る</button>
         </div>
         <div class="progress"><div id="progress-bar"></div></div>
 
@@ -398,6 +399,7 @@
           <div class="result-btns">
             <button class="btn-main" id="retry-btn">同じミッションでもう一度</button>
             <button class="btn-sub" id="home-btn">ミッション選択へもどる</button>
+            <button class="btn-sub" id="settings-btn-r">⚙ レベル設定に戻る</button>
           </div>
         </div>
       </section>
@@ -900,6 +902,10 @@
       if(window.speechSynthesis) speechSynthesis.cancel();
       show("start");
     });
+    $("settings-btn").addEventListener("click", function(){
+      if(window.speechSynthesis) speechSynthesis.cancel();
+      show("start");
+    });
     $("ja-btn").addEventListener("click", function(){
       showJa = !showJa;
       this.classList.toggle("on", showJa);
@@ -951,6 +957,7 @@
     }
     $("retry-btn").addEventListener("click", function(){ startGame(curMode); });
     $("home-btn").addEventListener("click", function(){ show("start"); });
+    $("settings-btn-r").addEventListener("click", function(){ show("start"); });
     </script>
   
 <!-- ELP home button -->

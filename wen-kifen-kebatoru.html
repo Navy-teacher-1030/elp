@@ -419,6 +419,7 @@
       <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
       <span class="review-badge" id="review-badge">↻ 復習問題</span>
       <button type="button" class="quit-btn" id="btn-quit">やめる</button>
+      <button type="button" class="quit-btn" id="btn-settings">⚙ レベル設定に戻る</button>
     </div>
 
     <div class="stage" id="stage">
@@ -477,6 +478,7 @@
     <div class="result-btns">
       <button type="button" class="again-btn" id="btn-again">⚔ もう一度たたかう</button>
       <button type="button" class="home-screen-btn" id="btn-tostart">スタート画面にもどる</button>
+      <button type="button" class="home-screen-btn" id="btn-settings-result">⚙ レベル設定に戻る</button>
     </div>
   </section>
 </div>
@@ -982,11 +984,14 @@ gradeBtns.forEach(function(b){
 $("btn-start").addEventListener("click", startBattle);
 $("btn-again").addEventListener("click", startBattle);
 $("btn-tostart").addEventListener("click", function(){ showScreen("start"); });
-$("btn-quit").addEventListener("click", function(){
+function backToSettings(){
   if(state) state.finished = true;
   if("speechSynthesis" in window){ try{ speechSynthesis.cancel(); }catch(e){} }
   showScreen("start");
-});
+}
+$("btn-quit").addEventListener("click", backToSettings);
+$("btn-settings").addEventListener("click", backToSettings);
+$("btn-settings-result").addEventListener("click", backToSettings);
 $("btn-listen").addEventListener("click", function(){
   if(state) speak(state.currentText, state.queue[state.qi] && state.queue[state.qi].mode === "word");
 });

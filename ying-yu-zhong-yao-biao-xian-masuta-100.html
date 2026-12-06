@@ -147,7 +147,7 @@
     </div>
 
     <!-- コントロール・フィルターバー -->
-    <div class="bg-white rounded-2xl shadow-sm p-4 mb-6 border border-slate-200">
+    <div id="control-bar" class="bg-white rounded-2xl shadow-sm p-4 mb-6 border border-slate-200">
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
         <!-- 学年選択 -->
         <div>
@@ -234,6 +234,13 @@
       <span id="page-indicator" class="text-sm font-bold text-slate-600">1 / 1</span>
       <button id="next-btn" class="px-5 py-2.5 bg-indigo-600 text-white font-bold rounded-xl shadow-sm hover:bg-indigo-700 disabled:opacity-40 transition">
         次へ<i class="fa-solid fa-chevron-right ml-2"></i>
+      </button>
+    </div>
+
+    <!-- レベル設定（学年・難易度などの選択バー）へ戻る -->
+    <div class="mt-6 text-center">
+      <button id="to-settings-btn" class="px-5 py-2.5 bg-white border border-slate-300 text-slate-700 font-bold rounded-xl shadow-sm hover:bg-slate-50 transition">
+        ⚙ レベル設定に戻る
       </button>
     </div>
 
@@ -1554,6 +1561,12 @@
     const quizContainer = document.getElementById('quiz-container');
     const prevBtn = document.getElementById('prev-btn');
     const nextBtn = document.getElementById('next-btn');
+    const toSettingsBtn = document.getElementById('to-settings-btn');
+    if (toSettingsBtn) {
+      toSettingsBtn.addEventListener('click', () => {
+        document.getElementById('control-bar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
     const pageIndicator = document.getElementById('page-indicator');
     const resetProgressBtn = document.getElementById('reset-progress-btn');
     const modal = document.getElementById('modal');

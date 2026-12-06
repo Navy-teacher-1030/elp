@@ -331,6 +331,7 @@
       </button>
     </div>
     <div class="keys-hint">キーボード： <kbd>←</kbd> -s あり ／ <kbd>→</kbd> -s なし</div>
+    <button class="btn-ghost" id="settingsBtn" type="button">⚙ レベル設定に戻る</button>
   </section>
 
   <!-- RESULT -->
@@ -367,6 +368,8 @@
     <button class="btn-primary" id="againBtn" type="button">↻ もう一度あそぶ</button>
     <br>
     <button class="btn-ghost" id="reviewOnlyBtn" type="button" style="display:none">間違えた問題だけ もう一度</button>
+    <br>
+    <button class="btn-ghost" id="settingsBtnResult" type="button">⚙ レベル設定に戻る</button>
   </section>
 
 </div>
@@ -473,6 +476,7 @@
   var questionNo = 0;        // how many questions have been presented
   var answering = false;     // input locked during feedback
   var rafId = null, fallStart = 0, fallDuration = 5000, pausedY = 0;
+  var pendingTimer = null;   // setTimeout id for the next question (cleared when leaving the game)
 
   // ---------- DOM ----------
   function $(id){ return document.getElementById(id); }
@@ -624,7 +628,7 @@
       showFeedback(false, false);
     }
     updateCounters();
-    setTimeout(nextQuestion, 2100);
+    pendingTimer = setTimeout(nextQuestion, 2100);
   }
 
   function onTimeout(){
@@ -640,7 +644,7 @@
     scheduleReview(current);
     showFeedback(false, true);
     updateCounters();
-    setTimeout(nextQuestion, 2400);
+    pendingTimer = setTimeout(nextQuestion, 2400);
   }
 
   function whyText(q){
@@ -763,6 +767,21 @@
       selectGrade(this.getAttribute("data-grade"));
     });
   }
+
+  // ---------- Back to settings (grade / level select on the start screen) ----------
+  function backToSettings(){
+    if(pendingTimer){ clearTimeout(pendingTimer); pendingTimer = null; }
+    stopFall();
+    queue = [];
+    resetState();
+    gameScreen.style.display = "none";
+    resultScreen.style.display = "none";
+    startScreen.style.display = "block";
+    updateCounters();
+    window.scrollTo(0, 0);
+  }
+  $("settingsBtn").addEventListener("click", backToSettings);
+  $("settingsBtnResult").addEventListener("click", backToSettings);
 
   $("startBtn").addEventListener("click", function(){ fullItems = GRADES[selectedGrade].items; startGame(fullItems); });
   $("againBtn").addEventListener("click", function(){ startGame(fullItems); });

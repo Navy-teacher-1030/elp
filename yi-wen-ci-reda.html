@@ -380,6 +380,9 @@
             <p class="retry-note" id="retry-note"></p>
           </div>
           <button class="btn-next" id="btn-next" type="button">つぎへ ▶</button>
+          <div style="text-align:center;margin-top:10px;">
+            <button class="btn-change" id="btn-quit" type="button" style="margin-left:0;">⚙ レベル設定に戻る</button>
+          </div>
         </div>
       </section>
 
@@ -406,7 +409,7 @@
           </div>
           <div class="result-btns">
             <button class="btn-again" id="btn-again" type="button">もう一度 あそぶ</button>
-            <button class="btn-change" id="btn-change" type="button">レベルを変える</button>
+            <button class="btn-change" id="btn-change" type="button">⚙ レベル設定に戻る</button>
           </div>
         </div>
       </section>
@@ -758,6 +761,7 @@
       $("btn-start").addEventListener("click", startGame);
       $("btn-again").addEventListener("click", startGame);
       $("btn-change").addEventListener("click", function () { showScreen("start"); });
+      $("btn-quit").addEventListener("click", function () { showScreen("start"); });
       elBtnNext.addEventListener("click", next);
     </script>
   

@@ -388,6 +388,8 @@
           <div class="film-label">🎞 撮れた写真（フィルム）</div>
           <div class="film" id="film"></div>
         </div>
+
+        <button class="btn-sub" id="quitBtn" type="button" style="width:100%;border-radius:999px;font-size:16px;font-weight:800;padding:12px;margin-top:14px;">⚙ レベル設定に戻る</button>
       </section>
 
       <!-- ============ RESULT ============ -->
@@ -413,7 +415,7 @@
         </div>
         <div class="result-btns">
           <button class="btn-main" id="retryBtn" type="button">📸 もう一度撮る</button>
-          <button class="btn-sub" id="backBtn" type="button">モードを変える</button>
+          <button class="btn-sub" id="backBtn" type="button">⚙ レベル設定に戻る</button>
         </div>
       </section>
     </div>
@@ -863,6 +865,13 @@
       $("retryBtn").addEventListener("click", function(){ ac(); startGame(); });
       $("backBtn").addEventListener("click", function(){
         resultScreen.classList.add("hidden");
+        startScreen.classList.remove("hidden");
+        window.scrollTo({top:0, behavior:"smooth"});
+      });
+      $("quitBtn").addEventListener("click", function(){
+        playing = false;
+        clearInterval(timerId);
+        gameScreen.classList.add("hidden");
         startScreen.classList.remove("hidden");
         window.scrollTo({top:0, behavior:"smooth"});
       });

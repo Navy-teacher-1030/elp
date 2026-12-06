@@ -373,6 +373,9 @@
           <div class="answer-tray" id="answerTray"><span class="ans-empty">タップした単語がここに並ぶよ</span></div>
           <div class="feedback" id="feedback" aria-live="polite"></div>
         </div>
+        <div style="text-align:center;margin-top:10px;">
+          <button class="icon-btn" id="toSettingsBtn" type="button">⚙ レベル設定に戻る</button>
+        </div>
       </section>
 
       <!-- RESULT -->
@@ -390,6 +393,9 @@
             <div class="result-cell"><div class="v" id="resCombo">0</div><div class="k">最大コンボ</div></div>
           </div>
           <button class="again-btn" id="againBtn" type="button">↻ もう一度プレイ</button>
+          <div style="text-align:center;margin-top:10px;">
+            <button class="icon-btn" id="toSettingsBtn2" type="button">⚙ レベル設定に戻る</button>
+          </div>
           <p class="meta-note" id="resNote">疑問詞の文は「疑問詞 ＋ does/do ＋ 主語 ＋ 動詞の原形」が合言葉。<br />What does he like? の形を声に出して覚えよう。</p>
         </div>
       </section>
@@ -895,6 +901,16 @@
       });
       $("startBtn").addEventListener("click", startGame);
       $("againBtn").addEventListener("click", startGame);
+      function backToSettings() {
+        stopFalling();
+        if (S) { S.finished = true; S.paused = false; }
+        els.pauseOverlay.classList.remove("on");
+        els.pauseBtn.textContent = "⏸ 一時停止";
+        showScreen("startScreen");
+        window.scrollTo({ top: 0 });
+      }
+      $("toSettingsBtn").addEventListener("click", backToSettings);
+      $("toSettingsBtn2").addEventListener("click", backToSettings);
 
       var lastToggleAt = 0;
       function togglePause(force) {

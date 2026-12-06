@@ -259,6 +259,9 @@
           <span class="stagebadge" id="hud-stage">Stage 1 仕分け</span>
           <span class="hudchip score" id="hud-score">スコア 0</span>
         </div>
+        <div class="btnrow" style="justify-content:flex-end; margin:0 2px 10px;">
+          <button type="button" class="btn ghost" id="btn-settings">⚙ レベル設定に戻る</button>
+        </div>
 
         <div class="panel" id="panel-stage1">
           <div class="pairbanner">
@@ -313,6 +316,7 @@
           <div class="btnrow" style="justify-content:center;">
             <button type="button" class="btn coral" id="btn-again">もう一度あそぶ</button>
             <button type="button" class="btn ghost" id="btn-home-screen">学年を変える</button>
+            <button type="button" class="btn ghost" id="btn-settings-result">⚙ レベル設定に戻る</button>
           </div>
         </div>
       </section>
@@ -1080,6 +1084,8 @@
 
       $("btn-again").addEventListener("click", function(){ sndTap(); startSet(); });
       $("btn-home-screen").addEventListener("click", function(){ sndTap(); showScreen("start"); });
+      $("btn-settings").addEventListener("click", function(){ sndTap(); showScreen("start"); });
+      $("btn-settings-result").addEventListener("click", function(){ sndTap(); showScreen("start"); });
 
       renderBest();
     </script>

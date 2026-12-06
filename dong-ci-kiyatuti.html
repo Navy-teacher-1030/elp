@@ -519,6 +519,7 @@
         <span class="mode-badge" id="modeBadge">―</span>
         <div class="timebar-wrap"><div class="timebar" id="timeBar"></div></div>
         <button class="quit-btn" id="quitBtn" type="button" disabled>やめる</button>
+        <button class="quit-btn" id="settingsBtn" type="button" disabled>⚙ レベル設定に戻る</button>
       </div>
 
       <!-- Topic -->
@@ -571,6 +572,7 @@
           </table>
           <button class="big-btn" id="againBtn" type="button">もう一度あそぶ</button>
           <button class="sub-btn" id="changeModeBtn" type="button">モードを変える</button>
+          <button class="sub-btn" id="resultSettingsBtn" type="button">⚙ レベル設定に戻る</button>
         </div>
       </div>
     </div>
@@ -789,6 +791,7 @@
       var resultOverlay = document.getElementById("resultOverlay");
       var modeList = document.getElementById("modeList");
       var quitBtn = document.getElementById("quitBtn");
+      var settingsBtn = document.getElementById("settingsBtn");
 
       /* ================= 効果音（Web Audio API） ================= */
       var audioCtx = null;
@@ -1152,6 +1155,7 @@
         startOverlay.classList.add("hidden");
         resultOverlay.classList.add("hidden");
         quitBtn.disabled = false;
+        settingsBtn.disabled = false;
 
         // 最初のお題と4つのチップ（ずらして出現）
         var first = randWord([]);
@@ -1184,6 +1188,7 @@
       function finishGame() {
         playing = false;
         quitBtn.disabled = true;
+        settingsBtn.disabled = true;
         if (rafId) cancelAnimationFrame(rafId);
         playFanfare();
         var r = rankFor(score);
@@ -1256,11 +1261,14 @@
         modeBadge.textContent = "―";
         gradeBadge.textContent = "―";
         quitBtn.disabled = true;
+        settingsBtn.disabled = true;
         resultOverlay.classList.add("hidden");
         startOverlay.classList.remove("hidden");
       }
 
       quitBtn.addEventListener("click", function () { backToStart(); });
+      settingsBtn.addEventListener("click", function () { backToStart(); });
+      document.getElementById("resultSettingsBtn").addEventListener("click", function () { backToStart(); });
       document.getElementById("againBtn").addEventListener("click", function () { startGame(mode); });
       document.getElementById("changeModeBtn").addEventListener("click", function () { backToStart(); });
 

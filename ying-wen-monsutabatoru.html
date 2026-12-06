@@ -316,6 +316,9 @@
             <button type="button" class="next-btn" id="btn-next">つぎへ ▶</button>
           </div>
         </div>
+        <div style="text-align:center;margin-top:12px;">
+          <button type="button" class="btn-sub" id="btn-to-settings">⚙ レベル設定に戻る</button>
+        </div>
       </section>
 
       <!-- ===== 結果画面 ===== -->
@@ -630,6 +633,7 @@
       $("btn-start").addEventListener("click", function(){ ac(); startGame(); });
       $("btn-retry").addEventListener("click", function(){ ac(); startGame(); });
       $("btn-to-start").addEventListener("click", function(){ sndTap(); updateBestBox(); showScreen("screen-start"); });
+      $("btn-to-settings").addEventListener("click", function(){ clearInterval(timerInt); sndTap(); updateBestBox(); showScreen("screen-start"); });
 
       function startGame(){
         const bank = QUESTIONS[grade];

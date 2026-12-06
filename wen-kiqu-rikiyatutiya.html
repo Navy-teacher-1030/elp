@@ -363,6 +363,8 @@
           <div class="fb-note" id="fb-note"></div>
           <button type="button" class="next-btn" id="next-btn">つぎへ ▶</button>
         </div>
+
+        <button type="button" class="test-btn" id="quit-btn">⚙ レベル設定に戻る</button>
       </section>
 
       <!-- ======== RESULT ======== -->
@@ -387,7 +389,7 @@
           <p style="margin:0;font-weight:800">なし！ パーフェクトです 🎉</p>
         </div>
         <button type="button" class="again-btn" id="again-btn">もう一度あそぶ</button>
-        <button type="button" class="test-btn" id="back-btn">設定にもどる</button>
+        <button type="button" class="test-btn" id="back-btn">⚙ レベル設定に戻る</button>
       </section>
 
     </div>
@@ -852,6 +854,11 @@
       els["next-btn"].addEventListener("click", nextQuestion);
       document.getElementById("again-btn").addEventListener("click", startGame);
       document.getElementById("back-btn").addEventListener("click", function () { showScreen("screen-start"); });
+      document.getElementById("quit-btn").addEventListener("click", function () {
+        if (current && current.raf) cancelAnimationFrame(current.raf);
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        showScreen("screen-start");
+      });
 
       document.addEventListener("keydown", function (e) {
         if (!session || !current || current.resolved) return;
