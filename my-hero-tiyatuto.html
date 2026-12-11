@@ -2265,6 +2265,25 @@
       const instantFeedback = createDynamicFallbackFeedback();
       renderFeedbackReport(instantFeedback);
       showToast("解説と発表原稿を作成しました！");
+      logChatResult(instantFeedback);
+    }
+
+    // 学習ログ（匿名）：やり取りの回数と、出た文法アドバイスの見出しだけを送信。
+    // 生徒が入力した英文やヒーローの名前は送らない。
+    function logChatResult(fb) {
+      try {
+        if (typeof window.ELP_LOG !== "function") return;
+        const key = state.practiceRound + ":" + state.turnCount;
+        if (state.loggedResultKey === key) return;   // 同じ回で何度押しても1回だけ
+        state.loggedResultKey = key;
+        const advice = (fb.grammarTips || [])
+          .map(t => String(t.title || ""))
+          .filter(t => t && t.indexOf("ています！") === -1)   // ほめる見出しは除き、改善アドバイスだけ
+          .map(t => t.slice(0, 90));
+        let missedStr = advice.join(" / ");
+        if (missedStr.length > 1500) missedStr = missedStr.slice(0, 1500);
+        window.ELP_LOG({ type: "result", app: "my-hero-tiyatuto", grade: "中" + state.grade + " 第" + state.practiceRound + "回", total: state.turnCount, correct: "", missed: missedStr });
+      } catch (e) { /* ログ送信に失敗してもフィードバック表示は続行 */ }
     }
 
     function createDynamicFallbackFeedback() {

@@ -598,7 +598,8 @@
           rafId: null,
           startTime: 0,
           duration: 0,
-          finished: false
+          finished: false,
+          missedFirst: []     /* 学習ログ用：初見でミス・見逃しした問題 */
         };
       }
       function multFor(combo){ return Math.min(1 + Math.floor(combo / 3), 5); }
@@ -755,6 +756,11 @@
         var pos = Math.min(3, S.upcoming.length);
         S.upcoming.splice(pos, 0, entry);
       }
+      /* 学習ログ用：初見の問題で最初にミスしたときだけ記録 */
+      function noteFirstMiss(){
+        if (S.current.isReview || S.presWrong) return;
+        S.missedFirst.push(S.current.item);
+      }
       function endQuestion(){
         S.locked = true;
         if (S.rafId) cancelAnimationFrame(S.rafId);
@@ -795,6 +801,7 @@
           endQuestion();
         } else {
           card.classList.add("wrong");
+          noteFirstMiss();
           if (!S.presWrong){
             S.presWrong = true;
           }
@@ -806,6 +813,7 @@
       }
       function onTimeout(){
         if (!S || S.locked) return;
+        noteFirstMiss();
         S.presWrong = true;
         S.combo = 0;
         sfxMiss();
@@ -866,6 +874,16 @@
         show("resultScreen");
         ensureAudio();
         sfxFanfare();
+        // 学習ログ（匿名）：初見でミス・見逃しした文を番号＋英文で送信
+        try {
+          if (typeof window.ELP_LOG === "function") {
+            var missedStr = S.missedFirst.map(function(item){
+              return ((BANK[S.grade].indexOf(item) + 1) + "：" + item.a).slice(0, 90);
+            }).join(" / ");
+            if (missedStr.length > 1500) missedStr = missedStr.slice(0, 1500);
+            window.ELP_LOG({ type: "result", app: "risuningu-siyuteingu", grade: "中" + S.grade, total: S.newDone, correct: S.firstCorrect, missed: missedStr });
+          }
+        } catch (e) { /* ログ送信に失敗しても結果表示は続行 */ }
       }
       $("againBtn").addEventListener("click", function(){
         ensureAudio();

@@ -848,7 +848,9 @@
         presentedCount = 0;
         current = null;
         answered = false;
+        resultLogged = false;
       }
+      var resultLogged = false;   // 学習ログ：1回の挑戦につき結果は1回だけ送る
 
       /* ================= audio ================= */
       var audioCtx = null;
@@ -1045,6 +1047,18 @@
           box.innerHTML = html;
         }
         window.scrollTo({ top: 0, behavior: "smooth" });
+        // 学習ログ（匿名）：初回で間違えたストーリーを番号＋問題文で送信
+        try {
+          if (!resultLogged && typeof window.ELP_LOG === "function") {
+            resultLogged = true;
+            var missedStr = missedFirst.map(function (qi) {
+              var st = STORIES[qi];
+              return ((qi + 1) + "：" + st.title + "｜" + st.q).slice(0, 90);
+            }).join(" / ");
+            if (missedStr.length > 1500) missedStr = missedStr.slice(0, 1500);
+            window.ELP_LOG({ type: "result", app: "du-jie-toreziyahanto", grade: GRADE_NAMES[selectedGrade] + " " + STAGE_NAMES[selectedLevel], total: TOTAL, correct: firstTryCorrect, missed: missedStr });
+          }
+        } catch (e) { /* ログ送信に失敗しても結果表示は続行 */ }
       }
 
       /* ================= wiring ================= */

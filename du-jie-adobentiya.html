@@ -757,6 +757,16 @@
     }
     function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
+    /* 学習ログ（匿名）：ゲームごとに結果と、初回で間違えた問題を送信 */
+    function logAdventure(key, title, total, correct, missedList) {
+      try {
+        if (typeof window.ELP_LOG !== "function") return;
+        let missedStr = missedList.map(m => String(m).slice(0, 90)).join(" / ");
+        if (missedStr.length > 1500) missedStr = missedStr.slice(0, 1500);
+        window.ELP_LOG({ type: "result", app: "du-jie-adobentiya", grade: "中" + grade + " " + GAMES[key].name + "「" + title + "」", total: total, correct: correct, missed: missedStr });
+      } catch (e) { /* ログ送信に失敗しても結果表示は続行 */ }
+    }
+
     /* ============ 日本語訳トグル（アプリ全体で状態を保持） ============ */
     let showJa = false;
     function jaBtnHTML() {
@@ -855,6 +865,8 @@
               return '<li>' + esc(q.q) + '<br>→ <span class="ans">' + esc(q.choices[q.a]) + '</span></li>';
             }).join("") + '</ul></div>';
         }
+        logAdventure("quest", Q.story.title, total, firstTry,
+          wrongIdx.map(i => (Number(i) + 1) + "：" + Q.story.qs[Number(i)].q));
         showResult("quest", stars, "冒険クリア！",
           '「' + esc(Q.story.title) + '」 全' + total + '問中、' + firstTry + '問を一発で正解しました。' + wrongList);
       } else {
@@ -905,6 +917,8 @@
               '<div class="ja-row">' + jaBtnHTML() + '</div>' +
               '<div class="btn-row"><button class="btn listen" onclick="speak(P.pz.lines.join(\' \'))">🔊 物語を聞く</button></div>' +
             '</div>';
+          logAdventure("puzzle", P.pz.title, P.pz.lines.length, "",
+            P.mistakes ? ["並べかえのまちがい " + P.mistakes + "回"] : []);
           showResultAfterPuzzle(stars);
         } else {
           puzzleRender();
@@ -1017,6 +1031,8 @@
         const total = C.blanks.length;
         const firstTry = total - Object.keys(C.wrongOnce).length;
         const stars = starsFor(firstTry / total);
+        logAdventure("cloze", C.item.title, total, firstTry,
+          Object.keys(C.wrongOnce).map(bi => "空らん" + (Number(bi) + 1) + "：" + C.blanks[Number(bi)].opts[C.blanks[Number(bi)].a]));
         const fullText = C.item.segs.map(s => typeof s === "string" ? s : s.opts[s.a]).join("");
         window.CFULL = fullText;
         document.getElementById("game-body").innerHTML =
@@ -1128,6 +1144,8 @@
         const total = T.item.stmts.length;
         const firstTry = total - Object.keys(T.wrongOnce).length;
         const stars = starsFor(firstTry / total);
+        logAdventure("tf", T.item.title, total, firstTry,
+          Object.keys(T.wrongOnce).map(i => (Number(i) + 1) + "：" + T.item.stmts[Number(i)].s));
         showResult("tf", stars, "判定完了！",
           '「' + esc(T.item.title) + '」 全' + total + '問中、' + firstTry + '問を一発で正解。タイムは <b>' + fmtTime(elapsed) + '</b> でした。');
       } else {
