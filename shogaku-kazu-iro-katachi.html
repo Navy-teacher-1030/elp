@@ -6,34 +6,45 @@
 .wrap{max-width:760px;margin:0 auto;padding:20px 16px 90px;text-align:center}
 h1{font-size:2rem;margin:.4em 0}.sub{color:#666}
 .bigemoji{font-size:5rem;line-height:1.2}
-.btn{display:inline-block;border:0;border-radius:999px;padding:16px 34px;font-size:1.3rem;font-weight:800;background:#4aa8e0;color:#fff;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.18);margin:8px}
+.btn{display:inline-block;border:0;border-radius:999px;padding:16px 34px;font-size:1.3rem;font-weight:800;background:#ff8a5c;color:#fff;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.18);margin:8px}
 .btn:active{transform:translateY(3px);box-shadow:none}
-.choice{display:block;width:100%;max-width:520px;margin:12px auto;padding:18px;font-size:1.35rem;font-weight:700;border:3px solid #ffd9a8;border-radius:20px;background:#fff;cursor:pointer}
-.choice:hover{border-color:#4aa8e0}.choice.ok{background:#d8f5d0;border-color:#3cb371}.choice.ng{background:#ffe0e0;border-color:#e05a5a}
+.choice{display:block;width:100%;max-width:520px;margin:12px auto;padding:16px;font-size:1.6rem;font-weight:700;border:3px solid #ffd9a8;border-radius:20px;background:#fff;cursor:pointer}
+.choice small{display:block;font-size:1rem;color:#888;font-weight:700}
+.choice:hover{border-color:#ff8a5c}.choice.ok{background:#d8f5d0;border-color:#3cb371}.choice.ng{background:#ffe0e0;border-color:#e05a5a}
 .prompt{font-size:1.4rem;font-weight:800;margin:10px}
+.display{font-size:1.9rem;font-weight:800;background:#fff;border:3px dashed #ffd9a8;border-radius:20px;padding:18px;margin:12px auto;max-width:560px}
 .speak{font-size:1.1rem;padding:10px 22px}
 .feedback{font-size:1.25rem;font-weight:800;min-height:2em;margin:12px}
 .progress{color:#888;font-weight:700}
-.timechip{background:#fff;border-radius:999px;padding:6px 16px;font-weight:700}
+.timechip{background:#fff;border-radius:999px;padding:6px 16px;font-weight:700;display:inline-block;margin:2px}
+.stagechip{background:#ffe9d6;border-radius:999px;padding:4px 14px;font-weight:800;color:#c25e1e}
+.tile{display:inline-block;border:3px solid #ffd9a8;border-radius:14px;background:#fff;padding:12px 18px;margin:6px;font-size:1.3rem;font-weight:800;cursor:pointer}
+.tile:disabled{opacity:.35}
+.built{min-height:2.2em;font-size:1.5rem;font-weight:800;margin:10px}
 .homebtn{position:fixed;right:16px;bottom:16px;background:#173b26;color:#fff;text-decoration:none;padding:12px 20px;border-radius:999px;border:2px solid #fff;font-weight:800;display:flex;gap:8px;align-items:center;box-shadow:0 4px 12px rgba(0,0,0,.25)}
 .hidden{display:none}
 .reviewtag{color:#e07a3a;font-weight:800}
 </style></head><body>
 <div class="wrap">
 <section id="start">
-<div class="bigemoji">🌈</div>
+<div class="bigemoji">🍎</div>
 <h1>かず・いろ・かたちランド</h1>
-<p class="sub">1から20までの数、色、形を絵を見てタップ！How many? にも挑戦。</p>
-<p><span class="timechip">⏱ 目安：約5分</span> <span class="timechip">小3</span></p>
+<p class="sub">数・色・形を、音声を聞いて絵でタップ！How many? にも挑戦。</p>
+<p><span class="timechip">⏱ 目安：約5分</span> <span class="timechip">小3・4年</span></p>
+<p class="sub">👂聞いて絵を選ぼう。🗣声に出して言ってみよう。</p>
 <button class="btn" id="btn-start">▶ スタート！</button>
 <p class="sub">音が出るよ。🔊ボタンを押すと英語が聞けるよ。</p>
 </section>
 <section id="quiz" class="hidden">
 <p class="progress" id="progress"></p>
+<p><span class="stagechip" id="stage"></span></p>
 <div class="bigemoji" id="q-emoji"></div>
 <p class="prompt" id="q-prompt"></p>
+<div class="display hidden" id="q-display"></div>
 <button class="btn speak" id="btn-speak">🔊 えいごを聞く</button>
 <div id="choices"></div>
+<div id="orderbox" class="hidden"><div class="built" id="built"></div><div id="tiles"></div>
+<button class="btn speak" id="btn-reset">やり直す</button></div>
 <p class="feedback" id="feedback"></p>
 <button class="btn hidden" id="btn-next">つぎへ ▶</button>
 </section>
@@ -46,45 +57,80 @@ h1{font-size:2rem;margin:.4em 0}.sub{color:#666}
 <a class="homebtn" href="index.html"><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>ELPホームへ戻る</a>
 <script>
 "use strict";
-var ITEMS=[["🍎🍎🍎", "りんごはいくつ？", "How many? Three.", "three", ["two", "four", "five"], "three＝3"], ["⭐⭐⭐⭐⭐⭐⭐", "星はいくつ？", "Seven.", "seven", ["six", "eight", "nine"], "seven＝7"], ["🐶🐶🐶🐶🐶🐶🐶🐶🐶🐶", "犬は何匹？", "Ten.", "ten", ["nine", "eleven", "twelve"], "ten＝10"], ["🔴", "この色は？", "red", "red", ["blue", "green", "yellow"], "red＝赤"], ["🔵", "この色は？", "blue", "blue", ["red", "pink", "black"], "blue＝青"], ["🟢", "この色は？", "green", "green", ["orange", "pink", "purple"], "green＝緑"], ["🟡", "この色は？", "yellow", "yellow", ["white", "yellow", "brown"], "yellow＝黄色"], ["⭕", "この形は？", "circle", "circle", ["square", "triangle", "star"], "circle＝丸"], ["🔺", "この形は？", "triangle", "triangle", ["circle", "heart", "square"], "triangle＝三角"], ["⬛", "この形は？", "square", "square", ["triangle", "circle", "diamond"], "square＝四角"], ["❤️", "この形は？", "heart", "heart", ["star", "circle", "square"], "heart＝ハート"], ["🎁", "どうぞ、と渡そう", "This is for you.", "This is for you.", ["This is mine.", "What's this?", "I like this."], "This is for you＝どうぞ"]];
-var queue=[],current=null,firstTotal=0,firstCorrect=0,answered=0,seen={};
+var ITEMS=[{"type": "listen", "stage": "👂 聞く", "emoji": "🍎", "prompt": "👂 聞こえた数だけ、りんごがある絵はどれ？", "speak": "Three.", "display": "", "choices": [["🍎🍎🍎", "3こ"], ["🍎🍎", "2こ"], ["🍎🍎🍎🍎", "4こ"], ["🍎🍎🍎🍎🍎", "5こ"]], "answer": "🍎🍎🍎", "say": "Three.", "explain": "three＝3"}, {"type": "listen", "stage": "👂 聞く", "emoji": "⭐", "prompt": "👂 聞こえた数だけ、星がある絵はどれ？", "speak": "Seven.", "display": "", "choices": [["⭐⭐⭐⭐⭐⭐⭐", "7こ"], ["⭐⭐⭐⭐⭐⭐", "6こ"], ["⭐⭐⭐⭐⭐⭐⭐⭐", "8こ"], ["⭐⭐⭐⭐⭐", "5こ"]], "answer": "⭐⭐⭐⭐⭐⭐⭐", "say": "Seven.", "explain": "seven＝7"}, {"type": "listen", "stage": "👂 聞く", "emoji": "🐶", "prompt": "👂 聞こえた数だけ、犬がいる絵はどれ？", "speak": "Ten.", "display": "", "choices": [["🐶🐶🐶🐶🐶🐶🐶🐶🐶🐶", "10ぴき"], ["🐶🐶🐶🐶🐶🐶🐶🐶🐶", "9ひき"], ["🐶🐶🐶🐶🐶", "5ひき"], ["🐶🐶🐶🐶🐶🐶🐶🐶", "8ひき"]], "answer": "🐶🐶🐶🐶🐶🐶🐶🐶🐶🐶", "say": "Ten.", "explain": "ten＝10"}, {"type": "listen", "stage": "👂 聞く", "emoji": "✋", "prompt": "👂 聞こえた数を表す手はどれ？", "speak": "Five.", "display": "", "choices": [["🖐️", "5"], ["✌️", "2"], ["☝️", "1"], ["🖖", "4"]], "answer": "🖐️", "say": "Five.", "explain": "five＝5"}, {"type": "listen", "stage": "👂 聞く", "emoji": "🎨", "prompt": "👂 聞こえた色はどれ？", "speak": "Red.", "display": "", "choices": [["🔴", "あか"], ["🔵", "あお"], ["🟢", "みどり"], ["🟡", "きいろ"]], "answer": "🔴", "say": "Red.", "explain": "red＝赤"}, {"type": "listen", "stage": "👂 聞く", "emoji": "🎨", "prompt": "👂 聞こえた色はどれ？", "speak": "Blue.", "display": "", "choices": [["🔵", "あお"], ["🔴", "あか"], ["🟣", "むらさき"], ["⚫", "くろ"]], "answer": "🔵", "say": "Blue.", "explain": "blue＝青"}, {"type": "listen", "stage": "👂 聞く", "emoji": "🎨", "prompt": "👂 聞こえた色はどれ？", "speak": "Green.", "display": "", "choices": [["🟢", "みどり"], ["🟠", "オレンジ"], ["🩷", "ピンク"], ["🟡", "きいろ"]], "answer": "🟢", "say": "Green.", "explain": "green＝緑"}, {"type": "listen", "stage": "👂 聞く", "emoji": "🎨", "prompt": "👂 聞こえた色はどれ？", "speak": "Yellow.", "display": "", "choices": [["🟡", "きいろ"], ["⚪", "しろ"], ["🟤", "ちゃいろ"], ["🔴", "あか"]], "answer": "🟡", "say": "Yellow.", "explain": "yellow＝黄色"}, {"type": "listen", "stage": "👂 聞く", "emoji": "🔷", "prompt": "👂 聞こえた形はどれ？", "speak": "Circle.", "display": "", "choices": [["⭕", "まる"], ["⬛", "しかく"], ["🔺", "さんかく"], ["⭐", "ほし"]], "answer": "⭕", "say": "Circle.", "explain": "circle＝丸"}, {"type": "listen", "stage": "👂 聞く", "emoji": "🔷", "prompt": "👂 聞こえた形はどれ？", "speak": "Triangle.", "display": "", "choices": [["🔺", "さんかく"], ["⭕", "まる"], ["❤️", "ハート"], ["⬛", "しかく"]], "answer": "🔺", "say": "Triangle.", "explain": "triangle＝三角"}, {"type": "listen", "stage": "👂 聞く", "emoji": "🔷", "prompt": "👂 聞こえた形はどれ？", "speak": "Square.", "display": "", "choices": [["⬛", "しかく"], ["🔺", "さんかく"], ["⭐", "ほし"], ["⭕", "まる"]], "answer": "⬛", "say": "Square.", "explain": "square＝四角"}, {"type": "listen", "stage": "👂 聞く", "emoji": "🎁", "prompt": "👂 聞こえた英語に合う絵はどれ？", "speak": "This is for you.", "display": "", "choices": [["🎁", "どうぞ、と渡している"], ["🙋", "名前を言っている"], ["👋", "またね"], ["🌙", "おやすみ"]], "answer": "🎁", "say": "This is for you.", "explain": "This is for you＝どうぞ"}];
+var queue=[],current=null,firstTotal=0,firstCorrect=0,seen={},builtWords=[];
 function $(id){return document.getElementById(id)}
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 function speak(t){try{var u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=0.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
-function start(){queue=shuffle(ITEMS.map(function(_,i){return i}));firstTotal=0;firstCorrect=0;answered=0;seen={};
+function start(){queue=shuffle(ITEMS.map(function(_,i){return i}));firstTotal=0;firstCorrect=0;seen={};
 $("start").classList.add("hidden");$("result").classList.add("hidden");$("quiz").classList.remove("hidden");next()}
 function next(){
  if(queue.length===0){$("quiz").classList.add("hidden");$("result").classList.remove("hidden");
   $("res-text").textContent="はじめての問題 "+firstTotal+"問中 "+firstCorrect+"問 正解！";return}
  var idx=queue.shift();current={idx:idx,item:ITEMS[idx],review:!!seen[idx]};
  if(!seen[idx]){seen[idx]=true;firstTotal++}
+ var it=current.item;
  $("progress").innerHTML="のこり "+(queue.length+1)+"問"+(current.review?' <span class="reviewtag">↻ 復習問題</span>':"");
- $("q-emoji").textContent=current.item[0];
- $("q-prompt").textContent=current.item[1];
+ $("stage").textContent=it.stage;
+ $("q-emoji").textContent=it.emoji;
+ $("q-prompt").textContent=it.prompt;
  $("feedback").textContent="";$("btn-next").classList.add("hidden");
- var opts=shuffle([current.item[3]].concat(current.item[4]));
- $("choices").innerHTML="";
- opts.forEach(function(o){var b=document.createElement("button");b.className="choice";b.textContent=o;
-  b.onclick=function(){answer(b,o)};$("choices").appendChild(b)});
- speak(current.item[2]);
+ if(it.display){$("q-display").textContent=it.display;$("q-display").classList.remove("hidden")}
+ else $("q-display").classList.add("hidden");
+ $("choices").innerHTML="";$("orderbox").classList.add("hidden");
+ if(it.type==="order"){setupOrder(it)}
+ else{
+  var opts=shuffle(it.choices.slice());
+  opts.forEach(function(o){var b=document.createElement("button");b.className="choice";
+   b.innerHTML=o[0]+(o[1]?"<small>"+o[1]+"</small>":"");b.dataset.label=o[0];b.dataset.sub=o[1]||"";
+   b.onclick=function(){answer(b)};$("choices").appendChild(b)});
+ }
+ if(it.type==="listen")speak(it.speak);
 }
-function answer(btn,choice){
- var correct=choice===current.item[3];
+function setupOrder(it){
+ $("orderbox").classList.remove("hidden");builtWords=[];$("built").textContent="";
+ var tiles=shuffle(it.tiles.slice());
+ if(tiles.join(" ")===it.tiles.join(" ")&&tiles.length>1)tiles.reverse();
+ $("tiles").innerHTML="";
+ tiles.forEach(function(w){var b=document.createElement("button");b.className="tile";b.textContent=w;
+  b.onclick=function(){b.disabled=true;builtWords.push(w);$("built").textContent=builtWords.join(" ");
+   if(builtWords.length===it.tiles.length)checkOrder()};
+  $("tiles").appendChild(b)});
+ speak(it.speak);
+}
+function checkOrder(){
+ var it=current.item;
+ var made=builtWords.join(" ");
+ var target=it.target.replace(/[.?!]$/,"");
+ finish(made===target,it.target);
+}
+function answer(btn){
+ var it=current.item;
+ var picked=btn.dataset.sub||btn.dataset.label;
+ var correct=(btn.dataset.label===it.answer||picked===it.answer);
  var btns=$("choices").children;
- for(var i=0;i<btns.length;i++){btns[i].disabled=true;if(btns[i].textContent===current.item[3])btns[i].classList.add("ok")}
+ for(var i=0;i<btns.length;i++){btns[i].disabled=true;
+  if(btns[i].dataset.label===it.answer||btns[i].dataset.sub===it.answer)btns[i].classList.add("ok")}
+ if(!correct)btn.classList.add("ng");
+ finish(correct,it.say);
+}
+function finish(correct,sayText){
+ var it=current.item;
  if(correct){if(!current.review)firstCorrect++;
-  $("feedback").textContent="⭕ せいかい！ "+current.item[5];speak(current.item[2]);
- }else{btn.classList.add("ng");
-  $("feedback").textContent="❌ おしい！ こたえは「"+current.item[3]+"」。"+current.item[5];
+  $("feedback").textContent="⭕ せいかい！ "+it.explain+" 🗣 声に出して言ってみよう！";
+ }else{
+  $("feedback").textContent="❌ おしい！ "+it.explain+" 🗣 一緒に言ってみよう！";
   /* 間違えた問題は3問後に復習として再出題 */
   queue.splice(Math.min(3,queue.length),0,current.idx);
  }
+ speak(sayText);
  $("btn-next").classList.remove("hidden");
 }
 $("btn-start").onclick=start;
 $("btn-again").onclick=start;
 $("btn-next").onclick=next;
-$("btn-speak").onclick=function(){if(current)speak(current.item[2])};
+$("btn-speak").onclick=function(){if(current)speak(current.item.speak)};
+$("btn-reset").onclick=function(){if(current&&current.item.type==="order")setupOrder(current.item)};
 </script>
 <script>
 /* ELP learning log (GitHub route only): anonymous open beacon */

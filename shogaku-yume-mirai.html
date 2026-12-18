@@ -6,15 +6,21 @@
 .wrap{max-width:760px;margin:0 auto;padding:20px 16px 90px;text-align:center}
 h1{font-size:2rem;margin:.4em 0}.sub{color:#666}
 .bigemoji{font-size:5rem;line-height:1.2}
-.btn{display:inline-block;border:0;border-radius:999px;padding:16px 34px;font-size:1.3rem;font-weight:800;background:#e07a3a;color:#fff;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.18);margin:8px}
+.btn{display:inline-block;border:0;border-radius:999px;padding:16px 34px;font-size:1.3rem;font-weight:800;background:#ff8a5c;color:#fff;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.18);margin:8px}
 .btn:active{transform:translateY(3px);box-shadow:none}
-.choice{display:block;width:100%;max-width:520px;margin:12px auto;padding:18px;font-size:1.35rem;font-weight:700;border:3px solid #ffd9a8;border-radius:20px;background:#fff;cursor:pointer}
-.choice:hover{border-color:#e07a3a}.choice.ok{background:#d8f5d0;border-color:#3cb371}.choice.ng{background:#ffe0e0;border-color:#e05a5a}
+.choice{display:block;width:100%;max-width:520px;margin:12px auto;padding:16px;font-size:1.6rem;font-weight:700;border:3px solid #ffd9a8;border-radius:20px;background:#fff;cursor:pointer}
+.choice small{display:block;font-size:1rem;color:#888;font-weight:700}
+.choice:hover{border-color:#ff8a5c}.choice.ok{background:#d8f5d0;border-color:#3cb371}.choice.ng{background:#ffe0e0;border-color:#e05a5a}
 .prompt{font-size:1.4rem;font-weight:800;margin:10px}
+.display{font-size:1.9rem;font-weight:800;background:#fff;border:3px dashed #ffd9a8;border-radius:20px;padding:18px;margin:12px auto;max-width:560px}
 .speak{font-size:1.1rem;padding:10px 22px}
 .feedback{font-size:1.25rem;font-weight:800;min-height:2em;margin:12px}
 .progress{color:#888;font-weight:700}
-.timechip{background:#fff;border-radius:999px;padding:6px 16px;font-weight:700}
+.timechip{background:#fff;border-radius:999px;padding:6px 16px;font-weight:700;display:inline-block;margin:2px}
+.stagechip{background:#ffe9d6;border-radius:999px;padding:4px 14px;font-weight:800;color:#c25e1e}
+.tile{display:inline-block;border:3px solid #ffd9a8;border-radius:14px;background:#fff;padding:12px 18px;margin:6px;font-size:1.3rem;font-weight:800;cursor:pointer}
+.tile:disabled{opacity:.35}
+.built{min-height:2.2em;font-size:1.5rem;font-weight:800;margin:10px}
 .homebtn{position:fixed;right:16px;bottom:16px;background:#173b26;color:#fff;text-decoration:none;padding:12px 20px;border-radius:999px;border:2px solid #fff;font-weight:800;display:flex;gap:8px;align-items:center;box-shadow:0 4px 12px rgba(0,0,0,.25)}
 .hidden{display:none}
 .reviewtag{color:#e07a3a;font-weight:800}
@@ -24,16 +30,21 @@ h1{font-size:2rem;margin:.4em 0}.sub{color:#666}
 <div class="bigemoji">🚀</div>
 <h1>将来の夢ドリーム号</h1>
 <p class="sub">I want to be 〜. I want to go to 〜. 夢と行きたい国を英語で言おう。</p>
-<p><span class="timechip">⏱ 目安：約5分</span> <span class="timechip">小5・小6</span></p>
+<p><span class="timechip">⏱ 目安：約5分</span> <span class="timechip">小5・6年</span></p>
+<p class="sub">👂聞いて絵を選ぶのが中心。👀読む・✏️書くへ一歩も少しだけ。</p>
 <button class="btn" id="btn-start">▶ スタート！</button>
 <p class="sub">音が出るよ。🔊ボタンを押すと英語が聞けるよ。</p>
 </section>
 <section id="quiz" class="hidden">
 <p class="progress" id="progress"></p>
+<p><span class="stagechip" id="stage"></span></p>
 <div class="bigemoji" id="q-emoji"></div>
 <p class="prompt" id="q-prompt"></p>
+<div class="display hidden" id="q-display"></div>
 <button class="btn speak" id="btn-speak">🔊 えいごを聞く</button>
 <div id="choices"></div>
+<div id="orderbox" class="hidden"><div class="built" id="built"></div><div id="tiles"></div>
+<button class="btn speak" id="btn-reset">やり直す</button></div>
 <p class="feedback" id="feedback"></p>
 <button class="btn hidden" id="btn-next">つぎへ ▶</button>
 </section>
@@ -46,45 +57,80 @@ h1{font-size:2rem;margin:.4em 0}.sub{color:#666}
 <a class="homebtn" href="index.html"><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>ELPホームへ戻る</a>
 <script>
 "use strict";
-var ITEMS=[["👩‍⚕️", "医者になりたい", "I want to be a doctor.", "I want to be a doctor.", ["I want be doctor.", "I am want doctor.", "I can be want doctor."], "doctor＝医者"], ["👨‍🏫", "先生になりたい", "I want to be a teacher.", "I want to be a teacher.", ["I want teacher be.", "I'm want teacher.", "I like be teacher."], "teacher＝先生"], ["⚽", "サッカー選手になりたい", "I want to be a soccer player.", "I want to be a soccer player.", ["I want soccer be.", "I'm soccer player want.", "I can soccer player."], "soccer player"], ["🇮🇹", "イタリアへ行きたい", "I want to go to Italy.", "I want to go to Italy.", ["I want go Italy.", "I'm go to Italy want.", "I like go Italy."], "Italy＝イタリア"], ["🇦🇺", "オーストラリアへ行きたい", "I want to go to Australia.", "I want to go to Australia.", ["I want go Australia.", "I'm Australia want.", "I can go want Australia."], "Australia"], ["🍕", "ピザを食べたい", "I want to eat pizza.", "I want to eat pizza.", ["I want eat pizza to.", "I'm eat pizza want.", "I like eat want pizza."], "want to eat"], ["👩‍🍳", "料理人になりたい", "I want to be a cook.", "I want to be a cook.", ["I want cook be.", "I'm want cook.", "I can cook be want."], "cook＝料理人"], ["🚀", "宇宙飛行士になりたい", "I want to be an astronaut.", "I want to be an astronaut.", ["I want astronaut be.", "I'm want astronaut.", "I like be astronaut."], "astronaut"], ["🎨", "絵を描くのが好きだよ", "I like drawing pictures.", "I like drawing pictures.", ["I like draw picture can.", "I'm drawing like.", "I can like drawing."], "drawing＝絵を描く"], ["⏰", "7時に起きるよ", "I get up at seven.", "I get up at seven.", ["I get up seven at.", "I'm get up seven.", "I up get at seven."], "get up＝起きる"], ["🔁", "いつも宿題をするよ", "I always do my homework.", "I always do my homework.", ["I do always homework my.", "I'm always homework.", "I homework always do."], "always＝いつも"], ["💪", "がんばるよ！", "I'll do my best.", "I'll do my best.", ["I best do my.", "I'm do best.", "I can best do."], "do my best＝がんばる"]];
-var queue=[],current=null,firstTotal=0,firstCorrect=0,answered=0,seen={};
+var ITEMS=[{"type": "listen", "stage": "👂 聞く", "emoji": "👩‍⚕️", "prompt": "👂 聞こえた英語に合う絵はどれ？", "speak": "I want to be a doctor.", "display": "", "choices": [["👩‍⚕️", "医者になりたい"], ["👨‍🏫", "先生になりたい"], ["👩‍🍳", "料理人になりたい"], ["🚀", "宇宙飛行士になりたい"]], "answer": "👩‍⚕️", "say": "I want to be a doctor.", "explain": "doctor＝医者"}, {"type": "listen", "stage": "👂 聞く", "emoji": "🇮🇹", "prompt": "👂 聞こえた英語に合う絵はどれ？", "speak": "I want to go to Italy.", "display": "", "choices": [["🇮🇹", "イタリアへ行きたい"], ["🇦🇺", "オーストラリアへ行きたい"], ["🇯🇵", "日本へ行きたい"], ["🇺🇸", "アメリカへ行きたい"]], "answer": "🇮🇹", "say": "I want to go to Italy.", "explain": "Italy＝イタリア"}, {"type": "listen", "stage": "👂 聞く", "emoji": "⏰", "prompt": "👂 聞こえた英語に合う絵はどれ？", "speak": "I get up at seven.", "display": "", "choices": [["⏰", "7時に起きる"], ["🌙", "9時に寝る"], ["🍳", "朝ごはんを食べる"], ["🏫", "学校へ行く"]], "answer": "⏰", "say": "I get up at seven.", "explain": "get up＝起きる"}, {"type": "listen", "stage": "👂 聞く", "emoji": "⚽", "prompt": "👂 聞こえた英語に合う絵はどれ？", "speak": "I want to be a soccer player.", "display": "", "choices": [["⚽", "サッカー選手になりたい"], ["🎹", "ピアニストになりたい"], ["🎨", "画家になりたい"], ["👩‍⚕️", "医者になりたい"]], "answer": "⚽", "say": "I want to be a soccer player.", "explain": "soccer player＝サッカー選手"}, {"type": "listen", "stage": "👂 聞く", "emoji": "🍕", "prompt": "👂 聞こえた英語に合う絵はどれ？", "speak": "I want to eat pizza.", "display": "", "choices": [["🍕", "ピザを食べたい"], ["🍣", "すしを食べたい"], ["🍰", "ケーキを食べたい"], ["🍎", "りんごを食べたい"]], "answer": "🍕", "say": "I want to eat pizza.", "explain": "want to eat＝食べたい"}, {"type": "listen", "stage": "👂 聞く", "emoji": "👩‍🍳", "prompt": "👂 聞こえた英語に合う絵はどれ？", "speak": "I want to be a cook.", "display": "", "choices": [["👩‍🍳", "料理人になりたい"], ["👨‍🏫", "先生になりたい"], ["🚀", "宇宙飛行士になりたい"], ["⚽", "サッカー選手になりたい"]], "answer": "👩‍🍳", "say": "I want to be a cook.", "explain": "cook＝料理人"}, {"type": "listen", "stage": "👂 聞く", "emoji": "🚀", "prompt": "👂 聞こえた英語に合う絵はどれ？", "speak": "I want to be an astronaut.", "display": "", "choices": [["🚀", "宇宙飛行士になりたい"], ["👩‍⚕️", "医者になりたい"], ["🎨", "画家になりたい"], ["👩‍🍳", "料理人になりたい"]], "answer": "🚀", "say": "I want to be an astronaut.", "explain": "astronaut＝宇宙飛行士"}, {"type": "listen", "stage": "👂 聞く", "emoji": "💪", "prompt": "👂 聞こえた英語に合う絵はどれ？", "speak": "I'll do my best.", "display": "", "choices": [["💪", "がんばるよ"], ["😴", "ねむいよ"], ["👋", "またね"], ["🙏", "ありがとう"]], "answer": "💪", "say": "I'll do my best.", "explain": "do my best＝がんばる"}, {"type": "read", "stage": "👀 読む", "emoji": "👀", "prompt": "文を読んで、合う絵はどれ？", "speak": "I want to be a teacher.", "display": "I want to be a teacher.", "choices": [["👨‍🏫", "先生になりたい"], ["👩‍⚕️", "医者になりたい"], ["👩‍🍳", "料理人になりたい"], ["🚀", "宇宙飛行士になりたい"]], "answer": "👨‍🏫", "say": "I want to be a teacher.", "explain": "teacher＝先生"}, {"type": "read", "stage": "👀 読む", "emoji": "👀", "prompt": "文を読んで、合う絵はどれ？", "speak": "I always do my homework.", "display": "I always do my homework.", "choices": [["📚", "いつも宿題をする"], ["⏰", "7時に起きる"], ["🎨", "絵を描くのが好き"], ["🍕", "ピザを食べたい"]], "answer": "📚", "say": "I always do my homework.", "explain": "always＝いつも"}, {"type": "fill", "stage": "✏️ 書くへ一歩", "emoji": "✏️", "prompt": "空らんに入る言葉はどれ？", "speak": "I want to be a cook.", "display": "I want to ＿＿ a cook. 👩‍🍳", "choices": [["be", ""], ["go", ""], ["eat", ""]], "answer": "be", "say": "I want to be a cook.", "explain": "want to be 〜＝〜になりたい"}, {"type": "order", "stage": "✏️ 書くへ一歩", "emoji": "🇮🇹", "prompt": "言葉のカードを順番にタップして文を作ろう", "speak": "I want to go to Italy.", "display": "", "choices": [], "answer": "I want to go to Italy.", "say": "I want to go to Italy.", "explain": "I want to go to Italy.＝イタリアへ行きたい", "tiles": ["I", "want", "to", "go", "to", "Italy"], "target": "I want to go to Italy."}];
+var queue=[],current=null,firstTotal=0,firstCorrect=0,seen={},builtWords=[];
 function $(id){return document.getElementById(id)}
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 function speak(t){try{var u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=0.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
-function start(){queue=shuffle(ITEMS.map(function(_,i){return i}));firstTotal=0;firstCorrect=0;answered=0;seen={};
+function start(){queue=shuffle(ITEMS.map(function(_,i){return i}));firstTotal=0;firstCorrect=0;seen={};
 $("start").classList.add("hidden");$("result").classList.add("hidden");$("quiz").classList.remove("hidden");next()}
 function next(){
  if(queue.length===0){$("quiz").classList.add("hidden");$("result").classList.remove("hidden");
   $("res-text").textContent="はじめての問題 "+firstTotal+"問中 "+firstCorrect+"問 正解！";return}
  var idx=queue.shift();current={idx:idx,item:ITEMS[idx],review:!!seen[idx]};
  if(!seen[idx]){seen[idx]=true;firstTotal++}
+ var it=current.item;
  $("progress").innerHTML="のこり "+(queue.length+1)+"問"+(current.review?' <span class="reviewtag">↻ 復習問題</span>':"");
- $("q-emoji").textContent=current.item[0];
- $("q-prompt").textContent=current.item[1];
+ $("stage").textContent=it.stage;
+ $("q-emoji").textContent=it.emoji;
+ $("q-prompt").textContent=it.prompt;
  $("feedback").textContent="";$("btn-next").classList.add("hidden");
- var opts=shuffle([current.item[3]].concat(current.item[4]));
- $("choices").innerHTML="";
- opts.forEach(function(o){var b=document.createElement("button");b.className="choice";b.textContent=o;
-  b.onclick=function(){answer(b,o)};$("choices").appendChild(b)});
- speak(current.item[2]);
+ if(it.display){$("q-display").textContent=it.display;$("q-display").classList.remove("hidden")}
+ else $("q-display").classList.add("hidden");
+ $("choices").innerHTML="";$("orderbox").classList.add("hidden");
+ if(it.type==="order"){setupOrder(it)}
+ else{
+  var opts=shuffle(it.choices.slice());
+  opts.forEach(function(o){var b=document.createElement("button");b.className="choice";
+   b.innerHTML=o[0]+(o[1]?"<small>"+o[1]+"</small>":"");b.dataset.label=o[0];b.dataset.sub=o[1]||"";
+   b.onclick=function(){answer(b)};$("choices").appendChild(b)});
+ }
+ if(it.type==="listen")speak(it.speak);
 }
-function answer(btn,choice){
- var correct=choice===current.item[3];
+function setupOrder(it){
+ $("orderbox").classList.remove("hidden");builtWords=[];$("built").textContent="";
+ var tiles=shuffle(it.tiles.slice());
+ if(tiles.join(" ")===it.tiles.join(" ")&&tiles.length>1)tiles.reverse();
+ $("tiles").innerHTML="";
+ tiles.forEach(function(w){var b=document.createElement("button");b.className="tile";b.textContent=w;
+  b.onclick=function(){b.disabled=true;builtWords.push(w);$("built").textContent=builtWords.join(" ");
+   if(builtWords.length===it.tiles.length)checkOrder()};
+  $("tiles").appendChild(b)});
+ speak(it.speak);
+}
+function checkOrder(){
+ var it=current.item;
+ var made=builtWords.join(" ");
+ var target=it.target.replace(/[.?!]$/,"");
+ finish(made===target,it.target);
+}
+function answer(btn){
+ var it=current.item;
+ var picked=btn.dataset.sub||btn.dataset.label;
+ var correct=(btn.dataset.label===it.answer||picked===it.answer);
  var btns=$("choices").children;
- for(var i=0;i<btns.length;i++){btns[i].disabled=true;if(btns[i].textContent===current.item[3])btns[i].classList.add("ok")}
+ for(var i=0;i<btns.length;i++){btns[i].disabled=true;
+  if(btns[i].dataset.label===it.answer||btns[i].dataset.sub===it.answer)btns[i].classList.add("ok")}
+ if(!correct)btn.classList.add("ng");
+ finish(correct,it.say);
+}
+function finish(correct,sayText){
+ var it=current.item;
  if(correct){if(!current.review)firstCorrect++;
-  $("feedback").textContent="⭕ せいかい！ "+current.item[5];speak(current.item[2]);
- }else{btn.classList.add("ng");
-  $("feedback").textContent="❌ おしい！ こたえは「"+current.item[3]+"」。"+current.item[5];
+  $("feedback").textContent="⭕ せいかい！ "+it.explain+" 🗣 声に出して言ってみよう！";
+ }else{
+  $("feedback").textContent="❌ おしい！ "+it.explain+" 🗣 一緒に言ってみよう！";
   /* 間違えた問題は3問後に復習として再出題 */
   queue.splice(Math.min(3,queue.length),0,current.idx);
  }
+ speak(sayText);
  $("btn-next").classList.remove("hidden");
 }
 $("btn-start").onclick=start;
 $("btn-again").onclick=start;
 $("btn-next").onclick=next;
-$("btn-speak").onclick=function(){if(current)speak(current.item[2])};
+$("btn-speak").onclick=function(){if(current)speak(current.item.speak)};
+$("btn-reset").onclick=function(){if(current&&current.item.type==="order")setupOrder(current.item)};
 </script>
 <script>
 /* ELP learning log (GitHub route only): anonymous open beacon */
