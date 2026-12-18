@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>将来の夢ドリーム号 | ELP 小学生</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;background:linear-gradient(180deg,#fff7e6,#e8f6ff);color:#333;min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 90px;text-align:center}
+h1{font-size:2rem;margin:.4em 0}.sub{color:#666}
+.bigemoji{font-size:5rem;line-height:1.2}
+.btn{display:inline-block;border:0;border-radius:999px;padding:16px 34px;font-size:1.3rem;font-weight:800;background:#e07a3a;color:#fff;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.18);margin:8px}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.choice{display:block;width:100%;max-width:520px;margin:12px auto;padding:18px;font-size:1.35rem;font-weight:700;border:3px solid #ffd9a8;border-radius:20px;background:#fff;cursor:pointer}
+.choice:hover{border-color:#e07a3a}.choice.ok{background:#d8f5d0;border-color:#3cb371}.choice.ng{background:#ffe0e0;border-color:#e05a5a}
+.prompt{font-size:1.4rem;font-weight:800;margin:10px}
+.speak{font-size:1.1rem;padding:10px 22px}
+.feedback{font-size:1.25rem;font-weight:800;min-height:2em;margin:12px}
+.progress{color:#888;font-weight:700}
+.timechip{background:#fff;border-radius:999px;padding:6px 16px;font-weight:700}
+.homebtn{position:fixed;right:16px;bottom:16px;background:#173b26;color:#fff;text-decoration:none;padding:12px 20px;border-radius:999px;border:2px solid #fff;font-weight:800;display:flex;gap:8px;align-items:center;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.hidden{display:none}
+.reviewtag{color:#e07a3a;font-weight:800}
+</style></head><body>
+<div class="wrap">
+<section id="start">
+<div class="bigemoji">🚀</div>
+<h1>将来の夢ドリーム号</h1>
+<p class="sub">I want to be 〜. I want to go to 〜. 夢と行きたい国を英語で言おう。</p>
+<p><span class="timechip">⏱ 目安：約5分</span> <span class="timechip">小5・小6</span></p>
+<button class="btn" id="btn-start">▶ スタート！</button>
+<p class="sub">音が出るよ。🔊ボタンを押すと英語が聞けるよ。</p>
+</section>
+<section id="quiz" class="hidden">
+<p class="progress" id="progress"></p>
+<div class="bigemoji" id="q-emoji"></div>
+<p class="prompt" id="q-prompt"></p>
+<button class="btn speak" id="btn-speak">🔊 えいごを聞く</button>
+<div id="choices"></div>
+<p class="feedback" id="feedback"></p>
+<button class="btn hidden" id="btn-next">つぎへ ▶</button>
+</section>
+<section id="result" class="hidden">
+<div class="bigemoji">🏆</div><h1>よくがんばったね！</h1>
+<p class="prompt" id="res-text"></p>
+<button class="btn" id="btn-again">もう一度あそぶ</button>
+</section>
+</div>
+<a class="homebtn" href="index.html"><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>ELPホームへ戻る</a>
+<script>
+"use strict";
+var ITEMS=[["👩‍⚕️", "医者になりたい", "I want to be a doctor.", "I want to be a doctor.", ["I want be doctor.", "I am want doctor.", "I can be want doctor."], "doctor＝医者"], ["👨‍🏫", "先生になりたい", "I want to be a teacher.", "I want to be a teacher.", ["I want teacher be.", "I'm want teacher.", "I like be teacher."], "teacher＝先生"], ["⚽", "サッカー選手になりたい", "I want to be a soccer player.", "I want to be a soccer player.", ["I want soccer be.", "I'm soccer player want.", "I can soccer player."], "soccer player"], ["🇮🇹", "イタリアへ行きたい", "I want to go to Italy.", "I want to go to Italy.", ["I want go Italy.", "I'm go to Italy want.", "I like go Italy."], "Italy＝イタリア"], ["🇦🇺", "オーストラリアへ行きたい", "I want to go to Australia.", "I want to go to Australia.", ["I want go Australia.", "I'm Australia want.", "I can go want Australia."], "Australia"], ["🍕", "ピザを食べたい", "I want to eat pizza.", "I want to eat pizza.", ["I want eat pizza to.", "I'm eat pizza want.", "I like eat want pizza."], "want to eat"], ["👩‍🍳", "料理人になりたい", "I want to be a cook.", "I want to be a cook.", ["I want cook be.", "I'm want cook.", "I can cook be want."], "cook＝料理人"], ["🚀", "宇宙飛行士になりたい", "I want to be an astronaut.", "I want to be an astronaut.", ["I want astronaut be.", "I'm want astronaut.", "I like be astronaut."], "astronaut"], ["🎨", "絵を描くのが好きだよ", "I like drawing pictures.", "I like drawing pictures.", ["I like draw picture can.", "I'm drawing like.", "I can like drawing."], "drawing＝絵を描く"], ["⏰", "7時に起きるよ", "I get up at seven.", "I get up at seven.", ["I get up seven at.", "I'm get up seven.", "I up get at seven."], "get up＝起きる"], ["🔁", "いつも宿題をするよ", "I always do my homework.", "I always do my homework.", ["I do always homework my.", "I'm always homework.", "I homework always do."], "always＝いつも"], ["💪", "がんばるよ！", "I'll do my best.", "I'll do my best.", ["I best do my.", "I'm do best.", "I can best do."], "do my best＝がんばる"]];
+var queue=[],current=null,firstTotal=0,firstCorrect=0,answered=0,seen={};
+function $(id){return document.getElementById(id)}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function speak(t){try{var u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=0.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function start(){queue=shuffle(ITEMS.map(function(_,i){return i}));firstTotal=0;firstCorrect=0;answered=0;seen={};
+$("start").classList.add("hidden");$("result").classList.add("hidden");$("quiz").classList.remove("hidden");next()}
+function next(){
+ if(queue.length===0){$("quiz").classList.add("hidden");$("result").classList.remove("hidden");
+  $("res-text").textContent="はじめての問題 "+firstTotal+"問中 "+firstCorrect+"問 正解！";return}
+ var idx=queue.shift();current={idx:idx,item:ITEMS[idx],review:!!seen[idx]};
+ if(!seen[idx]){seen[idx]=true;firstTotal++}
+ $("progress").innerHTML="のこり "+(queue.length+1)+"問"+(current.review?' <span class="reviewtag">↻ 復習問題</span>':"");
+ $("q-emoji").textContent=current.item[0];
+ $("q-prompt").textContent=current.item[1];
+ $("feedback").textContent="";$("btn-next").classList.add("hidden");
+ var opts=shuffle([current.item[3]].concat(current.item[4]));
+ $("choices").innerHTML="";
+ opts.forEach(function(o){var b=document.createElement("button");b.className="choice";b.textContent=o;
+  b.onclick=function(){answer(b,o)};$("choices").appendChild(b)});
+ speak(current.item[2]);
+}
+function answer(btn,choice){
+ var correct=choice===current.item[3];
+ var btns=$("choices").children;
+ for(var i=0;i<btns.length;i++){btns[i].disabled=true;if(btns[i].textContent===current.item[3])btns[i].classList.add("ok")}
+ if(correct){if(!current.review)firstCorrect++;
+  $("feedback").textContent="⭕ せいかい！ "+current.item[5];speak(current.item[2]);
+ }else{btn.classList.add("ng");
+  $("feedback").textContent="❌ おしい！ こたえは「"+current.item[3]+"」。"+current.item[5];
+  /* 間違えた問題は3問後に復習として再出題 */
+  queue.splice(Math.min(3,queue.length),0,current.idx);
+ }
+ $("btn-next").classList.remove("hidden");
+}
+$("btn-start").onclick=start;
+$("btn-again").onclick=start;
+$("btn-next").onclick=next;
+$("btn-speak").onclick=function(){if(current)speak(current.item[2])};
+</script>
+<script>
+/* ELP learning log (GitHub route only): anonymous open beacon */
+(function(){try{var IMG=new Image();IMG.src="https://script.google.com/macros/s/AKfycbzhX3corSbDcHMCK2pUojfVKf8sVNVj-kGoB4p0dDRRzhhiHLPuWvVZWyI3rcuC8bdNLg/exec?log=1&type=open&app=shogaku-yume-mirai&ua="+encodeURIComponent(navigator.userAgent.slice(0,60));}catch(e){}})();
+</script>
+</body></html>

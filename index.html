@@ -37,7 +37,7 @@
         /* 技能カラー（バッジと共通） */
         --sk-listening: #1c7fc4; --sk-reading: #178a4c; --sk-writing: #9c5a08;
         --sk-speaking: #c13a6d;
-        --sk-literature: #7a4fa3; --sk-other: #756c5b;
+        --sk-literature: #7a4fa3; --sk-other: #756c5b; --sk-elementary: #e07a3a;
       }
       @media (prefers-color-scheme: dark) {
         :root {
@@ -63,7 +63,7 @@
           --note-1: #57491c; --note-2: #57303f; --note-3: #24485c;
           --sk-listening: #7cc4f5; --sk-reading: #6fdc9d; --sk-writing: #ffcf5c;
           --sk-speaking: #ff9ec2;
-          --sk-literature: #c9a6f5; --sk-other: #c9c2b2;
+          --sk-literature: #c9a6f5; --sk-other: #c9c2b2; --sk-elementary: #ffb37a;
         }
       }
       * { box-sizing: border-box; }
@@ -454,6 +454,7 @@
       .chip.skill-jump[data-jump="other"] { --skc: var(--sk-other); }
       .chip.skill-jump[data-jump="speaking"] { --skc: var(--sk-speaking); }
       .chip.skill-jump[data-jump="literature"] { --skc: var(--sk-literature); }
+      .chip.skill-jump[data-jump="elementary"] { --skc: var(--sk-elementary); }
 
       /* ---------- Skill sections（技能別セクション） ---------- */
       .skill-section { margin-top: 42px; }
@@ -475,6 +476,7 @@
       .skill-heading.sk-other { --skc: var(--sk-other); }
       .skill-heading.sk-speaking { --skc: var(--sk-speaking); }
       .skill-heading.sk-literature { --skc: var(--sk-literature); }
+      .skill-heading.sk-elementary { --skc: var(--sk-elementary); }
       .skill-heading-icon {
         width: 42px; height: 42px;
         border-radius: 12px;
@@ -594,6 +596,8 @@
       .badge-skill-writing { background: #9c5a08; }
       .badge-skill-speaking { background: #c13a6d; }
       .badge-skill-other { background: #756c5b; }
+      .badge-skill-elementary { background: #e07a3a; }
+      .badge-skill-literature { background: #7a4fa3; }
       .badge-new { background: var(--accent); color: #fff; transform: rotate(-4deg); }
       .card h2 {
         font-size: 1.18rem;
@@ -961,6 +965,7 @@
       .stamp-group.sk-writing { --skc: var(--sk-writing); }
       .stamp-group.sk-other { --skc: var(--sk-other); }
       .stamp-group.sk-literature { --skc: var(--sk-literature); }
+      .stamp-group.sk-elementary { --skc: var(--sk-elementary); }
       .stamp-skill {
         font-size: .8rem;
         font-weight: 800;
@@ -1064,6 +1069,7 @@
             <button type="button" class="chip skill-jump" data-jump="writing">ライティング</button>
             <button type="button" class="chip skill-jump" data-jump="other">その他</button>
             <button type="button" class="chip skill-jump" data-jump="literature">リテラチャー・サークル</button>
+            <button type="button" class="chip skill-jump" data-jump="elementary">🌈 小学生</button>
           </div>
         </div><div class="filter-group">
           <p class="filter-label">TYPE（タイプ）― ボタンを押すと、そのタイプの教材が出てきます</p>
@@ -1096,7 +1102,7 @@
         <h2 class="passport-title">ELPパスポート</h2>
         <p class="passport-note">教材を開くとスタンプがたまります。記録はこの端末のブラウザにだけ保存されます。</p>
         <div class="passport-progress">
-          <span class="passport-count" id="passport-count">0／34</span>
+          <span class="passport-count" id="passport-count">0／42</span>
           <div class="passport-bar"><div class="passport-bar-fill" id="passport-bar-fill"></div></div>
         </div>
         <div class="passport-badges" id="passport-badges"></div>
@@ -1767,6 +1773,158 @@
           how: "ヒントを見ながら役割シートを作る",
           gain: "役割に沿って考える力",
           url: "yi-ge-sitozuo-cheng-sapota.html"
+        },
+        {
+          title: "あいさつ・きもちパーティー",
+          grade: ["小3", "小4"],
+          gradeLabel: "小3・小4",
+          type: "game",
+          typeLabel: "ゲーム",
+          skill: "elementary",
+          skillLabel: "小学生",
+          isNew: true,
+          desc: "Hello! How are you? あいさつと気持ちを、絵と音声で楽しく覚えよう。",
+          meta: [
+            { icon: "list", text: "全12問" },
+            { icon: "book", text: "目安：約5分" },
+            { icon: "user", text: "1人で" }
+          ],
+          how: "音声を聞いて、絵に合う英語を選ぶ",
+          gain: "あいさつと気持ちの表現",
+          url: "shogaku-aisatsu-kimochi.html"
+        },
+        {
+          title: "かず・いろ・かたちランド",
+          grade: ["小3"],
+          gradeLabel: "小3",
+          type: "game",
+          typeLabel: "ゲーム",
+          skill: "elementary",
+          skillLabel: "小学生",
+          isNew: true,
+          desc: "1から20までの数、色、形を絵を見てタップ！How many? にも挑戦。",
+          meta: [
+            { icon: "list", text: "全12問" },
+            { icon: "book", text: "目安：約5分" },
+            { icon: "user", text: "1人で" }
+          ],
+          how: "絵を見て、数・色・形の英語を選ぶ",
+          gain: "数・色・形の言葉",
+          url: "shogaku-kazu-iro-katachi.html"
+        },
+        {
+          title: "アルファベット大冒険",
+          grade: ["小3", "小4"],
+          gradeLabel: "小3・小4",
+          type: "game",
+          typeLabel: "ゲーム",
+          skill: "elementary",
+          skillLabel: "小学生",
+          isNew: true,
+          desc: "大文字と小文字のペア、最初の音の言葉をゲームで覚えよう。",
+          meta: [
+            { icon: "list", text: "全12問" },
+            { icon: "book", text: "目安：約5分" },
+            { icon: "user", text: "1人で" }
+          ],
+          how: "文字のペアや、最初の音に合う言葉を選ぶ",
+          gain: "大文字・小文字と音のつながり",
+          url: "shogaku-alphabet-adventure.html"
+        },
+        {
+          title: "天気・曜日・時刻ワールド",
+          grade: ["小4"],
+          gradeLabel: "小4",
+          type: "game",
+          typeLabel: "ゲーム",
+          skill: "elementary",
+          skillLabel: "小学生",
+          isNew: true,
+          desc: "How's the weather? 曜日や時刻も、絵と音声でばっちり。",
+          meta: [
+            { icon: "list", text: "全12問" },
+            { icon: "book", text: "目安：約5分" },
+            { icon: "user", text: "1人で" }
+          ],
+          how: "絵を見て、天気・曜日・時刻の英語を選ぶ",
+          gain: "天気・曜日・時刻の表現",
+          url: "shogaku-tenki-youbi-jikoku.html"
+        },
+        {
+          title: "すき・できるチャレンジ",
+          grade: ["小4", "小5"],
+          gradeLabel: "小4・小5",
+          type: "game",
+          typeLabel: "ゲーム",
+          skill: "elementary",
+          skillLabel: "小学生",
+          isNew: true,
+          desc: "I like 〜. I can 〜. 好きなものと、できることを言えるようになろう。",
+          meta: [
+            { icon: "list", text: "全12問" },
+            { icon: "book", text: "目安：約5分" },
+            { icon: "user", text: "1人で" }
+          ],
+          how: "絵に合う I like / I can の文を選ぶ",
+          gain: "好きなもの・できることの表現",
+          url: "shogaku-suki-can.html"
+        },
+        {
+          title: "お買い物・道案内ツアー",
+          grade: ["小5"],
+          gradeLabel: "小5",
+          type: "game",
+          typeLabel: "ゲーム",
+          skill: "elementary",
+          skillLabel: "小学生",
+          isNew: true,
+          desc: "How much is it? Where is 〜? お店と町の中で使える英語を練習。",
+          meta: [
+            { icon: "list", text: "全12問" },
+            { icon: "book", text: "目安：約5分" },
+            { icon: "user", text: "1人で" }
+          ],
+          how: "場面の絵に合う英語を選ぶ",
+          gain: "買い物と道案内の表現",
+          url: "shogaku-kaimono-michiannai.html"
+        },
+        {
+          title: "思い出タイムマシン",
+          grade: ["小6"],
+          gradeLabel: "小6",
+          type: "game",
+          typeLabel: "ゲーム",
+          skill: "elementary",
+          skillLabel: "小学生",
+          isNew: true,
+          desc: "I went to 〜. I enjoyed 〜. 過去の思い出を英語で言えるようになろう。",
+          meta: [
+            { icon: "list", text: "全12問" },
+            { icon: "book", text: "目安：約5分" },
+            { icon: "user", text: "1人で" }
+          ],
+          how: "絵の思い出に合う過去形の文を選ぶ",
+          gain: "過去形で思い出を話す力",
+          url: "shogaku-omoide-past.html"
+        },
+        {
+          title: "将来の夢ドリーム号",
+          grade: ["小5", "小6"],
+          gradeLabel: "小5・小6",
+          type: "game",
+          typeLabel: "ゲーム",
+          skill: "elementary",
+          skillLabel: "小学生",
+          isNew: true,
+          desc: "I want to be 〜. I want to go to 〜. 夢と行きたい国を英語で言おう。",
+          meta: [
+            { icon: "list", text: "全12問" },
+            { icon: "book", text: "目安：約5分" },
+            { icon: "user", text: "1人で" }
+          ],
+          how: "絵の夢に合う英語を選ぶ",
+          gain: "将来の夢・行きたい国の表現",
+          url: "shogaku-yume-mirai.html"
         }
       ];
 
@@ -1795,7 +1953,8 @@
         { key: "reading", label: "リーディング", en: "Reading", icon: "reading" },
         { key: "writing", label: "ライティング", en: "Writing", icon: "writing" },
         { key: "other", label: "その他", en: "Other", icon: "other" },
-        { key: "literature", label: "リテラチャー・サークル", en: "Literature Circle", icon: "speaking" }
+        { key: "literature", label: "リテラチャー・サークル", en: "Literature Circle", icon: "speaking" },
+        { key: "elementary", label: "小学生", en: "Elementary School", icon: "other" }
       ];
 
       /* 表示モード：最初は何も選ばれていない（教材は出さない）。
@@ -1818,7 +1977,7 @@
           return '<span>' + (ICONS[x.icon] || "") + x.text + "</span>";
         }).join("");
         var gradeBadges = (m.grade || []).map(function (g) {
-          return '<span class="badge badge-grade">' + g + "年</span>";
+          return '<span class="badge badge-grade">' + (g.indexOf("小") === 0 ? g : g + "年") + "</span>";
         }).join("");
         return (
           '<a class="card tint-' + (i % 5) + '" href="' + m.url + '">' +
@@ -1974,9 +2133,9 @@
       var BADGES = [
         { n: 1, name: "はじめの一歩" },
         { n: 10, name: "チャレンジャー" },
-        { n: 17, name: "ハーフマスター" },
-        { n: 25, name: "マスター" },
-        { n: 34, name: "ELPレジェンド" }
+        { n: 21, name: "ハーフマスター" },
+        { n: 32, name: "マスター" },
+        { n: 42, name: "ELPレジェンド" }
       ];
       function slugOf(m) { return m.url.replace(/\.html$/, ""); }
       function passportLoad() {
