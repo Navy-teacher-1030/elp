@@ -24,6 +24,24 @@ h1{font-size:2rem;margin:.4em 0}.sub{color:#666}
 .homebtn{position:fixed;right:16px;bottom:16px;background:#173b26;color:#fff;text-decoration:none;padding:12px 20px;border-radius:999px;border:2px solid #fff;font-weight:800;display:flex;gap:8px;align-items:center;box-shadow:0 4px 12px rgba(0,0,0,.25)}
 .hidden{display:none}
 .reviewtag{color:#e07a3a;font-weight:800}
+.hud{background:rgba(255,255,255,.85);border:3px solid #ffd9a8;border-radius:20px;padding:10px;margin:10px auto;max-width:620px}
+.map{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0}
+.cell{background:#fff;border:2px dashed #ffd9a8;border-radius:12px;padding:6px 0;font-size:1.25rem;min-height:2.4em;display:flex;align-items:center;justify-content:center}
+.cell.done{background:#fff3d6;border-style:solid;border-color:#ffb84d;animation:pop .45s ease}
+.cell.now{outline:3px solid #ff8a5c}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.combo{font-weight:900;color:#e07a3a;min-height:1.5em;font-size:1.15rem}
+.scene-name{font-weight:900;font-size:1.1rem}
+.fuelbar{height:14px;background:#eee;border-radius:999px;overflow:hidden;margin:6px 0}
+.fuelfill{height:100%;width:0;background:linear-gradient(90deg,#ffb84d,#ff8a5c);transition:width .5s ease}
+.collection{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:520px;margin:12px auto}
+.rank{font-size:1.6rem;font-weight:900;color:#e07a3a}
+.confetti{position:fixed;top:-10px;width:10px;height:14px;z-index:50;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+.launch{display:inline-block;animation:launch 1.6s ease forwards}
+@keyframes launch{0%{transform:translateY(0)}100%{transform:translateY(-90px) scale(1.3)}}
+.soundbtn{border:0;background:#fff;border-radius:999px;padding:6px 14px;font-weight:800;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.buddy{font-size:1.05rem;font-weight:800;color:#666}
 </style></head><body>
 <div class="wrap">
 <section id="start">
@@ -32,11 +50,20 @@ h1{font-size:2rem;margin:.4em 0}.sub{color:#666}
 <p class="sub">How much is it? Where is 〜? お店と町の中で使える英語を練習。</p>
 <p><span class="timechip">⏱ 目安：約5分</span> <span class="timechip">小5・6年</span></p>
 <p class="sub">👂聞いて絵を選ぶのが中心。👀読む・✏️書くへ一歩も少しだけ。</p>
+<p class="prompt">コインをあつめて町を一周しよう！</p>
+<p class="buddy" id="buddy-start"></p>
 <button class="btn" id="btn-start">▶ スタート！</button>
 <p class="sub">音が出るよ。🔊ボタンを押すと英語が聞けるよ。</p>
 </section>
 <section id="quiz" class="hidden">
 <p class="progress" id="progress"></p>
+<div class="hud">
+<div class="scene-name" id="scene-name"></div>
+<div class="map" id="map"></div>
+<div class="fuelbar"><div class="fuelfill" id="fuelfill"></div></div>
+<div class="combo" id="combo"></div>
+<button class="soundbtn" id="btn-sound" type="button">🔔 効果音 ON</button>
+</div>
 <p><span class="stagechip" id="stage"></span></p>
 <div class="bigemoji" id="q-emoji"></div>
 <p class="prompt" id="q-prompt"></p>
@@ -49,8 +76,12 @@ h1{font-size:2rem;margin:.4em 0}.sub{color:#666}
 <button class="btn hidden" id="btn-next">つぎへ ▶</button>
 </section>
 <section id="result" class="hidden">
-<div class="bigemoji">🏆</div><h1>よくがんばったね！</h1>
+<div class="bigemoji" id="res-emoji">🏆</div><h1>よくがんばったね！</h1>
+<p class="rank" id="res-rank"></p>
 <p class="prompt" id="res-text"></p>
+<p class="scene-name">🎁 あつめたコレクション</p>
+<div class="collection" id="collection"></div>
+<p class="buddy" id="buddy-result"></p>
 <button class="btn" id="btn-again">もう一度あそぶ</button>
 </section>
 </div>
@@ -58,19 +89,69 @@ h1{font-size:2rem;margin:.4em 0}.sub{color:#666}
 <script>
 "use strict";
 var ITEMS=[{"type": "listen", "stage": "👂 聞く", "emoji": "💴", "prompt": "👂 何を聞いている？", "speak": "How much is it?", "display": "", "choices": [["💴", "いくらですか？"], ["🏫", "学校はどこ？"], ["🕐", "何時ですか？"], ["🍞", "パンがほしい"]], "answer": "💴", "say": "How much is it?", "explain": "How much＝いくら"}, {"type": "listen", "stage": "👂 聞く", "emoji": "⬆️", "prompt": "👂 どの向きに進む？", "speak": "Go straight.", "display": "", "choices": [["⬆️", "まっすぐ"], ["➡️", "右に曲がる"], ["⬅️", "左に曲がる"], ["🛑", "止まる"]], "answer": "⬆️", "say": "Go straight.", "explain": "Go straight＝まっすぐ行って"}, {"type": "listen", "stage": "👂 聞く", "emoji": "➡️", "prompt": "👂 どの向きに進む？", "speak": "Turn right.", "display": "", "choices": [["➡️", "右に曲がる"], ["⬅️", "左に曲がる"], ["⬆️", "まっすぐ"], ["🛑", "止まる"]], "answer": "➡️", "say": "Turn right.", "explain": "right＝右"}, {"type": "listen", "stage": "👂 聞く", "emoji": "⬅️", "prompt": "👂 どの向きに進む？", "speak": "Turn left.", "display": "", "choices": [["⬅️", "左に曲がる"], ["➡️", "右に曲がる"], ["⬆️", "まっすぐ"], ["🛑", "止まる"]], "answer": "⬅️", "say": "Turn left.", "explain": "left＝左"}, {"type": "listen", "stage": "👂 聞く", "emoji": "🍞", "prompt": "👂 聞こえた英語に合う絵はどれ？", "speak": "I want some bread.", "display": "", "choices": [["🍞", "パンがほしい"], ["🍎", "りんごがほしい"], ["📚", "本がほしい"], ["🎁", "プレゼントがほしい"]], "answer": "🍞", "say": "I want some bread.", "explain": "I want 〜＝〜がほしい"}, {"type": "listen", "stage": "👂 聞く", "emoji": "🏥", "prompt": "👂 何を聞いている？", "speak": "Where is the hospital?", "display": "", "choices": [["🏥", "病院はどこ？"], ["🏫", "学校はどこ？"], ["🌳", "公園はどこ？"], ["🚉", "駅はどこ？"]], "answer": "🏥", "say": "Where is the hospital?", "explain": "hospital＝病院"}, {"type": "listen", "stage": "👂 聞く", "emoji": "🙏", "prompt": "👂 聞こえた英語に合う絵はどれ？", "speak": "Thank you very much.", "display": "", "choices": [["🙏", "ありがとうございました"], ["👋", "またね"], ["🌅", "おはよう"], ["😊", "どういたしまして"]], "answer": "🙏", "say": "Thank you very much.", "explain": "Thank you very much＝ありがとうございました"}, {"type": "listen", "stage": "👂 聞く", "emoji": "💯", "prompt": "👂 聞こえた英語に合う絵はどれ？", "speak": "It's 100 yen.", "display": "", "choices": [["💯", "100円"], ["🪙", "10円"], ["💴", "1000円"], ["🎁", "ただ（無料）"]], "answer": "💯", "say": "It's 100 yen.", "explain": "100 yen＝100円"}, {"type": "read", "stage": "👀 読む", "emoji": "👀", "prompt": "文を読んで、合う絵はどれ？", "speak": "Where is the school?", "display": "Where is the school?", "choices": [["🏫", "学校はどこ？"], ["📚", "図書館はどこ？"], ["🚉", "駅はどこ？"], ["🌳", "公園はどこ？"]], "answer": "🏫", "say": "Where is the school?", "explain": "Where＝どこ"}, {"type": "read", "stage": "👀 読む", "emoji": "👀", "prompt": "文を読んで、合う絵はどれ？", "speak": "This is the library.", "display": "This is the library.", "choices": [["📚", "ここが図書館"], ["🌳", "ここが公園"], ["🚉", "ここが駅"], ["🏫", "ここが学校"]], "answer": "📚", "say": "This is the library.", "explain": "library＝図書館"}, {"type": "fill", "stage": "✏️ 書くへ一歩", "emoji": "✏️", "prompt": "空らんに入る言葉はどれ？", "speak": "Where is the station?", "display": "Where ＿＿ the station? 🚉", "choices": [["is", ""], ["are", ""], ["can", ""]], "answer": "is", "say": "Where is the station?", "explain": "Where is 〜?＝〜はどこ？"}, {"type": "order", "stage": "✏️ 書くへ一歩", "emoji": "🍞", "prompt": "言葉のカードを順番にタップして文を作ろう", "speak": "I want some bread.", "display": "", "choices": [], "answer": "I want some bread.", "say": "I want some bread.", "explain": "I want some bread.＝パンがほしい", "tiles": ["I", "want", "some", "bread"], "target": "I want some bread."}];
+var THEME={"scene": "🗺️ 町のお買い物マップ", "goal": "コインをあつめて町を一周しよう！", "slots": ["🏠", "🍞", "🍎", "📚", "🏫", "🌳", "🏥", "🚉", "🎁", "🍰", "🛍️", "🏁"], "buddy": "🐥", "unit": "マス"};
 var queue=[],current=null,firstTotal=0,firstCorrect=0,seen={},builtWords=[];
+var cleared={},clearedCount=0,combo=0,bestCombo=0,soundOn=true,audioCtx=null,countedClear=false;
+function buddyStage(clears){if(clears>=8)return{e:"🦉",t:"でんせつの相棒"};if(clears>=4)return{e:"🐥",t:"ぐんぐん成長中"};if(clears>=1)return{e:"🐣",t:"たんじょうしたばかり"};return{e:THEME.buddy,t:"これから成長するよ"}}
+function loadGrowth(){try{return JSON.parse(localStorage.getItem("elp_shogaku_growth_v1")||"{}")}catch(e){return{}}}
+function saveGrowth(g){try{localStorage.setItem("elp_shogaku_growth_v1",JSON.stringify(g))}catch(e){}}
+function showBuddy(){var g=loadGrowth();var s=buddyStage(g.clears||0);
+ var txt=s.e+" 相棒レベル："+s.t+"（クリア "+(g.clears||0)+"回）";
+ var a=$("buddy-start");if(a)a.textContent=txt;var b=$("buddy-result");if(b)b.textContent=txt}
+function beep(freq,delay,dur){if(!soundOn)return;try{
+ if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+ var o=audioCtx.createOscillator(),gn=audioCtx.createGain();
+ o.type="sine";o.frequency.value=freq;gn.gain.value=0.12;
+ o.connect(gn);gn.connect(audioCtx.destination);
+ var t=audioCtx.currentTime+delay;o.start(t);o.stop(t+dur);
+}catch(e){}}
+function sfx(ok){if(ok){beep(659,0,.15);beep(784,.12,.15);beep(1047,.24,.25)}else{beep(220,0,.25)}}
+function fanfare(){[523,659,784,1047].forEach(function(f,i){beep(f,i*.15,.3)})}
+function confetti(n){var colors=["#ff8a5c","#ffd166","#6ecb63","#4dabf7","#f783ac"];
+ for(var i=0;i<n;i++){var d=document.createElement("div");d.className="confetti";
+  d.style.left=(Math.random()*100)+"vw";d.style.background=colors[i%colors.length];
+  d.style.animationDuration=(1.4+Math.random()*1.2)+"s";
+  document.body.appendChild(d);(function(el){setTimeout(function(){el.remove()},2800)})(d)}}
+function renderMap(){var m=$("map");m.innerHTML="";
+ for(var i=0;i<12;i++){var c=document.createElement("div");
+  c.className="cell"+(i<clearedCount?" done":"")+(i===clearedCount?" now":"");
+  c.textContent=i<clearedCount?THEME.slots[i]:(i===clearedCount?THEME.buddy:"☆");
+  m.appendChild(c)}
+ $("fuelfill").style.width=(clearedCount/12*100)+"%";
+ $("scene-name").textContent=THEME.scene+"　"+clearedCount+" / 12"+THEME.unit;
+ $("combo").textContent=combo>=2?("⭐".repeat(Math.min(combo,6))+" "+combo+"れんぞく正解！"):"";
+}
 function $(id){return document.getElementById(id)}
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 function speak(t){try{var u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=0.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function start(){queue=shuffle(ITEMS.map(function(_,i){return i}));firstTotal=0;firstCorrect=0;seen={};
+cleared={};clearedCount=0;combo=0;bestCombo=0;countedClear=false;renderMap();
 $("start").classList.add("hidden");$("result").classList.add("hidden");$("quiz").classList.remove("hidden");next()}
+function showResult(){
+ $("quiz").classList.add("hidden");$("result").classList.remove("hidden");
+ if(!countedClear){countedClear=true;var g=loadGrowth();g.clears=(g.clears||0)+1;saveGrowth(g)}
+ var rank,title;
+ if(firstCorrect>=12){rank="S";title="パーフェクト・マスター"}
+ else if(firstCorrect>=10){rank="A";title="リスニング・ヒーロー"}
+ else if(firstCorrect>=8){rank="B";title="がんばりチャレンジャー"}
+ else{rank="C";title="あきらめない冒険者"}
+ $("res-rank").textContent="ランク "+rank+"　🏅 "+title;
+ $("res-text").textContent="はじめての問題 "+firstTotal+"問中 "+firstCorrect+"問 正解！ 最高コンボ "+bestCombo+"れんぞく！";
+ var col=$("collection");col.innerHTML="";
+ THEME.slots.forEach(function(s){var c=document.createElement("div");c.className="cell done";c.textContent=s;col.appendChild(c)});
+ var re=$("res-emoji");
+ if(THEME.scene.indexOf("ロケット")>=0){re.innerHTML='<span class="launch">🚀</span>'}
+ else if(THEME.scene.indexOf("アルファベット")>=0){re.textContent="🧰💎"}
+ else re.textContent="🏆";
+ showBuddy();fanfare();confetti(60);
+}
 function next(){
- if(queue.length===0){$("quiz").classList.add("hidden");$("result").classList.remove("hidden");
-  $("res-text").textContent="はじめての問題 "+firstTotal+"問中 "+firstCorrect+"問 正解！";return}
+ if(queue.length===0){showResult();return}
  var idx=queue.shift();current={idx:idx,item:ITEMS[idx],review:!!seen[idx]};
  if(!seen[idx]){seen[idx]=true;firstTotal++}
  var it=current.item;
- $("progress").innerHTML="のこり "+(queue.length+1)+"問"+(current.review?' <span class="reviewtag">↻ 復習問題</span>':"");
+ $("progress").innerHTML="ゴールまで あと "+(12-clearedCount)+"マス"+(current.review?' <span class="reviewtag">🚪 もう一度チャレンジの門（↻復習問題）</span>':"");
+ renderMap();
  $("stage").textContent=it.stage;
  $("q-emoji").textContent=it.emoji;
  $("q-prompt").textContent=it.prompt;
@@ -117,12 +198,18 @@ function answer(btn){
 function finish(correct,sayText){
  var it=current.item;
  if(correct){if(!current.review)firstCorrect++;
-  $("feedback").textContent="⭕ せいかい！ "+it.explain+" 🗣 声に出して言ってみよう！";
+  combo++;if(combo>bestCombo)bestCombo=combo;
+  if(!cleared[current.idx]){cleared[current.idx]=true;clearedCount++}
+  $("feedback").textContent="⭕ せいかい！ "+THEME.slots[clearedCount-1]+" ゲット！ "+it.explain+" 🗣 声に出して言ってみよう！";
+  sfx(true);if(combo>=3||clearedCount===12)confetti(24);
  }else{
-  $("feedback").textContent="❌ おしい！ "+it.explain+" 🗣 一緒に言ってみよう！";
+  combo=0;
+  $("feedback").textContent="💪 おしい！ "+it.explain+" 🗣 一緒に言ってみよう！ 🚪 チャレンジの門でまた会おう！";
+  sfx(false);
   /* 間違えた問題は3問後に復習として再出題 */
   queue.splice(Math.min(3,queue.length),0,current.idx);
  }
+ renderMap();
  speak(sayText);
  $("btn-next").classList.remove("hidden");
 }
@@ -131,6 +218,8 @@ $("btn-again").onclick=start;
 $("btn-next").onclick=next;
 $("btn-speak").onclick=function(){if(current)speak(current.item.speak)};
 $("btn-reset").onclick=function(){if(current&&current.item.type==="order")setupOrder(current.item)};
+$("btn-sound").onclick=function(){soundOn=!soundOn;$("btn-sound").textContent=soundOn?"🔔 効果音 ON":"🔕 効果音 OFF"};
+showBuddy();
 </script>
 <script>
 /* ELP learning log (GitHub route only): anonymous open beacon */
