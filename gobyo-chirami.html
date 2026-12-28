@@ -354,7 +354,8 @@ legend{padding:0;margin-bottom:6px;font-size:clamp(17px,1.2vw,22px)}
     const facts = acts0.map(a => { const [en, ja] = M.make(cast.get(a), a); return { en, ja, c: a.c, base: a.base }; });
     const live = Object.keys(JA_THERE).find(k => T.ja.startsWith(k)), past = M.be[0] === 'was';
     facts.push({ en: (n === 1 ? T.one : T.many).replace('{be}', M.be[n === 1 ? 0 : 1]).replace('{n}', NUM[n]), ja: T.ja.replace('{n}', n) + (live ? JA_THERE[live][past ? 1 : 0] : past ? 'ありました' : 'あります') + '。', c: T.c });
-    return { svg, facts };
+    // 絵のわくの外に木などがはみ出さないように切り取る
+    return { svg: '<clipPath id="cut"><rect width="1600" height="800"/></clipPath><g clip-path="url(#cut)">' + svg + '</g>', facts };
   }
   function newPic() {
     clearAll();
