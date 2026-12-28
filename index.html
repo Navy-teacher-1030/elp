@@ -85,10 +85,7 @@
       /* ---------- Hero（黒板） ---------- */
       .hero {
         position: relative;
-        background:
-          radial-gradient(rgba(255,255,255,.055) 1px, transparent 1.7px) 0 0 / 22px 22px,
-          radial-gradient(rgba(255,255,255,.04) 1px, transparent 1.7px) 11px 13px / 26px 26px,
-          linear-gradient(155deg, #1d5c46 0%, #123f33 55%, #0d2f38 100%);
+        background: linear-gradient(rgba(10,38,34,.25), rgba(10,38,34,.45)), url("hero-bg.webp") center / cover no-repeat, linear-gradient(155deg, #1d5c46, #0d2f38);
         border: 6px solid #8a5a33;
         border-radius: 20px;
         box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), inset 0 0 90px rgba(0,0,0,.35), 0 18px 40px rgba(13,47,56,.28);
@@ -146,7 +143,7 @@
         color: rgba(255, 255, 255, .62);
       }
       /* ---------- 黒板のチョーク風イラスト（余白に配置） ---------- */
-      .doodles { position: absolute; inset: 0; pointer-events: none; }
+      .doodles { display: none; }
       .doodle { position: absolute; opacity: .5; }
       .d2-rocket, .d2-apple, .d2-bulb, .d2-pencil, .d-book, .d-pencil, .d-bulb, .d-star2, .d-star3, .d2-star { display: none; }
       .doodle svg { display: block; width: 100%; height: auto; }
