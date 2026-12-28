@@ -49,6 +49,54 @@ const REGRESSIONS = [
       }
     },
   },
+  {
+    name: "投影用の3本（スモールトーク・ルーレット／消える音読／5秒チラ見）: 始めから終わりまで進み、1366×768の画面に収まる",
+    file: "small-talk-roulette.html",
+    async run(page) {
+      await page.setViewportSize({ width: 1366, height: 768 });
+      const pick = (n, v) => page.click(`label:has(input[name="${n}"][value="${v}"])`);
+      const main = async (text) => {
+        await page.waitForFunction((t) => { const b = document.getElementById("main"); return !b.disabled && b.textContent.includes(t); }, text, { timeout: 15000 });
+        // 画面の下にボタンが隠れたり、横にはみ出したりしていないこと
+        const over = await page.evaluate(() => {
+          const r = document.getElementById("main").getBoundingClientRect(), d = document.documentElement;
+          return r.bottom > innerHeight + 1 || r.right > innerWidth + 1 || d.scrollWidth > innerWidth + 1 || d.scrollHeight > innerHeight + 1;
+        });
+        if (over) throw new Error(`「${text}」の画面が 1366×768 に収まらない`);
+        await page.click("#main");
+      };
+      for (const g of ["1", "3"]) {
+        await page.goto(url("small-talk-roulette.html"));
+        await pick("grade", g);
+        await page.click("#start");
+        for (const t of ["ルーレットを回す", "話す", "話すのを終える", "2回目へ", "話す", "話すのを終える", "次の話題へ"]) await main(t);
+      }
+      for (const g of ["1", "2", "3"]) {
+        await page.goto(url("kieru-ondoku.html"));
+        await pick("src", g);
+        await page.selectOption("#pick", "3");
+        await page.click("#start");
+        const size = await page.evaluate(() => { const f = document.getElementById("fit"), t = document.getElementById("text"); return { px: parseFloat(getComputedStyle(t).fontSize), over: t.scrollHeight > f.clientHeight + 1 }; });
+        if (size.over || size.px < 30) throw new Error(`消える音読 中${g}: 英文がはみ出すか、小さすぎる（${size.px}px）`);
+        for (const t of ["次を消す", "次を消す", "次を消す", "次を消す", "全部消す"]) await main(t);
+        const left = await page.locator("#text .w:not(.off)").count();
+        if (left) throw new Error(`消える音読 中${g}: 最後に${left}語残る`);
+        await main("答え合わせ");
+        await main("もう1回");
+      }
+      for (const m of ["prog", "rel"]) {
+        await page.goto(url("gobyo-chirami.html"));
+        await pick("mode", m); await pick("see", "3"); await pick("num", "6");
+        await page.click("#start");
+        await main("見せる");
+        await main("答え合わせ");
+        for (let i = 0; i < 6; i++) await main("次の文");
+        const cut = await page.evaluate(() => { const l = document.getElementById("list"); return l.scrollHeight - l.clientHeight; });
+        if (cut > 1) throw new Error(`5秒チラ見 ${m}: 答えの一覧が${cut}pxはみ出す`);
+        await main("次の絵へ");
+      }
+    },
+  },
 ];
 
 (async () => {

@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>スモールトーク・ルーレット</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffe3ae;--ink:#33302a;--btn:#0e7c6b;--btnink:#fff;--on:#0a5f52;--onink:#fff;--seg:#fffdf7;--segink:#0a5f52;--go:#d8402c;--goink:#fff;--focus:#1c5fd0;--barbg:#0e7c6b;--barink:#fff;--poster:#0e7c6b;--posterink:#fff}
+/* ===== 3本共通：画面の土台・ボタン・タイマー ===== */
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:700 18px/1.5 "M PLUS Rounded 1c","BIZ UDPGothic","Hiragino Maru Gothic ProN","Yu Gothic UI",Meiryo,sans-serif;overflow-x:hidden;-webkit-text-size-adjust:100%}
+.en{font-family:"Andika","UD Digi Kyokasho NP-R","Trebuchet MS",Verdana,sans-serif}
+button,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:8px 18px;background:var(--btn);color:var(--btnink);touch-action:manipulation}
+button:hover{filter:brightness(1.07)}
+button:disabled{opacity:.4;cursor:default;filter:none}
+button[aria-pressed="true"]{background:var(--on);color:var(--onink)}
+:focus-visible{outline:4px solid var(--focus);outline-offset:2px}
+[hidden]{display:none!important}
+.go{background:var(--go);color:var(--goink)}
+/* はじめの画面 */
+#setup{min-height:100%;display:grid;grid-template-columns:1.05fr 1fr}
+#poster{position:relative;background:var(--poster);overflow:hidden;min-height:260px;display:flex;flex-direction:column}
+#poster h1{margin:0;padding:5vh 6% 0;font-size:clamp(38px,5.4vw,104px);line-height:1.1;font-weight:800;color:var(--posterink)}
+#poster p{margin:0;padding:1.4vh 6% 0;font-size:clamp(17px,1.6vw,30px);color:var(--posterink)}
+#poster .art{flex:1;min-height:180px;position:relative;overflow:hidden;margin-top:2vh}
+#poster .art svg{position:absolute;inset:0;width:100%;height:100%}
+#form{padding:clamp(16px,3vw,52px);display:flex;flex-direction:column;gap:clamp(12px,2.2vh,24px);justify-content:center}
+fieldset{border:0;margin:0;padding:0}
+legend{padding:0;margin-bottom:6px;font-size:clamp(17px,1.2vw,22px)}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg label{position:relative;flex:1 1 auto}
+.seg input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.seg span{display:block;text-align:center;border-radius:14px;background:var(--seg);color:var(--segink);padding:10px 14px;font-size:clamp(16px,1.25vw,24px)}
+.seg input:checked+span{background:var(--on);color:var(--onink)}
+.seg input:focus-visible+span{outline:4px solid var(--focus);outline-offset:2px}
+#start{font-size:clamp(24px,2.1vw,40px);min-height:clamp(64px,9vh,100px);width:100%}
+.hint{margin:0;font-size:16px;font-weight:500}
+/* 投影する画面 */
+#play{height:100vh;height:100dvh;min-height:520px;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#bar{display:flex;align-items:center;gap:clamp(8px,1vw,18px);padding:8px clamp(12px,1.6vw,28px);background:var(--barbg);color:var(--barink)}
+#label{flex:1;font-size:clamp(18px,1.9vw,36px);line-height:1.2}
+#bar button{min-height:44px;padding:6px 14px;font-size:clamp(15px,1.05vw,20px);flex:none}
+#acts{display:flex;gap:10px;padding:10px clamp(12px,1.6vw,28px) 14px;align-items:stretch}
+#acts button{font-size:clamp(16px,1.35vw,26px);flex:none}
+#acts #main{flex:1;font-size:clamp(22px,2.4vw,46px);line-height:1.15;min-height:clamp(60px,10vh,104px)}
+.time{font-variant-numeric:tabular-nums;line-height:1;font-weight:800}
+@media(max-width:860px){
+  #setup{grid-template-columns:1fr}#poster{min-height:0}#poster h1{padding-top:22px}#poster .art{height:200px;min-height:0;flex:none}
+  #play{height:auto;min-height:100vh;min-height:100dvh}
+  #bar{flex-wrap:wrap}#label{flex-basis:100%}
+  #acts{flex-wrap:wrap;position:sticky;bottom:0;background:var(--bg);z-index:5}#acts #main{flex-basis:100%;order:-1}#acts button{flex:1 1 auto;padding:8px 10px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#bar button{background:#0a5f52}
+#setup .check{display:flex;flex-wrap:wrap;gap:8px}
+#setup .check label{position:relative;flex:1 1 auto}
+#stage{padding:clamp(8px,1.6vh,20px) clamp(12px,1.6vw,28px) 0;display:grid;grid-template-rows:minmax(0,1fr);overflow:hidden}
+.view{display:grid;min-height:0}
+/* ルーレット */
+#vWheel{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(12px,2vw,40px);align-items:center}
+#wheelBox{position:relative;align-self:stretch;min-height:0}
+#wheelBox svg{position:absolute;inset:0;width:100%;height:100%}
+#rot{transform-box:view-box;transform-origin:0 0;transition:transform 3.4s cubic-bezier(.12,.72,.12,1)}
+#picked{background:#fffdf7;border-radius:26px;padding:clamp(16px,2.4vw,44px)}
+#picked .ja{font-size:clamp(18px,1.7vw,32px);color:#0a5f52}
+#picked .q{font-size:clamp(28px,3.5vw,68px);line-height:1.25;margin:.15em 0 .5em}
+#picked dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.4em .9em;font-size:clamp(19px,1.9vw,36px);line-height:1.3;border-top:3px solid #f0dfba;padding-top:.7em}
+#picked dt{color:#6f5a2c}#picked dd{margin:0}
+/* 話す時間 */
+#vTalk{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);text-align:center;gap:1.2vh}
+#talkQ{font-size:clamp(28px,4.2vw,82px);line-height:1.2;margin:0}
+#ring{position:relative;min-height:0;width:100%;cursor:pointer}
+#ring svg{position:absolute;inset:0;width:100%;height:100%}
+#ring text{font-weight:800;font-variant-numeric:tabular-nums}
+#help{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;font-size:clamp(20px,2vw,40px);line-height:1.2}
+#help span{background:#fffdf7;border-radius:999px;padding:.35em .9em}
+/* 使える表現 */
+#vUse{grid-template:auto minmax(0,1fr)/minmax(0,1fr);gap:1.4vh}
+#useQ{margin:0;font-size:clamp(22px,2.6vw,50px);line-height:1.2}
+.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(10px,1.4vw,26px);min-height:0}
+.box{background:#fffdf7;border-radius:22px;padding:clamp(12px,1.5vw,28px);display:flex;flex-direction:column;min-height:0}
+.box h2{margin:0 0 .3em;font-size:clamp(18px,1.6vw,30px);line-height:1.3;color:#0a5f52}
+.box ul{list-style:none;margin:0;padding:0;flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:6px}
+.say{display:block;width:100%;text-align:left;background:none;color:var(--ink);padding:4px 8px;border-radius:12px;min-height:44px}
+.say:hover{background:#e2f4ef;filter:none}
+.say .en{display:block;font-size:clamp(21px,2.15vw,42px);line-height:1.25}
+.say .jp{display:block;font-size:clamp(15px,1.2vw,23px);line-height:1.3;font-weight:500}
+.say.now{background:#ffd9d2}
+.say u{text-decoration:none;border-bottom:.12em solid #d8402c;color:#a92a18}
+@media(max-width:860px){.box ul{display:block}#vWheel,.cols{grid-template-columns:minmax(0,1fr)}#vWheel{align-content:start}#wheelBox{height:44vh}#vTalk{grid-template-rows:auto 42vh auto;align-content:start}#stage{padding-bottom:12px;grid-template-rows:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<section id="setup">
+  <div id="poster"><h1>スモールトーク・<br>ルーレット</h1><p>話題と相手を決めて、英語で話し続けよう。</p>
+    <div class="art"><svg viewBox="0 0 800 520" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g id="artWheel" transform="translate(400 470)"></g><path d="M400 108l-30-56h60Z" fill="#fff"/></svg></div></div>
+  <form id="form">
+    <fieldset><legend>学年</legend><div class="seg" id="sGrade"></div></fieldset>
+    <fieldset><legend>話す時間</legend><div class="seg" id="sTime"></div></fieldset>
+    <fieldset><legend>話す相手（選んだ中から抽選）</legend><div class="seg" id="sPair"></div></fieldset>
+    <button class="go" id="start">始める</button>
+    <p class="hint">先生のPCを映して使います。Enterキーで次へ進みます。</p>
+  </form>
+</section>
+
+<main id="play" hidden>
+  <div id="bar"><div id="label" role="status"></div><button id="snd"></button><button id="full">全画面</button><button id="home">はじめの画面</button></div>
+  <div id="stage">
+    <div class="view" id="vWheel">
+      <div id="wheelBox"><svg viewBox="-310 -334 620 648" role="img" aria-label="話題のルーレット"><g id="rot"></g><circle r="46" fill="#fffdf7"/><circle r="30" fill="#d8402c"/><path d="M0-272l-26-58h52Z" fill="#33302a" stroke="#fffdf7" stroke-width="5" stroke-linejoin="round"/></svg></div>
+      <div id="picked"></div>
+    </div>
+    <div class="view" id="vTalk" hidden>
+      <p id="talkQ" class="en"></p>
+      <div id="ring"><svg viewBox="-110 -110 220 220" aria-hidden="true"><circle r="96" fill="#fffdf7" stroke="#f0cf8c" stroke-width="16"/><circle id="arc" r="96" fill="none" stroke="#d8402c" stroke-width="16" stroke-dasharray="604 604" transform="rotate(-90)"/><text id="clock" text-anchor="middle" y="18" font-size="58" fill="#33302a"></text><text id="paused" text-anchor="middle" y="46" font-size="15" fill="#a92a18"></text></svg></div>
+      <div id="help" class="en"></div>
+    </div>
+    <div class="view" id="vUse" hidden>
+      <p id="useQ" class="en"></p>
+      <div class="cols"><div class="box"><h2>答えるとき（赤い所は自分の言葉に）</h2><ul id="useA"></ul></div><div class="box"><h2>もう1つ聞くとき</h2><ul id="useB"></ul></div></div>
+    </div>
+  </div>
+  <div id="acts"><button id="alt"></button><button id="alt2"></button><button id="main" class="go"></button></div>
+</main>
+
+<script>
+{
+  const KEY = 'elp_smalltalk_';
+  /* ===== 3本共通の道具 ===== */
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const pickOne = a => a[Math.floor(Math.random() * a.length)];
+  // 設定はこの端末のブラウザの中にだけ残す（使えない環境でも動く）
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(KEY + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const radio = name => { const e = document.querySelector('input[name="' + name + '"]:checked'); return e ? e.value : null; };
+  function seg(id, name, items, def) {
+    const saved = store.get(name, def), cur = items.some(i => String(i[0]) === String(saved)) ? saved : def;
+    $(id).innerHTML = items.map(([v, t]) => '<label><input type="radio" name="' + name + '" value="' + v + '"' + (String(v) === String(cur) ? ' checked' : '') + '><span>' + t + '</span></label>').join('');
+    $(id).addEventListener('change', () => store.set(name, radio(name)));
+  }
+
+  /* 効果音（音声ファイルは使わず、その場で作る） */
+  let actx = null, soundOn = store.get('sound', true);
+  function tone(freq, at, len, vol, type) {
+    if (!soundOn) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + at;
+      o.type = type || 'triangle'; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || .25, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + len);
+    } catch (e) {}
+  }
+  const sfx = {
+    tick: () => tone(900, 0, .05, .12, 'square'),
+    count: () => tone(660, 0, .16, .25),
+    start: () => { tone(880, 0, .18); tone(1320, .14, .3); },
+    end: () => { tone(1047, 0, .5, .35); tone(1319, .28, .5, .35); tone(1568, .56, .9, .35); },
+    done: () => { tone(784, 0, .2); tone(988, .12, .2); tone(1175, .24, .4); }
+  };
+
+  /* 英語の読み上げ（ブラウザの音声を使う） */
+  const synth = window.speechSynthesis || null;
+  let sayId = 0;
+  function voice() {
+    if (!synth) return null;
+    const vs = synth.getVoices().filter(v => /^en[-_]/i.test(v.lang));
+    return vs.find(v => /en[-_]US/i.test(v.lang) && /natural|google|samantha|aria|jenny/i.test(v.name)) || vs.find(v => /en[-_]US/i.test(v.lang)) || vs[0] || null;
+  }
+  if (synth) { synth.getVoices(); synth.onvoiceschanged = () => synth.getVoices(); }
+  function hush() { sayId++; if (synth) synth.cancel(); }
+  // 1文ずつ順に読む。長い文章を一度に渡すと途中で止まるブラウザがあるため
+  function say(list, rate, onEach, onEnd) {
+    hush();
+    const id = sayId, finish = () => { if (id === sayId && onEnd) onEnd(); };
+    if (!synth) { finish(); return false; }
+    let i = 0;
+    const next = () => {
+      if (id !== sayId) return;
+      if (i >= list.length) { finish(); return; }
+      const u = new SpeechSynthesisUtterance(list[i]), v = voice();
+      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
+      u.rate = rate; u.onend = u.onerror = () => { i++; setTimeout(next, 250); };
+      if (onEach) onEach(i);
+      say.keep = u; // 途中で片づけられて止まるのを防ぐ
+      synth.speak(u);
+    };
+    setTimeout(next, 60);
+    return true;
+  }
+
+  /* タイマー：画面の更新が遅れても、残り時間は時計から計算する */
+  function Timer(sec, onTick, onEnd) {
+    let left = sec * 1000, last = Date.now(), id = null;
+    const step = () => {
+      const now = Date.now(); left -= now - last; last = now;
+      if (left <= 0) { stop(); onTick(0); onEnd(); } else onTick(left / 1000);
+    };
+    const stop = () => { clearInterval(id); id = null; };
+    const run = () => { last = Date.now(); id = setInterval(step, 100); };
+    onTick(sec); run();
+    return { stop, toggle() { if (id) { step(); if (id) stop(); } else if (left > 0) run(); return !!id; }, get running() { return !!id; } };
+  }
+  const mmss = s => { s = Math.ceil(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+  /* ボタンとキー：マウスで押したあとはフォーカスを外し、Enterがいつも赤いボタンになるようにする */
+  document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && e.detail > 0) b.blur(); });
+  function keys(map) {
+    document.addEventListener('keydown', e => {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || $('play').hidden) return;
+      if (/^(TEXTAREA|SELECT|INPUT)$/.test(e.target.tagName)) return;
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('button')) return;
+      const id = map[e.key.length === 1 ? e.key.toLowerCase() : e.key], b = id && $(id);
+      if (b) { e.preventDefault(); if (!b.hidden && !b.disabled) b.click(); }
+    });
+  }
+  function initBar() {
+    const s = $('snd'), f = $('full'), el = document.documentElement;
+    const show = () => { s.textContent = soundOn ? '効果音 オン' : '効果音 オフ'; };
+    s.onclick = () => { soundOn = !soundOn; store.set('sound', soundOn); show(); if (soundOn) sfx.count(); };
+    show();
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!req) f.hidden = true;
+    f.onclick = () => {
+      const on = document.fullscreenElement || document.webkitFullscreenElement;
+      try { const r = on ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : req.call(el); if (r && r.catch) r.catch(() => {}); } catch (e) {}
+    };
+  }
+
+  /* ===== 話題（すべて自作）=====
+     t: ルーレットの文字 / ja: 質問の意味 / q: 最初の質問
+     a: 答えるときの文（[ ] の中を自分の言葉に替える） / b: 続けて聞く質問 */
+  const TOPICS = {
+    1: [
+      { t: '食べ物', ja: 'どんな食べ物が好き？', q: 'What food do you like?', a: [['I like [curry] very much.', '～が大好きです。'], ['My favorite food is [pizza].', 'いちばん好きな食べ物は～です。'], ["I don't like [tomatoes] very much.", '～はあまり好きではありません。']], b: [['Do you like spicy food?', '辛い食べ物は好き？'], ['Can you cook it?', 'それを作れる？'], ['When do you eat it?', 'いつ食べるの？']] },
+      { t: '放課後', ja: '放課後は何をする？', q: 'What do you do after school?', a: [['I practice [tennis] after school.', '放課後は～を練習します。'], ['I go home and [read books].', '家に帰って～します。'], ["I'm in the [art club].", '～部に入っています。']], b: [['What time do you go home?', '何時に家に帰るの？'], ['Is your club fun?', '部活は楽しい？'], ['Do you study before dinner?', '夕食の前に勉強する？']] },
+      { t: '音楽', ja: 'どんな音楽が好き？', q: 'What kind of music do you like?', a: [['I often listen to [J-pop].', 'よく～を聞きます。'], ['I like [slow songs].', '～が好きです。'], ['I can play the [piano].', '～をひけます。']], b: [['Who is your favorite singer?', '好きな歌手はだれ？'], ['When do you listen to music?', 'いつ音楽を聞くの？'], ['Do you like singing?', '歌うのは好き？']] },
+      { t: '週末', ja: '週末はふだん何をする？', q: 'What do you usually do on weekends?', a: [['I usually [play games] at home.', 'ふだんは家で～します。'], ['I sometimes go to [the library].', 'ときどき～へ行きます。'], ['I [play soccer] with my friends.', '友達と～します。']], b: [['What time do you get up on Sundays?', '日曜日は何時に起きるの？'], ['Who do you go with?', 'だれと行くの？'], ['Do you do your homework on Saturday?', '宿題は土曜日にする？']] },
+      { t: '得意なこと', ja: '何が上手にできる？', q: 'What can you do well?', a: [['I can [draw pictures] well.', '～を上手にできます。'], ["I'm good at [math].", '～が得意です。'], ["I can't [swim] well, but I like it.", '～は上手にできないけれど、好きです。']], b: [['Can you ride a unicycle?', '一輪車に乗れる？'], ['When do you practice it?', 'いつ練習するの？'], ['Can you show me?', '見せてくれる？']] },
+      { t: '動物', ja: 'どんな動物が好き？', q: 'What animals do you like?', a: [['I like [rabbits]. They are cute.', '～が好きです。かわいいです。'], ['I have a [dog] at home.', '家で～を飼っています。'], ['I want a [hamster].', '～がほしいです。']], b: [['Do you like dogs or cats?', '犬が好き？それともネコが好き？'], ['What does it eat?', 'それは何を食べるの？'], ['Do you often go to the zoo?', '動物園へよく行く？']] },
+      { t: '朝ごはん', ja: '朝ごはんは何を食べる？', q: 'What do you have for breakfast?', a: [['I have [rice and miso soup].', '～を食べます。'], ['I usually drink [milk].', 'ふだん～を飲みます。'], ['I get up at [six thirty].', '～時に起きます。']], b: [['Do you like rice or bread?', 'ごはんが好き？それともパンが好き？'], ['What time do you get up?', '何時に起きるの？'], ['What time do you leave home?', '何時に家を出るの？']] },
+      { t: 'あこがれの人', ja: 'あこがれの人はだれ？', q: 'Who is your hero?', a: [['My hero is [a soccer player].', 'あこがれの人は～です。'], ['This person can [run very fast].', 'この人は～できます。'], ['I like this person because [the songs are cool].', '～だから、この人が好きです。']], b: [['Why do you like the person?', 'どうしてその人が好きなの？'], ['Is the person from Japan?', 'その人は日本の人？'], ['Do you often watch the person on TV?', 'その人をテレビでよく見る？']] },
+      { t: '好きな教科', ja: 'どの教科が好き？', q: 'What subject do you like?', a: [['I like [science]. It is fun.', '～が好きです。楽しいです。'], ['My favorite subject is [P.E.].', 'いちばん好きな教科は～です。'], ['[Math] is difficult for me.', '～は私にはむずかしいです。']], b: [['Is math easy for you?', '数学は簡単？'], ['When do you have music?', '音楽はいつあるの？'], ['Why do you like it?', 'どうして好きなの？']] },
+      { t: 'ほしい物', ja: '今、何がほしい？', q: 'What do you want now?', a: [['I want [a new bike].', '～がほしいです。'], ['My [shoes] are very old.', '私の～はとても古いです。'], ['I want [more time] on weekends.', '週末に～がほしいです。']], b: [['What color do you want?', '何色がほしいの？'], ['Is it expensive?', 'それは高いの？'], ['Why do you want it?', 'どうしてほしいの？']] },
+      { t: '季節', ja: 'どの季節が好き？', q: 'What season do you like?', a: [['I like [spring] very much.', '～が大好きです。'], ['I can [ski] in winter.', '冬は～できます。'], ["I don't like [hot days].", '～は好きではありません。']], b: [['Do you like snow?', '雪は好き？'], ['What do you do in summer?', '夏は何をするの？'], ['What do you eat in winter?', '冬は何を食べるの？']] },
+      { t: '動画・テレビ', ja: '家で何を見る？', q: 'What do you watch at home?', a: [['I watch [anime] every day.', '毎日～を見ます。'], ['My favorite program is [a quiz show].', '好きな番組は～です。'], ["I don't watch [the news] very much.", '～はあまり見ません。']], b: [['Is it funny?', 'それはおもしろい？'], ['When do you watch it?', 'いつ見るの？'], ['Do you watch it with your family?', '家族と見るの？']] }
+    ],
+    2: [
+      { t: 'この前の週末', ja: 'この前の週末は何をした？', q: 'What did you do last weekend?', a: [['I went to [the shopping mall].', '～へ行きました。'], ['I stayed home and [watched a movie].', '家にいて～しました。'], ['I had a [great] time.', '～な時間を過ごしました。']], b: [['How was it?', 'どうだった？'], ['Who did you go with?', 'だれと行ったの？'], ['What did you eat there?', 'そこで何を食べたの？']] },
+      { t: '次の週末', ja: '今度の週末は何をする予定？', q: 'What are you going to do this weekend?', a: [["I'm going to [visit my grandparents].", '～する予定です。'], ["I don't have any plans, but I want to [sleep].", '予定はないけれど、～したいです。'], ["If it rains, I'll [stay home].", '雨なら～します。']], b: [['What will you do if it rains?', '雨だったら何をするの？'], ['Who are you going to go with?', 'だれと行く予定？'], ['Are you going to study, too?', '勉強もする予定？']] },
+      { t: '行きたい所', ja: 'いつかどこへ行きたい？', q: 'Where do you want to go someday?', a: [['I want to go to [Hawaii] to [swim in the sea].', '～しに～へ行きたいです。'], ['It is famous for [beautiful beaches].', '～で有名です。'], ['I want to try [the food] there.', 'そこで～を試したいです。']], b: [['Why do you want to go there?', 'どうしてそこへ行きたいの？'], ['What do you want to eat there?', 'そこで何を食べたい？'], ['Do you want to go in summer or in winter?', '夏に行きたい？それとも冬？']] },
+      { t: '将来の仕事', ja: '将来は何になりたい？', q: 'What do you want to be in the future?', a: [['I want to be [a cook].', '～になりたいです。'], ["I'm interested in [computers].", '～に興味があります。'], ["I'm still thinking about it, but I like [helping people].", 'まだ考え中だけれど、～が好きです。']], b: [['Why do you want to do that job?', 'どうしてその仕事をしたいの？'], ['What do you have to study for it?', 'そのために何を勉強しなければならないの？'], ['When did you start thinking about it?', 'いつ考え始めたの？']] },
+      { t: '犬？ネコ？', ja: '犬とネコ、どちらが好き？', q: 'Which do you like better, dogs or cats?', a: [['I like [dogs] better than [cats].', '～のほうが～より好きです。'], ['I think [cats] are [quieter] than [dogs].', '～は～より～だと思います。'], ['I like both because [they are cute].', '～だから両方好きです。']], b: [['Why do you like them better?', 'どうしてそちらのほうが好きなの？'], ['Did you have a pet when you were little?', '小さいころペットを飼っていた？'], ['Which is more popular in our class?', 'このクラスではどちらが人気？']] },
+      { t: '昨日の夕食', ja: '昨日の夕食は何だった？', q: 'What did you have for dinner last night?', a: [['I had [fried chicken] for dinner.', '夕食に～を食べました。'], ['It was [delicious].', '～でした。'], ['I helped my family [after dinner].', '～家族を手伝いました。']], b: [['Was it good?', 'おいしかった？'], ['Who cooked it?', 'だれが作ったの？'], ['What do you want to eat tonight?', '今夜は何が食べたい？']] },
+      { t: '家の手伝い', ja: '家でどんな手伝いをする？', q: 'How do you help your family at home?', a: [['I [wash the dishes] after dinner.', '夕食のあとに～します。'], ['I have to [clean my room] every week.', '毎週～しなければなりません。'], ["I don't have to [cook], but I sometimes do.", '～しなくてもいいけれど、ときどきします。']], b: [['When do you do it?', 'いつするの？'], ['Which is harder, cooking or cleaning?', '料理とそうじ、どちらが大変？'], ['Did you help your family yesterday?', '昨日は家族を手伝った？']] },
+      { t: '小さいころ', ja: '小さいころ何が好きだった？', q: 'What did you like when you were little?', a: [['I liked [trains] when I was little.', '小さいころ～が好きでした。'], ['I often played [in the park].', 'よく～遊びました。'], ['I was afraid of [ghosts].', '～がこわかったです。']], b: [['Do you still like it?', '今でも好き？'], ['What games did you play?', 'どんな遊びをしたの？'], ['Who did you play with?', 'だれと遊んだの？']] },
+      { t: 'スマホは必要？', ja: '学校にスマホは必要だと思う？', q: 'Do you think we need smartphones at school?', a: [['I think we need them because [we can look things up].', '～だから必要だと思います。'], ["I don't think so because [we have computers].", '～だからそうは思いません。'], ['We should use them only [in class].', '～だけ使うべきです。']], b: [['Why do you think so?', 'どうしてそう思うの？'], ['When do you use a smartphone?', 'いつスマホを使うの？'], ['What should we be careful about?', '何に気をつけるべき？']] },
+      { t: '本・映画', ja: 'どの映画がいちばん好き？', q: 'What movie do you like the best?', a: [['I like [the robot movie] the best.', '～がいちばん好きです。'], ["It's about [a boy and his robot].", 'それは～についての話です。'], ['I [cried] at the end.', '最後に～しました。']], b: [['When did you see it?', 'いつ見たの？'], ['Which do you like better, movies or books?', '映画と本、どちらが好き？'], ['Do you want to see it again?', 'もう一度見たい？']] },
+      { t: '健康', ja: '健康のために何をしている？', q: 'What do you do for your health?', a: [['I try to [walk to school] every day.', '毎日～するようにしています。'], ['I enjoy [running] on weekends.', '週末に～を楽しんでいます。'], ['I go to bed before [eleven].', '～時より前に寝ます。']], b: [['How long do you sleep?', 'どのくらい寝るの？'], ['What should we eat for our health?', '健康のために何を食べるべき？'], ['Is it easy to keep doing it?', '続けるのは簡単？']] },
+      { t: '町の紹介', ja: '観光客は私たちの町で何をするべき？', q: 'What should visitors do in our town?', a: [['They should visit [the castle].', '～を訪れるべきです。'], ['They can enjoy [eating oranges].', '～を楽しめます。'], ['There is [a nice park] near [the station].', '～の近くに～があります。']], b: [['When is the best season to come?', '来るのにいちばんよい季節はいつ？'], ['What can they eat there?', 'そこで何を食べられる？'], ['Is there a good place to take pictures?', '写真を撮るのによい場所はある？']] }
+    ],
+    3: [
+      { t: '料理の経験', ja: 'だれかのために料理をしたことがある？', q: 'Have you ever cooked for someone?', a: [['Yes. I have cooked [curry] for [my family].', 'はい。～のために～を作ったことがあります。'], ["I have never cooked [dinner], but I'd like to.", '～を作ったことはないけれど、作ってみたいです。'], ['[Omelets] are the dish I make the most.', 'いちばんよく作る料理は～です。']], b: [['How was it?', 'どうだった？'], ['Is there a dish that you want to learn to make?', '作れるようになりたい料理はある？'], ['Who taught you how to cook?', 'だれが料理のしかたを教えてくれたの？']] },
+      { t: '続けていること', ja: '長い間続けていることはある？', q: 'Is there anything you have done for a long time?', a: [['I have played [the piano] for [eight] years.', '～年間～をしています。'], ['I have been practicing [kendo] since [I was six].', '～からずっと～を練習しています。'], ['It has taught me [how to work hard].', 'それは私に～を教えてくれました。']], b: [['Why did you start it?', 'どうして始めたの？'], ['Have you ever wanted to stop?', 'やめたいと思ったことはある？'], ['Who has helped you?', 'だれが助けてくれたの？']] },
+      { t: '自由な1日', ja: 'もし明日が自由な1日なら、何をする？', q: 'If you had a free day tomorrow, what would you do?', a: [['If I had a free day, I would [go fishing].', '自由な1日があれば、～するでしょう。'], ['I would spend the day [reading comics].', '～して1日を過ごすでしょう。'], ['I wish I could [sleep all day].', '～できたらいいのになあ。']], b: [['Who would you go with?', 'だれと行く？'], ['Would you get up early?', '早起きする？'], ['How much money would you need?', 'お金はどのくらい必要？']] },
+      { t: '会いたい人', ja: 'もしだれにでも会えるなら、だれに会う？', q: 'If you could meet anyone, who would you meet?', a: [['I would meet [my favorite writer].', '～に会うでしょう。'], ['I would ask the person about [the first book].', 'その人に～について聞くでしょう。'], ['This is a person who [never gave up].', 'この人は～した人です。']], b: [['What would you ask?', '何をたずねる？'], ['Why is that person special to you?', 'どうしてその人が特別なの？'], ['Where would you take the person?', 'その人をどこへ連れて行く？']] },
+      { t: '好きな言葉', ja: '好きな言葉はある？', q: 'Do you have any words that you like?', a: [['The words I like are [“Never give up.”]', '好きな言葉は～です。'], ['I heard them from [my coach].', '～から聞きました。'], ['These words make me [feel strong].', 'この言葉は私を～させてくれます。']], b: [['When did you first hear them?', '初めて聞いたのはいつ？'], ['How have they helped you?', 'どのように助けになった？'], ['Who do you want to share them with?', 'だれに伝えたい？']] },
+      { t: '10年後', ja: '10年後、何をしていると思う？', q: 'What do you think you will be doing in ten years?', a: [['I think I will be [working in Tokyo].', '～していると思います。'], ['I hope I can [help sick animals].', '～できるといいなと思います。'], ["I'm not sure what I want to do, but I like [art].", '何をしたいかまだわからないけれど、～が好きです。']], b: [['Where do you think you will live?', 'どこに住んでいると思う？'], ['What is the most important thing to you?', 'いちばん大切なものは何？'], ['What do you want to learn before then?', 'それまでに何を学びたい？']] },
+      { t: 'だれでしょう', ja: '名前を言わずに、有名人を説明できる？', q: 'Can you describe a famous person without saying the name?', a: [['This is a person who [plays baseball in America].', '～する人です。'], ['This person is loved by [many children].', 'この人は～に愛されています。'], ['This is the person who [won the gold medal].', '～したのはこの人です。']], b: [['Was this person born in Japan?', 'この人は日本で生まれた？'], ['Is this a person I have seen on TV?', '私がテレビで見たことのある人？'], ['Can you tell me what this person did?', 'この人が何をしたか教えてくれる？']] },
+      { t: '中学の思い出', ja: '中学校でいちばんの思い出は？', q: 'What is your best memory of junior high school?', a: [['The event I remember the most is [the chorus contest].', 'いちばん覚えている行事は～です。'], ['We practiced for [a month] before the event.', '行事の前に～練習していました。'], ["I'll never forget [the last song].", '～を決して忘れません。']], b: [['Who were you with?', 'だれと一緒だった？'], ['What made it special?', '何がそれを特別にしたの？'], ['What did you learn from it?', 'そこから何を学んだ？']] },
+      { t: '環境', ja: '環境のために何ができる？', q: 'What can we do for the environment?', a: [['We should stop using [plastic bags].', '～を使うのをやめるべきです。'], ['It is important for us to [save water].', '～することは大切です。'], ['A lot of [food] is thrown away every day.', '毎日たくさんの～が捨てられています。']], b: [['What have you done this week?', '今週は何をした？'], ['Do you know where our trash goes?', '私たちのごみがどこへ行くか知っている？'], ['Which idea is the easiest to try?', 'いちばん試しやすい案はどれ？']] },
+      { t: 'AIと英語', ja: 'AIがあっても英語を学ぶ必要はある？', q: 'Do we need to learn English if we have AI?', a: [['I think we still need to [talk by ourselves].', 'それでも～する必要があると思います。'], ['AI helps us [write better sentences].', 'AIは私たちが～するのを助けてくれます。'], ['It depends on [what you want to do].', '～によります。']], b: [['What do you use AI for?', '何のためにAIを使う？'], ["What is something that AI can't do?", 'AIにできないことは何？'], ['Why are you learning English?', 'どうして英語を学んでいるの？']] },
+      { t: '日本文化', ja: '日本文化の何を伝えたい？', q: 'What part of Japanese culture would you like to share?', a: [["I'd like to tell people about [summer festivals].", '～について伝えたいです。'], ['It is called [mochi] in Japanese.', '日本語で～と呼ばれています。'], ['It has been loved for [hundreds of years].', '～の間愛されてきました。']], b: [['Have you tried it yourself?', '自分でやってみたことはある？'], ['When did it start?', 'いつ始まったの？'], ['How would you explain it in English?', '英語でどう説明する？']] },
+      { t: '元気が出る曲', ja: '元気が出る曲は何？', q: 'What is a song that makes you happy?', a: [['The song that makes me happy is [our class song].', '私を元気にする曲は～です。'], ['It is sung by [a famous band].', '～に歌われています。'], ['I listen to it when [I feel tired].', '～ときに聞きます。']], b: [['When did you first hear it?', '初めて聞いたのはいつ？'], ['Do you know who wrote it?', 'だれが作ったか知っている？'], ['How does it make you feel?', 'それを聞くとどんな気持ちになる？']] }
+    ]
+  };
+  const HELP = {
+    1: ['Really?', 'Me, too.', 'How about you?', 'Pardon?'],
+    2: ['That sounds fun.', 'I see.', 'How about you?', 'Tell me more.'],
+    3: ["That's interesting.", 'For example?', 'What do you mean?', 'How about you?']
+  };
+  const PAIRS = { near: 'となりの人', front: '前後の人', cross: 'ななめの人', walk: '席を立って、ちがう班の人' };
+  const FIRST = ['じゃんけんで勝った人', 'じゃんけんで負けた人', '誕生日が早いほうの人', '今朝早く起きたほうの人', '最近カレーを食べたほうの人'];
+  const COL = ['#d8402c', '#ffc93c', '#1c86cf', '#fffdf7', '#dd5b8d', '#7cc58f'];
+  const INK = ['#fff', '#33302a', '#fff', '#33302a', '#fff', '#33302a'];
+
+  let S = null, timer = null, spinT = null, tickT = null;
+
+  function wedges(list, used, r) {
+    const n = list.length, st = 360 / n;
+    const pt = (d, k) => { const a = (d - 90) * Math.PI / 180; return (Math.cos(a) * k).toFixed(1) + ' ' + (Math.sin(a) * k).toFixed(1); };
+    return list.map((x, i) => {
+      const off = used.includes(i), c = i % COL.length, len = [...x.t].length;
+      return '<g><path d="M0 0L' + pt(i * st - st / 2, r) + 'A' + r + ' ' + r + ' 0 0 1 ' + pt(i * st + st / 2, r) + 'Z" fill="' + (off ? '#d5c7a6' : COL[c]) + '" stroke="#fffdf7" stroke-width="4"/>' +
+        '<text transform="rotate(' + (i * st - 90) + ')" x="' + (r - 16) + '" y="0" dy=".36em" text-anchor="end" font-weight="800" font-size="' + (len > 6 ? 25 : 31) + '" fill="' + (off ? '#7b6f55' : INK[c]) + '">' + x.t + '</text></g>';
+    }).join('');
+  }
+  const jump = s => s.replace(/\[(.+?)\]/g, '$1');
+  const mark = s => esc(s).replace(/\[(.+?)\]/g, '<u>$1</u>');
+  function show(v) { for (const id of ['vWheel', 'vTalk', 'vUse']) $(id).hidden = id !== v; }
+  function acts(main, alt, alt2) { $('main').textContent = main || ''; $('main').disabled = !main; $('alt').hidden = !alt; $('alt').textContent = alt || ''; $('alt2').hidden = !alt2; $('alt2').textContent = alt2 || ''; }
+  function clearAll() { hush(); if (timer) timer.stop(); timer = null; clearTimeout(spinT); clearTimeout(tickT); }
+
+  function drawPartner() {
+    const others = S.pairs.filter(p => p !== S.pair);
+    S.pair = pickOne(others.length ? others : S.pairs);
+    S.first = pickOne(FIRST.filter(f => f !== S.first));
+  }
+  function wheel() {
+    clearAll(); S.phase = 'wheel'; S.round = 1;
+    if (S.used.length >= S.list.length) S.used = [];
+    $('rot').innerHTML = wedges(S.list, S.used, 280);
+    show('vWheel');
+    const left = S.list.length - S.used.length;
+    $('label').textContent = '話題を決めよう（残り' + left + '個）';
+    $('picked').innerHTML = '<div class="q">今日は何を話す？</div><div class="ja">ルーレットで話題と相手を決めます。</div>';
+    acts('ルーレットを回す');
+  }
+  function spin() {
+    clearAll(); S.phase = 'spin';
+    if (S.used.length >= S.list.length) S.used = [];
+    $('rot').innerHTML = wedges(S.list, S.used, 280);
+    const free = S.list.map((_, i) => i).filter(i => !S.used.includes(i));
+    S.i = pickOne(free);
+    const st = 360 / S.list.length, off = (Math.random() - .5) * st * .7;
+    const goal = -(S.i * st) + off, now = S.angle;
+    S.angle = now + 360 * 5 + ((goal - now) % 360 + 360) % 360;
+    show('vWheel');
+    $('label').textContent = 'ルーレットを回しています';
+    $('picked').innerHTML = '<div class="q">何が出るかな？</div>';
+    acts('');
+    $('rot').style.transform = 'rotate(' + S.angle + 'deg)';
+    let gap = 70;
+    const tick = () => { sfx.tick(); gap *= 1.13; if (gap < 620) tickT = setTimeout(tick, gap); };
+    tick();
+    spinT = setTimeout(landed, 3500);
+  }
+  function landed() {
+    S.phase = 'picked'; S.round = 1; S.used.push(S.i); S.pair = null; drawPartner(); sfx.start(); card();
+  }
+  function card() {
+    const x = S.list[S.i];
+    show('vWheel');
+    $('label').textContent = S.round === 1 ? '話題と相手が決まりました' : '同じ話題で、相手を替えて2回目';
+    $('picked').innerHTML = '<div class="ja">' + x.ja + '</div><div class="q en">' + esc(x.q) + '</div><dl><dt>相手</dt><dd>' + PAIRS[S.pair] + '</dd><dt>先に聞く人</dt><dd>' + S.first + '</dd></dl>';
+    acts(mmss(S.sec) + ' 話す', S.round === 1 ? '話題を引き直す' : '使える表現にもどる', '質問を聞く');
+  }
+  function talk() {
+    clearAll(); S.phase = 'talk';
+    const x = S.list[S.i];
+    show('vTalk'); sfx.start();
+    $('label').textContent = S.round + '回目　' + PAIRS[S.pair] + 'と話そう';
+    $('talkQ').textContent = x.q;
+    $('help').innerHTML = HELP[S.grade].map(h => '<span>' + esc(h) + '</span>').join('');
+    $('paused').textContent = '';
+    acts('話すのを終える', '時計を止める');
+    let lastSec = null;
+    timer = Timer(S.sec, left => {
+      const c = Math.ceil(left);
+      $('clock').textContent = mmss(left);
+      $('arc').setAttribute('stroke-dasharray', (left / S.sec * 603.2).toFixed(1) + ' 604');
+      if (c !== lastSec && c <= 3 && c > 0) sfx.count();
+      lastSec = c;
+    }, () => { sfx.end(); use(); });
+  }
+  function pause() {
+    if (S.phase !== 'talk' || !timer) return;
+    const on = timer.toggle();
+    $('alt').textContent = on ? '時計を止める' : '時計を動かす';
+    $('paused').textContent = on ? '' : '止めています';
+  }
+  function use() {
+    clearAll(); S.phase = 'use';
+    const x = S.list[S.i], row = ([en, ja], i) => '<li><button class="say" data-say="' + esc(jump(en)) + '"><span class="en">' + mark(en) + '</span><span class="jp">' + ja + '</span></button></li>';
+    show('vUse');
+    $('label').textContent = S.round === 1 ? '1回目おわり　言えなかったことを、2回目で言おう' : '2回目おわり　新しく言えたことは？';
+    $('useQ').textContent = x.q;
+    $('useA').innerHTML = x.a.map(row).join('');
+    $('useB').innerHTML = x.b.map(row).join('');
+    if (S.round === 1) acts('相手を替えて2回目へ', '次の話題へ', '全部聞く'); else acts('次の話題へ', '相手を替えてもう1回', '全部聞く');
+  }
+  function again() { S.round = 2; S.phase = 'picked'; drawPartner(); card(); }
+  function sayButtons(btns) {
+    say(btns.map(b => b.dataset.say), .85, i => btns.forEach((b, k) => b.classList.toggle('now', k === i)), () => btns.forEach(b => b.classList.remove('now')));
+  }
+
+  $('main').onclick = () => {
+    if (S.phase === 'wheel') spin(); else if (S.phase === 'picked') talk(); else if (S.phase === 'talk') use();
+    else if (S.phase === 'use') S.round === 1 ? again() : wheel();
+  };
+  $('alt').onclick = () => {
+    if (S.phase === 'picked') S.round === 1 ? spin() : use(); else if (S.phase === 'talk') pause();
+    else if (S.phase === 'use') S.round === 1 ? wheel() : again();
+  };
+  $('alt2').onclick = () => { if (S.phase === 'picked') say([S.list[S.i].q], .85); else if (S.phase === 'use') sayButtons([...document.querySelectorAll('.say')]); };
+  $('ring').onclick = pause;
+  $('vUse').onclick = e => { const b = e.target.closest('.say'); if (b) { document.querySelectorAll('.say.now').forEach(n => n.classList.remove('now')); sayButtons([b]); } };
+  $('home').onclick = () => { clearAll(); $('play').hidden = true; $('setup').hidden = false; };
+  $('form').onsubmit = e => {
+    e.preventDefault();
+    const grade = +radio('grade'), pairs = [...document.querySelectorAll('input[name=pair]:checked')].map(i => i.value);
+    // 同じ学年で開き直したときは、使った話題を続きから数える
+    const keep = S && S.grade === grade;
+    S = { grade, sec: +radio('time'), pairs: pairs.length ? pairs : ['near'], list: TOPICS[grade], used: keep ? S.used : [], angle: S ? S.angle : 0, pair: null, first: null, round: 1, phase: 'wheel', i: 0 };
+    store.set('pairs', S.pairs);
+    $('setup').hidden = true; $('play').hidden = false; window.scrollTo(0, 0); wheel();
+  };
+  keys({ Enter: 'main', ' ': 'main', Backspace: 'alt', p: 'alt', l: 'alt2', f: 'full' });
+
+  seg('sGrade', 'grade', [[1, '中1'], [2, '中2'], [3, '中3']], 1);
+  seg('sTime', 'time', [[30, '30秒'], [60, '1分'], [90, '1分30秒'], [120, '2分']], 60);
+  const sp = store.get('pairs', ['near', 'front', 'cross']);
+  $('sPair').innerHTML = [['near', 'となり'], ['front', '前後'], ['cross', 'ななめ'], ['walk', '席を立つ']].map(([v, t]) => '<label><input type="checkbox" name="pair" value="' + v + '"' + (sp.includes(v) ? ' checked' : '') + '><span>' + t + '</span></label>').join('');
+  $('artWheel').innerHTML = wedges(TOPICS[1], [], 350);
+  initBar();
+}
+</script>
+<script>
+/* ELP learning log (GitHub route only): anonymous open beacon */
+(function(){try{var IMG=new Image();IMG.src="https://script.google.com/macros/s/AKfycbzhX3corSbDcHMCK2pUojfVKf8sVNVj-kGoB4p0dDRRzhhiHLPuWvVZWyI3rcuC8bdNLg/exec?log=1&type=open&app=small-talk-roulette&ua="+encodeURIComponent(navigator.userAgent.slice(0,60));}catch(e){}})();
+</script>
+</body>
+</html>

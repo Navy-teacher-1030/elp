@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>消える音読</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#17492f;--ink:#fff;--btn:#2c6b49;--btnink:#fff;--on:#ffe07a;--onink:#33302a;--seg:#2c6b49;--segink:#fff;--go:#ffe07a;--goink:#33302a;--focus:#ff9c8c;--barbg:#0f3622;--barink:#fff;--poster:#0f3622;--posterink:#fff}
+/* ===== 3本共通：画面の土台・ボタン・タイマー ===== */
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:700 18px/1.5 "M PLUS Rounded 1c","BIZ UDPGothic","Hiragino Maru Gothic ProN","Yu Gothic UI",Meiryo,sans-serif;overflow-x:hidden;-webkit-text-size-adjust:100%}
+.en{font-family:"Andika","UD Digi Kyokasho NP-R","Trebuchet MS",Verdana,sans-serif}
+button,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:8px 18px;background:var(--btn);color:var(--btnink);touch-action:manipulation}
+button:hover{filter:brightness(1.07)}
+button:disabled{opacity:.4;cursor:default;filter:none}
+button[aria-pressed="true"]{background:var(--on);color:var(--onink)}
+:focus-visible{outline:4px solid var(--focus);outline-offset:2px}
+[hidden]{display:none!important}
+.go{background:var(--go);color:var(--goink)}
+/* はじめの画面 */
+#setup{min-height:100%;display:grid;grid-template-columns:1.05fr 1fr}
+#poster{position:relative;background:var(--poster);overflow:hidden;min-height:260px;display:flex;flex-direction:column}
+#poster h1{margin:0;padding:5vh 6% 0;font-size:clamp(38px,5.4vw,104px);line-height:1.1;font-weight:800;color:var(--posterink)}
+#poster p{margin:0;padding:1.4vh 6% 0;font-size:clamp(17px,1.6vw,30px);color:var(--posterink)}
+#poster .art{flex:1;min-height:180px;position:relative;overflow:hidden;margin-top:2vh}
+#poster .art svg{position:absolute;inset:0;width:100%;height:100%}
+#form{padding:clamp(16px,3vw,52px);display:flex;flex-direction:column;gap:clamp(12px,2.2vh,24px);justify-content:center}
+fieldset{border:0;margin:0;padding:0}
+legend{padding:0;margin-bottom:6px;font-size:clamp(17px,1.2vw,22px)}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg label{position:relative;flex:1 1 auto}
+.seg input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.seg span{display:block;text-align:center;border-radius:14px;background:var(--seg);color:var(--segink);padding:10px 14px;font-size:clamp(16px,1.25vw,24px)}
+.seg input:checked+span{background:var(--on);color:var(--onink)}
+.seg input:focus-visible+span{outline:4px solid var(--focus);outline-offset:2px}
+#start{font-size:clamp(24px,2.1vw,40px);min-height:clamp(64px,9vh,100px);width:100%}
+.hint{margin:0;font-size:16px;font-weight:500}
+/* 投影する画面 */
+#play{height:100vh;height:100dvh;min-height:520px;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#bar{display:flex;align-items:center;gap:clamp(8px,1vw,18px);padding:8px clamp(12px,1.6vw,28px);background:var(--barbg);color:var(--barink)}
+#label{flex:1;font-size:clamp(18px,1.9vw,36px);line-height:1.2}
+#bar button{min-height:44px;padding:6px 14px;font-size:clamp(15px,1.05vw,20px);flex:none}
+#acts{display:flex;gap:10px;padding:10px clamp(12px,1.6vw,28px) 14px;align-items:stretch}
+#acts button{font-size:clamp(16px,1.35vw,26px);flex:none}
+#acts #main{flex:1;font-size:clamp(22px,2.4vw,46px);line-height:1.15;min-height:clamp(60px,10vh,104px)}
+.time{font-variant-numeric:tabular-nums;line-height:1;font-weight:800}
+@media(max-width:860px){
+  #setup{grid-template-columns:1fr}#poster{min-height:0}#poster h1{padding-top:22px}#poster .art{height:200px;min-height:0;flex:none}
+  #play{height:auto;min-height:100vh;min-height:100dvh}
+  #bar{flex-wrap:wrap}#label{flex-basis:100%}
+  #acts{flex-wrap:wrap;position:sticky;bottom:0;background:var(--bg);z-index:5}#acts #main{flex-basis:100%;order:-1}#acts button{flex:1 1 auto;padding:8px 10px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#custom textarea{width:100%;height:clamp(130px,22vh,260px);border:0;border-radius:14px;padding:12px 14px;background:#fff;color:#33302a;font-size:20px;line-height:1.5;resize:vertical}
+select{width:100%;border:0;border-radius:14px;padding:10px 14px;min-height:52px;background:#fff;color:#33302a;font-size:clamp(17px,1.3vw,24px)}
+#err{color:#ffc9c0;margin:0}
+#board{padding:clamp(10px,2vh,28px) clamp(14px,3vw,60px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:1vh;background:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.7px) 0 0/22px 22px,#1d5a3a;border:solid #a8743f;border-width:0 clamp(8px,1vw,16px);overflow:hidden}
+#title{margin:0;font-size:clamp(18px,1.7vw,32px);line-height:1.2;color:#cdeed8}
+#fit{min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+#text{flex:none;line-height:1.5;font-weight:700;font-size:40px}
+#text .s{border-radius:.2em;transition:background .2s}
+#text .s.now{background:rgba(255,224,122,.24)}
+#text .nb{white-space:nowrap}
+#text .w{display:inline-block;position:relative;background:none;color:inherit;border-radius:.15em;line-height:1.25;cursor:pointer}
+#text .w b{display:inline-block;font-weight:inherit;transition:opacity .5s,filter .5s,transform .5s}
+#text .w::after{content:"";position:absolute;left:2%;right:2%;bottom:.04em;height:.07em;border-radius:1em;background:#ffe07a;opacity:0;transition:opacity .4s}
+#text .w.off b{opacity:0;filter:blur(8px);transform:translateY(.12em) scale(1.06)}
+#text .w.off::after{opacity:1}
+#text .w i{position:absolute;left:0;top:0;font-style:normal;color:#ffe07a;opacity:0}
+#text.first .w.off i{opacity:1}
+#jp{margin:0;font-size:clamp(17px,1.75vw,34px);line-height:1.4;font-weight:500;color:#e6f5ea}
+#steps{display:flex;gap:6px;align-items:center}
+#steps i{width:clamp(16px,1.8vw,34px);height:clamp(8px,.7vw,14px);border-radius:9px;background:#2c6b49}
+#steps i.on{background:#ffe07a}
+@media(max-width:860px){#board{min-height:56vh;border-width:0}#fit{overflow:visible}#text{font-size:26px!important}}
+</style>
+</head>
+<body>
+<section id="setup">
+  <div id="poster"><h1>消える音読</h1><p>読むたびに単語が消える。最後は何も見ずに言おう。</p>
+    <div class="art"><svg viewBox="0 0 800 460" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <rect x="40" y="20" width="720" height="470" rx="14" fill="#a8743f"/><rect x="62" y="42" width="676" height="448" fill="#1d5a3a"/>
+      <g class="en" font-size="62" font-weight="700" fill="#fff"><text x="100" y="140">I have a cat.</text><text x="100" y="240">Her name is</text><text x="100" y="340">She is</text></g>
+      <g stroke="#ffe07a" stroke-width="7" stroke-linecap="round"><path d="M470 246h150M310 346h130M462 346h70"/></g>
+      <g fill="#fff" opacity=".16"><path d="M470 190q60-26 170 4 30 22 0 44-100 20-170-4-26-20 0-44Z"/><path d="M300 292q90-24 240 6 26 24 0 40-120 22-240-6-22-20 0-40Z"/></g>
+      <g transform="rotate(-14 640 330)"><rect x="560" y="290" width="190" height="66" rx="10" fill="#d8402c"/><rect x="560" y="340" width="190" height="40" rx="6" fill="#f3ead2"/><rect x="600" y="306" width="110" height="18" rx="9" fill="#ff8a78"/></g>
+    </svg></div></div>
+  <form id="form">
+    <fieldset><legend>英文</legend><div class="seg" id="sSrc"></div></fieldset>
+    <div id="built"><label for="pick" class="hint">読む文章</label><select id="pick"></select></div>
+    <div id="custom" hidden><label for="own" class="hint">ここに英文を貼りつけてください。英文はこの端末の中にだけ残り、どこにも送られません。</label><textarea id="own" class="en" spellcheck="false" lang="en"></textarea></div>
+    <fieldset><legend>消える順番</legend><div class="seg" id="sOrder"></div></fieldset>
+    <fieldset><legend>何回で全部消す？</legend><div class="seg" id="sSteps"></div></fieldset>
+    <p id="err" role="alert" hidden></p>
+    <button class="go" id="start">始める</button>
+    <p class="hint">先生のPCを映して使います。Enterキーで次が消えます。</p>
+  </form>
+</section>
+
+<main id="play" hidden>
+  <div id="bar"><div id="label" role="status"></div><div id="steps" aria-hidden="true"></div><button id="snd"></button><button id="full">全画面</button><button id="home">はじめの画面</button></div>
+  <div id="board"><p id="title" class="en"></p><div id="fit"><div id="text" class="en" lang="en"></div></div><p id="jp" hidden></p></div>
+  <div id="acts"><button id="back">1つもどす</button><button id="listen">お手本</button><button id="speed"></button><button id="first" aria-pressed="false">頭文字</button><button id="ja" aria-pressed="false">日本語</button><button id="main" class="go"></button></div>
+</main>
+
+<script>
+{
+  const KEY = 'elp_kieru_';
+  /* ===== 3本共通の道具 ===== */
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const pickOne = a => a[Math.floor(Math.random() * a.length)];
+  // 設定はこの端末のブラウザの中にだけ残す（使えない環境でも動く）
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(KEY + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const radio = name => { const e = document.querySelector('input[name="' + name + '"]:checked'); return e ? e.value : null; };
+  function seg(id, name, items, def) {
+    const saved = store.get(name, def), cur = items.some(i => String(i[0]) === String(saved)) ? saved : def;
+    $(id).innerHTML = items.map(([v, t]) => '<label><input type="radio" name="' + name + '" value="' + v + '"' + (String(v) === String(cur) ? ' checked' : '') + '><span>' + t + '</span></label>').join('');
+    $(id).addEventListener('change', () => store.set(name, radio(name)));
+  }
+
+  /* 効果音（音声ファイルは使わず、その場で作る） */
+  let actx = null, soundOn = store.get('sound', true);
+  function tone(freq, at, len, vol, type) {
+    if (!soundOn) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + at;
+      o.type = type || 'triangle'; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || .25, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + len);
+    } catch (e) {}
+  }
+  const sfx = {
+    tick: () => tone(900, 0, .05, .12, 'square'),
+    count: () => tone(660, 0, .16, .25),
+    start: () => { tone(880, 0, .18); tone(1320, .14, .3); },
+    end: () => { tone(1047, 0, .5, .35); tone(1319, .28, .5, .35); tone(1568, .56, .9, .35); },
+    done: () => { tone(784, 0, .2); tone(988, .12, .2); tone(1175, .24, .4); }
+  };
+
+  /* 英語の読み上げ（ブラウザの音声を使う） */
+  const synth = window.speechSynthesis || null;
+  let sayId = 0;
+  function voice() {
+    if (!synth) return null;
+    const vs = synth.getVoices().filter(v => /^en[-_]/i.test(v.lang));
+    return vs.find(v => /en[-_]US/i.test(v.lang) && /natural|google|samantha|aria|jenny/i.test(v.name)) || vs.find(v => /en[-_]US/i.test(v.lang)) || vs[0] || null;
+  }
+  if (synth) { synth.getVoices(); synth.onvoiceschanged = () => synth.getVoices(); }
+  function hush() { sayId++; if (synth) synth.cancel(); }
+  // 1文ずつ順に読む。長い文章を一度に渡すと途中で止まるブラウザがあるため
+  function say(list, rate, onEach, onEnd) {
+    hush();
+    const id = sayId, finish = () => { if (id === sayId && onEnd) onEnd(); };
+    if (!synth) { finish(); return false; }
+    let i = 0;
+    const next = () => {
+      if (id !== sayId) return;
+      if (i >= list.length) { finish(); return; }
+      const u = new SpeechSynthesisUtterance(list[i]), v = voice();
+      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
+      u.rate = rate; u.onend = u.onerror = () => { i++; setTimeout(next, 250); };
+      if (onEach) onEach(i);
+      say.keep = u; // 途中で片づけられて止まるのを防ぐ
+      synth.speak(u);
+    };
+    setTimeout(next, 60);
+    return true;
+  }
+
+  /* タイマー：画面の更新が遅れても、残り時間は時計から計算する */
+  function Timer(sec, onTick, onEnd) {
+    let left = sec * 1000, last = Date.now(), id = null;
+    const step = () => {
+      const now = Date.now(); left -= now - last; last = now;
+      if (left <= 0) { stop(); onTick(0); onEnd(); } else onTick(left / 1000);
+    };
+    const stop = () => { clearInterval(id); id = null; };
+    const run = () => { last = Date.now(); id = setInterval(step, 100); };
+    onTick(sec); run();
+    return { stop, toggle() { if (id) { step(); if (id) stop(); } else if (left > 0) run(); return !!id; }, get running() { return !!id; } };
+  }
+  const mmss = s => { s = Math.ceil(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+  /* ボタンとキー：マウスで押したあとはフォーカスを外し、Enterがいつも赤いボタンになるようにする */
+  document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && e.detail > 0) b.blur(); });
+  function keys(map) {
+    document.addEventListener('keydown', e => {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || $('play').hidden) return;
+      if (/^(TEXTAREA|SELECT|INPUT)$/.test(e.target.tagName)) return;
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('button')) return;
+      const id = map[e.key.length === 1 ? e.key.toLowerCase() : e.key], b = id && $(id);
+      if (b) { e.preventDefault(); if (!b.hidden && !b.disabled) b.click(); }
+    });
+  }
+  function initBar() {
+    const s = $('snd'), f = $('full'), el = document.documentElement;
+    const show = () => { s.textContent = soundOn ? '効果音 オン' : '効果音 オフ'; };
+    s.onclick = () => { soundOn = !soundOn; store.set('sound', soundOn); show(); if (soundOn) sfx.count(); };
+    show();
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!req) f.hidden = true;
+    f.onclick = () => {
+      const on = document.fullscreenElement || document.webkitFullscreenElement;
+      try { const r = on ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : req.call(el); if (r && r.catch) r.catch(() => {}); } catch (e) {}
+    };
+  }
+
+  /* ===== 英文（すべて自作）===== */
+  const TEXTS = {
+    1: [
+      { t: 'My Cat Momo', g: '三単現', s: [['I have a cat.', '私はネコを飼っています。'], ['Her name is Momo.', '名前はモモです。'], ['She is small and white.', '小さくて白いです。'], ['She likes fish very much.', '魚が大好きです。'], ['She sleeps on my bed every night.', '毎晩、私のベッドで寝ます。'], ['I love her.', '私はモモが大好きです。']] },
+      { t: 'My Friend Leo', g: 'can・三単現', s: [['This is my friend Leo.', 'こちらは友達のレオです。'], ['He is from Canada.', 'カナダの出身です。'], ['He speaks English and French.', '英語とフランス語を話します。'], ["He can't read kanji well, but he studies it every day.", '漢字は上手に読めませんが、毎日勉強しています。'], ['He plays the drums in a band.', 'バンドでドラムをたたきます。'], ['I want to play music with him.', '私は彼と音楽をしたいです。']] },
+      { t: 'Sunday at the Park', g: '現在進行形', s: [['It is Sunday morning.', '日曜日の朝です。'], ['We are at the park now.', '私たちは今、公園にいます。'], ['My sister is running with our dog.', '姉は犬と走っています。'], ['My father is taking pictures.', '父は写真を撮っています。'], ['I am sitting under a big tree.', '私は大きな木の下にすわっています。'], ['We are having a good time.', '私たちは楽しく過ごしています。']] },
+      { t: 'My Winter Vacation', g: '過去形', s: [["I went to my grandmother's house last week.", '先週、祖母の家へ行きました。'], ['We made rice cakes together.', '一緒におもちを作りました。'], ['I ate five!', '私は5個食べました！'], ['After dinner, we played cards.', '夕食のあと、トランプをしました。'], ['My grandmother won every game.', '祖母が全部勝ちました。'], ['I had a wonderful time.', 'すばらしい時間を過ごしました。']] }
+    ],
+    2: [
+      { t: 'A Rainy Saturday', g: '過去形・過去進行形', s: [['It was raining when I got up last Saturday.', '先週の土曜日、起きたら雨が降っていました。'], ["I wanted to play soccer, but I couldn't.", 'サッカーをしたかったけれど、できませんでした。'], ['So I baked cookies with my brother.', 'そこで、弟とクッキーを焼きました。'], ['The first ones were too hard.', '最初のクッキーは硬すぎました。'], ['The second ones were much better.', '2回目のクッキーは、ずっとよくできました。'], ['Now I like rainy days, too.', '今では雨の日も好きです。']] },
+      { t: 'My Dream', g: '不定詞・接続詞', s: [['I want to be a nurse in the future.', '私は将来、看護師になりたいです。'], ['When I was ten, I broke my leg and stayed in the hospital.', '10歳のとき、足を折って入院しました。'], ['A nurse talked to me every day.', 'ある看護師さんが毎日話しかけてくれました。'], ['Her words gave me a lot of energy.', 'その言葉がたくさんの元気をくれました。'], ['This summer, I am going to visit a hospital to learn about the job.', '今年の夏は、仕事について学ぶために病院を訪れる予定です。']] },
+      { t: 'The Best Season', g: '比較', s: [['Which season do you like the best?', 'あなたはどの季節がいちばん好きですか。'], ['I like fall better than summer.', '私は夏より秋が好きです。'], ['Summer is hotter, and the days are longer.', '夏のほうが暑くて、日も長いです。'], ['But the food in fall is more delicious.', 'でも、秋の食べ物のほうがおいしいです。'], ['Reading outside is more fun, too.', '外での読書も、もっと楽しいです。'], ['For me, fall is the best season of all.', '私にとって、秋がいちばんの季節です。']] },
+      { t: 'Welcome to Our Town', g: 'There is・if・must', s: [['Welcome to our town!', '私たちの町へようこそ！'], ['There is an old castle on the hill.', '丘の上に古い城があります。'], ['If you walk up to the top, you can see the sea.', '頂上まで歩いて登れば、海が見えます。'], ["You don't have to buy a ticket.", 'チケットを買う必要はありません。'], ['But you must leave before five because the gate closes then.', 'でも、5時に門が閉まるので、その前に出なければなりません。'], ['I hope you will enjoy your visit.', '楽しんでもらえるとうれしいです。']] }
+    ],
+    3: [
+      { t: 'Six Years with My Guitar', g: '現在完了', s: [['I have played the guitar for six years.', '私は6年間ギターをひいています。'], ['My uncle gave it to me when I was nine.', '9歳のとき、おじがくれました。'], ['I have broken the strings many times, but I have never stopped playing.', '何度も弦を切りましたが、ひくのをやめたことはありません。'], ['Last month, I played a song for him on his birthday.', '先月、おじの誕生日に1曲ひきました。'], ['He said, “I have been waiting for this day.”', 'おじは「この日をずっと待っていたよ」と言いました。'], ['I will never forget his smile.', 'あの笑顔を決して忘れません。']] },
+      { t: 'A Bag from Old Umbrellas', g: '関係代名詞・受動態', s: [['This is a bag that was made from old umbrellas.', 'これは古い傘から作られたバッグです。'], ['It was designed by a student who loves the sea.', '海が大好きな学生がデザインしました。'], ['She was shocked by the plastic that she saw on the beach.', '浜辺で見たプラスチックにショックを受けたのです。'], ['Now her bags are sold in many countries.', '今、彼女のバッグは多くの国で売られています。'], ['Things we throw away can become things people love.', '私たちが捨てる物が、人々に愛される物になることもあります。']] },
+      { t: 'If I Had Wings', g: '仮定法', s: [['If I had wings, I would fly to school every day.', 'もし翼があったら、毎日学校へ飛んで行くでしょう。'], ['I could sleep longer in the morning.', '朝はもっと長く寝られるでしょう。'], ['I would look down at the town and wave to my friends.', '町を見下ろして、友達に手を振るでしょう。'], ["But I wouldn't see the flowers by the road.", 'でも、道ばたの花は見えないでしょう。'], ["I wouldn't hear my neighbor say, “Good morning.”", '近所の人の「おはよう」も聞こえないでしょう。'], ["Maybe walking isn't so bad.", '歩くのも、そんなに悪くないのかもしれません。']] },
+      { t: 'Come with Me', g: '分詞・間接疑問', s: [['One day, a woman carrying a big map spoke to me.', 'ある日、大きな地図を持った女性が話しかけてきました。'], ['She asked me where the station was.', '駅はどこかとたずねました。'], ["I knew the way, but I didn't know how to say it in English.", '道は知っていたけれど、英語での言い方がわかりませんでした。'], ['So I said, “Come with me,” and we walked together.', 'そこで「一緒に来てください」と言って、一緒に歩きました。'], ['She looked so happy when we got there.', '着いたとき、その人はとてもうれしそうでした。'], ['I learned that simple words can be enough.', '簡単な言葉で十分なこともあると学びました。']] }
+    ]
+  };
+  // 段ごとの読み方の提案。同じ読み方が続かないようにして、回数を重ねる
+  const WAYS = {
+    5: ['お手本のあとに続けて読もう', '全員で声をそろえて読もう', 'となりと1文ずつ交代で読もう', '1文ずつ見て、顔を上げて言おう', '全員で立って読もう', '何も見えなくても、全員で言おう'],
+    3: ['お手本のあとに続けて読もう', 'となりと1文ずつ交代で読もう', '全員で立って読もう', '何も見えなくても、全員で言おう']
+  };
+  const SMALL = new Set("a an the i me my you your he his him she her it its we our us they their them this that these those is am are was were be been to of in on at by for from with and or but so because if when than as do does did don't doesn't didn't not can can't could couldn't will would wouldn't must have has had there then too very".split(' '));
+
+  let S = null, fitT = null;
+
+  // 英文を「文」に分ける。Mr. などや、かぎの中のピリオドでは切らない
+  function sentences(line) {
+    const out = []; let cur = '';
+    for (const w of line.trim().split(/\s+/)) {
+      cur += (cur ? ' ' : '') + w;
+      if (/[.!?]["'”’)]*$/.test(w) && !/^(Mr|Mrs|Ms|Dr|St|Mt|vs|[A-Za-z]|[ap]\.m)\.$/.test(w)) { out.push(cur); cur = ''; }
+    }
+    if (cur) out.push(cur);
+    return out;
+  }
+  function parse(lines) { // lines: [ [文, 文…], … ]  行の区切りはそのまま残す
+    const words = [], html = [], say = [];
+    lines.forEach((ss, li) => {
+      if (li) html.push('<br>');
+      ss.forEach(sen => {
+        html.push('<span class="s" data-s="' + say.length + '">' + sen.split(/\s+/).map(tok => {
+          const m = tok.match(/^([^A-Za-z0-9]*)(.*?)([^A-Za-z0-9]*)$/);
+          if (!m[2]) return esc(tok);
+          const i = words.push(m[2]) - 1;
+          return '<span class="nb">' + esc(m[1]) + '<span class="w" data-w="' + i + '"><b>' + esc(m[2]) + '</b><i>' + esc(m[2][0]) + '</i></span>' + esc(m[3]) + '</span>';
+        }).join(' ') + '</span> ');
+        say.push(sen.replace(/[“”]/g, '"'));
+      });
+    });
+    return { words, html: html.join(''), say };
+  }
+  // 消す順番。同じ段の中で1か所に固まらないよう、文章全体から散らして選ぶ
+  function order(words, how) {
+    const n = words.length, k = Math.max(1, Math.round(n / 6));
+    const spread = ids => { const g = Array.from({ length: k }, () => []); ids.forEach(i => g[Math.min(k - 1, Math.floor(i / n * k))].push(i)); const q = g.map(shuffle), out = []; while (out.length < ids.length) for (const i of shuffle(q.map((_, j) => j))) if (q[i].length) out.push(q[i].pop()); return out; };
+    const all = words.map((_, i) => i), small = i => SMALL.has(words[i].toLowerCase().replace(/’/g, "'"));
+    if (how === 'mix') return spread(all);
+    const a = spread(all.filter(small)), b = spread(all.filter(i => !small(i)));
+    return how === 'small' ? a.concat(b) : b.concat(a);
+  }
+
+  function fit() {
+    if ($('play').hidden) return;
+    const box = $('fit'), t = $('text');
+    if (window.innerWidth <= 860) { t.style.fontSize = ''; return; }
+    let lo = 18, hi = Math.min(110, window.innerWidth * .062);
+    for (let i = 0; i < 9; i++) { const mid = (lo + hi) / 2; t.style.fontSize = mid + 'px'; if (t.scrollHeight > box.clientHeight || t.scrollWidth > box.clientWidth) hi = mid; else lo = mid; }
+    t.style.fontSize = Math.floor(lo) + 'px';
+  }
+  function draw() {
+    const n = S.words.length, cut = Math.round(n * S.step / S.steps), hidden = new Set(S.ord.slice(0, cut));
+    document.querySelectorAll('#text .w').forEach(e => {
+      const i = +e.dataset.w, off = S.done ? false : S.flip.has(i) ? !hidden.has(i) : hidden.has(i);
+      e.classList.toggle('off', off);
+    });
+    $('steps').innerHTML = Array.from({ length: S.steps }, (_, i) => '<i class="' + (i < S.step ? 'on' : '') + '"></i>').join('');
+    $('back').disabled = S.step === 0 && !S.done;
+    const last = S.step === S.steps;
+    $('label').textContent = S.done ? '答え合わせ　言えなかった所を見つけよう' : WAYS[S.steps][S.step];
+    $('main').textContent = S.done ? '消える所を変えて、もう1回' : last ? '答え合わせ' : S.step === S.steps - 1 ? '全部消す' : '次を消す';
+  }
+  function go() {
+    hushAll();
+    if (S.done) { S.ord = order(S.words, S.how); S.step = 0; S.done = false; }
+    else if (S.step === S.steps) { S.done = true; sfx.done(); }
+    else { S.step++; sfx.count(); }
+    S.flip.clear(); draw();
+  }
+  function back() { hushAll(); if (S.done) S.done = false; else if (S.step) S.step--; S.flip.clear(); draw(); }
+  function hushAll() { hush(); document.querySelectorAll('.s.now').forEach(e => e.classList.remove('now')); $('listen').textContent = 'お手本'; $('listen').setAttribute('aria-pressed', 'false'); }
+  function listen() {
+    if ($('listen').getAttribute('aria-pressed') === 'true') { hushAll(); return; }
+    const spans = document.querySelectorAll('#text .s');
+    $('listen').textContent = '止める'; $('listen').setAttribute('aria-pressed', 'true');
+    say(S.say, S.slow ? .65 : .9, i => spans.forEach((e, k) => e.classList.toggle('now', k === i)), hushAll);
+  }
+  function toggle(id, on) { $(id).setAttribute('aria-pressed', String(on)); }
+  function speedLabel() { $('speed').textContent = S.slow ? '速さ ゆっくり' : '速さ ふつう'; }
+
+  $('main').onclick = go; $('back').onclick = back; $('listen').onclick = listen;
+  $('speed').onclick = () => { S.slow = !S.slow; store.set('slow', S.slow); speedLabel(); const on = $('listen').getAttribute('aria-pressed') === 'true'; if (on) { hushAll(); listen(); } };
+  $('first').onclick = () => { const on = !$('text').classList.contains('first'); $('text').classList.toggle('first', on); toggle('first', on); };
+  $('ja').onclick = () => { const on = $('jp').hidden; $('jp').hidden = !on; toggle('ja', on); fit(); };
+  // 単語を押すと、その語だけ消したり見せたりできる
+  $('text').onclick = e => { const w = e.target.closest('.w'); if (!w || S.done) return; const i = +w.dataset.w; S.flip.has(i) ? S.flip.delete(i) : S.flip.add(i); draw(); };
+  $('home').onclick = () => { hushAll(); $('play').hidden = true; $('setup').hidden = false; };
+  window.addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(fit, 120); });
+
+  $('form').onsubmit = e => {
+    e.preventDefault();
+    const src = radio('src'), how = radio('order'), steps = +radio('steps'); let p, title, ja = '';
+    $('err').hidden = true;
+    if (src === 'own') {
+      const lines = $('own').value.split(/\n+/).map(sentences).filter(l => l.length);
+      p = parse(lines); title = '';
+      if (p.words.length < 4) { $('err').textContent = '英文を貼りつけてから始めてください（4語以上）。'; $('err').hidden = false; $('own').focus(); return; }
+      if (p.words.length > 160) { $('err').textContent = '今は' + p.words.length + '語あります。画面で読める大きさにするため、160語までに分けてください。'; $('err').hidden = false; return; }
+    } else {
+      const x = TEXTS[src][+$('pick').value] || TEXTS[src][0];
+      p = parse([x.s.map(a => a[0])]); title = x.t; ja = x.s.map(a => a[1]).join('');
+    }
+    S = { words: p.words, say: p.say, how, steps, ord: order(p.words, how), step: 0, done: false, flip: new Set(), slow: store.get('slow', true) };
+    $('title').textContent = title; $('title').hidden = !title;
+    $('text').innerHTML = p.html; $('text').classList.remove('first'); toggle('first', false);
+    $('jp').textContent = ja; $('jp').hidden = true; toggle('ja', false); $('ja').hidden = !ja;
+    $('setup').hidden = true; $('play').hidden = false; window.scrollTo(0, 0);
+    speedLabel(); hushAll(); draw(); fit();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  };
+  keys({ Enter: 'main', ' ': 'main', ArrowRight: 'main', ArrowLeft: 'back', Backspace: 'back', l: 'listen', h: 'first', j: 'ja', s: 'speed', f: 'full' });
+
+  function source() {
+    const src = radio('src'), own = src === 'own';
+    $('built').hidden = own; $('custom').hidden = !own; $('err').hidden = true;
+    if (!own) $('pick').innerHTML = TEXTS[src].map((x, i) => '<option value="' + i + '">' + x.t + '（' + x.g + '）</option>').join('');
+  }
+  seg('sSrc', 'src', [[1, '中1'], [2, '中2'], [3, '中3'], ['own', '自分で入れる']], 1);
+  seg('sOrder', 'order', [['mix', 'ばらばらに'], ['small', '小さな語から（a, in など）'], ['big', '大事な語から']], 'mix');
+  seg('sSteps', 'steps', [[3, '3回'], [5, '5回']], 5);
+  $('sSrc').addEventListener('change', source); source();
+  $('own').value = store.get('own', '');
+  $('own').oninput = () => store.set('own', $('own').value);
+  initBar();
+}
+</script>
+<script>
+/* ELP learning log (GitHub route only): anonymous open beacon */
+(function(){try{var IMG=new Image();IMG.src="https://script.google.com/macros/s/AKfycbzhX3corSbDcHMCK2pUojfVKf8sVNVj-kGoB4p0dDRRzhhiHLPuWvVZWyI3rcuC8bdNLg/exec?log=1&type=open&app=kieru-ondoku&ua="+encodeURIComponent(navigator.userAgent.slice(0,60));}catch(e){}})();
+</script>
+</body>
+</html>

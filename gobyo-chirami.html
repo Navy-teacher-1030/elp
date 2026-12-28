@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>5秒チラ見</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff4dc;--ink:#33302a;--btn:#8f1f33;--btnink:#fff;--on:#8f1f33;--onink:#fff;--seg:#fff;--segink:#8f1f33;--go:#ffc91f;--goink:#33302a;--focus:#1c5fd0;--barbg:#6f1526;--barink:#fff;--poster:#6f1526;--posterink:#fff}
+/* ===== 3本共通：画面の土台・ボタン・タイマー ===== */
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:700 18px/1.5 "M PLUS Rounded 1c","BIZ UDPGothic","Hiragino Maru Gothic ProN","Yu Gothic UI",Meiryo,sans-serif;overflow-x:hidden;-webkit-text-size-adjust:100%}
+.en{font-family:"Andika","UD Digi Kyokasho NP-R","Trebuchet MS",Verdana,sans-serif}
+button,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:8px 18px;background:var(--btn);color:var(--btnink);touch-action:manipulation}
+button:hover{filter:brightness(1.07)}
+button:disabled{opacity:.4;cursor:default;filter:none}
+button[aria-pressed="true"]{background:var(--on);color:var(--onink)}
+:focus-visible{outline:4px solid var(--focus);outline-offset:2px}
+[hidden]{display:none!important}
+.go{background:var(--go);color:var(--goink)}
+/* はじめの画面 */
+#setup{min-height:100%;display:grid;grid-template-columns:1.05fr 1fr}
+#poster{position:relative;background:var(--poster);overflow:hidden;min-height:260px;display:flex;flex-direction:column}
+#poster h1{margin:0;padding:5vh 6% 0;font-size:clamp(38px,5.4vw,104px);line-height:1.1;font-weight:800;color:var(--posterink)}
+#poster p{margin:0;padding:1.4vh 6% 0;font-size:clamp(17px,1.6vw,30px);color:var(--posterink)}
+#poster .art{flex:1;min-height:180px;position:relative;overflow:hidden;margin-top:2vh}
+#poster .art svg{position:absolute;inset:0;width:100%;height:100%}
+#form{padding:clamp(16px,3vw,52px);display:flex;flex-direction:column;gap:clamp(12px,2.2vh,24px);justify-content:center}
+fieldset{border:0;margin:0;padding:0}
+legend{padding:0;margin-bottom:6px;font-size:clamp(17px,1.2vw,22px)}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg label{position:relative;flex:1 1 auto}
+.seg input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.seg span{display:block;text-align:center;border-radius:14px;background:var(--seg);color:var(--segink);padding:10px 14px;font-size:clamp(16px,1.25vw,24px)}
+.seg input:checked+span{background:var(--on);color:var(--onink)}
+.seg input:focus-visible+span{outline:4px solid var(--focus);outline-offset:2px}
+#start{font-size:clamp(24px,2.1vw,40px);min-height:clamp(64px,9vh,100px);width:100%}
+.hint{margin:0;font-size:16px;font-weight:500}
+/* 投影する画面 */
+#play{height:100vh;height:100dvh;min-height:520px;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#bar{display:flex;align-items:center;gap:clamp(8px,1vw,18px);padding:8px clamp(12px,1.6vw,28px);background:var(--barbg);color:var(--barink)}
+#label{flex:1;font-size:clamp(18px,1.9vw,36px);line-height:1.2}
+#bar button{min-height:44px;padding:6px 14px;font-size:clamp(15px,1.05vw,20px);flex:none}
+#acts{display:flex;gap:10px;padding:10px clamp(12px,1.6vw,28px) 14px;align-items:stretch}
+#acts button{font-size:clamp(16px,1.35vw,26px);flex:none}
+#acts #main{flex:1;font-size:clamp(22px,2.4vw,46px);line-height:1.15;min-height:clamp(60px,10vh,104px)}
+.time{font-variant-numeric:tabular-nums;line-height:1;font-weight:800}
+@media(max-width:860px){
+  #setup{grid-template-columns:1fr}#poster{min-height:0}#poster h1{padding-top:22px}#poster .art{height:200px;min-height:0;flex:none}
+  #play{height:auto;min-height:100vh;min-height:100dvh}
+  #bar{flex-wrap:wrap}#label{flex-basis:100%}
+  #acts{flex-wrap:wrap;position:sticky;bottom:0;background:var(--bg);z-index:5}#acts #main{flex-basis:100%;order:-1}#acts button{flex:1 1 auto;padding:8px 10px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#bar button{background:#8f1f33}
+#setup .seg span{box-shadow:inset 0 0 0 2px #e3c9a0}#setup .seg input:checked+span{box-shadow:none}
+#stage{position:relative;display:grid;grid-template-rows:minmax(0,1fr);overflow:hidden;padding:clamp(8px,1.4vh,18px) clamp(12px,1.6vw,28px) 0;gap:clamp(10px,1.3vw,24px)}
+#stage.ans{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)}
+#stage.ans.long{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+#stage.ans #frame{align-self:start;padding-top:50%}
+#stage.long #list .en{font-size:clamp(18px,1.42vw,28px)}
+#stage.long #list p{font-size:clamp(20px,1.9vw,36px)}
+#list .nw{white-space:nowrap}
+#frame{position:relative;overflow:hidden;border-radius:18px;background:#6f1526;min-height:0}
+#pic{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cur{position:absolute;top:0;bottom:0;width:50.5%;transition:transform .45s ease-in;background:repeating-linear-gradient(90deg,#a3243b 0 26px,#8f1f33 26px 46px,#7a182a 46px 58px)}
+.cur.l{left:0}.cur.r{right:0}
+.open .cur.l{transform:translateX(-101%)}.open .cur.r{transform:translateX(101%)}
+#over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1.6vh;padding:12px;color:#fff}
+#over .n{font-size:min(46vh,38vw);line-height:1;font-weight:800}
+#over .q{margin:0;font-size:clamp(30px,5vw,96px);line-height:1.15}
+#over .pat{margin:0;font-size:clamp(20px,2.5vw,48px);line-height:1.3;color:#ffe9b0}
+#over .time{font-size:clamp(54px,9.5vw,180px)}
+#over .jp{margin:0;font-size:clamp(19px,2vw,38px)}
+#hint{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-size:clamp(18px,1.9vw,36px);line-height:1.2}
+#hint span{background:#fff;color:#33302a;border-radius:999px;padding:.3em .8em}
+#left{position:absolute;left:0;bottom:0;height:clamp(10px,1.6vh,18px);width:100%;background:#ffc91f;transform-origin:0 50%}
+#list{min-height:0;overflow:auto;padding:0 4px 4px 0}
+#list button{display:block;width:100%;margin-top:clamp(5px,.9vh,12px);text-align:left;background:#fff;color:var(--ink);border-radius:14px;padding:clamp(5px,.9vh,12px) 14px;line-height:1.2;box-shadow:inset 0 0 0 2px #e3c9a0}
+#list button .en{display:block;font-size:clamp(19px,1.72vw,34px)}
+#list button .jp{display:block;font-size:clamp(14px,1vw,20px);font-weight:500;line-height:1.35}
+#list button.now{background:#ffe9a6;box-shadow:inset 0 0 0 3px #d79a00}
+#list p{margin:0;font-size:clamp(20px,1.9vw,36px);line-height:1.25}
+@media(max-width:860px){#stage{min-height:52vh}#stage.ans{grid-template-columns:1fr;grid-template-rows:auto auto}#stage.view{grid-template-rows:auto;align-content:start}#stage.view #frame{min-height:52vh}#stage.ans.long{grid-template-columns:1fr}#stage.long #list .en{font-size:19px}#list{overflow:visible;padding-bottom:12px}}
+@media(min-width:861px) and (max-width:1200px){#stage.long #list .jp{display:none}}
+</style>
+</head>
+<body>
+<section id="setup">
+  <div id="poster"><h1>5秒チラ見</h1><p>絵が見えるのは5秒だけ。覚えたことを英語で言おう。</p>
+    <div class="art"><svg id="art" viewBox="80 280 880 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg></div></div>
+  <form id="form">
+    <fieldset><legend>練習する文</legend><div class="seg" id="sMode"></div></fieldset>
+    <fieldset><legend>見える時間</legend><div class="seg" id="sSee"></div></fieldset>
+    <fieldset><legend>絵の中の人</legend><div class="seg" id="sNum"></div></fieldset>
+    <fieldset><legend>言い合う時間</legend><div class="seg" id="sTalk"></div></fieldset>
+    <button class="go" id="start">始める</button>
+    <p class="hint">先生のPCを映して使います。Enterキーで次へ進みます。人物と服の色は毎回変わります。</p>
+  </form>
+</section>
+
+<main id="play" hidden>
+  <div id="bar"><div id="label" role="status"></div><button id="snd"></button><button id="full">全画面</button><button id="home">はじめの画面</button></div>
+  <div id="stage"><div id="frame"><svg id="pic" viewBox="0 0 1600 800" role="img" aria-label="場面の絵"></svg><div class="cur l"></div><div class="cur r"></div><div id="over"></div><div id="left" hidden></div></div><div id="list" hidden></div></div>
+  <div id="acts"><button id="alt"></button><button id="alt2"></button><button id="main" class="go"></button></div>
+</main>
+
+<script>
+{
+  const KEY = 'elp_chirami_';
+  /* ===== 3本共通の道具 ===== */
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const pickOne = a => a[Math.floor(Math.random() * a.length)];
+  // 設定はこの端末のブラウザの中にだけ残す（使えない環境でも動く）
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(KEY + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const radio = name => { const e = document.querySelector('input[name="' + name + '"]:checked'); return e ? e.value : null; };
+  function seg(id, name, items, def) {
+    const saved = store.get(name, def), cur = items.some(i => String(i[0]) === String(saved)) ? saved : def;
+    $(id).innerHTML = items.map(([v, t]) => '<label><input type="radio" name="' + name + '" value="' + v + '"' + (String(v) === String(cur) ? ' checked' : '') + '><span>' + t + '</span></label>').join('');
+    $(id).addEventListener('change', () => store.set(name, radio(name)));
+  }
+
+  /* 効果音（音声ファイルは使わず、その場で作る） */
+  let actx = null, soundOn = store.get('sound', true);
+  function tone(freq, at, len, vol, type) {
+    if (!soundOn) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + at;
+      o.type = type || 'triangle'; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || .25, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + len);
+    } catch (e) {}
+  }
+  const sfx = {
+    tick: () => tone(900, 0, .05, .12, 'square'),
+    count: () => tone(660, 0, .16, .25),
+    start: () => { tone(880, 0, .18); tone(1320, .14, .3); },
+    end: () => { tone(1047, 0, .5, .35); tone(1319, .28, .5, .35); tone(1568, .56, .9, .35); },
+    done: () => { tone(784, 0, .2); tone(988, .12, .2); tone(1175, .24, .4); }
+  };
+
+  /* 英語の読み上げ（ブラウザの音声を使う） */
+  const synth = window.speechSynthesis || null;
+  let sayId = 0;
+  function voice() {
+    if (!synth) return null;
+    const vs = synth.getVoices().filter(v => /^en[-_]/i.test(v.lang));
+    return vs.find(v => /en[-_]US/i.test(v.lang) && /natural|google|samantha|aria|jenny/i.test(v.name)) || vs.find(v => /en[-_]US/i.test(v.lang)) || vs[0] || null;
+  }
+  if (synth) { synth.getVoices(); synth.onvoiceschanged = () => synth.getVoices(); }
+  function hush() { sayId++; if (synth) synth.cancel(); }
+  // 1文ずつ順に読む。長い文章を一度に渡すと途中で止まるブラウザがあるため
+  function say(list, rate, onEach, onEnd) {
+    hush();
+    const id = sayId, finish = () => { if (id === sayId && onEnd) onEnd(); };
+    if (!synth) { finish(); return false; }
+    let i = 0;
+    const next = () => {
+      if (id !== sayId) return;
+      if (i >= list.length) { finish(); return; }
+      const u = new SpeechSynthesisUtterance(list[i]), v = voice();
+      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
+      u.rate = rate; u.onend = u.onerror = () => { i++; setTimeout(next, 250); };
+      if (onEach) onEach(i);
+      say.keep = u; // 途中で片づけられて止まるのを防ぐ
+      synth.speak(u);
+    };
+    setTimeout(next, 60);
+    return true;
+  }
+
+  /* タイマー：画面の更新が遅れても、残り時間は時計から計算する */
+  function Timer(sec, onTick, onEnd) {
+    let left = sec * 1000, last = Date.now(), id = null;
+    const step = () => {
+      const now = Date.now(); left -= now - last; last = now;
+      if (left <= 0) { stop(); onTick(0); onEnd(); } else onTick(left / 1000);
+    };
+    const stop = () => { clearInterval(id); id = null; };
+    const run = () => { last = Date.now(); id = setInterval(step, 100); };
+    onTick(sec); run();
+    return { stop, toggle() { if (id) { step(); if (id) stop(); } else if (left > 0) run(); return !!id; }, get running() { return !!id; } };
+  }
+  const mmss = s => { s = Math.ceil(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+  /* ボタンとキー：マウスで押したあとはフォーカスを外し、Enterがいつも赤いボタンになるようにする */
+  document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && e.detail > 0) b.blur(); });
+  function keys(map) {
+    document.addEventListener('keydown', e => {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || $('play').hidden) return;
+      if (/^(TEXTAREA|SELECT|INPUT)$/.test(e.target.tagName)) return;
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('button')) return;
+      const id = map[e.key.length === 1 ? e.key.toLowerCase() : e.key], b = id && $(id);
+      if (b) { e.preventDefault(); if (!b.hidden && !b.disabled) b.click(); }
+    });
+  }
+  function initBar() {
+    const s = $('snd'), f = $('full'), el = document.documentElement;
+    const show = () => { s.textContent = soundOn ? '効果音 オン' : '効果音 オフ'; };
+    s.onclick = () => { soundOn = !soundOn; store.set('sound', soundOn); show(); if (soundOn) sfx.count(); };
+    show();
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!req) f.hidden = true;
+    f.onclick = () => {
+      const on = document.fullscreenElement || document.webkitFullscreenElement;
+      try { const r = on ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : req.call(el); if (r && r.catch) r.catch(() => {}); } catch (e) {}
+    };
+  }
+
+  /* ===== 絵（すべてコードで描いたオリジナル）=====
+     人は、腰を原点にした骨組みで描く。服の色と人の種類は毎回変わり、英文もそれに合わせて作られる */
+  const SHIRTS = [['red', '赤い', '#e0402f'], ['blue', '青い', '#2f6fd6'], ['yellow', '黄色い', '#ffc91f'], ['green', '緑の', '#2c9a52'], ['orange', 'オレンジ色の', '#f58220'], ['purple', '紫の', '#8a4fc0'], ['pink', 'ピンクの', '#f28ab8']];
+  const SKIN = ['#ffd9b5', '#f3c396', '#d99f6c', '#a86f45'], HAIR = ['#2b2320', '#4a2f20', '#6b4226'], PANTS = ['#35435e', '#6b5a4a', '#50606b'];
+  const poly = (pts, w, c) => '<polyline points="' + pts.map(p => p.join(',')).join(' ') + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>';
+  const box = (x, y, w, h, c, r) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (r || 0) + '" fill="' + c + '"/>';
+  const dot = (x, y, r, c, ry) => '<ellipse cx="' + x + '" cy="' + y + '" rx="' + r + '" ry="' + (ry || r) + '" fill="' + c + '"/>';
+  const path = (d, c, st, w) => '<path d="' + d + '" fill="' + (c || 'none') + '"' + (st ? ' stroke="' + st + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"' : '') + '/>';
+  const at = (x, y, s, inner, rot) => '<g transform="translate(' + x + ' ' + y + ')' + (rot ? ' rotate(' + rot + ')' : '') + ' scale(' + (Array.isArray(s) ? s.join(' ') : s) + ')">' + inner + '</g>';
+
+  const STAND = [[-7, 34, -9, 72], [7, 34, 9, 72]], SIT = [[32, 0, 34, 42], [38, 2, 42, 42]], WALK = [[-16, 32, -34, 64], [16, 32, 20, 72]], RUN = [[-18, 26, -52, 34], [32, 18, 30, 58]];
+  const DOWN = [-12, 26, -10, 52];
+  /* p: 人の見た目  o: {back:[腕], front:[腕], legs, lean, hx, hy, eyes, mid, over, under} */
+  function person(p, o) {
+    const lean = o.lean || 0, sx = lean, sy = -58, hx = lean * 1.35 + (o.hx || 0), hy = -98 + (o.hy || 0), adult = p.who === 'man' || p.who === 'woman';
+    const arm = a => poly([[sx, sy + 6], [sx + a[0], sy + a[1]], [sx + a[2], sy + a[3]]], 12, p.skin) + poly([[sx, sy + 6], [sx + a[0] * .72, sy + 6 + (a[1] - 6) * .72]], 17, p.shirtC) + dot(sx + a[2], sy + a[3], 8, p.skin);
+    const leg = l => poly([[0, 0], [l[0], l[1]], [l[2], l[3]]], 17, p.pants) + poly([[l[2], l[3]], [l[2] + 11, l[3] + 1]], 13, '#fff') + poly([[l[2] - 2, l[3] + 5], [l[2] + 13, l[3] + 5]], 5, '#c9432f');
+    const R = 27, h = p.hair;
+    let hb = '', hf = '';
+    if (p.who === 'girl') { hb = poly([[-20, 0], [-38, 14], [-36, 34]], 15, h) + dot(-24, 4, 7, '#ff6b8b') + dot(0, -4, R + 3, h); hf = path('M-28-2C-30-34 26-42 30-6 18-6 8-14 4-20 -4-10-18-6-28-2Z', h); }
+    else if (p.who === 'woman') { hb = path('M-30-6C-36 40-34 48-18 52L16 50C34 44 32 10 30-6Z', h) + dot(-10, -34, 15, h) + dot(0, -4, R + 3, h); hf = path('M-29 0C-32-36 28-40 30-2 20-10 12-16 8-22-2-12-18-8-29 0Z', h); }
+    else if (p.who === 'man') { hb = dot(0, -4, R + 2, h); hf = path('M-29 2C-34-34 24-42 30-12 14-10-8-12-18-14-18-6-22 0-29 2Z', h) + path('M2 15q8-7 11-2 5-5 13 2-6 5-12 2-6 3-12-2Z', h) + path('M-24 6Q-24 30 6 30 24 30 26 16 22 25 12 24-8 24-16 4Z', h); }
+    else { hb = dot(0, -4, R + 2, h); hf = path('M-29 2C-36-36 26-46 31-8 22-10 18-16 14-20 10-10 2-10-2-18-8-8-14-8-18-12-18-4-22 0-29 2Z', h); }
+    const eyes = o.eyes === 'shut' ? path('M4-1q5 5 10 0M18-1q4 4 8 0', '', '#33302a', 3) : o.eyes === 'down' ? path('M4 3q5 4 10 0M18 3q4 3 7 0', '', '#33302a', 3) : dot(9, 0, 3.4, '#33302a', 4.4) + dot(21, 0, 3.2, '#33302a', 4.4);
+    const mouth = p.who === 'man' ? '' : o.eyes === 'shut' ? dot(15, 13, 3, '#b8483a') : path('M8 11q7 7 13 0', '', '#b8483a', 3);
+    const head = at(hx, hy, adult ? .92 : 1, hb + dot(0, 0, R, p.skin) + dot(-10, 3, 6, p.skin) + eyes + mouth + dot(3, 9, 4, 'rgba(230,90,70,.35)') + hf, o.tilt);
+    const L = o.legs || STAND;
+    return (o.under || '') + (o.back ? arm(o.back) : '') + leg(L[0]) + leg(L[1]) + poly([[0, -4], [sx * .9, sy + 10]], 38, p.shirtC) + poly([[lean * 1.05, sy], [lean * 1.2, sy - 14]], 13, p.skin) + (o.mid || '') + head + (o.front ? arm(o.front) : '') + (o.over || '');
+  }
+  // 場面に置く：x は腰、y は足もと（立っている人の靴の底）
+  const put = (p, x, y, s, dir, o) => { const k = s * (p.who === 'man' || p.who === 'woman' ? 1.16 : 1), base = o.base === undefined ? 78 : o.base; return at(x, y - base * k, [k * dir, k], person(p, o)); };
+
+  const ball = (x, y, r, kind) => kind === 'basket' ? dot(x, y, r, '#ef7f2d') + path('M' + (x - r) + ' ' + y + 'h' + 2 * r + 'M' + x + ' ' + (y - r) + 'v' + 2 * r, '', '#5a2c10', 2.5) + path('M' + (x - r * .7) + ' ' + (y - r * .7) + 'q' + r * .7 + ' ' + r * .7 + ' 0 ' + r * 1.4 + 'M' + (x + r * .7) + ' ' + (y - r * .7) + 'q' + -r * .7 + ' ' + r * .7 + ' 0 ' + r * 1.4, '', '#5a2c10', 2.5)
+    : dot(x, y, r, '#fff') + path('M' + x + ' ' + (y - r * .45) + 'l' + r * .42 + ' ' + r * .3 + ' ' + -r * .16 + ' ' + r * .5 + 'h' + -r * .52 + 'l' + -r * .16 + ' ' + -r * .5 + 'Z', '#33302a') + '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="none" stroke="#33302a" stroke-width="2.5"/>';
+  const cat = c => dot(0, -18, 26, c, 17) + path('M22-20q26 0 22-30', '', c, 8) + dot(-24, -34, 15, c) + path('M-38-40l2-18 13 9ZM-24-48l12-9 2 17Z', c) + dot(-29, -36, 2.4, '#33302a') + dot(-20, -36, 2.4, '#33302a') + path('M-14-4v4M14-4v4', '', c, 9);
+  const dog = c => path('M-34-38C-20-48 20-46 32-38L30-20-32-18Z', c) + path('M-28-24v24M-18-24v24M20-24v24M30-26v26', '', c, 9) + path('M-34-34q-18-8-16-24', '', c, 8) + dot(42, -52, 18, c) + dot(58, -47, 11, c, 8) + dot(67, -50, 4, '#33302a') + dot(47, -57, 3, '#33302a') + path('M30-64q-10 8-4 28 12-4 12-24Z', '#5a3a22') + path('M34-36l12 4', '', '#e0402f', 6);
+  const bird = '<path d="M-26-8Q-12-22 0-2 12-22 26-8" fill="none" stroke="#33302a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>';
+  const tree = (x, y, s) => at(x, y, s, box(-14, -90, 28, 90, '#8a5a33') + dot(0, -150, 74, '#3f9d4e') + dot(-48, -118, 48, '#3f9d4e') + dot(50, -116, 50, '#358a44') + dot(8, -186, 48, '#4fb25f'));
+  const cloud = (x, y, s) => at(x, y, s, '<g fill="#fff"><ellipse rx="70" ry="26"/><circle cx="-26" cy="-18" r="28"/><circle cx="18" cy="-24" r="36"/></g>');
+
+  /* 6つの場面。acts の at(p) は人と道具を描き、c は答え合わせの丸の位置 */
+  const SCENES = [
+    { name: '公園', bg: () => box(0, 0, 1600, 800, '#aee0f7') + cloud(250, 110, 1) + cloud(1010, 90, 1.2) + path('M0 390Q400 320 820 372T1600 350V800H0Z', '#9bd46f') + path('M0 560Q500 500 900 552T1600 530V800H0Z', '#84c65b') + tree(60, 430, 1.1) + tree(720, 400, .9) + tree(1540, 410, 1.1),
+      there: { one: 'There {be} a bird in the sky.', many: 'There {be} {n} birds in the sky.', ja: '空に鳥が{n}羽', pos: [[470, 90], [600, 150], [760, 80], [900, 170]], draw: at0 => at(at0[0], at0[1], 1.2, bird), c: [680, 125, 330, 90] },
+      acts: [
+        { ing: 'flying a kite', ed: 'flew a kite', base: 'fly a kite', te: 'たこをあげて', ta: 'たこをあげました', c: [235, 470, 130, 135], draw: p => path('M282 372Q330 280 380 250', '', '#33302a', 2.5) + at(400, 226, 1, path('M0-52L36 0 0 52-36 0Z', '#e0402f') + path('M0-52V52M-36 0H36', '', '#fff', 4) + path('M0 52q-18 20 0 36t0 34', '', '#ffc91f', 6), 24) + put(p, 235, 560, 1.05, 1, { front: [22, -14, 42, -44], back: [26, 4, 46, -26], hy: -2, tilt: -14 }) },
+        { ing: 'reading a book', ed: 'read a book', base: 'read a book', te: '本を読んで', ta: '本を読みました', c: [560, 452, 130, 130], draw: p => box(470, 470, 190, 14, '#a8662f', 4) + box(470, 410, 190, 14, '#a8662f', 4) + box(470, 436, 190, 14, '#a8662f', 4) + box(486, 410, 12, 126, '#7a4a22') + box(634, 410, 12, 126, '#7a4a22') + put(p, 545, 536, 1.0, 1, { base: 62, legs: SIT, eyes: 'down', hy: 2, back: [14, 26, 40, 22], front: [8, 30, 34, 26], over: path('M22-34L50-42 78-34V-8L50-14 22-8Z', '#2f6fd6') + path('M26-37L50-44 74-37V-14L50-20 26-14Z', '#fff') + path('M50-44v24', '', '#8b8b8b', 2) }) },
+        { ing: 'riding a bike', ed: 'rode a bike', base: 'ride a bike', te: '自転車に乗って', ta: '自転車に乗りました', c: [905, 445, 140, 135], draw: p => put(p, 890, 540, 1.0, 1, { base: 100, lean: 14, legs: [[26, 22, 8, 50], [30, 26, 22, 62]], back: [30, 20, 58, 22], front: [26, 22, 56, 24], under: '<g fill="none" stroke="#33302a" stroke-width="6"><circle cx="-34" cy="64" r="34"/><circle cx="78" cy="64" r="34"/></g>' + path('M-34 64L-4 14 62 12 20 64ZM-4 14L20 64M78 64L60-14M50-18h20M-14 8h22', '', '#e0402f', 6) }) },
+        { ing: 'walking a dog', ed: 'walked a dog', base: 'walk a dog', te: '犬の散歩をして', ta: '犬の散歩をしました', c: [1270, 445, 185, 135], draw: p => put(p, 1210, 540, 1.0, 1, { legs: WALK, back: [-20, 22, -30, 44], front: [18, 24, 40, 34] }) + path('M1250 438Q1290 490 1342 488', '', '#33302a', 4) + at(1330, 545, 1.05, dog('#c98a4b')) },
+        { ing: 'taking a picture', ed: 'took a picture', base: 'take a picture', te: '写真を撮って', ta: '写真を撮りました', c: [430, 660, 130, 135], draw: p => put(p, 420, 760, 1.12, 1, { back: [18, 20, 38, -24], front: [22, 24, 42, -20], over: box(26, -108, 44, 30, '#33302a', 5) + box(38, -116, 16, 10, '#33302a', 3) + dot(72, -93, 11, '#5f6f86', 12) + dot(75, -93, 6, '#bfe3ff', 7) }) },
+        { ing: 'eating ice cream', ed: 'ate ice cream', base: 'eat ice cream', te: 'アイスクリームを食べて', ta: 'アイスクリームを食べました', c: [1010, 660, 130, 135], draw: p => put(p, 1000, 760, 1.12, 1, { back: DOWN, front: [20, 26, 38, -4], over: path('M30-62L38-34 48-62Z', '#d9964c') + dot(39, -70, 13, '#ff9fc0') + dot(39, -84, 10, '#fff3d6') }) }
+      ] },
+    { name: '教室', bg: () => box(0, 0, 1600, 800, '#fbeecb') + box(0, 500, 1600, 300, '#d9a566') + path('M0 580H1600M0 680H1600', '', '#c08d50', 4) + box(330, 90, 620, 260, '#9c6b3f', 8) + box(344, 104, 592, 232, '#1f6b48') + box(1180, 90, 330, 250, '#fff', 6) + box(1194, 104, 145, 222, '#aee0f7') + box(1351, 104, 145, 222, '#aee0f7') + dot(170, 150, 52, '#fff') + '<circle cx="170" cy="150" r="52" fill="none" stroke="#33302a" stroke-width="8"/>' + path('M170 150V116M170 150l24 12', '', '#33302a', 6) + box(60, 400, 250, 110, '#a8743f', 6) + box(48, 390, 274, 18, '#8a5a33', 4),
+      there: { one: 'There {be} a ball on the shelf.', many: 'There {be} {n} balls on the shelf.', ja: '棚の上にボールが{n}個', pos: [[90, 368], [150, 368], [212, 368], [274, 368]], draw: a => ball(a[0], a[1], 23), c: [182, 372, 160, 46] },
+      acts: [
+        { ing: 'writing on the blackboard', ed: 'wrote on the blackboard', base: 'write on the blackboard', te: '黒板に字を書いて', ta: '黒板に字を書きました', c: [500, 355, 190, 175], draw: p => '<text x="560" y="220" font-size="70" font-weight="700" fill="#fff" class="en">Hello</text>' + put(p, 480, 510, 1.05, 1, { back: DOWN, front: [26, -8, 48, -42], over: box(46, -110, 6, 16, '#fff') }) },
+        { ing: 'opening a window', ed: 'opened a window', base: 'open a window', te: '窓を開けて', ta: '窓を開けました', c: [1290, 330, 170, 190], draw: p => box(1344, 104, 60, 222, '#8fd0ee') + box(1300, 96, 10, 238, '#d8d8d8') + path('M1360 130q-26 40 0 80t0 90', '#fff3d6', '#f0dcae', 4) + put(p, 1230, 510, 1.05, 1, { legs: WALK, lean: 8, back: [24, 4, 48, -6], front: [26, 10, 52, 6] }) },
+        { ing: 'carrying a box', ed: 'carried a box', base: 'carry a box', te: '箱を運んで', ta: '箱を運びました', c: [860, 470, 145, 130], draw: p => put(p, 830, 575, 1.02, 1, { legs: WALK, lean: -6, back: [20, 28, 52, 26], front: [16, 32, 50, 34], mid: box(26, -78, 66, 52, '#c98f4e', 3) + path('M26-60h66M59-78v18', '', '#9a6a33', 4) }) },
+        { ing: 'cleaning the floor', ed: 'cleaned the floor', base: 'clean the floor', te: '床をそうじして', ta: '床をそうじしました', c: [250, 640, 170, 145], draw: p => put(p, 200, 755, 1.1, 1, { lean: 12, legs: WALK, eyes: 'down', back: [22, 12, 44, 10], front: [20, 28, 40, 34], mid: path('M44-62L104 66', '', '#8a5a33', 7) + path('M90 58l30-10 16 28-42 4Z', '#e8c15a') }) },
+        { ing: 'sleeping at a desk', ed: 'slept at a desk', base: 'sleep at a desk', te: '机で寝て', ta: '机で寝ました', c: [665, 650, 165, 130], draw: p => box(570, 660, 60, 12, '#a8743f', 3) + box(576, 668, 9, 90, '#6f7c86') + put(p, 610, 758, 1.05, 1, { base: 88, lean: 34, hx: 14, hy: 36, tilt: 34, eyes: 'shut', legs: SIT, back: [30, 34, 62, 32] }) + box(630, 652, 170, 16, '#c98f4e', 4) + box(646, 668, 10, 92, '#6f7c86') + box(776, 668, 10, 92, '#6f7c86') + '<g class="en" font-weight="700" fill="#4b63a8"><text x="730" y="600" font-size="34">z</text><text x="756" y="572" font-size="44">Z</text></g>' },
+        { ing: 'using a computer', ed: 'used a computer', base: 'use a computer', te: 'コンピューターを使って', ta: 'コンピューターを使いました', c: [1160, 645, 185, 135], draw: p => box(1040, 660, 60, 12, '#a8743f', 3) + box(1046, 668, 9, 90, '#6f7c86') + put(p, 1080, 758, 1.05, 1, { base: 88, lean: 6, legs: SIT, back: [28, 28, 62, 40], front: [24, 32, 56, 42] }) + box(1115, 652, 200, 16, '#c98f4e', 4) + box(1130, 668, 10, 92, '#6f7c86') + box(1292, 668, 10, 92, '#6f7c86') + path('M1160 650h70l30-78h-8l-30 70h-62Z', '#39424e') }
+      ] },
+    { name: '家', bg: () => box(0, 0, 1600, 800, '#ffe9d2') + box(0, 520, 1600, 280, '#c98f5a') + '<ellipse cx="800" cy="690" rx="640" ry="92" fill="#7fb8b0"/>' + box(1120, 60, 300, 210, '#fff', 6) + box(1134, 74, 272, 182, '#27406e') + dot(1350, 122, 24, '#ffe07a') + path('M1090 50h40v240q-30-20-40 0ZM1410 50h40v240q-10-20-40 0Z', '#e07a5f'),
+      there: { one: 'There {be} a picture on the wall.', many: 'There {be} {n} pictures on the wall.', ja: '壁に絵が{n}枚', pos: [[360, 130], [520, 130], [680, 130], [840, 130]], draw: a => box(a[0] - 60, a[1] - 48, 120, 96, '#8a5a33', 4) + box(a[0] - 50, a[1] - 38, 100, 76, '#cfeaf7') + path('M' + (a[0] - 50) + ' ' + (a[1] + 38) + 'l34-46 26 28 16-18 24 36Z', '#4fa05c'), c: [600, 130, 330, 76] },
+      acts: [
+        { ing: 'watching TV', ed: 'watched TV', base: 'watch TV', te: 'テレビを見て', ta: 'テレビを見ました', c: [265, 440, 235, 150], draw: p => box(50, 470, 190, 60, '#8a5a33', 5) + box(60, 330, 170, 120, '#2b2f36', 8) + box(70, 340, 150, 100, '#7fd3ff', 3) + box(135, 450, 20, 22, '#2b2f36') + dot(145, 382, 20, '#ffd9b5') + box(118, 404, 54, 36, '#e0402f', 10) + box(360, 490, 90, 70, '#6a83c9', 14) + put(p, 400, 560, 1.0, -1, { base: 74, legs: SIT, back: [16, 30, 38, 46], front: [10, 32, 34, 48] }) },
+        { ing: 'playing the guitar', ed: 'played the guitar', base: 'play the guitar', te: 'ギターをひいて', ta: 'ギターをひきました', c: [630, 435, 150, 150], draw: p => box(585, 500, 80, 14, '#a8743f', 4) + box(592, 510, 10, 60, '#8a5a33') + box(650, 510, 10, 60, '#8a5a33') + put(p, 620, 570, 1.0, 1, { base: 70, legs: SIT, back: [26, 14, 66, -4], over: at(18, -26, 1, dot(-10, 6, 26, '#c9742f', 22) + dot(16, 0, 19, '#c9742f', 17) + dot(4, 3, 8, '#4a2a14') + box(28, -6, 62, 9, '#6b3f1d', 2) + box(86, -9, 18, 15, '#4a2a14', 3), -18), front: [-12, 30, 18, 34] }) },
+        { ing: 'talking on the phone', ed: 'talked on the phone', base: 'talk on the phone', te: '電話で話して', ta: '電話で話しました', c: [985, 430, 120, 150], draw: p => put(p, 970, 555, 1.05, 1, { back: [22, 16, 44, 2], front: [30, 10, 24, -34], over: box(20, -112, 11, 30, '#2b2f36', 4) }) },
+        { ing: 'sleeping on the sofa', ed: 'slept on the sofa', base: 'sleep on the sofa', te: 'ソファで寝て', ta: 'ソファで寝ました', c: [1330, 470, 220, 125], draw: p => box(1140, 400, 380, 110, '#4f7fc4', 26) + box(1130, 480, 400, 74, '#3f6cae', 18) + box(1108, 440, 50, 124, '#3f6cae', 18) + box(1502, 440, 50, 124, '#3f6cae', 18) + at(1340, 474, [1, 1], person(p, { legs: [[-8, 44, -6, 88], [10, 44, 10, 88]], eyes: 'shut', back: [-14, 24, -20, 48], front: [14, 24, 12, 48] }), -90) + '<g class="en" font-weight="700" fill="#4b63a8"><text x="1190" y="390" font-size="38">z</text><text x="1160" y="362" font-size="50">Z</text></g>' },
+        { ing: 'playing with a cat', ed: 'played with a cat', base: 'play with a cat', te: 'ネコと遊んで', ta: 'ネコと遊びました', c: [560, 672, 200, 118], draw: p => put(p, 470, 745, 1.08, 1, { base: 34, lean: 10, legs: [[34, -8, 14, 18], [36, 4, 56, 18]], back: [26, 14, 54, 6], front: [28, 24, 56, 20], over: path('M56-38q30-30 44-8', '', '#8a5a33', 4) + dot(102, -42, 9, '#ff6b8b') }) + at(660, 752, 1.15, cat('#f0a04b')) },
+        { ing: 'drinking tea', ed: 'drank tea', base: 'drink tea', te: 'お茶を飲んで', ta: 'お茶を飲みました', c: [1050, 665, 185, 125], draw: p => put(p, 980, 745, 1.08, 1, { base: 30, legs: [[34, -10, 10, 14], [36, 2, 54, 16]], back: [18, 24, 32, 0], front: [16, 28, 30, 4], eyes: 'shut', over: box(20, -78, 24, 24, '#5b8f6a', 5) }) + box(1065, 690, 150, 14, '#8a5a33', 4) + box(1080, 700, 12, 48, '#6b4226') + box(1190, 700, 12, 48, '#6b4226') + dot(1140, 670, 26, '#e9e2cf', 20) + path('M1164 664l20-10M1130 650h20', '', '#e9e2cf', 8) }
+      ] },
+    { name: '校庭', bg: () => box(0, 0, 1600, 800, '#bfe6fa') + cloud(1230, 90, 1.1) + box(0, 190, 1600, 190, '#8fb4c9') + box(140, 90, 700, 290, '#f5efe0') + [0, 1, 2, 3, 4, 5].map(i => box(180 + i * 108, 130, 72, 62, '#8cc6e6') + box(180 + i * 108, 240, 72, 62, '#8cc6e6')).join('') + box(0, 370, 1600, 430, '#e3b67c') + path('M0 610Q800 560 1600 610', '', '#fff', 8),
+      there: { one: 'There {be} a flag on the roof.', many: 'There {be} {n} flags on the roof.', ja: '屋上に旗が{n}本', pos: [[220, 90], [400, 90], [580, 90], [760, 90]], draw: a => box(a[0] - 3, a[1] - 72, 6, 74, '#6f7c86') + path('M' + (a[0] + 3) + ' ' + (a[1] - 70) + 'l54 17-54 17Z', '#e0402f'), c: [500, 62, 330, 58] },
+      acts: [
+        { ing: 'playing basketball', ed: 'played basketball', base: 'play basketball', te: 'バスケットボールをして', ta: 'バスケットボールをしました', c: [270, 350, 215, 205], draw: p => box(396, 190, 12, 350, '#6f7c86') + box(330, 170, 90, 76, '#fff', 4) + '<rect x="330" y="170" width="90" height="76" rx="4" fill="none" stroke="#e0402f" stroke-width="6"/>' + path('M296 248h54M300 250l8 40h30l8-40', '', '#e0402f', 5) + put(p, 190, 545, 1.02, 1, { back: [20, -18, 36, -52], front: [28, -12, 48, -46], hy: -2, tilt: -10, over: ball(48, -128, 21, 'basket') }) },
+        { ing: 'playing tennis', ed: 'played tennis', base: 'play tennis', te: 'テニスをして', ta: 'テニスをしました', c: [640, 440, 160, 140], draw: p => put(p, 610, 545, 1.02, 1, { legs: WALK, back: [-22, 10, -40, -10], front: [28, 8, 50, -8], over: path('M50-66l22-24', '', '#33302a', 7) + '<ellipse cx="88" cy="-108" rx="20" ry="27" transform="rotate(42 88 -108)" fill="rgba(255,255,255,.7)" stroke="#e0402f" stroke-width="6"/>' }) + dot(758, 400, 11, '#d8ee3a') },
+        { ing: 'jumping rope', ed: 'jumped rope', base: 'jump rope', te: 'なわとびをして', ta: 'なわとびをしました', c: [990, 430, 135, 160], draw: p => '<ellipse cx="990" cy="566" rx="50" ry="8" fill="rgba(90,50,10,.25)"/>' + put(p, 990, 535, 1.02, 1, { legs: [[8, 26, -12, 56], [16, 26, 0, 58]], back: [-24, 24, -48, 30], front: [24, 24, 48, 30], under: path('M-48-26C-110 130 110 130 48-26', '', '#2f6fd6', 5) }) },
+        { ing: 'running in the schoolyard', ed: 'ran in the schoolyard', base: 'run in the schoolyard', te: '校庭を走って', ta: '校庭を走りました', c: [1340, 440, 145, 140], draw: p => put(p, 1330, 545, 1.02, 1, { lean: 16, legs: RUN, back: [-26, 14, -44, -8], front: [18, 24, 44, 8], base: 72, under: path('M-60-60h-34M-66-34h-40M-62-8h-30', '', '#fff', 6) }) },
+        { ing: 'kicking a ball', ed: 'kicked a ball', base: 'kick a ball', te: 'ボールをけって', ta: 'ボールをけりました', c: [545, 655, 185, 135], draw: p => put(p, 470, 765, 1.1, 1, { lean: -12, legs: [[-6, 36, -12, 72], [30, 22, 66, 30]], back: [-26, 8, -48, 4], front: [24, 10, 46, -4] }) + ball(620, 705, 26) },
+        { ing: 'dancing to music', ed: 'danced to music', base: 'dance to music', te: '音楽に合わせておどって', ta: '音楽に合わせておどりました', c: [1090, 650, 150, 145], draw: p => put(p, 1090, 765, 1.1, 1, { lean: 6, tilt: 8, legs: [[-20, 30, -40, 66], [22, 26, 12, 62]], back: [-26, -14, -46, -46], front: [28, -8, 54, -36] }) + '<g fill="#8a4fc0"><path d="M1200 590v-46l30-8v44a11 9 0 1 1-6-9v-24l-18 5v38a11 9 0 1 1-6-9Z"/></g>' }
+      ] },
+    { name: '海', bg: () => box(0, 0, 1600, 800, '#bdeaff') + cloud(330, 80, 1) + dot(1440, 100, 54, '#ffd23f') + box(0, 210, 1600, 260, '#3fa9d8') + path('M0 300q40-16 80 0t80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0', '', '#8fd6f2', 6) + path('M0 470Q400 420 800 462T1600 440V800H0Z', '#f7dfa6'),
+      there: { one: 'There {be} a boat on the sea.', many: 'There {be} {n} boats on the sea.', ja: '海にヨットが{n}そう', pos: [[560, 226], [730, 210], [900, 228], [1070, 212]], draw: a => at(a[0], a[1], 1, path('M-42 0h84l-16 24h-52Z', '#e0402f') + path('M-2-6V-74L-38-6ZM6-6V-64L36-6Z', '#fff')), c: [815, 194, 340, 78] },
+      acts: [
+        { ing: 'swimming in the sea', ed: 'swam in the sea', base: 'swim in the sea', te: '海で泳いで', ta: '海で泳ぎました', c: [270, 360, 185, 90], draw: p => at(235, 388, 1.05, person(p, { lean: 8, hx: 4, hy: 2, tilt: -46, legs: [[-6, 30, -10, 52], [8, 30, 4, 50]], back: [30, 10, 50, 34], front: [6, -34, 34, -62] }), 62) + path('M130 392q24-22 48 0t48 0 48 0 48 0 48 0 48 0V440H130Z', '#3fa9d8') + path('M130 392q24-22 48 0t48 0 48 0 48 0 48 0 48 0', '', '#fff', 7) },
+        { ing: 'fishing in the sea', ed: 'fished in the sea', base: 'fish in the sea', te: '海で魚をつって', ta: '海で魚をつりました', c: [1330, 380, 250, 165], draw: p => box(1330, 440, 290, 24, '#a8743f', 4) + box(1370, 460, 16, 70, '#8a5a33') + box(1530, 460, 16, 60, '#8a5a33') + put(p, 1420, 440, .98, -1, { base: 14, legs: SIT, back: [24, 14, 48, 2], front: [22, 20, 46, 8], over: path('M40-46L150-128', '', '#6b4226', 5) + path('M150-128Q158-60 155 14', '', '#fff', 2.5) }) },
+        { ing: 'building a sandcastle', ed: 'built a sandcastle', base: 'build a sandcastle', te: '砂の城を作って', ta: '砂の城を作りました', c: [620, 545, 205, 125], draw: p => put(p, 540, 620, 1.02, 1, { base: 34, lean: 14, legs: [[34, -8, 12, 18], [36, 4, 54, 18]], eyes: 'down', back: [28, 16, 62, 24], front: [26, 26, 58, 34] }) + path('M620 626V560h20v-18h18v18h16v-44h20v-16h18v16h20v44h16v-18h18v18h20v66Z', '#d9a94f') + path('M690 626v-30q14-18 28 0v30Z', '#9a6a2a') + path('M703 500V462l30 11-30 11', '#e0402f', '#6b4226', 4) },
+        { ing: 'throwing a ball', ed: 'threw a ball', base: 'throw a ball', te: 'ボールを投げて', ta: 'ボールを投げました', c: [1010, 510, 165, 150], draw: p => put(p, 980, 622, 1.02, 1, { lean: 8, legs: WALK, back: [-22, 14, -40, 28], front: [28, -16, 58, -30] }) + dot(1130, 420, 27, '#ffc91f') + path('M1130 393a27 27 0 0 1 0 54q-16-27 0-54Z', '#e0402f') + path('M1070 452l-16 14M1084 474l-14 10', '', '#fff', 6) },
+        { ing: 'eating watermelon', ed: 'ate watermelon', base: 'eat watermelon', te: 'スイカを食べて', ta: 'スイカを食べました', c: [300, 690, 150, 115], draw: p => put(p, 270, 772, 1.08, 1, { base: 30, legs: [[34, -10, 10, 14], [36, 2, 54, 16]], back: [20, 26, 42, 0], front: [16, 28, 36, 4], over: path('M12-72Q36-34 62-72Z', '#e0402f') + path('M12-72Q36-34 62-72', '', '#2c9a52', 7) + dot(30, -63, 2.4, '#33302a') + dot(38, -58, 2.4, '#33302a') + dot(45, -64, 2.4, '#33302a') }) },
+        { ing: 'sleeping under an umbrella', ed: 'slept under an umbrella', base: 'sleep under an umbrella', te: 'パラソルの下で寝て', ta: 'パラソルの下で寝ました', c: [1270, 640, 220, 165], draw: p => box(1080, 742, 360, 22, '#fff', 8) + box(1080, 742, 360, 8, '#2f6fd6', 4) + box(1300, 520, 10, 224, '#8a5a33') + path('M1120 590Q1150 480 1305 472 1460 480 1490 590 1430 566 1400 590 1350 566 1305 590 1250 566 1212 590 1170 566 1120 590Z', '#e0402f') + path('M1212 590Q1220 500 1305 472 1390 500 1400 590 1350 566 1305 590 1250 566 1212 590Z', '#fff') + at(1290, 716, 1, person(p, { legs: [[-8, 44, -6, 88], [10, 44, 10, 88]], eyes: 'shut', back: [-14, 24, -20, 48], front: [14, 24, 12, 48] }), -90) }
+      ] },
+    { name: '町', bg: () => box(0, 0, 1600, 800, '#c7ecfb') + cloud(820, 80, 1.1) + box(60, 150, 400, 300, '#f2c879') + box(60, 135, 400, 26, '#b5533c', 4) + box(110, 290, 130, 90, '#bfe3ff', 4) + box(320, 270, 90, 180, '#8a5a33', 4) + box(560, 200, 330, 250, '#e8a0a0') + path('M540 200L725 100 910 200Z', '#8a4a4a') + box(600, 250, 80, 80, '#bfe3ff', 4) + box(770, 250, 80, 80, '#bfe3ff', 4) + box(1030, 130, 500, 320, '#a9c9b4') + [0, 1, 2, 3].map(i => box(1070 + i * 118, 170, 74, 66, '#fff7cf', 4)).join('') + box(0, 440, 1600, 360, '#cfc6b4') + path('M0 530H1600M0 640H1600M0 740H1600M180 440L90 800M480 440L420 800M780 440L770 800M1080 440L1130 800M1380 440L1480 800', '', '#bdb39f', 4),
+      there: { one: 'There {be} a bird on the roof.', many: 'There {be} {n} birds on the roof.', ja: '屋根の上に鳥が{n}羽', pos: [[110, 134], [210, 134], [310, 134], [410, 134]], draw: a => at(a[0], a[1], 1.25, dot(0, -18, 20, '#fff', 14) + dot(17, -32, 11, '#fff') + path('M27-34l13 4-13 4Z', '#f58220') + dot(20, -34, 2.4, '#33302a') + path('M-18-20l-20-4 14 14Z', '#c7cdd2') + path('M-3-5V0M6-5V0', '', '#f58220', 4)), c: [262, 108, 210, 54] },
+      acts: [
+        { ing: 'washing a car', ed: 'washed a car', base: 'wash a car', te: '車を洗って', ta: '車を洗いました', c: [320, 510, 285, 130], draw: p => path('M190 590V530q0-14 16-16l44-6 40-44q8-8 22-8h110q14 0 24 10l40 42 40 8q16 4 16 18v56Z', '#2f6fd6') + path('M274 508l28-34h54v34ZM368 474h50l34 34h-84Z', '#d8f0fd') + dot(262, 592, 30, '#33302a') + dot(262, 592, 13, '#d5d9dc') + dot(470, 592, 30, '#33302a') + dot(470, 592, 13, '#d5d9dc') + '<g fill="#fff"><circle cx="196" cy="520" r="15"/><circle cx="214" cy="502" r="12"/><circle cx="236" cy="516" r="17"/><circle cx="222" cy="540" r="11"/></g>' + put(p, 120, 608, 1.0, 1, { lean: 14, legs: WALK, back: [26, 10, 56, 8], front: [28, 16, 62, 20], over: box(68, -48, 26, 18, '#ffc91f', 5) }) },
+        { ing: 'buying a drink', ed: 'bought a drink', base: 'buy a drink', te: '飲み物を買って', ta: '飲み物を買いました', c: [740, 455, 165, 160], draw: p => box(760, 320, 130, 262, '#e0402f', 8) + box(774, 336, 102, 130, '#fff', 4) + [0, 1, 2].map(i => box(784 + i * 31, 346, 18, 40, ['#2c9a52', '#f58220', '#2f6fd6'][i], 4) + box(784 + i * 31, 408, 18, 40, ['#8a4fc0', '#ffc91f', '#33302a'][i], 4)).join('') + box(782, 520, 86, 34, '#5b1a12', 4) + box(836, 480, 30, 24, '#33302a', 3) + put(p, 680, 596, 1.0, 1, { back: DOWN, front: [28, 6, 66, 2], over: dot(76, -56, 7, '#ffd23f') }) },
+        { ing: 'waiting for a bus', ed: 'waited for a bus', base: 'wait for a bus', te: 'バスを待って', ta: 'バスを待ちました', c: [1020, 440, 135, 185], draw: p => box(1090, 330, 8, 262, '#6f7c86') + dot(1094, 316, 42, '#ffc91f') + box(1070, 300, 48, 28, '#2f6fd6', 6) + box(1076, 304, 15, 12, '#fff', 2) + box(1096, 304, 15, 12, '#fff', 2) + dot(1080, 330, 6, '#33302a') + dot(1108, 330, 6, '#33302a') + box(1066, 380, 56, 74, '#fff', 4) + path('M1074 396h40M1074 412h40M1074 428h28', '', '#8b959c', 4) + put(p, 990, 596, 1.0, 1, { back: DOWN, front: [16, 26, 34, 10], over: dot(38, -50, 9, '#fff', 9) + path('M38-50v-5M38-50h4', '', '#33302a', 2) + path('M-14-52q-22 6-18 40h14Z', '#5b6b7a') }) },
+        { ing: 'looking at a map', ed: 'looked at a map', base: 'look at a map', te: '地図を見て', ta: '地図を見ました', c: [1385, 480, 145, 135], draw: p => put(p, 1360, 596, 1.0, 1, { eyes: 'down', back: [22, 20, 66, 6], front: [10, 28, 20, 20], mid: path('M20-68l22-8 24 8 22-8V-22l-22 8-24-8-22 8Z', '#fff', '#8b959c', 2.5) + path('M42-76v54M66-68v54', '', '#c5ccd1', 2.5) + path('M28-34q10-20 26-14t24-14', '', '#e0402f', 4) + dot(76, -60, 5, '#2f6fd6') }) },
+        { ing: 'watering the flowers', ed: 'watered the flowers', base: 'water the flowers', te: '花に水をやって', ta: '花に水をやりました', c: [610, 670, 200, 125], draw: p => put(p, 520, 775, 1.04, 1, { lean: 6, back: DOWN, front: [26, 18, 48, 12], over: path('M42-44h34v28H42ZM76-26l26-20M42-40q-14 10 0 20', '#4f9fd0', '#4f9fd0', 5) + path('M104-42q14 14 14 40M110-46q20 12 24 40M100-38q6 14 4 34', '', '#bfe9ff', 4) }) + box(600, 748, 190, 36, '#a8603a', 6) + [0, 1, 2, 3, 4].map(i => path('M' + (622 + i * 36) + ' 750v-24', '', '#2c9a52', 6) + dot(622 + i * 36, 716, 15, ['#e0402f', '#ffc91f', '#f28ab8', '#fff', '#8a4fc0'][i]) + dot(622 + i * 36, 716, 6, i === 1 ? '#e0402f' : '#ffc91f')).join('') },
+        { ing: 'listening to music', ed: 'listened to music', base: 'listen to music', te: '音楽を聞いて', ta: '音楽を聞きました', c: [1080, 660, 165, 135], draw: p => put(p, 1060, 775, 1.08, 1, { legs: WALK, eyes: 'shut', back: [18, 28, 36, 18], front: DOWN, over: path('M-9-104Q-14-140 10-136', '', '#33302a', 7) + box(-18, -112, 18, 28, '#33302a', 8) + box(28, -52, 14, 22, '#33302a', 3) }) + '<g fill="#fff"><path d="M1160 610v-46l30-8v44a11 9 0 1 1-6-9v-24l-18 5v38a11 9 0 1 1-6-9Z"/><path d="M1212 560v-34l6-2q2 12 14 16v8q-8-2-14-8v22a9 8 0 1 1-6-2Z"/></g>' }
+      ] }
+  ];
+
+  const WHO = { boy: '男の子', girl: '女の子', man: '男の人', woman: '女の人' };
+  const NUM = ['', 'one', 'two', 'three', 'four'];
+  /* 練習する文の種類。q: 見たあとの質問 / pat: 言い方の型 / make: 答えの文 */
+  const MODES = {
+    prog: { q: 'What are they doing?', pat: 'A boy is …ing.', be: ['is', 'are'],
+      make: (p, a) => ['A ' + p.who + ' is ' + a.ing + '.', WHO[p.who] + 'が' + a.te + 'います。'] },
+    pastprog: { q: 'What were they doing?', pat: 'A boy was …ing.', be: ['was', 'were'],
+      make: (p, a) => ['A ' + p.who + ' was ' + a.ing + '.', WHO[p.who] + 'が' + a.te + 'いました。'] },
+    past: { q: 'What did they do?', pat: 'A boy played ….', be: ['was', 'were'],
+      make: (p, a) => ['A ' + p.who + ' ' + a.ed + '.', WHO[p.who] + 'が' + a.ta + '。'] },
+    rel: { q: 'What were they wearing?', pat: 'The boy …ing … was wearing a red T-shirt.', be: ['was', 'were'],
+      make: (p, a) => ['The ' + p.who + ' ' + a.ing + ' was wearing ' + (/^[aeiou]/.test(p.shirt[0]) ? 'an ' : 'a ') + p.shirt[0] + ' T-shirt.', a.te + 'いる' + WHO[p.who] + 'は、' + p.shirt[1] + 'Tシャツを着ていました。'] }
+  };
+  const JA_THERE = { '空': ['います', 'いました'], '屋根': ['います', 'いました'] };
+
+  let S = null, timer = null, wait = null, bag = [];
+
+  function clearAll() { hush(); if (timer) timer.stop(); timer = null; clearTimeout(wait); }
+  function acts(main, alt, alt2) { $('main').textContent = main || ''; $('main').disabled = !main; $('alt').hidden = !alt; $('alt').textContent = alt || ''; $('alt2').hidden = !alt2; $('alt2').textContent = alt2 || ''; }
+  function curtain(open) { $('frame').classList.toggle('open', open); }
+  function layout(cls) { $('stage').className = cls + (S.mode === 'rel' ? ' long' : ''); $('list').hidden = cls !== 'ans'; }
+
+  function compose(scene, num, mode) {
+    // 人と服の色を選び直して、その組み合わせに合う英文を作る
+    const acts0 = shuffle(scene.acts).slice(0, num), shirts = shuffle(SHIRTS), whos = shuffle(['boy', 'girl', 'man', 'woman', 'boy', 'girl']);
+    const M = MODES[mode], cast = new Map(acts0.map((a, i) => [a, { who: whos[i], shirt: shirts[i], shirtC: shirts[i][2], skin: pickOne(SKIN), hair: pickOne(HAIR), pants: pickOne(PANTS) }]));
+    const n = 1 + Math.floor(Math.random() * 4), T = scene.there, spots = shuffle(T.pos).slice(0, n);
+    const svg = scene.bg() + spots.map(T.draw).join('') + scene.acts.filter(a => cast.has(a)).map(a => a.draw(cast.get(a))).join('');
+    const facts = acts0.map(a => { const [en, ja] = M.make(cast.get(a), a); return { en, ja, c: a.c, base: a.base }; });
+    const live = Object.keys(JA_THERE).find(k => T.ja.startsWith(k)), past = M.be[0] === 'was';
+    facts.push({ en: (n === 1 ? T.one : T.many).replace('{be}', M.be[n === 1 ? 0 : 1]).replace('{n}', NUM[n]), ja: T.ja.replace('{n}', n) + (live ? JA_THERE[live][past ? 1 : 0] : past ? 'ありました' : 'あります') + '。', c: T.c });
+    return { svg, facts };
+  }
+  function newPic() {
+    clearAll();
+    if (!bag.length) { bag = shuffle(SCENES.map((_, i) => i)); if (bag.length > 1 && S.scene === bag[bag.length - 1]) bag.unshift(bag.pop()); }
+    S.scene = bag.pop(); S.no++; S.looks = 0; S.shown = 0; S.phase = 'ready';
+    Object.assign(S, compose(SCENES[S.scene], S.num, S.mode));
+    $('pic').innerHTML = ''; layout('view'); curtain(false); $('left').hidden = true;
+    $('label').textContent = S.no + '枚目　場所は「' + SCENES[S.scene].name + '」';
+    $('over').innerHTML = '<p class="q">見えるのは' + S.see + '秒だけ</p><p class="jp">だれが何をしているか、覚えよう。</p>';
+    acts('見せる');
+  }
+  function countdown() {
+    clearAll(); S.phase = 'count'; layout('view'); curtain(false); acts('');
+    const step = n => {
+      if (n === 0) { look(); return; }
+      $('over').innerHTML = '<div class="n">' + n + '</div>'; sfx.count(); wait = setTimeout(step, 800, n - 1);
+    };
+    step(3);
+  }
+  function look() {
+    S.phase = 'look'; S.looks++;
+    $('pic').innerHTML = S.svg; $('over').innerHTML = ''; curtain(true); sfx.start();
+    $('label').textContent = 'よく見て！'; $('left').hidden = false;
+    timer = Timer(S.see, l => { $('left').style.transform = 'scaleX(' + (l / S.see).toFixed(3) + ')'; }, () => {
+      curtain(false); $('left').hidden = true; sfx.done();
+      // 幕が閉まりきってから絵を消す
+      wait = setTimeout(() => { $('pic').innerHTML = ''; recall(); }, 500);
+    });
+  }
+  function recall() {
+    clearAll(); S.phase = 'recall'; S.hint = false;
+    const M = MODES[S.mode];
+    $('label').textContent = 'となりの人と、交代で1文ずつ言おう';
+    $('over').innerHTML = '<p class="q en">' + M.q + '</p><p class="pat en">' + M.pat + '</p><div class="time" id="clock"></div><div id="hint" class="en" hidden></div>';
+    $('hint').innerHTML = shuffle(S.facts.filter(f => f.base)).map(f => '<span>' + f.base + '</span>').join('');
+    acts('答え合わせ', 'もう' + S.see + '秒だけ見る', '動詞のヒント');
+    let last = null;
+    timer = Timer(S.talk, l => { const c = Math.ceil(l); $('clock').textContent = mmss(l); if (c !== last && c <= 3 && c > 0) sfx.count(); last = c; }, () => { sfx.end(); $('label').textContent = '時間です。答え合わせをしよう'; });
+  }
+  function hint() { S.hint = !S.hint; $('hint').hidden = !S.hint; $('alt2').textContent = S.hint ? 'ヒントを消す' : '動詞のヒント'; }
+  function ring(f) {
+    const old = $('ringE'); if (old) old.remove();
+    if (!f) return;
+    const e = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse'), [x, y, rx, ry] = f.c;
+    for (const [k, v] of Object.entries({ id: 'ringE', cx: x, cy: y, rx, ry, fill: 'none', stroke: '#e0402f', 'stroke-width': 11 })) e.setAttribute(k, v);
+    $('pic').appendChild(e);
+  }
+  function answers() {
+    clearAll(); S.phase = 'ans'; S.shown = 0;
+    $('pic').innerHTML = S.svg; $('over').innerHTML = ''; layout('ans'); curtain(true);
+    $('list').innerHTML = '<p class="en">' + MODES[S.mode].q + '</p>';
+    nextFact(false);
+  }
+  function addFact(i) {
+    const f = S.facts[i], b = document.createElement('button');
+    b.dataset.i = i; b.innerHTML = '<span class="en">' + esc(f.en).replace(/T-shirt\./, '<span class="nw">$&</span>') + '</span><span class="jp">' + f.ja + '</span>';
+    $('list').appendChild(b); S.shown = i + 1;
+  }
+  function focusFact(i) { document.querySelectorAll('#list button').forEach(b => b.classList.toggle('now', +b.dataset.i === i)); ring(i < 0 ? null : S.facts[i]); }
+  function nextFact(beep) {
+    hush(); addFact(S.shown); focusFact(S.shown - 1); if (beep !== false) sfx.count();
+    const b = $('list').lastElementChild; if (b.scrollIntoView) b.scrollIntoView({ block: 'nearest' });
+    after();
+  }
+  function after() {
+    const n = S.facts.length, end = S.shown >= n;
+    $('label').textContent = end ? '全部で' + n + '文。いくつ言えた？' : '答え合わせ　' + S.shown + '／' + n;
+    acts(end ? '次の絵へ' : '次の文', end ? '同じ絵でもう1回' : '全部出す', '英語を聞く');
+  }
+  function all() { hush(); while (S.shown < S.facts.length) addFact(S.shown); focusFact(-1); sfx.done(); after(); }
+  function retry() { S.phase = 'ready'; $('pic').innerHTML = ''; countdown(); }
+  function listen(idx) { say(idx.map(i => S.facts[i].en), .85, k => focusFact(idx[k])); }
+
+  $('main').onclick = () => {
+    if (S.phase === 'ready') countdown(); else if (S.phase === 'recall') answers();
+    else if (S.phase === 'ans') S.shown >= S.facts.length ? newPic() : nextFact();
+  };
+  $('alt').onclick = () => { if (S.phase === 'recall') countdown(); else if (S.phase === 'ans') S.shown >= S.facts.length ? retry() : all(); };
+  $('alt2').onclick = () => { if (S.phase === 'recall') hint(); else if (S.phase === 'ans') listen(Array.from({ length: S.shown }, (_, i) => i)); };
+  $('list').onclick = e => { const b = e.target.closest('button'); if (b) { focusFact(+b.dataset.i); listen([+b.dataset.i]); } };
+  $('home').onclick = () => { clearAll(); $('play').hidden = true; $('setup').hidden = false; };
+  $('form').onsubmit = e => {
+    e.preventDefault();
+    S = { mode: radio('mode'), see: +radio('see'), num: +radio('num'), talk: +radio('talk'), no: 0, scene: S ? S.scene : -1 };
+    $('setup').hidden = true; $('play').hidden = false; window.scrollTo(0, 0); newPic();
+  };
+  keys({ Enter: 'main', ' ': 'main', Backspace: 'alt', a: 'alt', h: 'alt2', l: 'alt2', f: 'full' });
+
+  seg('sMode', 'mode', [['prog', '中1　現在進行形'], ['pastprog', '中1・中2　過去進行形'], ['past', '中1・中2　過去形'], ['rel', '中3　～している人（後置修飾）']], 'prog');
+  seg('sSee', 'see', [[3, '3秒'], [5, '5秒'], [8, '8秒']], 5);
+  seg('sNum', 'num', [[3, '3人'], [4, '4人'], [5, '5人'], [6, '6人']], 5);
+  seg('sTalk', 'talk', [[30, '30秒'], [60, '1分'], [90, '1分30秒']], 60);
+  { const p = (who, i) => ({ who, shirtC: SHIRTS[i][2], skin: SKIN[i % 2], hair: HAIR[i % 3], pants: PANTS[i % 3] }), a = SCENES[0]; $('art').innerHTML = a.bg() + a.acts.map((x, i) => x.draw(p(['boy', 'girl', 'man', 'woman', 'boy', 'girl'][i], i))).join(''); }
+  initBar();
+}
+</script>
+<script>
+/* ELP learning log (GitHub route only): anonymous open beacon */
+(function(){try{var IMG=new Image();IMG.src="https://script.google.com/macros/s/AKfycbzhX3corSbDcHMCK2pUojfVKf8sVNVj-kGoB4p0dDRRzhhiHLPuWvVZWyI3rcuC8bdNLg/exec?log=1&type=open&app=gobyo-chirami&ua="+encodeURIComponent(navigator.userAgent.slice(0,60));}catch(e){}})();
+</script>
+</body>
+</html>
