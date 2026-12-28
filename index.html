@@ -88,10 +88,10 @@
         background:
           radial-gradient(rgba(255,255,255,.055) 1px, transparent 1.7px) 0 0 / 22px 22px,
           radial-gradient(rgba(255,255,255,.04) 1px, transparent 1.7px) 11px 13px / 26px 26px,
-          linear-gradient(160deg, #216b47, #15462c 75%);
-        border: 14px solid #9c6b3f;
+          linear-gradient(155deg, #1d5c46 0%, #123f33 55%, #0d2f38 100%);
+        border: 6px solid #8a5a33;
         border-radius: 20px;
-        box-shadow: inset 0 0 0 3px rgba(60,35,10,.30), inset 0 0 70px rgba(0,0,0,.38), 0 0 0 3px #7c4f27, var(--shadow);
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), inset 0 0 90px rgba(0,0,0,.35), 0 18px 40px rgba(13,47,56,.28);
         padding: 44px 36px 40px;
         color: #ffffff;
         text-align: center;
@@ -100,7 +100,7 @@
         content: "";
         position: absolute;
         inset: 9px;
-        border: 2px dashed rgba(255,255,255,.28);
+        border: 1px solid rgba(255,255,255,.22);
         border-radius: 10px;
         pointer-events: none;
       }
@@ -118,27 +118,25 @@
       }
       .wordmark {
         position: relative;
-        font-family: "Caveat", "Baloo 2", sans-serif;
-        font-size: clamp(92px, 20vw, 158px);
+        font-family: "Baloo 2", sans-serif;
+        font-size: clamp(84px, 18vw, 140px);
         font-weight: 700;
         line-height: .9;
         letter-spacing: .02em;
         margin: 0;
         color: #ffffff;
-        transform: rotate(-2deg);
-        text-shadow: 0 0 2px rgba(255,255,255,.55), 2px 3px 0 rgba(0,0,0,.20);
+        text-shadow: 0 2px 24px rgba(0,0,0,.35);
       }
       .wordmark .dot { color: var(--sun); }
       .hero .full-name {
         position: relative;
         margin: 2px 0 0;
-        font-family: "Caveat", "Baloo 2", sans-serif;
+        font-family: "Baloo 2", sans-serif;
         font-weight: 600;
-        font-size: 2rem;
-        letter-spacing: .05em;
-        color: #d9f2e0;
-        transform: rotate(-1deg);
-        text-shadow: 0 0 2px rgba(255,255,255,.35);
+        font-size: .95rem;
+        letter-spacing: .42em;
+        text-transform: uppercase;
+        color: #bfe3d2;
       }
       .hero .creator {
         position: relative;
@@ -149,7 +147,8 @@
       }
       /* ---------- 黒板のチョーク風イラスト（余白に配置） ---------- */
       .doodles { position: absolute; inset: 0; pointer-events: none; }
-      .doodle { position: absolute; opacity: .92; }
+      .doodle { position: absolute; opacity: .5; }
+      .d2-rocket, .d2-apple, .d2-bulb, .d2-pencil, .d-book, .d-pencil, .d-bulb, .d-star2, .d-star3, .d2-star { display: none; }
       .doodle svg { display: block; width: 100%; height: auto; }
       /* ヒーローの文字は左寄せなので、イラストは右側の余白に2列で置く */
       .d-bubble { top: 18px; right: 158px; width: 118px; transform: rotate(-4deg); }
