@@ -403,7 +403,12 @@ window.ELPKit = (function () {
     review: { title: "まちがえた問題が、もう一度出てくるのはなぜ？",
       body: "少し時間をあけて思い出そうとすると、おぼえたことが頭に残りやすくなるよ。だから、まちがえた問題は少しあとでもう一度出てくるんだ。「さっきのはどっちだったかな？」と思い出してから答えてみよう！" },
     spacing: { title: "一度にたくさんより、少しずつがいいのはなぜ？",
-      body: "同じ時間なら、一日にまとめてやるより、何日かに分けたほうが、おぼえたことを忘れにくいよ。今日はここまでにして、また明日1回やってみよう！" }
+      body: "同じ時間なら、一日にまとめてやるより、何日かに分けたほうが、おぼえたことを忘れにくいよ。今日はここまでにして、また明日1回やってみよう！" },
+    /* ここから下は文法・語順の教材用（各教材の ELPKit.init の tips で選ぶ） */
+    subject: { title: "選ぶ前に、主語をたしかめるのはなぜ？",
+      body: "答えを選ぶ前に、主語に指を置いてみよう。主語がわかると、am / is / are や s を選びやすくなるよ。" },
+    reason: { title: "正解した文も、理由を言ってみるのはなぜ？",
+      body: "正解した文も、なぜそうなるのか自分の言葉で言ってみよう。言えなかったところが、もう一度見るところだよ。" }
   };
   var TRIES = 3; /* クリアできなくても、この回数で宝箱が開く */
   var conf = { key: "", tips: ["mimic", "review", "spacing"], host: null };
@@ -677,7 +682,7 @@ window.ELPKit = (function () {
   return { init: init, next: next, mimic: mimic, chest: chest, tips: tips, list: list, diff: diff, sentences: sentences, point: point, clear: clear, TIPS: TIPS };
 })();
 </script>
-<script>ELPKit.init({ key: "bunpou-batoru", host: "#screen-start" });</script>
+<script>ELPKit.init({ key: "bunpou-batoru", host: "#screen-start", tips: ["subject", "reason", "mimic", "review", "spacing"] });</script>
 </head>
 <body>
 <div class="wrap">

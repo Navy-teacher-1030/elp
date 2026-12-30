@@ -157,6 +157,12 @@ const REGRESSIONS = [
         return log.join("") + " " + document.getElementById("result-first").textContent + "/" + document.getElementById("result-total").textContent;
       });
       if (r !== "....R. 4/5") throw new Error("進み方がおかしい: " + r);
+      // 文法向けの2つを先に、5つのコツが1つずつ全部開く
+      const tips = await page.evaluate(() => {
+        localStorage.removeItem("elpTips:bunpou-batoru");
+        return [1, 2, 3, 4, 5, 6].map(() => { ELPKit.chest(document.getElementById("screen-result"), true); const t = document.querySelector(".elpk-chest .elpk-tip"); return t ? t.textContent : ""; });
+      });
+      if (!/主語に指を置いて/.test(tips[0]) || !/自分の言葉で/.test(tips[1]) || new Set(tips.slice(0, 5)).size !== 5 || tips[4] === "" || tips[5] !== "") throw new Error("コツの開き方がおかしい: " + tips.join(" / "));
     },
   },
   {
