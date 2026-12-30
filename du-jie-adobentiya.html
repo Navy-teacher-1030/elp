@@ -172,6 +172,10 @@
 
       .feedback { margin-top: 14px; border-radius: 14px; padding: 12px 16px; font-weight: 700; display: none; }
       .feedback.show { display: block; }
+      .evidence { margin-top: 8px; padding: 8px 12px; background: #fff; color: #22303c; border-left: 5px solid #f2b234; border-radius: 8px; }
+      .evidence b { display: block; font-size: .9rem; }
+      .evidence span { font-size: 1.05rem; }
+      .mini-passage mark { background: #ffe27a; color: #22303c; border-radius: 4px; padding: 0 2px; }
       .feedback.ok { background: var(--ok-bg); border: 2px solid var(--ok); }
       .feedback.ng { background: var(--ng-bg); border: 2px solid var(--ng); }
       .feedback .big { font-size: 1.15rem; font-weight: 800; }
@@ -574,69 +578,69 @@ window.ELPKit = (function () {
         { title: "Mika and the Library", text: `Mika loves books. Every Saturday, she goes to the library near her house. Last Saturday, she found a book about stars. She read it all afternoon. "I want to be an astronaut," she said.`,
           textJa: `ミカは本が大好きです。毎週土曜日、家の近くの図書館へ行きます。先週の土曜日、星についての本を見つけました。彼女は午後ずっとその本を読みました。「宇宙飛行士になりたいな」と彼女は言いました。`,
           qs: [
-            { q: "Where does Mika go every Saturday?", choices: ["To the library", "To the park", "To school"], a: 0 },
-            { q: "What was the book about?", choices: ["Animals", "Stars", "The sea"], a: 1 },
-            { q: "What does Mika want to be?", choices: ["A teacher", "A doctor", "An astronaut"], a: 2 }
+            { q: "Where does Mika go every Saturday?", choices: ["To the library", "To the park", "To school"], a: 0, ev: "Every Saturday, she goes to the library near her house." },
+            { q: "What was the book about?", choices: ["Animals", "Stars", "The sea"], a: 1, ev: "Last Saturday, she found a book about stars." },
+            { q: "What does Mika want to be?", choices: ["A teacher", "A doctor", "An astronaut"], a: 2, ev: "\"I want to be an astronaut,\" she said." }
           ] },
         { title: "The Lost Cat", text: `Ken has a cat named Mimi. One morning, Mimi was not in the house. Ken looked in the garden and under the table. Then he heard a small sound from the box in his room. Mimi was sleeping in the box!`,
           textJa: `ケンにはミミという名前の猫がいます。ある朝、ミミが家の中にいませんでした。ケンは庭やテーブルの下を探しました。すると、自分の部屋の箱の中から小さな音が聞こえました。ミミは箱の中で寝ていたのです！`,
           qs: [
-            { q: "What is Ken's cat's name?", choices: ["Pochi", "Mimi", "Kuro"], a: 1 },
-            { q: "Where did Ken look first?", choices: ["In the garden", "In his room", "At school"], a: 0 },
-            { q: "Where was Mimi?", choices: ["Under the table", "In the garden", "In a box in Ken's room"], a: 2 }
+            { q: "What is Ken's cat's name?", choices: ["Pochi", "Mimi", "Kuro"], a: 1, ev: "Ken has a cat named Mimi." },
+            { q: "Where did Ken look first?", choices: ["In the garden", "In his room", "At school"], a: 0, ev: "Ken looked in the garden and under the table." },
+            { q: "Where was Mimi?", choices: ["Under the table", "In the garden", "In a box in Ken's room"], a: 2, ev: "Then he heard a small sound from the box in his room. Mimi was sleeping in the box!" }
           ] },
         { title: "A Rainy Day", text: `It rained all day on Sunday. Sora could not play soccer. He stayed home and made a cake with his mother. The cake was very good. "Rainy days are not bad," Sora said with a smile.`,
           textJa: `日曜日は一日中雨が降っていました。ソラはサッカーができませんでした。家にいて、お母さんと一緒にケーキを作りました。ケーキはとてもおいしかったです。「雨の日も悪くないね」とソラは笑顔で言いました。`,
           qs: [
-            { q: "Why could Sora not play soccer?", choices: ["Because he was sick", "Because it rained", "Because he was busy"], a: 1 },
-            { q: "What did Sora do at home?", choices: ["He watched TV", "He read a book", "He made a cake"], a: 2 },
-            { q: "Who did Sora make the cake with?", choices: ["His mother", "His father", "His friend"], a: 0 }
+            { q: "Why could Sora not play soccer?", choices: ["Because he was sick", "Because it rained", "Because he was busy"], a: 1, ev: "It rained all day on Sunday. Sora could not play soccer." },
+            { q: "What did Sora do at home?", choices: ["He watched TV", "He read a book", "He made a cake"], a: 2, ev: "He stayed home and made a cake with his mother." },
+            { q: "Who did Sora make the cake with?", choices: ["His mother", "His father", "His friend"], a: 0, ev: "He stayed home and made a cake with his mother." }
           ] }
       ],
       2: [
         { title: "The School Festival", text: `Last month, our school had a big festival. My class sold takoyaki. At first, no one came to our shop. Then my friend Aya started singing, and many people came. We sold all the takoyaki by three o'clock. It was hard work, but we had a great time.`,
           textJa: `先月、私たちの学校で大きな文化祭がありました。私のクラスはたこ焼きを売りました。最初は、だれも私たちのお店に来てくれませんでした。すると、友だちのアヤが歌い始めて、たくさんの人が来てくれました。3時までにたこ焼きは全部売れました。大変な作業でしたが、とても楽しい時間でした。`,
           qs: [
-            { q: "What did the class sell?", choices: ["Yakisoba", "Takoyaki", "Hot dogs"], a: 1 },
-            { q: "Why did many people come to the shop?", choices: ["Because Aya started singing", "Because it was free", "Because the teacher called them"], a: 0 },
-            { q: "When did they sell all the takoyaki?", choices: ["By noon", "By five o'clock", "By three o'clock"], a: 2 }
+            { q: "What did the class sell?", choices: ["Yakisoba", "Takoyaki", "Hot dogs"], a: 1, ev: "My class sold takoyaki." },
+            { q: "Why did many people come to the shop?", choices: ["Because Aya started singing", "Because it was free", "Because the teacher called them"], a: 0, ev: "Then my friend Aya started singing, and many people came." },
+            { q: "When did they sell all the takoyaki?", choices: ["By noon", "By five o'clock", "By three o'clock"], a: 2, ev: "We sold all the takoyaki by three o'clock." }
           ] },
         { title: "A Trip to the Mountains", text: `During summer vacation, Haru went camping with his family in the mountains. On the second day, they climbed a small mountain. At the top, Haru saw a sea of clouds. He took many pictures. "This is the best day of my summer," he wrote in his diary that night.`,
           textJa: `夏休みの間、ハルは家族と山へキャンプに行きました。2日目に、小さな山に登りました。頂上では、ハルは雲の海（雲海）を見ました。彼はたくさん写真を撮りました。「今日はこの夏で一番いい日だ」と、その夜、彼は日記に書きました。`,
           qs: [
-            { q: "Where did Haru go camping?", choices: ["By the sea", "In the mountains", "In a forest near his house"], a: 1 },
-            { q: "What did Haru see at the top of the mountain?", choices: ["A sea of clouds", "A big lake", "Many animals"], a: 0 },
-            { q: "What did Haru do that night?", choices: ["He took pictures", "He climbed again", "He wrote in his diary"], a: 2 }
+            { q: "Where did Haru go camping?", choices: ["By the sea", "In the mountains", "In a forest near his house"], a: 1, ev: "During summer vacation, Haru went camping with his family in the mountains." },
+            { q: "What did Haru see at the top of the mountain?", choices: ["A sea of clouds", "A big lake", "Many animals"], a: 0, ev: "At the top, Haru saw a sea of clouds." },
+            { q: "What did Haru do that night?", choices: ["He took pictures", "He climbed again", "He wrote in his diary"], a: 2, ev: "\"This is the best day of my summer,\" he wrote in his diary that night." }
           ] },
         { title: "The New Student", text: `A new student came to our class in April. Her name is Emma, and she is from Australia. She speaks English very fast, so I was nervous. But she is very kind. Now we teach each other: I teach her Japanese, and she teaches me English.`,
           textJa: `4月に、新しい生徒が私たちのクラスに来ました。彼女の名前はエマで、オーストラリア出身です。彼女は英語をとても速く話すので、私は緊張しました。でも、彼女はとても親切です。今では教え合っています。私が彼女に日本語を教え、彼女が私に英語を教えてくれます。`,
           qs: [
-            { q: "Where is Emma from?", choices: ["Canada", "Australia", "The UK"], a: 1 },
-            { q: "Why was the writer nervous?", choices: ["Because Emma was not kind", "Because Emma speaks English very fast", "Because Emma came in April"], a: 1 },
-            { q: "What do the writer and Emma do now?", choices: ["They play soccer together", "They study only Japanese", "They teach each other languages"], a: 2 }
+            { q: "Where is Emma from?", choices: ["Canada", "Australia", "The UK"], a: 1, ev: "Her name is Emma, and she is from Australia." },
+            { q: "Why was the writer nervous?", choices: ["Because Emma was not kind", "Because Emma speaks English very fast", "Because Emma came in April"], a: 1, ev: "She speaks English very fast, so I was nervous." },
+            { q: "What do the writer and Emma do now?", choices: ["They play soccer together", "They study only Japanese", "They teach each other languages"], a: 2, ev: "Now we teach each other: I teach her Japanese, and she teaches me English." }
           ] }
       ],
       3: [
         { title: "The Old Bookshop", text: `There is an old bookshop near the station. The owner, Mr. Sato, has worked there for forty years. He knows every book in his shop. When I was looking for a book about the sea, he found three books for me in one minute. "Books are friends," he always says. "You just have to meet the right one."`,
           textJa: `駅の近くに古い本屋があります。店主の佐藤さんは、そこで40年間働いてきました。彼はお店の本をすべて知っています。私が海についての本を探していたとき、彼は1分で3冊見つけてくれました。「本は友だちだよ」と彼はいつも言います。「ぴったりの一冊に出会えばいいんだよ」`,
           qs: [
-            { q: "How long has Mr. Sato worked at the bookshop?", choices: ["For fourteen years", "For forty years", "For four years"], a: 1 },
-            { q: "What kind of book was the writer looking for?", choices: ["A book about the sea", "A book about history", "A book about cooking"], a: 0 },
-            { q: "What does Mr. Sato always say about books?", choices: ["Books are expensive", "Books are difficult", "Books are friends"], a: 2 }
+            { q: "How long has Mr. Sato worked at the bookshop?", choices: ["For fourteen years", "For forty years", "For four years"], a: 1, ev: "The owner, Mr. Sato, has worked there for forty years." },
+            { q: "What kind of book was the writer looking for?", choices: ["A book about the sea", "A book about history", "A book about cooking"], a: 0, ev: "When I was looking for a book about the sea, he found three books for me in one minute." },
+            { q: "What does Mr. Sato always say about books?", choices: ["Books are expensive", "Books are difficult", "Books are friends"], a: 2, ev: "\"Books are friends,\" he always says." }
           ] },
         { title: "Running in the Morning", text: `Three months ago, I started running every morning. At first, I could run only five minutes. It was very hard, and I wanted to stop many times. But my older sister ran with me and cheered me on. Now I can run for thirty minutes. Next month, I will join a ten-kilometer race in our town.`,
           textJa: `3か月前、私は毎朝走り始めました。最初は5分しか走れませんでした。とてもきつくて、何度もやめたくなりました。でも、姉が一緒に走って応援してくれました。今では30分走れます。来月、私は町の10キロレースに参加します。`,
           qs: [
-            { q: "How long could the writer run at first?", choices: ["Thirty minutes", "Five minutes", "Ten minutes"], a: 1 },
-            { q: "Who helped the writer keep running?", choices: ["The writer's older sister", "The writer's friend", "The writer's teacher"], a: 0 },
-            { q: "What will the writer do next month?", choices: ["Stop running", "Run every evening", "Join a ten-kilometer race"], a: 2 }
+            { q: "How long could the writer run at first?", choices: ["Thirty minutes", "Five minutes", "Ten minutes"], a: 1, ev: "At first, I could run only five minutes." },
+            { q: "Who helped the writer keep running?", choices: ["The writer's older sister", "The writer's friend", "The writer's teacher"], a: 0, ev: "But my older sister ran with me and cheered me on." },
+            { q: "What will the writer do next month?", choices: ["Stop running", "Run every evening", "Join a ten-kilometer race"], a: 2, ev: "Next month, I will join a ten-kilometer race in our town." }
           ] },
         { title: "The Last Train", text: `One night, Kenji missed the last train home. He had only a little money, so he could not take a taxi. He decided to walk home — it was twelve kilometers away. On the way, an old man in a small shop gave him a warm drink. "Young people should not give up," the man said. Kenji got home at two in the morning, but he never forgot the man's kindness.`,
           textJa: `ある夜、ケンジは家に帰る終電を逃しました。お金が少ししかなかったので、タクシーには乗れませんでした。彼は歩いて帰ることにしました。家まで12キロありました。途中で、小さなお店の年配の男性が温かい飲み物をくれました。「若い人はあきらめちゃいけないよ」と男性は言いました。ケンジは午前2時に家に着きましたが、その男性の親切を決して忘れませんでした。`,
           qs: [
-            { q: "Why did Kenji walk home?", choices: ["Because he wanted exercise", "Because he missed the last train", "Because the taxi was full"], a: 1 },
-            { q: "How far was Kenji's home?", choices: ["Two kilometers", "Twenty kilometers", "Twelve kilometers"], a: 2 },
-            { q: "What did the old man give Kenji?", choices: ["A warm drink", "Some money", "A map"], a: 0 }
+            { q: "Why did Kenji walk home?", choices: ["Because he wanted exercise", "Because he missed the last train", "Because the taxi was full"], a: 1, ev: "One night, Kenji missed the last train home. He had only a little money, so he could not take a taxi." },
+            { q: "How far was Kenji's home?", choices: ["Two kilometers", "Twenty kilometers", "Twelve kilometers"], a: 2, ev: "He decided to walk home — it was twelve kilometers away." },
+            { q: "What did the old man give Kenji?", choices: ["A warm drink", "Some money", "A map"], a: 0, ev: "On the way, an old man in a small shop gave him a warm drink." }
           ] }
       ]
     };
@@ -884,78 +888,78 @@ window.ELPKit = (function () {
         { title: "Pandas", text: `Pandas live in China. They are black and white. Pandas eat bamboo. They eat for a long time every day — about twelve hours! Baby pandas are very small and pink. Pandas can climb trees, but they cannot run fast.`,
           textJa: `パンダは中国に住んでいます。白と黒の体をしています。パンダは竹を食べます。毎日長い時間、約12時間も食べます！ 赤ちゃんパンダはとても小さくてピンク色です。パンダは木に登れますが、速く走ることはできません。`,
           stmts: [
-            { s: "Pandas live in Japan.", t: false },
-            { s: "Pandas eat bamboo.", t: true },
-            { s: "Baby pandas are black and white.", t: false },
-            { s: "Pandas can climb trees.", t: true }
+            { s: "Pandas live in Japan.", t: false, ev: "Pandas live in China." },
+            { s: "Pandas eat bamboo.", t: true, ev: "Pandas eat bamboo." },
+            { s: "Baby pandas are black and white.", t: false, ev: "Baby pandas are very small and pink." },
+            { s: "Pandas can climb trees.", t: true, ev: "Pandas can climb trees, but they cannot run fast." }
           ] },
         { title: "My School", text: `My school is near the sea. There are about 300 students. School starts at 8:30. My favorite subject is music. After school, I play tennis on Monday and Wednesday. On Friday, I go to the library club.`,
           textJa: `私の学校は海の近くにあります。生徒は約300人います。学校は8時30分に始まります。私の好きな科目は音楽です。放課後、私は月曜日と水曜日にテニスをします。金曜日には図書クラブに行きます。`,
           stmts: [
-            { s: "The school is near a mountain.", t: false },
-            { s: "School starts at 8:30.", t: true },
-            { s: "The writer plays tennis every day.", t: false },
-            { s: "The writer's favorite subject is music.", t: true }
+            { s: "The school is near a mountain.", t: false, ev: "My school is near the sea." },
+            { s: "School starts at 8:30.", t: true, ev: "School starts at 8:30." },
+            { s: "The writer plays tennis every day.", t: false, ev: "After school, I play tennis on Monday and Wednesday." },
+            { s: "The writer's favorite subject is music.", t: true, ev: "My favorite subject is music." }
           ] },
         { title: "Penguins", text: `Penguins are birds, but they cannot fly. They swim very well. Penguins live in cold places. They eat fish. A father penguin keeps the egg warm on his feet.`,
           textJa: `ペンギンは鳥ですが、飛ぶことができません。とても上手に泳ぎます。ペンギンは寒い場所に住んでいます。魚を食べます。お父さんペンギンは、卵を足の上で温めます。`,
           stmts: [
-            { s: "Penguins can fly.", t: false },
-            { s: "Penguins swim very well.", t: true },
-            { s: "Penguins eat bamboo.", t: false },
-            { s: "Penguins live in cold places.", t: true }
+            { s: "Penguins can fly.", t: false, ev: "Penguins are birds, but they cannot fly." },
+            { s: "Penguins swim very well.", t: true, ev: "They swim very well." },
+            { s: "Penguins eat bamboo.", t: false, ev: "They eat fish." },
+            { s: "Penguins live in cold places.", t: true, ev: "Penguins live in cold places." }
           ] }
       ],
       2: [
         { title: "Recycling in Our Town", text: `In our town, we recycle cans, bottles, and paper. Every Tuesday, trucks collect cans and bottles. Paper is collected on Friday. Last year, our town recycled 60% of its garbage. The town's goal is 80% by 2030.`,
           textJa: `私たちの町では、缶や瓶、紙をリサイクルしています。毎週火曜日、トラックが缶と瓶を集めます。紙は金曜日に集められます。去年、私たちの町はごみの60％をリサイクルしました。町の目標は、2030年までに80％にすることです。`,
           stmts: [
-            { s: "Trucks collect paper on Tuesday.", t: false },
-            { s: "The town recycled 60% of its garbage last year.", t: true },
-            { s: "The town's goal is 80% by 2030.", t: true },
-            { s: "Cans are collected on Friday.", t: false }
+            { s: "Trucks collect paper on Tuesday.", t: false, ev: "Every Tuesday, trucks collect cans and bottles. Paper is collected on Friday." },
+            { s: "The town recycled 60% of its garbage last year.", t: true, ev: "Last year, our town recycled 60% of its garbage." },
+            { s: "The town's goal is 80% by 2030.", t: true, ev: "The town's goal is 80% by 2030." },
+            { s: "Cans are collected on Friday.", t: false, ev: "Every Tuesday, trucks collect cans and bottles." }
           ] },
         { title: "The City Marathon", text: `The city marathon is held every November. About 10,000 people run in it. The course is 42 kilometers long. Last year, the winner finished in two hours and ten minutes. Many volunteers give water to the runners along the course.`,
           textJa: `市民マラソンは毎年11月に開かれます。約1万人が参加して走ります。コースは42キロの長さです。去年、優勝者は2時間10分でゴールしました。コース沿いでは、多くのボランティアがランナーに水を渡します。`,
           stmts: [
-            { s: "The marathon is held in summer.", t: false },
-            { s: "About 10,000 people run in the marathon.", t: true },
-            { s: "The course is 20 kilometers long.", t: false },
-            { s: "Volunteers give water to the runners.", t: true }
+            { s: "The marathon is held in summer.", t: false, ev: "The city marathon is held every November." },
+            { s: "About 10,000 people run in the marathon.", t: true, ev: "About 10,000 people run in it." },
+            { s: "The course is 20 kilometers long.", t: false, ev: "The course is 42 kilometers long." },
+            { s: "Volunteers give water to the runners.", t: true, ev: "Many volunteers give water to the runners along the course." }
           ] },
         { title: "Bees", text: `Bees are very important for farming. They carry pollen from flower to flower, so plants can make seeds and fruit. About one third of the food we eat needs bees. However, the number of bees is going down around the world because of chemicals and climate change.`,
           textJa: `ミツバチは農業にとってとても重要です。花から花へ花粉を運ぶので、植物は種や実をつけることができます。私たちが食べる食べ物の約3分の1はミツバチを必要としています。しかし、化学物質や気候変動のために、世界中でミツバチの数が減っています。`,
           stmts: [
-            { s: "Bees help plants make seeds and fruit.", t: true },
-            { s: "Half of the food we eat needs bees.", t: false },
-            { s: "The number of bees is going down.", t: true },
-            { s: "Chemicals are one reason bees are decreasing.", t: true }
+            { s: "Bees help plants make seeds and fruit.", t: true, ev: "They carry pollen from flower to flower, so plants can make seeds and fruit." },
+            { s: "Half of the food we eat needs bees.", t: false, ev: "About one third of the food we eat needs bees." },
+            { s: "The number of bees is going down.", t: true, ev: "However, the number of bees is going down around the world because of chemicals and climate change." },
+            { s: "Chemicals are one reason bees are decreasing.", t: true, ev: "However, the number of bees is going down around the world because of chemicals and climate change." }
           ] }
       ],
       3: [
         { title: "Learning on the Internet", text: `The internet has changed how we learn. Students can now watch lessons from famous universities for free. However, not all information online is correct. Experts say we should check who wrote the information and compare it with other sources before we believe it.`,
           textJa: `インターネットは私たちの学び方を変えました。生徒は今や、有名な大学の授業を無料で見ることができます。しかし、オンラインの情報がすべて正しいわけではありません。専門家は、信じる前に、だれが書いた情報なのかを確認し、ほかの情報源と比べるべきだと言います。`,
           stmts: [
-            { s: "Students can watch university lessons for free online.", t: true },
-            { s: "All information on the internet is correct.", t: false },
-            { s: "We should check who wrote the information.", t: true },
-            { s: "Experts say checking one source is enough.", t: false }
+            { s: "Students can watch university lessons for free online.", t: true, ev: "Students can now watch lessons from famous universities for free." },
+            { s: "All information on the internet is correct.", t: false, ev: "However, not all information online is correct." },
+            { s: "We should check who wrote the information.", t: true, ev: "Experts say we should check who wrote the information and compare it with other sources before we believe it." },
+            { s: "Experts say checking one source is enough.", t: false, ev: "Experts say we should check who wrote the information and compare it with other sources before we believe it." }
           ] },
         { title: "Sleep and Study", text: `Doctors say that junior high school students need about nine hours of sleep every night. Sleep helps the brain remember what we learned during the day. Students who sleep well get better grades and feel less stressed. Using smartphones just before bed makes it harder to fall asleep.`,
           textJa: `医師によると、中学生は毎晩約9時間の睡眠が必要です。睡眠は、昼間に学んだことを脳が覚える助けになります。よく眠る生徒は成績がよくなり、ストレスも少なく感じます。就寝直前にスマートフォンを使うと、眠りにくくなります。`,
           stmts: [
-            { s: "Junior high students need about six hours of sleep.", t: false },
-            { s: "Sleep helps us remember what we learned.", t: true },
-            { s: "Students who sleep well feel less stressed.", t: true },
-            { s: "Smartphones before bed help us fall asleep.", t: false }
+            { s: "Junior high students need about six hours of sleep.", t: false, ev: "Doctors say that junior high school students need about nine hours of sleep every night." },
+            { s: "Sleep helps us remember what we learned.", t: true, ev: "Sleep helps the brain remember what we learned during the day." },
+            { s: "Students who sleep well feel less stressed.", t: true, ev: "Students who sleep well get better grades and feel less stressed." },
+            { s: "Smartphones before bed help us fall asleep.", t: false, ev: "Using smartphones just before bed makes it harder to fall asleep." }
           ] },
         { title: "The Space Station", text: `The International Space Station goes around the Earth every 90 minutes. Astronauts from many countries live and work there together. They study how the human body changes in space. Their research will help future trips to the Moon and Mars.`,
           textJa: `国際宇宙ステーションは90分ごとに地球を1周します。多くの国の宇宙飛行士が一緒にそこで暮らし、働いています。彼らは、宇宙で人間の体がどのように変化するかを研究しています。その研究は、将来の月や火星への旅に役立つでしょう。`,
           stmts: [
-            { s: "The space station goes around the Earth every 90 minutes.", t: true },
-            { s: "Only American astronauts work on the space station.", t: false },
-            { s: "Astronauts study how the human body changes in space.", t: true },
-            { s: "The research will help only trips to the Moon.", t: false }
+            { s: "The space station goes around the Earth every 90 minutes.", t: true, ev: "The International Space Station goes around the Earth every 90 minutes." },
+            { s: "Only American astronauts work on the space station.", t: false, ev: "Astronauts from many countries live and work there together." },
+            { s: "Astronauts study how the human body changes in space.", t: true, ev: "They study how the human body changes in space." },
+            { s: "The research will help only trips to the Moon.", t: false, ev: "Their research will help future trips to the Moon and Mars." }
           ] }
       ]
     };
@@ -1017,6 +1021,15 @@ window.ELPKit = (function () {
         '</div>';
       ELPKit.tips();
       window.scrollTo(0, 0);
+    }
+    /* 答えの根拠になる文を解説に入れ、本文の同じところに色をつける */
+    function showEvidence(fb, ev) {
+      const box = document.createElement("div");
+      box.className = "evidence";
+      box.innerHTML = '<b>🔎 本文のここに書いてあるよ</b><span lang="en">' + esc(ev) + '</span>';
+      fb.insertBefore(box, fb.querySelector(".btn-row"));
+      const passage = document.querySelector("#game-body .mini-passage");
+      if (passage) passage.innerHTML = passage.innerHTML.replace(esc(ev), () => "<mark>" + esc(ev) + "</mark>");
     }
     /* 「つぎへ」の上に、まねして言う練習を出す */
     function sayAfter(fb, ok, en) {
@@ -1141,11 +1154,12 @@ window.ELPKit = (function () {
         Q.wrongOnce[item.orig] = true;
         const right = item.choices.find(c => c.ok);
         fb.className = "feedback show ng";
-        fb.innerHTML = '<span class="big">❌ ざんねん…</span><br>こたえは <b>' + esc(right.t) + '</b> でした。本文をもう一度見てみよう。この問題は あとでもう一度出てきます。' +
+        fb.innerHTML = '<span class="big">❌ ざんねん…</span><br>こたえは <b>' + esc(right.t) + '</b> でした。この問題は あとでもう一度出てきます。' +
           '<div class="btn-row"><button class="btn teal" onclick="questNext()">つぎへ ▶</button></div>';
         const at = Math.min(Q.qi + 3, Q.queue.length);
         Q.queue.splice(at, 0, { q: item.q, choices: item.choices, orig: item.orig, review: true });
       }
+      showEvidence(fb, Q.story.qs[item.orig].ev);
       sayAfter(fb, chosen.ok, item.q + " " + item.choices.find(c => c.ok).t + (/[.!?]$/.test(item.choices.find(c => c.ok).t) ? "" : "."));
     }
     function questNext() {
@@ -1326,8 +1340,14 @@ window.ELPKit = (function () {
       /* 空らんをうめた1文を取り出す */
       let n = -1, mark = "";
       const full = C.item.segs.map(s => typeof s === "string" ? s : (++n === active ? "\u0001" : "") + s.opts[s.a]).join("");
-      mark = ELPKit.sentences(full).find(s => s.includes("\u0001")) || "";
-      sayAfter(fb, chosen.ok, mark.replace("\u0001", ""));
+      mark = (ELPKit.sentences(full).find(s => s.includes("\u0001")) || "").replace("\u0001", "");
+      if (!chosen.ok) {
+        const box = document.createElement("div");
+        box.className = "evidence";
+        box.innerHTML = '<b>🔎 正しい言葉を入れると、こうなるよ</b><span lang="en">' + esc(mark) + '</span>';
+        fb.insertBefore(box, fb.querySelector(".btn-row"));
+      }
+      sayAfter(fb, chosen.ok, mark);
     }
     function clozeNext() {
       C.locked = false;
@@ -1396,7 +1416,7 @@ window.ELPKit = (function () {
       T.startAt = Date.now();
       T.timerId = setInterval(() => {
         const el = document.getElementById("tf-timer");
-        if (el) el.textContent = "⏱ " + fmtTime(Date.now() - T.startAt);
+        if (el && !T.locked) el.textContent = "⏱ " + fmtTime(Date.now() - T.startAt);
       }, 250);
       tfRender();
     }
@@ -1435,14 +1455,18 @@ window.ELPKit = (function () {
         (v ? btnT : btnF).classList.add("wrong");
         T.wrongOnce[item.orig] = true;
         fb.className = "feedback show ng";
-        fb.innerHTML = '<span class="big">❌ ざんねん…</span><br>こたえは <b>' + (item.t ? "○ TRUE" : "× FALSE") + '</b> でした。本文を確かめてみよう。この問題は あとでもう一度出てきます。' +
+        fb.innerHTML = '<span class="big">❌ ざんねん…</span><br>こたえは <b>' + (item.t ? "○ TRUE" : "× FALSE") + '</b> でした。この問題は あとでもう一度出てきます。' +
           '<div class="btn-row"><button class="btn teal" onclick="tfNext()">つぎへ ▶</button></div>';
         const at = Math.min(T.qi + 3, T.queue.length);
         T.queue.splice(at, 0, { s: item.s, t: item.t, orig: item.orig, review: true });
       }
-      if (item.t) sayAfter(fb, ok, item.s); /* 本文と合わない文は、まねさせない */
+      const ev = T.item.stmts[item.orig].ev;
+      showEvidence(fb, ev);
+      sayAfter(fb, ok, item.t ? item.s : ev); /* 本文と合わない文は言わせず、根拠の文をまねする */
+      T.readAt = Date.now(); /* 解説を読んでいる間は、タイムを止める */
     }
     function tfNext() {
+      T.startAt += Date.now() - T.readAt;
       T.locked = false;
       T.qi++;
       if (T.qi >= T.queue.length) {

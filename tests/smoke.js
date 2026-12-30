@@ -179,6 +179,35 @@ const REGRESSIONS = [
     },
   },
   {
+    name: "読解アドベンチャー: 全問に本文の根拠の文があり、答えたあとに表示される／解説中はタイムが止まる",
+    file: "du-jie-adobentiya.html",
+    async run(page) {
+      await page.goto(url(this.file));
+      const bad = await page.evaluate(() => [].concat(
+        ...Object.values(QUEST).flat().map((s) => s.qs.filter((q) => !q.ev || !s.text.includes(q.ev)).map((q) => q.q)),
+        ...Object.values(TF).flat().map((s) => s.stmts.filter((q) => !q.ev || !s.text.includes(q.ev)).map((q) => q.s))));
+      if (bad.length) throw new Error("根拠の文が本文にない: " + bad.join(" / "));
+      const shown = async (what) => {
+        const r = await page.evaluate(() => [document.querySelector(".evidence span").textContent, (document.querySelector(".mini-passage mark") || {}).textContent]);
+        if (!r[0] || r[0] !== r[1]) throw new Error(what + ": 根拠の文が出ない／本文に色がつかない");
+      };
+      for (const good of [true, false]) {
+        await page.evaluate((good) => { startQuest(); questBegin(); questAnswer(Q.queue[0].choices.findIndex((c) => !!c.ok === good)); }, good);
+        await shown("クエスト");
+        await page.evaluate((good) => { startTF(); tfBegin(); tfAnswer(T.queue[0].t === good); }, good);
+        await shown("○×");
+      }
+      const time = () => page.textContent("#tf-timer");
+      const before = await time();
+      await page.waitForTimeout(1600);
+      await page.evaluate(() => tfNext());
+      await page.waitForTimeout(300);
+      if ((await time()) !== before) throw new Error("解説中にタイムが進んだ");
+      await page.evaluate(() => { startCloze(); clozeAnswer(C.blanks[0]._opts.findIndex((o) => !o.ok)); });
+      if (!(await page.isVisible("#c-fb .evidence"))) throw new Error("あなうめの完成文が出ない");
+    },
+  },
+  {
     name: "共通部品（ELPKit）の全教材: 解説は「つぎへ」まで消えない／やめた後に音声が鳴らない／宝箱が開いて見返せる",
     file: "index.html",
     async run(page) {
