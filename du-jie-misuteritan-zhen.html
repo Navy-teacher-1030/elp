@@ -905,7 +905,7 @@ window.ELPKit = (function () {
             { q:'What song does the \u201Cpiano ghost\u201D always play?', choices:['F\u00FCr Elise','A Japanese school song','A different song every day'], answer:0,
               explain:'幽霊が弾くのはいつも「エリーゼのために」です。' },
             { q:'What happened last week?', choices:['Daichi hurt his right hand, and the piano was silent for three days.','The music room was locked for three days.','Ms. Aoki stayed at school until seven.'], answer:0,
-              explain:'先週ダイチが右手をけがをして、その後の3日間、ピアノの音が聞こえませんでした。' },
+              explain:'先週ダイチが右手をけがして、その後の3日間、ピアノの音が聞こえませんでした。' },
             { q:'Which is the most important clue?', choices:['The piano was not heard while Daichi\u2019s hand was hurt.','Mr. Sudo works until seven.','Ms. Aoki has a piano at home.'], answer:0,
               explain:'ダイチがけがをしていた間だけピアノが止んだ、という事実が一番の手がかりです。' }
           ],
@@ -1231,7 +1231,7 @@ window.ELPKit = (function () {
       var g = state.grade;
       var html = '';
       if (state.mode === 'case'){
-        html += '<div class="panel"><p class="howto"><b>遊び方：</b>事件ファイルを開き、ストーリーと容疑者の証言をよく読もう。手がかりは必ず文章の中にある。質問に全て答えたら、犯人を指名できる。間違えた問題は <b>↻ 復習問題</b> として3問後に再登場するよ。</p></div>';
+        html += '<div class="panel"><p class="howto"><b>遊び方：</b>事件ファイルを開き、ストーリーと容疑者の証言をよく読もう。手がかりは必ず文章の中にある。質問に全て答えたら、犯人を指名できる。間違えた問題は <b>↻ 復習問題</b> として、正解するまでまた出てくるよ。</p></div>';
         html += '<div class="case-list">';
         CASES[g].forEach(function(c, i){
           var solved = !!state.solvedCases[c.id];
@@ -1251,7 +1251,7 @@ window.ELPKit = (function () {
       } else if (state.mode === 'lie'){
         var cleared = !!state.lieCleared[g];
         html += '<div class="panel">'
-          + '<p class="howto"><b>遊び方：</b>まず場面文（Scene）をよく読む。次に3人の証言の中から、本文の内容と合わない「ウソ」を1つ選ぼう。全' + LIES[g].length + '問に挑戦。間違えた問題は <b>↻ 復習問題</b> として3問後に再登場するよ。</p>'
+          + '<p class="howto"><b>遊び方：</b>まず場面文（Scene）をよく読む。次に3人の証言の中から、本文の内容と合わない「ウソ」を1つ選ぼう。全' + LIES[g].length + '問に挑戦。間違えた問題は <b>↻ 復習問題</b> として、正解するまでまた出てくるよ。</p>'
           + (cleared ? '<p class="howto"><b>中' + g + 'はクリア済み。</b>もう一度挑戦して探偵ポイントを増やそう。</p>' : '')
           + '<div class="btn-row"><button type="button" class="btn red" id="lie-start">捜査開始（全' + LIES[g].length + '問）</button></div>'
           + '</div>';
@@ -1452,18 +1452,11 @@ window.ELPKit = (function () {
         fb.innerHTML = '<div class="fb-title">正解！ +' + pts + 'pt</div><div>' + esc(q.explain) + '</div>';
       } else {
         btn.classList.add('wrong');
-        if (!item.review){
-          /* reappear 3 questions later */
-          var insertAt = Math.min(r.pos + 3, r.queue.length);
-          r.queue.splice(insertAt, 0, { qi: item.qi, review: true });
-          fb.className = 'feedback show ng';
-          fb.innerHTML = '<div class="fb-title">おしい！ 手がかりを読み直そう</div><div>' + esc(q.explain) + '</div>'
-            + '<div style="margin-top:4px;font-weight:700;">この問題は <b>↻ 復習問題</b> として3問後に再登場します。</div>';
-        } else {
-          r.reviewOk++; /* move on after revealing */
-          fb.className = 'feedback show ng';
-          fb.innerHTML = '<div class="fb-title">正解はこれでした</div><p class="fb-en">' + esc(q.choices[q.answer]) + '</p><div>' + esc(q.explain) + '</div>';
-        }
+        /* 正解するまで、3問後に復習問題としてもう一度出す */
+        r.queue.splice(Math.min(r.pos + 3, r.queue.length), 0, { qi: item.qi, review: true });
+        fb.className = 'feedback show ng';
+        fb.innerHTML = '<div class="fb-title">おしい！ 手がかりを読み直そう</div><p class="fb-en">' + esc(q.choices[q.answer]) + '</p><div>' + esc(q.explain) + '</div>'
+          + '<div style="margin-top:4px;font-weight:700;">この問題は、正解するまで <b>↻ 復習問題</b> としてまた出てきます。</div>';
       }
       /* 質問と答えを続けてまねする */
       var line = q.q + ' ' + q.choices[q.answer] + (/[.!?]$/.test(q.choices[q.answer]) ? '' : '.');
@@ -1604,17 +1597,11 @@ window.ELPKit = (function () {
       } else {
         btn.classList.remove('correct');
         btn.classList.add('wrong');
-        if (!item.review){
-          var insertAt = Math.min(r.pos + 3, r.queue.length);
-          r.queue.splice(insertAt, 0, { si: item.si, review: true });
-          fb.className = 'feedback show ng';
-          fb.innerHTML = '<div class="fb-title">その証言は本当だ</div><div>' + esc(set.explain) + '</div>'
-            + '<div style="margin-top:4px;font-weight:700;">この問題は <b>↻ 復習問題</b> として3問後に再登場します。</div>';
-        } else {
-          r.reviewOk++;
-          fb.className = 'feedback show ng';
-          fb.innerHTML = '<div class="fb-title">ウソはそちらでした</div><div>' + esc(set.explain) + '</div>';
-        }
+        /* 正解するまで、3問後に復習問題としてもう一度出す */
+        r.queue.splice(Math.min(r.pos + 3, r.queue.length), 0, { si: item.si, review: true });
+        fb.className = 'feedback show ng';
+        fb.innerHTML = '<div class="fb-title">その証言は本当だ</div><div>' + esc(set.explain) + '</div>'
+          + '<div style="margin-top:4px;font-weight:700;">この問題は、正解するまで <b>↻ 復習問題</b> としてまた出てきます。</div>';
       }
       /* 本文と合っている証言だけをまねする（ウソの文は言わせない） */
       var truth = set.statements.filter(function(x){ return !x.lie; })[0];

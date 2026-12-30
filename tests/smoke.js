@@ -208,6 +208,35 @@ const REGRESSIONS = [
     },
   },
   {
+    name: "読解ミステリー探偵: 復習でまたまちがえても、正解するまで出てくる（事件ファイル・証言のウソ発見）",
+    file: "du-jie-misuteritan-zhen.html",
+    async run(page) {
+      await page.goto(url(this.file));
+      const r = await page.evaluate(() => {
+        const run = (start, get, answer, next) => {
+          start();
+          const first = get().queue[0], total = get().queue.length;
+          const id = first.qi === undefined ? "si" : "qi";
+          let wrong = 0, n = 0;
+          // 最初の問題だけ3回まちがえ、ほかは正解する
+          for (; n < 30 && get().pos < get().queue.length; n++) {
+            const it = get().queue[get().pos], good = it[id] !== first[id] || wrong >= 3;
+            if (!good) wrong++;
+            answer(it, good);
+            document.getElementById(next).click();
+          }
+          return [total, n, get().firstTryOk, get().reviewOk].join(",");
+        };
+        const btn = (sel, attr, ok, good) => [...document.querySelectorAll(sel)].find((b) => (ok(+b.getAttribute(attr))) === good).click();
+        return [
+          run(() => startCase(0), () => caseRun, (it, g) => btn("#play-area .choice", "data-choice", (i) => i === caseRun.data.questions[it.qi].answer, g), "q-next"),
+          run(startLie, () => lieRun, (it, g) => btn("#play-area .stmt", "data-stmt", (i) => !!LIES[state.grade][it.si].statements[i].lie, g), "l-next"),
+        ];
+      });
+      r.forEach((x) => { const [total, n, first, review] = x.split(",").map(Number); if (n !== total + 3 || first !== total - 1 || review !== 1) throw new Error("復習の回数か正解数が合わない: " + x); });
+    },
+  },
+  {
     name: "共通部品（ELPKit）の全教材: 解説は「つぎへ」まで消えない／やめた後に音声が鳴らない／宝箱が開いて見返せる",
     file: "index.html",
     async run(page) {
