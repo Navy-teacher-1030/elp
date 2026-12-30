@@ -305,6 +305,41 @@
   .feedback .fb-title{ font-size:19px; font-weight:900; }
   .feedback .fb-word{ font-size:19px; font-weight:900; }
 
+  .fb-part{ margin-top:8px; }
+  .fb-part b{ display:block; font-weight:900; }
+  .mimic{
+    margin-top:12px; border-radius:16px; padding:12px 14px; text-align:left;
+    background:var(--teal-soft); border:2px solid var(--teal);
+  }
+  .mimic-title{ margin:0; font-weight:900; font-size:16px; }
+  .mimic-title small{ font-weight:700; font-size:13px; color:var(--ink-soft); }
+  .mimic-row{ display:flex; align-items:center; gap:10px 14px; flex-wrap:wrap; margin-top:6px; }
+  .mimic-text{ flex:1 1 240px; margin:0; font-size:22px; font-weight:900; line-height:1.4; }
+  .mimic .listen-btn.replay{ min-height:48px; padding:8px 18px; }
+  .next-btn{
+    display:block; width:100%; margin-top:12px;
+    background:var(--coral); color:#fff; border:none; border-bottom:6px solid var(--coral-dark);
+    font-size:21px; font-weight:900; border-radius:999px; padding:12px; min-height:58px;
+  }
+  @media (max-width:1080px){ .next-btn{ scroll-margin-bottom:76px; } } /* 右下のホームボタンと重ならないように */
+  .next-btn:active{ transform:translateY(3px); border-bottom-width:3px; }
+
+  /* ---------- 学習のコツ（宝箱） ---------- */
+  .chest-box{ margin:0 0 12px; text-align:center; background:var(--yellow-soft); border-color:var(--yellow); }
+  .chest-box h3{ margin:4px 0 8px; font-size:19px; font-weight:900; }
+  .chest-svg{ width:120px; height:104px; margin-top:10px; overflow:visible; }
+  .chest-svg .lid{ transform-box:fill-box; transform-origin:0% 100%; transform:rotate(-24deg); animation:lidopen .7s .5s ease both; }
+  @keyframes lidopen{ from{ transform:rotate(0); } to{ transform:rotate(-24deg); } }
+  .chest-tip{ text-align:left; animation:pop .4s .9s ease both; }
+  .tip-title{ margin:0 0 4px; font-size:17px; font-weight:900; }
+  .tip-body{ margin:0; font-size:16px; font-weight:700; line-height:1.8; }
+  .chest-note{ margin:10px 0 0; font-size:13px; font-weight:700; color:var(--ink-soft); }
+  .chest-wait{ text-align:center; font-weight:900; font-size:15px; margin:0 0 12px; }
+  .tips-card{ margin-top:14px; }
+  .tips-card summary{ cursor:pointer; font-size:17px; font-weight:900; min-height:32px; line-height:32px; }
+  .tips-card li{ list-style:none; margin-top:10px; }
+  .tips-card ul{ margin:0; padding:0; }
+
   /* ---------- 結果画面 ---------- */
   .result-title{ text-align:center; font-size:clamp(30px,8vw,42px); font-weight:900; margin:10px 0 2px; }
   .result-sub{ text-align:center; font-weight:700; color:var(--ink-soft); margin:0 0 16px; font-size:15px; }
@@ -366,6 +401,7 @@
   @media (prefers-reduced-motion: reduce){
     .monster-svg.hit,.hero-svg.hurt,.stage.flash-hurt,.dmg-float,.confetti{ animation:none !important; }
     .monster-svg.defeat{ animation:none !important; opacity:.25; }
+    .chest-svg .lid,.chest-tip{ animation:none !important; }
   }
 </style>
 </head>
@@ -408,6 +444,11 @@
     </div>
 
     <div class="best-row" id="best-row"></div>
+
+    <details class="card tips-card hidden" id="tips-card">
+      <summary>🎁 見つけた「学習のコツ」（<span id="tips-count">0</span>）</summary>
+      <ul id="tips-list"></ul>
+    </details>
 
     <button type="button" class="start-btn" id="btn-start">▶ バトルスタート！</button>
   </section>
@@ -453,6 +494,14 @@
       </div>
       <div class="choices cols-2" id="choices"></div>
       <div class="feedback" id="feedback"></div>
+      <div class="mimic hidden" id="mimic">
+        <p class="mimic-title">🗣 まねして言ってみよう！ <small>（やらずに つぎへ進んでもOK）</small></p>
+        <div class="mimic-row">
+          <p class="mimic-text" id="mimic-text" lang="en"></p>
+          <button type="button" class="listen-btn replay" id="btn-mimic">🔊 もう一度聞く</button>
+        </div>
+      </div>
+      <button type="button" class="next-btn hidden" id="btn-next">つぎへ ▶</button>
     </div>
   </section>
 
@@ -460,6 +509,22 @@
   <section id="screen-result" class="hidden">
     <h2 class="result-title" id="result-title">🎉 クリア！</h2>
     <p class="result-sub" id="result-sub"></p>
+    <div class="card chest-box hidden" id="chest-box">
+      <svg class="chest-svg" viewBox="0 0 120 104" aria-hidden="true">
+        <path d="M60 50 L38 6 M60 50 L60 0 M60 50 L84 6" stroke="#FFC53D" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+        <ellipse cx="60" cy="56" rx="38" ry="12" fill="#FFE08A"/>
+        <g class="lid"><path d="M16 54 V42 C16 28 28 22 42 22 H78 C92 22 104 28 104 42 V54Z" fill="#B9722F" stroke="#7A4517" stroke-width="4"/><path d="M54 22 H66 V54 H54Z" fill="#FFC53D"/></g>
+        <rect x="16" y="56" width="88" height="42" rx="5" fill="#CF8640" stroke="#7A4517" stroke-width="4"/>
+        <rect x="52" y="52" width="16" height="20" rx="4" fill="#FFC53D" stroke="#7A4517" stroke-width="3"/>
+      </svg>
+      <h3 id="chest-title"></h3>
+      <div class="chest-tip">
+        <p class="tip-title" id="chest-tip-title"></p>
+        <p class="tip-body" id="chest-tip-body"></p>
+      </div>
+      <p class="chest-note">このコツは、スタート画面でいつでも見返せるよ。</p>
+    </div>
+    <p class="chest-wait hidden" id="chest-wait"></p>
     <div class="result-main">
       <div class="rm-label">初めて解いたときの正解数</div>
       <div class="rm-num"><span id="result-first">0</span><small> / 10 問</small></div>
@@ -547,6 +612,85 @@ var PAIRS = [
 ];
 
 /* =========================================================
+   聞き分けの解説：音のちがいの種類ごとに書き、各ペアの単語を {a} {b} に入れる
+     a / b の向きは CONTRASTS の pairs の並び（"左の音の単語/右の音の単語"）にそろえる
+   ========================================================= */
+var CONTRASTS = [
+ { why:"日本語の「ラ行」の音は1種類なので、L と R が同じ音に聞こえやすいよ。",
+   point:"「{a}」の L は、舌の先を上の歯ぐきにつけるので、すっきり聞こえる。「{b}」の R は、舌をどこにもつけず口を少しまるめるので、「ゥ」がまじったように こもって聞こえるよ。",
+   pairs:["light/right","glass/grass","lice/rice","load/road","play/pray","long/wrong","fly/fry","clown/crown","cloud/crowd","lane/rain","lock/rock","alive/arrive"] },
+ { why:"「イ」と「イー」の長さだけで決めようとすると、まちがえやすいよ。音そのものもちがうんだ。",
+   point:"「{a}」は力をぬいた短い音で、「エ」に少し近い「イ」。「{b}」は口を横に引いた、はっきりした「イー」だよ。",
+   pairs:["ship/sheep","sit/seat","live/leave","bit/beat"] },
+ { why:"「ウ」と「ウー」の長さだけで決めようとすると、まちがえやすいよ。音そのものもちがうんだ。",
+   point:"「{a}」は力をぬいた短い「ウ」。「{b}」は口をつき出した、はっきりした「ウー」だよ。",
+   pairs:["pull/pool"] },
+ { why:"日本語では、どちらも同じ「ア」に聞こえやすいよ。",
+   point:"「{a}」は口を横に広げた、「エ」がまじったような「ア」。「{b}」は口をあまり開けない、短い「ア」だよ。",
+   pairs:["cap/cup","cat/cut"] },
+ { why:"「{a}」のまん中の音は日本語にないので、「エ」のように聞こえることがあるよ。",
+   point:"「{a}」は口を大きく横に開けた、「エ」と「ア」の間のような音。「{b}」は日本語の「エ」に近い、短い音だよ。",
+   pairs:["bat/bet","bad/bed","pan/pen","man/men","sand/send"] },
+ { why:"アメリカ英語の hot は、「ホット」より「ハット」に近く聞こえるので、hat とまちがえやすいよ。",
+   point:"「{a}」は口を横に広げた、「エ」がまじったような「ア」。「{b}」は口をたてに大きく開けた「ア」だよ。",
+   pairs:["hat/hot"] },
+ { why:"カタカナの「バス」「ボス」とは、まん中の音が少しちがうので、まちがえやすいよ。",
+   point:"「{a}」は口をあまり開けない、短い「ア」。「{b}」は口をたてに開けた、「オ」に近い音だよ。",
+   pairs:["bus/boss"] },
+ { why:"カタカナの「ウォーク」「ワーク」とは、まん中の音が少しちがうので、まちがえやすいよ。",
+   point:"「{a}」は口をたてに開けた、「オー」に近い音（l は読まない）。「{b}」は口をあまり開けない、こもった「アー」のような音だよ。",
+   pairs:["walk/work"] },
+ { why:"ちがうのは最後の音だけ。英語の最後の音は弱いので、聞きのがしやすいよ。",
+   point:"最後の音の前に注目しよう。「{a}」は短く、「{b}」は少し長めに聞こえるよ。",
+   pairs:["back/bag","cart/card","heart/hard","safe/save"] },
+ { why:"ちがうのは最初の音だけ。口の形も同じなので、まちがえやすいよ。",
+   point:"「{a}」は、最初に息が強く出る音。「{b}」は、息があまり出ない音だよ。",
+   pairs:["park/bark","pig/big","coat/goat"] },
+ { why:"どちらも上の歯を下くちびるに軽くあてる音。口の形が同じなので、まちがえやすいよ。",
+   point:"「{a}」の f は、息だけの音。「{b}」の v は、声も出て、ふるえるような音だよ。",
+   pairs:["fan/van"] },
+ { why:"日本語では、どちらも「バ行」の音に聞こえやすいよ。",
+   point:"「{a}」の b は、くちびるをとじて、ポンとはじく音。「{b}」の v は、上の歯を下くちびるに軽くあてて、こする音だよ。",
+   pairs:["berry/very","best/vest"] },
+ { why:"日本語では、どちらも「サ行」の音に聞こえやすいよ。",
+   point:"「{a}」の s の音は、「スー」とするどく聞こえる。「{b}」の th は、舌の先を歯に軽くあてる、やわらかくて弱い音だよ。",
+   pairs:["sing/thing","mouse/mouth","sink/think","pass/path","sick/thick"] },
+ { why:"th のすぐあとに r が続くので、th の音を聞きのがしやすいよ。",
+   point:"「{a}」の th は、舌の先を歯に軽くあてて、息をこする音。「{b}」の tr は、「チュ」に近い、はじける音だよ。",
+   pairs:["three/tree"] },
+ { why:"sh と ch は、口の形がにているので、まちがえやすいよ。",
+   point:"「{a}」の sh は、「シー」と息が続く音。「{b}」の ch は、息を一度止めてから「チッ」と出す音だよ。",
+   pairs:["ship/chip","share/chair","wash/watch"] },
+ { why:"最初の音と最後の音がにているので、まん中の音を聞きのがすと、まちがえやすいよ。",
+   point:"「{a}」は「オー」に近く、r でこもる音。「{b}」は「ア」から「ウ」へ、音が動くよ。",
+   pairs:["horse/house"] },
+ { why:"「ing」が同じなので、最初の音を聞きのがすと、まちがえやすいよ。",
+   point:"「{a}」は、「クッ」と息が強く出て始まる。「{b}」は、口をまるめた、こもった音で始まるよ。",
+   pairs:["king/ring"] },
+ { why:"カタカナではどちらも「コールド」に近いので、まちがえやすいよ。",
+   point:"「{a}」は「オ」から「ウ」へ、音が動く。「{b}」は口をたてに開けた「オー」のまま、音があまり動かないよ。",
+   pairs:["cold/called"] }
+];
+var CONTRAST_OF = {};
+CONTRASTS.forEach(function(c){
+  c.pairs.forEach(function(k){
+    var w = k.split("/");
+    var fill = function(t){ return t.replace(/\{a\}/g, w[0]).replace(/\{b\}/g, w[1]); };
+    CONTRAST_OF[w.slice().sort().join("/")] = { why: fill(c.why), point: fill(c.point) };
+  });
+});
+function contrastOf(pair){ return CONTRAST_OF[[pair.a, pair.b].sort().join("/")]; }
+
+/* =========================================================
+   学習のコツ（宝箱1つにつき1つ。上から順に開く）
+   ========================================================= */
+var TIPS = [
+ { id:"mimic", title:"まねして言うと、どんないいことがあるの？",
+   body:"まねして言おうとすると、英語の音をよく聞くようになるよ。自分の口でも言ってみると、にている音のちがいに気づきやすくなるんだ。うまく言えなくてもだいじょうぶ、聞こえたとおりにまねしてみよう！" }
+];
+var TIP_TRIES = 3; /* クリアできなくても、この回数たたかえば宝箱が開く */
+
+/* =========================================================
    モンスター & ゆうしゃ のSVG
    ========================================================= */
 var MONSTERS = [
@@ -589,6 +733,7 @@ function soundCorrect(){ tone(523,0,0.12,"square",0.10); tone(659,0.07,0.12,"squ
 function soundWrong(){ tone(196,0,0.28,"sawtooth",0.14,120); tone(147,0.1,0.3,"sawtooth",0.12,90); }
 function soundDefeat(){ tone(392,0,0.12,"triangle",0.16); tone(523,0.1,0.12,"triangle",0.16); tone(659,0.2,0.12,"triangle",0.16); tone(1046,0.3,0.3,"triangle",0.18); }
 function soundClear(){ var n=[523,659,784,1046,784,1046]; for(var i=0;i<n.length;i++) tone(n[i],i*0.13,0.24,"triangle",0.16); }
+function soundChest(){ var n=[784,988,1175,1568]; for(var i=0;i<n.length;i++) tone(n[i],0.9+i*0.09,0.22,"sine",0.14); }
 function soundOver(){ var n=[392,330,262,196]; for(var i=0;i<n.length;i++) tone(n[i],i*0.18,0.3,"triangle",0.15); }
 
 /* =========================================================
@@ -620,6 +765,18 @@ function speak(text, slow){
     u.rate = slow ? 0.82 : 0.95;
     speechSynthesis.speak(u);
   }catch(e){ /* 音声が使えない環境では無視 */ }
+}
+
+/* 少し待ってから読み上げる。画面を進める・やめるときは hush() で必ず取り消す */
+var speakTimer = null, scrollTimer = null;
+function speakSoon(text, slow, ms){
+  clearTimeout(speakTimer);
+  speakTimer = setTimeout(function(){ speak(text, slow); }, ms);
+}
+function hush(){
+  clearTimeout(speakTimer);
+  clearTimeout(scrollTimer);
+  if("speechSynthesis" in window){ try{ speechSynthesis.cancel(); }catch(e){} }
 }
 
 /* =========================================================
@@ -663,6 +820,46 @@ function renderBestRow(){
   $("best-row").innerHTML = html;
 }
 
+/* ---------- 宝箱の記録（この端末の中だけに保存） ---------- */
+var TIP_KEY = "kikiwakeBattleTips";
+var tipData = { tries:0, opened:[] };
+try{
+  var tipRaw = JSON.parse(localStorage.getItem(TIP_KEY));
+  if(tipRaw && Array.isArray(tipRaw.opened)) tipData = { tries: Number(tipRaw.tries) || 0, opened: tipRaw.opened };
+}catch(e){}
+function saveTips(){ try{ localStorage.setItem(TIP_KEY, JSON.stringify(tipData)); }catch(e){} }
+/* 結果画面まで進んだら1回と数え、クリア または 3回目 で宝箱を1つ開ける */
+function updateChest(cleared){
+  $("chest-box").classList.add("hidden");
+  $("chest-wait").classList.add("hidden");
+  var tip = TIPS.filter(function(t){ return tipData.opened.indexOf(t.id) === -1; })[0];
+  if(!tip) return false;
+  tipData.tries++;
+  var open = cleared || tipData.tries >= TIP_TRIES;
+  if(open){
+    tipData.opened.push(tip.id);
+    tipData.tries = 0;
+    $("chest-title").textContent = cleared ? "クリアのごほうび！ 宝箱が開いたよ" : TIP_TRIES + "回ちょうせんしたごほうび！ 宝箱が開いたよ";
+    $("chest-tip-title").textContent = tip.title;
+    $("chest-tip-body").textContent = tip.body;
+    $("chest-box").classList.remove("hidden");
+  }else{
+    $("chest-wait").textContent = "🎁 クリアするか、あと" + (TIP_TRIES - tipData.tries) + "回ちょうせんすると、宝箱が開くよ！";
+    $("chest-wait").classList.remove("hidden");
+  }
+  saveTips();
+  renderTips();
+  return open;
+}
+function renderTips(){
+  var got = TIPS.filter(function(t){ return tipData.opened.indexOf(t.id) !== -1; });
+  $("tips-card").classList.toggle("hidden", !got.length);
+  $("tips-count").textContent = got.length;
+  $("tips-list").innerHTML = got.map(function(t){
+    return '<li><p class="tip-title">' + t.title + '</p><p class="tip-body">' + t.body + '</p></li>';
+  }).join("");
+}
+
 function newGame(grade){
   var picked = shuffle(PAIRS).slice(0,10);
   var queue = [];
@@ -671,6 +868,8 @@ function newGame(grade){
     if(grade === 1) mode = "word";
     else if(grade === 3) mode = "sentence";
     else mode = (i % 2 === 0) ? "word" : "sentenceWord";
+    /* live は単語だけだと「リヴ」「ライヴ」の2通りに読めるので、文で出す */
+    if(mode === "word" && picked[i].a === "live") mode = "sentenceWord";
     queue.push({ pair: picked[i], target: Math.random() < 0.5 ? "a" : "b", mode: mode, isReview:false });
   }
   state = {
@@ -776,6 +975,8 @@ function renderQuestion(){
   updateHUD();
   var fb = $("feedback");
   fb.className = "feedback"; fb.innerHTML = "";
+  $("mimic").classList.add("hidden");
+  $("btn-next").classList.add("hidden");
 
   var frame = $("frame-text");
   if(q.mode === "word"){
@@ -808,7 +1009,7 @@ function renderQuestion(){
   });
 
   var txt = state.currentText;
-  setTimeout(function(){ speak(txt, q.mode === "word"); }, 350);
+  speakSoon(txt, q.mode === "word", 350);
 }
 
 function floatDamage(text){
@@ -825,6 +1026,7 @@ function floatDamage(text){
 function answer(choice, btn){
   if(state.busy || state.finished) return;
   state.busy = true;
+  clearTimeout(speakTimer);
   var q = state.queue[state.qi];
   var correct = (choice.value === q.target);
 
@@ -836,6 +1038,8 @@ function answer(choice, btn){
 
   var fb = $("feedback");
   var wordTxt = targetWord(q), jaTxt = targetJa(q);
+  var tip = contrastOf(q.pair);
+  var pointHtml = '<div class="fb-part"><b>👂 聞き分けのポイント</b>' + tip.point + '</div>';
 
   if(q.isReview) state.reviewTries++;
 
@@ -855,8 +1059,11 @@ function answer(choice, btn){
     var msvg = $("monster-slot").querySelector("svg");
     if(msvg){ msvg.classList.remove("hit"); void msvg.getBoundingClientRect(); msvg.classList.add("hit"); }
     fb.className = "feedback show ok";
-    fb.innerHTML = '<span class="fb-title">⭕ 正解！</span> モンスターに 25 のダメージ！<br>答えは <span class="fb-word">' + wordTxt + '</span>（' + jaTxt + '）';
-    if(q.mode !== "word") fb.innerHTML += '<br>文：' + targetSentence(q);
+    fb.innerHTML = '<span class="fb-title">⭕ 正解！</span> モンスターに 25 のダメージ！<br>答えは <span class="fb-word">' + wordTxt + '</span>（' + jaTxt + '）' + pointHtml;
+    /* まねして言う練習（やるかどうかは自由） */
+    $("mimic-text").textContent = targetSentence(q);
+    $("mimic").classList.remove("hidden");
+    speakSoon(targetSentence(q), true, 900);
   }else{
     btn.classList.add("wrong");
     if(!q.isReview){
@@ -875,8 +1082,12 @@ function answer(choice, btn){
     var insertAt = Math.min(state.qi + 4, state.queue.length);
     state.queue.splice(insertAt, 0, reviewItem);
     fb.className = "feedback show ng";
-    fb.innerHTML = '<span class="fb-title">❌ ざんねん…</span> 自分に 20 のダメージ。<br>正解は <span class="fb-word">' + wordTxt + '</span>（' + jaTxt + '）だよ。この問題は あとで「↻ 復習問題」で もう一度出てくるよ。';
-    if(q.mode !== "word") fb.innerHTML += '<br>文：' + targetSentence(q);
+    fb.innerHTML = '<span class="fb-title">❌ ざんねん…</span> 自分に 20 のダメージ。<br>正解は <span class="fb-word">' + wordTxt + '</span>（' + jaTxt + '）だよ。'
+      + (q.mode !== "word" ? '<br>文：' + targetSentence(q) : '')
+      + '<div class="fb-part"><b>🤔 なぜまちがえやすい？</b>'
+      + (choice.value.charAt(0) === "x" ? '「' + q.pair.a + '」と「' + q.pair.b + '」は、とくににている音だよ。' : '') + tip.why + '</div>'
+      + pointHtml
+      + '<div class="fb-part">この問題は あとで「↻ 復習問題」で もう一度出てくるよ。</div>';
   }
   updateHUD();
 
@@ -890,19 +1101,30 @@ function answer(choice, btn){
     setTimeout(soundDefeat, 250);
   }
 
-  setTimeout(function(){
-    if(state.playerHP <= 0){ finishGame(false); return; }
-    if(defeatedNow) spawnMonster(false);
-    state.qi++;
-    if(state.qi >= state.queue.length){ finishGame(true); return; }
-    renderQuestion();
-  }, defeatedNow ? 1500 : 1750);
+  /* 「つぎへ」を押すまで進まない（読んでいる間は何も起こらない） */
+  state.defeatedNow = defeatedNow;
+  var next = $("btn-next");
+  next.textContent = (state.playerHP <= 0 || state.qi + 1 >= state.queue.length) ? "結果を見る ▶" : "つぎへ ▶";
+  next.classList.remove("hidden");
+  /* 攻撃の演出を見せてから、解説と「つぎへ」が見える位置へ動かす */
+  scrollTimer = setTimeout(function(){ next.scrollIntoView({ block:"end", behavior:"smooth" }); }, 800);
+}
+
+function goNext(){
+  if(!state || state.finished || !state.busy) return;
+  hush();
+  if(state.playerHP <= 0){ finishGame(false); return; }
+  if(state.defeatedNow) spawnMonster(false);
+  state.qi++;
+  if(state.qi >= state.queue.length){ finishGame(true); return; }
+  renderQuestion();
+  window.scrollTo(0,0);
 }
 
 function finishGame(cleared){
   if(state.finished) return;
   state.finished = true;
-  if("speechSynthesis" in window){ try{ speechSynthesis.cancel(); }catch(e){} }
+  hush();
   var isNew = saveBest(state.grade, state.firstCorrect);
   var best = loadBest();
   var bestVal = (typeof best[state.grade] === "number") ? best[state.grade] : state.firstCorrect;
@@ -933,8 +1155,10 @@ function finishGame(cleared){
     mbox.classList.add("hidden");
   }
 
+  var chest = updateChest(cleared);
   showScreen("result");
   if(cleared){ soundClear(); confetti(); } else { soundOver(); }
+  if(chest) soundChest();
   renderBestRow();
 }
 
@@ -986,7 +1210,7 @@ $("btn-again").addEventListener("click", startBattle);
 $("btn-tostart").addEventListener("click", function(){ showScreen("start"); });
 function backToSettings(){
   if(state) state.finished = true;
-  if("speechSynthesis" in window){ try{ speechSynthesis.cancel(); }catch(e){} }
+  hush();
   showScreen("start");
 }
 $("btn-quit").addEventListener("click", backToSettings);
@@ -995,11 +1219,17 @@ $("btn-settings-result").addEventListener("click", backToSettings);
 $("btn-listen").addEventListener("click", function(){
   if(state) speak(state.currentText, state.queue[state.qi] && state.queue[state.qi].mode === "word");
 });
+$("btn-next").addEventListener("click", goNext);
+$("btn-mimic").addEventListener("click", function(){
+  clearTimeout(speakTimer);
+  speak($("mimic-text").textContent, true);
+});
 $("btn-replay").addEventListener("click", function(){
   if(state) speak(state.currentText, state.queue[state.qi] && state.queue[state.qi].mode === "word");
 });
 
 renderBestRow();
+renderTips();
 </script>
   <!-- ELP learning log (anonymous stats only) -->
 <script>

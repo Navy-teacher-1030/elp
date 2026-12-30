@@ -50,6 +50,72 @@ const REGRESSIONS = [
     },
   },
   {
+    name: "聞き分けバトル: 解説は「つぎへ」を押すまで消えない／やめた後に音声が鳴らない／クリアか3回挑戦で宝箱が開く",
+    file: "wen-kifen-kebatoru.html",
+    async run(page) {
+      await page.addInitScript(() => {
+        window.__said = [];
+        Object.defineProperty(window, "speechSynthesis", { configurable: true, value: { speak: (u) => __said.push(u.text), cancel() {}, getVoices: () => [] } });
+      });
+      await page.goto(url(this.file));
+      await page.evaluate(() => localStorage.removeItem("kikiwakeBattleTips"));
+      await page.reload();
+      const answer = (good) => page.evaluate((good) => {
+        const q = state.queue[state.qi], right = q.mode === "sentence" ? targetSentence(q) : targetWord(q);
+        [...document.querySelectorAll(".choice-btn")].find((b) => (b.textContent === right) === good).click();
+      }, good);
+      const play = async (good) => {
+        for (let n = 0; n < 40 && !(await page.isVisible("#screen-result")); n++) {
+          await answer(good);
+          if ((await page.isVisible("#mimic")) !== good) throw new Error("「まねして言ってみよう」は正解のときだけ出るはず");
+          await page.click("#btn-next");
+        }
+        if (!(await page.isVisible("#screen-result"))) throw new Error("結果画面まで進めない");
+      };
+
+      // 全ペアに解説があり、差し込み忘れがないこと。live は単語だけで出題しないこと
+      const bad = await page.evaluate(() => {
+        const ng = PAIRS.filter((p) => { const c = contrastOf(p); return !c || /[{}]/.test(c.why + c.point) || !c.point.includes(p.a) || !c.point.includes(p.b); }).map((p) => p.a + "/" + p.b);
+        for (let i = 0; i < 200; i++) { newGame(1); if (state.queue.some((q) => q.pair.a === "live" && q.mode === "word")) { ng.push("live が単語だけで出題される"); break; } }
+        return ng;
+      });
+      if (bad.length) throw new Error("解説・出題の不備: " + bad.join(", "));
+
+      for (const good of [true, false]) {
+        await page.click("#btn-start");
+        await answer(good);
+        await page.waitForTimeout(2600);
+        if (!(await page.isVisible("#feedback")) || (await page.evaluate(() => state.qi)) !== 0) throw new Error("解説が自動で消えた");
+        await page.click("#btn-quit");
+      }
+      await page.click("#btn-start");
+      await answer(true);
+      await page.click("#btn-next");
+      await page.click("#btn-quit");
+      const said = await page.evaluate(() => __said.length);
+      await page.waitForTimeout(1300);
+      if ((await page.evaluate(() => __said.length)) !== said) throw new Error("やめた後に音声が鳴った");
+      if (await page.isVisible("#tips-card")) throw new Error("宝箱を開ける前にコツが見えている");
+
+      for (let i = 1; i <= 3; i++) {
+        await page.click("#btn-start");
+        await play(false);
+        if ((await page.isVisible("#chest-box")) !== (i === 3)) throw new Error(`ゲームオーバー${i}回目の宝箱の表示がちがう`);
+        await page.click("#btn-tostart");
+      }
+      await page.reload();
+      if (!(await page.isVisible("#tips-card"))) throw new Error("開けたコツを見返せない");
+      await page.evaluate(() => localStorage.removeItem("kikiwakeBattleTips"));
+      for (const g of [1, 2, 3]) {
+        await page.reload();
+        await page.click(`[data-grade="${g}"]`);
+        await page.click("#btn-start");
+        await play(true);
+        if ((await page.isVisible("#chest-box")) !== (g === 1)) throw new Error(`中${g}: クリア時の宝箱の表示がちがう`);
+      }
+    },
+  },
+  {
     name: "投影用の3本（スモールトーク・ルーレット／消える音読／5秒チラ見）: 始めから終わりまで進み、1366×768の画面に収まる",
     file: "small-talk-roulette.html",
     async run(page) {
