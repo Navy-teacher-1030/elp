@@ -14,6 +14,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 const { chromium } = require("playwright");
+const kitApps = require("./kit-apps.js");
 
 const ROOT = path.resolve(__dirname, "..");
 const pages = fs.readdirSync(ROOT).filter((f) => f.endsWith(".html")).sort();
@@ -121,6 +122,78 @@ const REGRESSIONS = [
     },
   },
   {
+    name: "共通部品（ELPKit）の全教材: 解説は「つぎへ」まで消えない／やめた後に音声が鳴らない／宝箱が開いて見返せる",
+    file: "index.html",
+    async run(page) {
+      const browser = page.context().browser(), kit = fs.readFileSync(path.join(ROOT, "tools", "elpkit.js"), "utf8").trim(), bad = [];
+      const used = pages.filter((f) => fs.readFileSync(path.join(ROOT, f), "utf8").includes('<script id="elpkit">')).map((f) => f.replace(".html", ""));
+      used.forEach((f) => {
+        if (!fs.readFileSync(path.join(ROOT, f + ".html"), "utf8").includes(kit)) bad.push(f + ": tools/elpkit.js と中身がちがう（node tools/sync-kit.js を実行）");
+        if (!kitApps.apps[f]) bad.push(f + ": tests/kit-apps.js に動かし方がない");
+      });
+      const check = async (slug) => {
+        const a = kitApps.apps[slug];
+        /* 時計（clock）はコンテキストごとに1つなので、教材ごとに分ける */
+        const own = await browser.newContext(), p = await own.newPage();
+        await own.route(/^https?:\/\//, (r) => r.abort());
+        const errs = [];
+        p.on("pageerror", (e) => errs.push(e.message));
+        const need = (c, m) => { if (!c) throw new Error(m); };
+        try {
+          await p.clock.install();
+          await p.addInitScript(() => {
+            window.__said = [];
+            Object.defineProperty(window, "speechSynthesis", { configurable: true, value: { speak: (u) => { __said.push(u.text); setTimeout(() => u.onend && u.onend(), 10); }, cancel() {}, getVoices: () => [] } });
+          });
+          const h = Object.entries(kitApps.helpers).map(([k, f]) => `const ${k} = ${f};`).join("\n");
+          const run = (f, arg) => p.evaluate(`(() => { ${h}\n return (${f})(${JSON.stringify(arg)}); })()`);
+          const see = (s) => p.locator(s).first().isVisible();
+          await p.goto(url(slug + ".html"));
+          await p.clock.runFor(300);
+          if (a.cdn && !(await p.evaluate(() => typeof rawQuestions !== "undefined"))) return;
+          need(!(await see(".elpk-tips")), "宝箱を開ける前にコツが見えている");
+          for (const good of a.noAnswer ? [] : [true, false]) {
+            await run(a.start);
+            await p.clock.runFor(a.wait || 600);
+            await run(a.answer, good);
+            await p.clock.runFor(9000);
+            need(await see(".elpk-box"), (good ? "正解" : "不正解") + "のときの枠が出ない／自動で消えた");
+            need((await see(".elpk-title")) === good, "「まねして言ってみよう」は正解のときだけ出るはず");
+            if (a.noQuit) continue;
+            const next = a.auto ? ".elpk-next" : a.next;
+            need(await see(next), "「つぎへ」が出ない");
+            await p.locator(next).first().click();
+            await p.clock.runFor(a.wait || 600);
+            need(!(await see(".elpk-box")), "「つぎへ」を押しても枠が消えない");
+            // もう1問答え、音声が鳴る前にやめる
+            await run(a.answer, true);
+            await p.evaluate((q) => document.querySelector(q).click(), a.quit);
+            const n = await p.evaluate(() => __said.length);
+            await p.clock.runFor(5000);
+            need((await p.evaluate(() => __said.length)) === n, "やめた後に音声が鳴った");
+            need(!(await see(".elpk-box")), "やめた後に枠が残った");
+          }
+          if (a.end) {
+            await run(a.start);
+            await p.clock.runFor(a.wait || 600);
+            await run(a.end);
+            await p.clock.runFor(1500);
+            need(await see(".elpk-chest .elpk-tip"), "結果画面で宝箱が開かない");
+            if (a.noAnswer) need(await see(".elpk-list .elpk-say"), "結果画面に、聞き直せる一覧が出ない");
+            await p.reload();
+            await p.clock.runFor(300);
+            need(await see(".elpk-tips"), "開けたコツを見返せない");
+          }
+          need(!errs.length, errs.join(" / "));
+        } catch (e) { bad.push(slug + ": " + e.message.split("\n")[0] + (errs.length ? " / " + errs[0] : "")); }
+        finally { await own.close(); }
+      };
+      const queue = used.filter((f) => kitApps.apps[f]);
+      await Promise.all([0, 1, 2, 3].map(async () => { while (queue.length) await check(queue.shift()); }));
+      if (bad.length) throw new Error(bad.join("　｜　"));
+    },
+  },
+  {
     name: "投影用の3本（スモールトーク・ルーレット／消える音読／5秒チラ見）: 始めから終わりまで進み、1366×768の画面に収まる",
     file: "small-talk-roulette.html",
     async run(page) {
@@ -194,7 +267,7 @@ const REGRESSIONS = [
 
   /* 2. 読み込みエラー */
   console.log("2) 全ページの読み込み");
-  for (const f of pages) {
+  for (const f of process.env.ONLY ? [] : pages) {
     const page = await ctx.newPage();
     const errs = [], cdnDown = [];
     page.on("pageerror", (e) => errs.push(e.message));
@@ -225,7 +298,8 @@ const REGRESSIONS = [
 
   /* 4. 回帰テスト */
   console.log("4) 回帰テスト");
-  for (const t of REGRESSIONS) {
+  /* 一部だけ試すとき: ONLY=文字 node tests/smoke.js */
+  for (const t of REGRESSIONS.filter((t) => !process.env.ONLY || t.name.includes(process.env.ONLY))) {
     const page = await ctx.newPage();
     const errs = [];
     page.on("pageerror", (e) => errs.push(e.message));
