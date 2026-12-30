@@ -9,6 +9,7 @@
 ## 構成
 
 - `tests/smoke.js` / `.github/workflows/check.yml` — 自動チェック（回帰テスト）。教材ではない
+- `tools/elpkit.js` — 多くの教材に埋め込んでいる共通部品（解説を「つぎへ」まで残す・まねして言う練習・学習のコツの宝箱）の正本。**直すときは必ずこのファイルを編集し、`node tools/sync-kit.js` で全教材に反映する**（教材側の `<script id="elpkit">` は直接編集しない）。新しい教材に入れたら `tests/kit-apps.js` に動かし方を1行追加する
 - `index.html` — ポータル本体。教材カードの一覧、スキル別セクション（リスニング→リーディング→ライティング→その他→スピーキングの順。ほかにリテラチャー・サークル区分あり）、TYPEフィルター、更新履歴を持つ
 - 教材34本（2026年12月時点）— それぞれ単一HTMLファイル。ファイル名は教材のslugそのもので、**ファイル名は絶対に変更しない**（ポータルからのリンクが切れるため）
   - 例: `dong-ci-kiyatuti.html`（動詞キャッチ！）、`my-hero-tiyatuto.html`（My Hero チャット）、`zhong-1raiteinguzhi-yuan-apuri.html`（ライティング支援アプリ）

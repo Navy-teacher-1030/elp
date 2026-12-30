@@ -1,0 +1,1374 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>文法4択バトル</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#FFF6E0;
+    --dot:#F5DFA8;
+    --ink:#33302A;
+    --ink-soft:#6B6353;
+    --card:#FFFFFF;
+    --teal:#0FA3A3;
+    --teal-dark:#0B7A7A;
+    --teal-soft:#DFF6F2;
+    --coral:#FF6B5E;
+    --coral-dark:#E04A3E;
+    --coral-soft:#FFE7E2;
+    --yellow:#FFC53D;
+    --yellow-soft:#FFF1CC;
+    --green:#37B24D;
+    --green-soft:#E2F6E6;
+    --dark-green:#173B26;
+    --line:#EFE3C8;
+    --shadow:0 4px 0 rgba(51,48,42,.12);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#122B26;
+      --dot:#1C3D34;
+      --ink:#F4EFE2;
+      --ink-soft:#C9C2AE;
+      --card:#1D3A32;
+      --teal-soft:#173F3A;
+      --coral-soft:#4A2A26;
+      --yellow-soft:#4A3D17;
+      --green-soft:#1E4028;
+      --line:#2C5044;
+      --shadow:0 4px 0 rgba(0,0,0,.35);
+    }
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
+    background-color:var(--bg);
+    background-image:radial-gradient(var(--dot) 2.2px, transparent 2.4px);
+    background-size:26px 26px;
+    color:var(--ink);
+    -webkit-tap-highlight-color:transparent;
+  }
+  button{ font-family:inherit; cursor:pointer; }
+  .wrap{ max-width:680px; margin:0 auto; padding:18px 14px 150px; }
+
+  /* ---------- 共通 ---------- */
+  .card{
+    background:var(--card);
+    border:3px solid var(--line);
+    border-radius:22px;
+    box-shadow:var(--shadow);
+    padding:18px;
+  }
+  .hidden{ display:none !important; }
+  .chip{
+    display:inline-flex; align-items:center; gap:6px;
+    background:var(--yellow-soft); color:var(--ink);
+    border:2px solid var(--yellow);
+    font-weight:700; font-size:14px;
+    padding:6px 14px; border-radius:999px;
+  }
+
+  /* ---------- スタート画面 ---------- */
+  .title-area{ text-align:center; padding:6px 4px 2px; }
+  .game-title{
+    font-size:clamp(34px,8.6vw,52px); font-weight:900; line-height:1.15;
+    margin:4px 0 2px; letter-spacing:.02em;
+  }
+  .game-title .t-teal{ color:var(--teal-dark); }
+  .game-title .t-coral{ color:var(--coral-dark); }
+  @media (prefers-color-scheme: dark){
+    .game-title .t-teal{ color:#4FD8D2; }
+    .game-title .t-coral{ color:#FF9A8F; }
+  }
+  .subtitle{ font-size:15px; font-weight:700; color:var(--ink-soft); margin:0 0 8px; }
+  .howto{ margin-top:10px; text-align:left; }
+  .howto h2{ font-size:18px; margin:0 0 6px; font-weight:900; }
+  .howto ol{ margin:0; padding-left:22px; font-size:14.5px; line-height:1.62; font-weight:500; }
+  .grade-label{ font-size:18px; font-weight:900; margin:14px 0 8px; text-align:center; }
+  .grade-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .grade-btn{
+    border:3px solid var(--line); background:var(--card); color:var(--ink);
+    border-radius:18px; padding:10px 6px 9px; min-height:78px;
+    box-shadow:var(--shadow);
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+  }
+  .grade-btn .g-name{ font-size:24px; font-weight:900; }
+  .grade-btn .g-desc{ font-size:12px; font-weight:700; color:var(--ink-soft); line-height:1.4; text-align:center; }
+  .grade-btn.selected{ border-color:var(--teal); background:var(--teal-soft); }
+  .grade-btn.selected .g-name{ color:var(--teal-dark); }
+  @media (prefers-color-scheme: dark){ .grade-btn.selected .g-name{ color:#4FD8D2; } }
+  .best-row{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:14px; }
+  .best-chip{
+    background:var(--card); border:2px solid var(--line); border-radius:999px;
+    font-size:13px; font-weight:700; padding:6px 12px; color:var(--ink-soft);
+  }
+  .best-chip b{ color:var(--coral-dark); font-size:15px; }
+  @media (prefers-color-scheme: dark){ .best-chip b{ color:#FF9A8F; } }
+  .start-btn{
+    display:block; width:100%; margin-top:14px; margin-bottom:76px;
+    background:var(--coral); color:#fff; border:none;
+    border-bottom:6px solid var(--coral-dark);
+    font-size:24px; font-weight:900; border-radius:999px;
+    padding:16px 10px; min-height:64px;
+  }
+  .start-btn:active{ transform:translateY(3px); border-bottom-width:3px; }
+
+  /* ---------- バトル画面 ---------- */
+  .hud{
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    margin-bottom:10px;
+  }
+  .hud-progress{ font-weight:900; font-size:16px; }
+  .hud-progress .q-now{ color:var(--coral-dark); font-size:20px; }
+  @media (prefers-color-scheme: dark){ .hud-progress .q-now{ color:#FF9A8F; } }
+  .progress-track{
+    flex:1 1 140px; height:14px; border-radius:999px;
+    background:var(--card); border:2px solid var(--line); overflow:hidden;
+  }
+  .progress-fill{
+    height:100%; width:0%; background:var(--teal);
+    border-radius:999px; transition:width .5s ease;
+  }
+  .quit-btn{
+    border:2px solid var(--line); background:var(--card); color:var(--ink-soft);
+    border-radius:999px; font-weight:700; font-size:13px;
+    padding:8px 14px; min-height:40px;
+  }
+  .review-badge{
+    display:none;
+    background:var(--yellow); color:#5A4300;
+    font-weight:900; font-size:14px;
+    padding:6px 14px; border-radius:999px;
+    box-shadow:var(--shadow);
+  }
+  .review-badge.on{ display:inline-block; animation:pop .35s ease; }
+  @keyframes pop{ 0%{ transform:scale(.6);} 100%{ transform:scale(1);} }
+
+  .stage{
+    position:relative;
+    border:3px solid var(--line); border-radius:22px;
+    background:linear-gradient(180deg,#BDEBFF 0%,#DFF9EC 62%,#BDEBBD 62.2%,#9EDB9E 100%);
+    overflow:hidden; min-height:300px;
+    box-shadow:var(--shadow);
+  }
+  @media (prefers-color-scheme: dark){
+    .stage{ background:linear-gradient(180deg,#173F52 0%,#1D4A3A 62%,#1E4028 62.2%,#173A20 100%); }
+  }
+  .stage.boss-stage{ background:linear-gradient(180deg,#FFD9C9 0%,#FFEBC9 62%,#CBB27A 62.2%,#B89B5E 100%); }
+  @media (prefers-color-scheme: dark){
+    .stage.boss-stage{ background:linear-gradient(180deg,#4A2A26 0%,#4A3D17 62%,#3A2F14 62.2%,#2E250E 100%); }
+  }
+  .cloud{ position:absolute; background:#fff; opacity:.85; border-radius:999px; }
+  .cloud::before,.cloud::after{ content:""; position:absolute; background:#fff; border-radius:50%; }
+  .cloud.c1{ width:74px; height:22px; top:26px; left:8%; }
+  .cloud.c1::before{ width:32px; height:32px; top:-16px; left:10px; }
+  .cloud.c1::after{ width:24px; height:24px; top:-10px; left:38px; }
+  .cloud.c2{ width:56px; height:18px; top:52px; right:10%; }
+  .cloud.c2::before{ width:26px; height:26px; top:-13px; left:8px; }
+  .cloud.c2::after{ width:18px; height:18px; top:-8px; left:30px; }
+  @media (prefers-color-scheme: dark){ .cloud,.cloud::before,.cloud::after{ background:#9DB8AD; } }
+
+  .monster-zone{
+    position:relative; z-index:2;
+    display:flex; flex-direction:column; align-items:center;
+    padding:34px 10px 6px;
+  }
+  .monster-name{
+    background:rgba(255,255,255,.92); color:#33302A;
+    font-weight:900; font-size:16px;
+    padding:4px 16px; border-radius:999px; margin-bottom:6px;
+    border:2px solid rgba(51,48,42,.15);
+  }
+  .monster-name .boss-tag{ color:var(--coral-dark); }
+  .monster-hp-track{
+    width:min(300px,78%); height:16px; border-radius:999px;
+    background:rgba(255,255,255,.92); border:2px solid rgba(51,48,42,.2);
+    overflow:hidden; margin-bottom:8px;
+  }
+  .monster-hp-fill{
+    height:100%; width:100%; background:linear-gradient(90deg,#FF8A5E,#FF6B5E);
+    transition:width .45s ease;
+  }
+  .monster-svg{ width:170px; height:150px; filter:drop-shadow(0 6px 6px rgba(0,0,0,.18)); }
+  .monster-svg.boss{ width:220px; height:190px; }
+  .monster-svg.hit{ animation:shake .45s ease; }
+  .monster-svg.defeat{ animation:defeat .7s ease forwards; }
+  @keyframes shake{
+    0%,100%{ transform:translateX(0) rotate(0); }
+    20%{ transform:translateX(-12px) rotate(-4deg); }
+    40%{ transform:translateX(10px) rotate(4deg); }
+    60%{ transform:translateX(-8px) rotate(-3deg); }
+    80%{ transform:translateX(6px) rotate(2deg); }
+  }
+  @keyframes defeat{
+    0%{ transform:scale(1); opacity:1; }
+    40%{ transform:scale(1.12) rotate(6deg); opacity:1; }
+    100%{ transform:scale(.2) translateY(50px); opacity:0; }
+  }
+  .dmg-float{
+    position:absolute; z-index:5;
+    font-size:34px; font-weight:900; color:#FF3D2E;
+    text-shadow:2px 2px 0 #fff, -1px -1px 0 #fff;
+    animation:dmgup 1s ease forwards; pointer-events:none;
+  }
+  @keyframes dmgup{
+    0%{ transform:translateY(6px) scale(.6); opacity:0; }
+    20%{ transform:translateY(-6px) scale(1.25); opacity:1; }
+    100%{ transform:translateY(-64px) scale(1); opacity:0; }
+  }
+  .hero-zone{
+    position:relative; z-index:2;
+    display:flex; align-items:flex-end; gap:10px;
+    padding:0 16px 12px;
+  }
+  .hero-svg{ width:74px; height:74px; filter:drop-shadow(0 4px 4px rgba(0,0,0,.15)); }
+  .hero-svg.hurt{ animation:shake .45s ease; }
+  .hero-info{ flex:1; padding-bottom:4px; }
+  .hero-name{ font-weight:900; font-size:14px; color:#173B26; text-shadow:0 1px 0 rgba(255,255,255,.7); margin-bottom:4px; }
+  @media (prefers-color-scheme: dark){ .hero-name{ color:#EAF7EE; text-shadow:none; } }
+  .player-hp-track{
+    height:16px; border-radius:999px;
+    background:rgba(255,255,255,.92); border:2px solid rgba(51,48,42,.2); overflow:hidden;
+  }
+  .player-hp-fill{
+    height:100%; width:100%; background:linear-gradient(90deg,#51CF66,#37B24D);
+    transition:width .45s ease;
+  }
+  .player-hp-fill.low{ background:linear-gradient(90deg,#FF8A5E,#FF6B5E); }
+  .hp-num{ font-size:12px; font-weight:900; color:#173B26; text-shadow:0 1px 0 rgba(255,255,255,.7); }
+  @media (prefers-color-scheme: dark){ .hp-num{ color:#EAF7EE; text-shadow:none; } }
+  .defeated-count{
+    background:rgba(255,255,255,.92); color:#33302A;
+    border:2px solid rgba(51,48,42,.15); border-radius:12px;
+    font-weight:900; font-size:13px; padding:6px 10px; text-align:center; line-height:1.35;
+  }
+  .defeated-count b{ color:var(--coral-dark); font-size:18px; }
+  .stage.flash-hurt{ animation:stagehurt .45s ease; }
+  @keyframes stagehurt{
+    0%,100%{ box-shadow:var(--shadow); }
+    40%{ box-shadow:inset 0 0 0 6px rgba(255,80,60,.75), var(--shadow); }
+  }
+
+  /* ---------- 出題パネル ---------- */
+  .listen-panel{ margin-top:12px; text-align:center; }
+  .listen-q{ font-size:19px; font-weight:900; margin:0 0 12px; }
+  .frame-text{
+    font-size:clamp(20px,5.4vw,27px); font-weight:900; line-height:1.5;
+    background:var(--yellow-soft); border:2px dashed var(--yellow);
+    border-radius:14px; padding:10px 12px; margin:0 0 14px;
+    word-break:break-word;
+  }
+  .frame-text .blank{ color:var(--coral-dark); letter-spacing:.08em; }
+  .listen-btns{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  .listen-btn{
+    background:var(--teal); color:#fff; border:none; border-bottom:5px solid var(--teal-dark);
+    border-radius:999px; font-size:19px; font-weight:900;
+    padding:13px 26px; min-height:58px;
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .listen-btn:active{ transform:translateY(3px); border-bottom-width:2px; }
+  .listen-btn.replay{ background:var(--card); color:var(--teal-dark); border:2px solid var(--teal); border-bottom:5px solid var(--teal); font-size:16px; padding:11px 20px; }
+  @media (prefers-color-scheme: dark){ .listen-btn.replay{ color:#4FD8D2; } }
+  .choices{ display:grid; gap:10px; margin-top:14px; }
+  .choices.cols-2{ grid-template-columns:1fr 1fr; }
+  .choices.cols-1{ grid-template-columns:1fr; }
+  .choice-btn{
+    background:var(--card); color:var(--ink);
+    border:3px solid var(--line); border-bottom:6px solid var(--line);
+    border-radius:18px; font-weight:900;
+    padding:14px 12px; min-height:64px;
+    font-size:clamp(20px,5.6vw,26px); line-height:1.35;
+    word-break:break-word;
+  }
+  .choice-btn.sentence{ font-size:clamp(16px,4.6vw,20px); text-align:left; padding:14px 16px; }
+  .choice-btn:active{ transform:translateY(3px); }
+  .choice-btn.correct{ background:var(--green-soft); border-color:var(--green); border-bottom-color:var(--green); color:#1E6B2A; }
+  @media (prefers-color-scheme: dark){ .choice-btn.correct{ color:#8CE99A; } }
+  .choice-btn.wrong{ background:var(--coral-soft); border-color:var(--coral); border-bottom-color:var(--coral); color:var(--coral-dark); }
+  @media (prefers-color-scheme: dark){ .choice-btn.wrong{ color:#FF9A8F; } }
+  .choice-btn:disabled{ cursor:default; opacity:1; }
+  .feedback{
+    margin-top:12px; border-radius:16px; padding:12px 14px;
+    font-weight:700; font-size:15px; line-height:1.7; text-align:left;
+    display:none;
+  }
+  .feedback.show{ display:block; animation:pop .3s ease; }
+  .feedback.ok{ background:var(--green-soft); border:2px solid var(--green); }
+  .feedback.ng{ background:var(--coral-soft); border:2px solid var(--coral); }
+  .feedback .fb-title{ font-size:19px; font-weight:900; }
+  .feedback .fb-word{ font-size:19px; font-weight:900; }
+
+  .fb-part{ margin-top:8px; }
+  .fb-part b{ display:block; font-weight:900; }
+  .next-btn{
+    display:block; width:100%; margin-top:12px;
+    background:var(--coral); color:#fff; border:none; border-bottom:6px solid var(--coral-dark);
+    font-size:21px; font-weight:900; border-radius:999px; padding:12px; min-height:58px;
+  }
+  @media (max-width:1080px){ .next-btn{ scroll-margin-bottom:76px; } } /* 右下のホームボタンと重ならないように */
+  .next-btn:active{ transform:translateY(3px); border-bottom-width:3px; }
+
+  /* ---------- 結果画面 ---------- */
+  .result-title{ text-align:center; font-size:clamp(30px,8vw,42px); font-weight:900; margin:10px 0 2px; }
+  .result-sub{ text-align:center; font-weight:700; color:var(--ink-soft); margin:0 0 16px; font-size:15px; }
+  .result-main{
+    text-align:center; background:var(--teal-soft);
+    border:3px solid var(--teal); border-radius:20px; padding:16px 10px; margin-bottom:12px;
+  }
+  .result-main .rm-label{ font-weight:900; font-size:15px; color:var(--teal-dark); }
+  @media (prefers-color-scheme: dark){ .result-main .rm-label{ color:#4FD8D2; } }
+  .result-main .rm-num{ font-size:52px; font-weight:900; line-height:1.1; }
+  .result-main .rm-num small{ font-size:24px; color:var(--ink-soft); }
+  .new-record{
+    display:none; text-align:center; font-weight:900; color:#8A6100;
+    background:var(--yellow-soft); border:2px solid var(--yellow);
+    border-radius:999px; padding:8px 10px; margin-bottom:12px; font-size:16px;
+  }
+  .new-record.on{ display:block; animation:pop .4s ease; }
+  @media (prefers-color-scheme: dark){ .new-record{ color:#FFD43B; } }
+  .stat-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .stat-box{
+    background:var(--card); border:3px solid var(--line); border-radius:16px;
+    padding:12px 8px; text-align:center; box-shadow:var(--shadow);
+  }
+  .stat-box .s-num{ font-size:30px; font-weight:900; }
+  .stat-box .s-label{ font-size:13px; font-weight:700; color:var(--ink-soft); line-height:1.45; }
+  .missed-box{ margin-top:12px; text-align:left; }
+  .missed-box h3{ margin:0 0 8px; font-size:16px; font-weight:900; }
+  .missed-box ul{ margin:0; padding-left:20px; font-size:14px; line-height:1.9; font-weight:500; }
+  .result-btns{ display:grid; gap:10px; margin-top:18px; }
+  .again-btn{
+    background:var(--coral); color:#fff; border:none; border-bottom:6px solid var(--coral-dark);
+    font-size:21px; font-weight:900; border-radius:999px; padding:14px; min-height:60px;
+  }
+  .again-btn:active{ transform:translateY(3px); border-bottom-width:3px; }
+  .home-screen-btn{
+    background:var(--card); color:var(--ink); border:3px solid var(--line); border-bottom:6px solid var(--line);
+    font-size:17px; font-weight:900; border-radius:999px; padding:12px; min-height:56px;
+  }
+
+  /* ---------- ELPホームボタン ---------- */
+  .elp-home{
+    position:fixed; right:14px; bottom:14px; z-index:50;
+    display:inline-flex; align-items:center; gap:8px;
+    background:#173B26; color:#fff; text-decoration:none;
+    border:2px solid #fff; border-radius:999px;
+    font-weight:900; font-size:15px;
+    padding:12px 18px; min-height:48px;
+    box-shadow:0 6px 16px rgba(0,0,0,.3);
+  }
+  .elp-home svg{ flex:0 0 auto; }
+  .confetti{
+    position:fixed; top:-12px; z-index:60; width:10px; height:16px;
+    border-radius:3px; pointer-events:none;
+    animation:fall linear forwards;
+  }
+  @keyframes fall{
+    to{ transform:translateY(105vh) rotate(560deg); opacity:.85; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .monster-svg.hit,.hero-svg.hurt,.stage.flash-hurt,.dmg-float,.confetti{ animation:none !important; }
+    .monster-svg.defeat{ animation:none !important; opacity:.25; }
+  }
+
+  /* ---------- 文法クイズ ---------- */
+  .unit-pick{ display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:14px; font-weight:900; }
+  .unit-pick select{
+    font-family:inherit; font-size:17px; font-weight:700; color:var(--ink); background:var(--card);
+    border:3px solid var(--line); border-radius:14px; padding:8px 12px; min-height:48px; max-width:100%;
+  }
+  .ja-text{ margin:0 0 10px; font-size:18px; font-weight:700; line-height:1.6; }
+  .frame-text{ margin-bottom:0; }
+  .feedback .elpk{ width:100%; }
+  /* 問題と4つの選択肢が、スクロールしなくても見えるように、バトル画面を低くする */
+  .stage{ min-height:0; } .monster-zone{ padding-top:14px; } .monster-svg{ height:84px; } .monster-svg.boss{ height:104px; }
+  .choices{ margin-top:12px; } .choice-btn{ padding:9px 12px; }
+</style>
+<script id="elpkit">
+/* ELPKit: 全アプリ共通の部品。直すときは tools/elpkit.js を直し、node tools/sync-kit.js で全アプリに反映する。
+   next()  解説を「つぎへ」を押すまで残す／mimic() まねして言う練習／chest() 宝箱／init() 開けたコツの見返し欄
+   point() 英文の形に合わせた短い解説。データはこの端末の中だけに保存し、外には送らない。 */
+window.ELPKit = (function () {
+  "use strict";
+  var TIPS = {
+    mimic: { title: "まねして言うと、どんないいことがあるの？",
+      body: "まねして言おうとすると、英語の音をよく聞くようになるよ。自分の口でも言ってみると、にている音のちがいに気づきやすくなるんだ。うまく言えなくてもだいじょうぶ、聞こえたとおりにまねしてみよう！" },
+    review: { title: "まちがえた問題が、もう一度出てくるのはなぜ？",
+      body: "少し時間をあけて思い出そうとすると、おぼえたことが頭に残りやすくなるよ。だから、まちがえた問題は少しあとでもう一度出てくるんだ。「さっきのはどっちだったかな？」と思い出してから答えてみよう！" },
+    spacing: { title: "一度にたくさんより、少しずつがいいのはなぜ？",
+      body: "同じ時間なら、一日にまとめてやるより、何日かに分けたほうが、おぼえたことを忘れにくいよ。今日はここまでにして、また明日1回やってみよう！" }
+  };
+  var TRIES = 3; /* クリアできなくても、この回数で宝箱が開く */
+  var conf = { key: "", tips: ["mimic", "review", "spacing"], host: null };
+
+  var CSS =
+    ".elpk{box-sizing:border-box;margin:12px auto 0;padding:12px 14px;width:100%;max-width:760px;background:#fff;color:#22303c;border:2px solid #f2b234;border-radius:16px;text-align:left;font-size:16px;line-height:1.6;font-weight:700;scroll-margin:12px 0 84px}" +
+    ".elpk *{box-sizing:border-box}.elpk p{margin:0;color:#22303c}.elpk p+p,.elpk .elpk-row{margin-top:8px}" +
+    ".elpk-why{padding:8px 12px;background:#eef6ff;border-radius:10px;font-size:15px}" +
+    ".elpk-title{font-weight:900}.elpk-title small{font-size:13px;color:#5b6b78;font-weight:700}" +
+    ".elpk-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}" +
+    ".elpk-en{flex:1 1 220px;font-size:21px;font-weight:900;line-height:1.4}.elpk-en small{font-size:14px;color:#5b6b78}" +
+    ".elpk button{font:inherit;font-weight:900;cursor:pointer;min-height:48px;padding:8px 18px;border-radius:14px;border:2px solid #1f6fb2;background:#fff;color:#1f6fb2}" +
+    ".elpk .elpk-next{display:block;width:100%;margin-top:12px;font-size:18px;border-color:#1c7a45;background:#1c7a45;color:#fff}" +
+    ".elpk button:focus-visible{outline:3px solid #f2b234;outline-offset:2px}" +
+    ".elpk-chest{background:#fff8e6;text-align:center;margin-bottom:12px}.elpk-chest h3{margin:4px 0 8px;font-size:19px;font-weight:900;color:#22303c}" +
+    ".elpk-chest svg{width:110px;height:95px;overflow:visible;margin-top:10px}.elpk-tip{text-align:left}.elpk-tip b{display:block;font-size:17px}.elpk-note{font-size:13px;color:#5b6b78!important}" +
+    ".elpk .lid{transform-box:fill-box;transform-origin:0 100%;transform:rotate(-24deg);animation:elpk-lid .7s .4s ease both}@keyframes elpk-lid{from{transform:rotate(0)}}" +
+    ".elpk summary{cursor:pointer;font-size:17px;font-weight:900;line-height:32px}.elpk details[open] .elpk-tip{margin-top:10px}" +
+    "@media (prefers-reduced-motion:reduce){.elpk .lid{animation:none}}";
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function button(cls, text, fn) {
+    var b = el("button", cls, text);
+    b.type = "button";
+    b.addEventListener("click", fn);
+    return b;
+  }
+  function addCss() {
+    if (document.getElementById("elpk-css")) return;
+    var s = el("style", "", CSS);
+    s.id = "elpk-css";
+    document.head.appendChild(s);
+  }
+
+  /* ---------- 音声 ---------- */
+  var timers = [], talking = false;
+  var canSpeak = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+  function speak(text) {
+    if (!canSpeak) return;
+    try {
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = 0.9;
+      var v = speechSynthesis.getVoices().filter(function (x) { return /^en[-_]US/i.test(x.lang); })[0];
+      if (v) u.voice = v;
+      talking = true;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  /* これから鳴る音声と、この部品が鳴らしている音声だけを止める */
+  function hush() {
+    timers.forEach(clearTimeout);
+    timers = [];
+    if (talking) { talking = false; try { speechSynthesis.cancel(); } catch (e) {} }
+  }
+
+  /* ---------- 解説の下に出す枠（画面に1つだけ） ---------- */
+  var box = null, watch = null, pad = null;
+  function clear() {
+    hush();
+    clearInterval(watch);
+    if (pad !== null) { document.body.style.paddingBottom = pad; pad = null; }
+    if (box && box.parentNode) box.parentNode.removeChild(box);
+    box = null;
+  }
+  document.addEventListener("click", function (e) {
+    if (box && !box.contains(e.target)) hush();
+  }, true);
+  function open(host, before) {
+    clear();
+    addCss();
+    box = el("div", "elpk elpk-box");
+    host.insertBefore(box, before && before.parentNode === host ? before : null);
+    /* 「やめる」などで画面が変わったら、音声も枠も片づける */
+    watch = setInterval(function () { if (box && !box.getClientRects().length) clear(); }, 200);
+    return box;
+  }
+  function addMimic(b, o) {
+    if (!o.en) return;
+    if (o.ok === false) {
+      if (canSpeak) b.appendChild(button("elpk-say", "🔊 正しい文を聞く", function () { speak(o.say || o.en); }));
+      return;
+    }
+    var t = el("p", "elpk-title", "🗣 まねして言ってみよう！ ");
+    t.appendChild(el("small", "", "（やらずに つぎへ進んでもOK）"));
+    b.appendChild(t);
+    var row = el("div", "elpk-row"), en = el("p", "elpk-en", o.en);
+    en.lang = "en";
+    row.appendChild(en);
+    if (canSpeak) row.appendChild(button("elpk-say", "🔊 もう一度聞く", function () { speak(o.say || o.en); }));
+    b.appendChild(row);
+    if (o.auto !== false) timers.push(setTimeout(function () { speak(o.say || o.en); }, 700));
+  }
+  /* 演出を見せてから、「つぎへ」が右下のホームボタンに隠れない位置まで動かす */
+  function show(b, go) {
+    timers.push(setTimeout(function () {
+      var calm = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
+      var n = b.querySelector(".elpk-next"), t = go || b;
+      if (window.innerWidth <= 1080) { pad = document.body.style.paddingBottom; document.body.style.paddingBottom = "96px"; }
+      t.style.scrollMarginBottom = "84px";
+      t.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "nearest" });
+      if (n) n.focus({ preventScroll: true });
+    }, 800));
+  }
+  /* o = { ok:正解か, en:正しい英文, say:読み上げる文(省略すると en), why:短い解説, label:ボタンの文字, before:この要素の前に入れる, auto:falseなら自動で読まない, go:教材側の「つぎへ」ボタン } */
+  function mimic(host, o) {
+    if (!host || !o.en && !o.why) return;
+    var b = open(host, o.before);
+    if (o.why) b.appendChild(el("p", "elpk-why", "💡 " + o.why));
+    addMimic(b, o);
+    show(b, o.go || o.before);
+  }
+  function next(host, o, go) {
+    var b = open(host, o.before), done = false;
+    if (o.why) b.appendChild(el("p", "elpk-why", "💡 " + o.why));
+    addMimic(b, o);
+    b.appendChild(button("elpk-next", o.label || "つぎへ ▶", function () {
+      if (done) return;
+      done = true;
+      clear();
+      go();
+    }));
+    show(b);
+  }
+
+  /* ---------- 宝箱 ---------- */
+  function load() {
+    try {
+      var d = JSON.parse(localStorage.getItem("elpTips:" + conf.key));
+      if (d && Array.isArray(d.opened)) return { tries: Number(d.tries) || 0, opened: d.opened };
+    } catch (e) {}
+    return { tries: 0, opened: [] };
+  }
+  function tipView(id) {
+    var p = el("p", "elpk-tip");
+    p.appendChild(el("b", "", TIPS[id].title));
+    p.appendChild(document.createTextNode(TIPS[id].body));
+    return p;
+  }
+  /* 結果画面まで進んだら1回と数え、クリアか3回目でコツを1つ開ける */
+  function chest(host, cleared, before) {
+    clear();
+    addCss();
+    Array.prototype.forEach.call(document.querySelectorAll(".elpk-chest"), function (x) { x.parentNode.removeChild(x); });
+    var d = load(), id = conf.tips.filter(function (t) { return d.opened.indexOf(t) === -1; })[0];
+    if (!host || !id) return;
+    d.tries++;
+    var c = el("div", "elpk elpk-chest");
+    if (cleared || d.tries >= TRIES) {
+      d.tries = 0;
+      d.opened.push(id);
+      c.innerHTML = '<svg viewBox="0 0 120 104" aria-hidden="true"><path d="M60 50 30 6M60 50V0M60 50 90 6" stroke="#ffd966" stroke-width="6" stroke-linecap="round"/><g class="lid"><path d="M14 50V38a18 18 0 0 1 18-18h56a18 18 0 0 1 18 18v12z" fill="#b9772f" stroke="#5a3510" stroke-width="4"/></g><rect x="14" y="50" width="92" height="46" rx="6" fill="#d08b3c" stroke="#5a3510" stroke-width="4"/><rect x="50" y="44" width="20" height="24" rx="5" fill="#ffd34d" stroke="#5a3510" stroke-width="4"/></svg>';
+      c.appendChild(el("h3", "", (cleared ? "クリア" : TRIES + "回ちょうせんした") + "のごほうび！ 宝箱が開いたよ"));
+      c.appendChild(tipView(id));
+      c.appendChild(el("p", "elpk-note", "このコツは、スタート画面でいつでも見返せるよ。"));
+    } else {
+      c.appendChild(el("p", "", "🎁 クリアするか、あと" + (TRIES - d.tries) + "回ちょうせんすると、宝箱が開くよ！"));
+    }
+    try { localStorage.setItem("elpTips:" + conf.key, JSON.stringify(d)); } catch (e) {}
+    host.insertBefore(c, before && before.parentNode === host ? before : host.firstChild);
+    tips();
+  }
+  /* スタート画面の見返し欄。開けたコツがあるときだけ出す（ねらいを先に見せない） */
+  function tips() {
+    var host = typeof conf.host === "string" ? document.querySelector(conf.host) : conf.host;
+    var old = document.querySelector(".elpk-tips");
+    if (old) old.parentNode.removeChild(old);
+    var got = load().opened.filter(function (id) { return TIPS[id]; });
+    if (!host || !got.length) return;
+    addCss();
+    var w = el("div", "elpk elpk-tips"), d = el("details");
+    d.appendChild(el("summary", "", "📖 開けたコツ（" + got.length + "）"));
+    got.forEach(function (id) { d.appendChild(tipView(id)); });
+    w.appendChild(d);
+    host.appendChild(w);
+  }
+  function init(o) {
+    for (var k in o) conf[k] = o[k];
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tips);
+    else tips();
+  }
+  /* 結果画面の見直し欄。items = [{ en, ja }] */
+  function list(host, title, items, before) {
+    Array.prototype.forEach.call(document.querySelectorAll(".elpk-list"), function (x) { x.parentNode.removeChild(x); });
+    if (!host || !items.length) return;
+    addCss();
+    var w = el("div", "elpk elpk-list");
+    w.appendChild(el("p", "elpk-title", title));
+    items.forEach(function (it) {
+      var row = el("div", "elpk-row"), en = el("p", "elpk-en", it.en);
+      en.lang = "en";
+      if (it.ja) en.appendChild(el("small", "", "　" + it.ja));
+      row.appendChild(en);
+      if (canSpeak) row.appendChild(button("elpk-say", "🔊 聞く", function () { speak(it.en); }));
+      w.appendChild(row);
+    });
+    host.insertBefore(w, before && before.parentNode === host ? before : null);
+  }
+  /* 文章を1文ずつに分ける（Mr. などでは切らない） */
+  function sentences(text) {
+    return (text.replace(/\b(Mr|Ms|Mrs|Mt|Dr)\. /g, "$1\u0002 ").match(/[^.!?]+(?:[.!?]+["”]?|$)(?=\s|$)/g) || [text])
+      .map(function (x) { return x.replace(/\u0002/g, ".").trim(); });
+  }
+  /* 自分の答えと正しい文をくらべ、最初にちがうところを短く伝える */
+  function diff(mine, right) {
+    var a = mine ? mine.split(" ") : [], b = right.split(" "), i = 0;
+    if (!a.length || mine === right) return "";
+    while (i < a.length && a[i] === b[i]) i++;
+    if (i >= b.length) return "「" + a[i] + "」は、いらない語だよ。";
+    if (i >= a.length) return "「" + a[i - 1] + "」のあとに「" + b[i] + "」が入るよ。";
+    if (!i) return "この文は「" + b[0] + "」から始めるよ。";
+    return "「" + b[i - 1] + " " + a[i] + "」ではなく「" + b[i - 1] + " " + b[i] + "」だよ。";
+  }
+
+  /* ---------- 英文の形に合わせた短い解説（上から順に、最初に合ったものを使う） ---------- */
+  var PP = "(?:[a-z]+ed|been|spoken|built|made|written|broken|seen|done|gone|known|read|loved|eaten|taken|given|sung|held|sent|taught|told|heard|bought|found|left|lost|met|had|come|become|begun|drunk|driven|won|kept|used|born)";
+  var BE = "(?:am|is|are|was|were|be|been|'m|'s|'re|isn't|aren't|wasn't|weren't)";
+  var ADV = "(?:(?:not|never|already|just|ever|yet|also|always|really|still|finally|often) )*";
+  var S2 = "(?:(?:my|your|his|her|the|this|that|our|their|its|these|those) )?[A-Za-z]+ ";
+  var RULES = [
+    ["^(?:I wish|If (?:I|he|she|it|we|you|they) (?:were|had|could|knew|lived)|What would you do if)", "「もし〜だったら」と、今とはちがうことを言う文。今の話なのに were や had、could のような過去の形を使うのがポイント。"],
+    ["\\b(?:have|has|haven't|hasn't|I've|we've|you've|they've|he's|she's|it's) " + ADV + "been [a-z]+ing\\b", "have / has ＋ been ＋ 〜ing で「（前から今まで）ずっと〜している」。been をぬかしやすいから気をつけよう。"],
+    ["^(?:(?:How|What|Where|Who|Why|Which)(?: (?:long|many|times|often|much|sport|books?|food|country))* )?(?:Have|Has|have|has) " + S2 + ADV + PP + "\\b", "「〜したことがありますか」「もう〜しましたか」は Have / Has を主語の前に出し、動詞は過去分詞にするよ。Do や Did は使わないよ。"],
+    ["\\b(?:have|has|haven't|hasn't|I've|We've|You've|They've|I'd) " + ADV + PP + "\\b(?!.*\\?)", "have / has ＋ 過去分詞で、前のことが今につながっていることを表すよ。never や already、just は have / has のすぐあとに入れるよ。"],
+    ["\\b(?:tell|know|wonder|remember|understand|sure|asked|show)(?: me| you| us| him| her)? (?:when|where|what|why|who|how|which)\\b(?! to)", "文の中に疑問詞が入ると、そのあとは「主語 → 動詞」のふつうの順。質問文の順にしないのがポイント。"],
+    ["\\b(?:how|what|where|when) to [a-z]+", "疑問詞 ＋ to ＋ 動詞のもとの形。how to 〜 なら「〜のしかた」、what to 〜 なら「何を〜すればよいか」という意味になるよ。"],
+    ["\\b(?:so [a-z]+ that|too [a-z]+ (?:for [a-z]+ )?to)\\b", "too … to 〜 は「…すぎて〜できない」、so … that 〜 は「とても…なので〜」。セットの形でおぼえよう。"],
+    ["\\b(?:want|wants|wanted|asked|ask|told|tell|tells|help|helped|let|lets|made|make|makes) (?:me|you|him|her|us|them|my [a-z]+|his [a-z]+)(?: to)? (?:go|come|clean|open|read|help|carry|do|play|study|use|know|be|stay|wash|speak|try|take|bring|finish|feel|join|write|call|cook|sing|laugh|smile|cry|wait)\\b", "「人に〜するように言う」「人に〜させる」などの文。動詞のすぐあとに「人」、そのあとに「すること」をならべるよ。"],
+    ["\\b(?:one|book|books|boy|girl|man|woman|friend|friends|teacher|student|students|person|people|movie|song|cake|dog|cat|house|car|park|place|country|thing|city|school|shop|restaurant|bike|bag|picture|letter|language|story|watch|computer|room|train|bus|museum|town|sister|brother|child|children|singer|player|food|sport|festival|camera|pen|racket|game) (?:who|which|that|whose|where)(?: (?!is that)[A-Za-z']+)+", "人やものを、うしろから文で説明する形だよ。日本語は「〜する → 人」、英語は「人 → who 〜」と、順番が逆になるよ。"],
+    ["\\b(?:boy|girl|man|woman|dog|cat|people|student|students|children|sister|friend) (?:[a-z]+ing)(?: (?:there|over|by|in|on|at|under|with|the|a|to|is|near|next)\\b)", "「〜している人」と説明する言葉が2語以上のときは、うしろに置くよ。日本語とは順番が逆になるよ。"],
+    ["\\b(?:car|book|books|song|letter|picture|language|teacher|house|bag|watch|cake|room|story|photo|photos|camera|computer) (?:made|loved|written|taken|spoken|painted|built|called|used|sung|broken|sent|bought)(?: (?:in|by|at|on|with|to|for|last)\\b)", "「〜された もの」と説明する言葉が2語以上のときは、うしろに置くよ。日本語とは順番が逆になるよ。"],
+    ["\\b[Tt]he (?:book|cake|movie|song|bag|person|people|watch|picture|pen|bike|letter|gift|food|dress) (?:I|you|he|she|we|they) [a-z]+", "「私が買った本」は the book ＋ I bought。説明する文をうしろに置くよ。日本語とは順番が逆になるよ。"],
+    ["\\b(?:" + BE + ") (?:not |never |also |always |often |soon |just )*(?!interested|surprised|excited|tired|worried|bored|scared|pleased|gone|had|made of)" + PP + "\\b|\\b(?:Is|Are|Was|Were) " + S2 + PP + "\\b", "be動詞 ＋ 過去分詞で「〜される」「〜された」という意味になるよ。be動詞をわすれやすいから気をつけよう。"],
+    ["\\b(?:[a-z]+er|more [a-z]+|better|worse|less [a-z]+) than\\b|\\bbetter\\b", "2つをくらべるときは、「〜er」か「more ＋ 長めの語」。than のあとに、くらべる相手がくるよ。"],
+    ["\\bas (?:[a-z]+) (?:as|to)\\b", "as … as 〜 で「〜と同じくらい…」。間に入る語は、er などをつけない、もとの形だよ。"],
+    ["\\b(?:the|The) (?:[a-z]+est|best|worst|most [a-z]+)\\b", "3つ以上の中で「いちばん」は、the 〜est か the most 〜。the をわすれやすいよ。「〜の中で」は in か of だよ。"],
+    ["^There (?:is|are|was|were|isn't|aren't|wasn't)|^(?:Is|Are|Was|Were) there|^Yes, there|^No, there", "「〜がある／いる」は There ＋ be動詞 〜。うしろのものが1つなら is、2つ以上なら are だよ。"],
+    ["^It(?:'s| is| was)(?: not| very| really| so)? [a-z]+ (?:for [a-z]+ )?to [a-z]+", "It is … to 〜 で「〜することは…だ」。長くなる「〜すること」は、うしろに置くよ。"],
+    ["\\b(?:enjoy|enjoys|enjoyed|finish|finished|stop|stopped|like|likes|love|good at|interested in|about|for|forward to|before|after|without|by|start|started) (?!morning|evening|during|something|anything|nothing|thing|spring)[a-z]+ing\\b", "「〜すること」を動詞の ing 形で表しているよ。enjoy や finish、at や in のあとは、to 〜 ではなく ing 形だよ。"],
+    ["\\b(?:going to) [a-z]+", "be going to ＋ 動詞のもとの形で「〜するつもりです」。be動詞をわすれやすいから気をつけよう。"],
+    ["\\b(?:was|were|wasn't|weren't|Was|Were)\\b.*\\b(?!morning|evening|interesting|exciting|something|anything|during|king|spring|amazing)[a-z]+ing\\b", "was / were ＋ 〜ing で「（そのとき）〜していた」。was / were をわすれやすいから気をつけよう。"],
+    ["\\b(?:am|is|are|'m|'s|'re|not|isn't|aren't|Am|Is|Are)\\b.*\\b(?!morning|evening|interesting|exciting|something|anything|during|king|spring|amazing|building|sing\\b|bring|thing)[a-z]+ing\\b|'(?:m|s|re) [a-z]+ing\\b", "「今〜している」は be動詞 ＋ 〜ing。be動詞か ing の、どちらか1つだけにしてしまいやすいよ。"],
+    ["\\b(?:have|has|had) to\\b", "have to / has to ＋ 動詞のもとの形で「〜しなければならない」。to をわすれないようにしよう。"],
+    ["\\b(?:want|wants|wanted|hope|decided|need|needs|like|likes|plan|tried|try|went|go|came|come|stopped|use|study|studied|things|something|anything|time|chance|nice|glad|happy|sad|surprised|excited|books|work|way|news|sorry|homework|money|enough) (?:(?!to\\b)[a-z]+ ){0,3}to (?!the\\b|my\\b|his\\b|her\\b|your\\b|school\\b|a\\b|bed\\b|an\\b|our\\b|work\\b|it\\b|this\\b|me\\b|you\\b)[a-z]+", "to ＋ 動詞のもとの形で「〜すること」「〜するために」「〜するための」などを表すよ。to のあとの動詞に s や ed はつけないよ。"],
+    ["(?:^|[.] )(?:What|Where|When|Who|Whose|Why|How|Which)(?: [a-z]+)? (?:will|shall|can|should|would|could|must)\\b", "たずねる言葉（疑問詞）が先頭。そのあとに can / will などを、主語の前に置くよ。"],
+    ["^(?:What|Where|When|Who|Why|How|Which)(?: [a-z]+){0,2} (?:do|does|did)\\b", "たずねる言葉（疑問詞）が先頭で、そのあとは do / does / did → 主語 → 動詞のもとの形。日本語とは順番がちがうよ。"],
+    ["^(?:What|Where|When|Who|Whose|Why|How|Which)\\b.*\\b(?:is|are|was|were|am)\\b|^(?:What|Who|Where|How)'s", "たずねる言葉（疑問詞）が先頭で、そのあとに be動詞 → 主語。「〜は」にあたる主語を先に言いたくなるので気をつけよう。"],
+    ["^(?:Can|Could|Will|Would|Shall|May|Should|Must)\\b", "質問やお願いは、Can や Will を主語の前に出すよ。そのあとの動詞はもとの形だよ。"],
+    ["^(?:Do|Does|Did)\\b", "質問は Do / Does / Did で始めるよ。Does や Did を使ったら、動詞はもとの形にもどすよ。"],
+    ["^(?:Is|Are|Am|Was|Were)\\b", "be動詞の質問は、be動詞を主語の前に出すよ。Do や Does は使わないよ。"],
+    ["^(?:Yes|No|Sure),? (?:it|he|she|they|I|we|you)(?:'m| [a-z']+)(?: not)?[.!]?$", "短く答える文。質問で使われた語（do / can / be動詞など）を、答えでも使うよ。"],
+    ["\\b(?:will|won't|I'll|I'd|we'll|he'll|she'll|it'll|can|can't|cannot|must|mustn't|should|shouldn't|may|could|couldn't|would)\\b", "can や will、should などは動詞の前に置くよ。そのあとの動詞はもとの形で、s や ed はつけないよ。"],
+    ["\\b(?:don't|doesn't|didn't|do not|does not|did not)\\b", "「〜しない」は don't / doesn't / didn't を動詞の前に置くよ。そのあとの動詞はもとの形だよ。"],
+    ["\\b(?:because|when|if|before|after|that|while|so|but|Because|When|If) (?:I|he|she|it|we|you|they|my [a-z]+|the [a-z]+|his [a-z]+|her [a-z]+) [a-z]", "because や when、if、that などで2つの文をつないでいるよ。つなぐ言葉のあとは「主語 → 動詞」の順だよ。"],
+    ["\\b(?:gave|give|gives|showed|show|shows|teaches|teach|taught|sent|send|bought|told|tell) (?:me|you|him|her|us|them)\\b", "「人に ものを〜する」は、動詞 →「人」→「もの」の順だよ。"],
+    ["\\b(?:am|is|are|was|were|isn't|aren't|wasn't|weren't)\\b|'(?:m|re)\\b|\\b(?:[Ii]t|[Hh]e|[Ss]he|[Tt]hat|[Ww]hat|[Tt]here)'s\\b", "be動詞の文。be動詞は「〜です」「〜にいる」という意味で、主語のすぐあとに置くよ。日本語のように文の最後には置かないよ。"],
+    ["(?:^|[.,] )(?:Please |Don't |Let's |let's |Go |Turn |Open |Look |Take |Be |Call )", "「〜して」「〜しよう」という文。主語は言わずに、動詞から始めるよ。"],
+    ["^(?:Yes, |No, )?(?:He|She|It|My [a-z]+|Our [a-z]+|His [a-z]+|Her [a-z]+|The [a-z]+|[A-Z][a-z]+|That) (?:also |often |always |usually |sometimes |never )?(?:[a-z]+s)\\b", "主語が「私」「あなた」以外の1人・1つなので、動詞に s がつくよ。わすれやすいから気をつけよう。"],
+    ["\\b(?:[a-z]+ed|went|had|saw|bought|got|made|took|came|ate|met|wrote|read|ran|gave|left|found|won|sang|spoke|told|swam|slept|drank|heard|knew|began|thought|felt|built|taught|did|said|became|broke|lost|sent|sat|flew|drew|grew|kept|cut|put)\\b.*(?:yesterday|last|ago|this morning|when|in \\d|today)|\\b(?:[a-z]+ed|went|saw|bought|got|made|took|came|ate|met|wrote|ran|gave|left|found|won|sang|swam|slept|paid)\\b", "前にしたことを言う文。動詞は過去の形にして、主語のすぐあとに置くよ。"],
+    [".", "英語は「だれが → どうする → 何を」の順。日本語は動詞が最後だけど、英語は主語のすぐあとに動詞がくるよ。"]
+  ].map(function (r) { return [new RegExp(r[0]), r[1]]; });
+  function point(en) {
+    for (var i = 0; i < RULES.length; i++) if (RULES[i][0].test(en)) return RULES[i][1];
+  }
+
+  return { init: init, next: next, mimic: mimic, chest: chest, tips: tips, list: list, diff: diff, sentences: sentences, point: point, clear: clear, TIPS: TIPS };
+})();
+</script>
+<script>ELPKit.init({ key: "bunpou-batoru", host: "#screen-start" });</script>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= スタート画面 ================= -->
+  <section id="screen-start">
+    <div class="title-area">
+      <div><span class="chip">⏱ 目安：約10分</span></div>
+      <h1 class="game-title"><span class="t-teal">文法4択</span><span class="t-coral">バトル</span></h1>
+      <p class="subtitle">空らんに合う言葉を選んで、モンスターをたおそう！</p>
+    </div>
+
+    <div class="card howto">
+      <h2>🎮 あそびかた</h2>
+      <ol>
+        <li>日本語の文を読んで、英文の空らんに合うものを4つから選ぼう。</li>
+        <li>正解するとモンスターに攻撃！ まちがえると自分がダメージを受けるよ。</li>
+        <li>まちがえた問題は、あとで「↻ 復習問題」としてもう一度出てくるよ。</li>
+        <li>ぜんぶの問題に正解したら、クリアで結果発表。HPが0になるとゲームオーバーだよ。</li>
+      </ol>
+    </div>
+
+    <p class="grade-label">学年をえらんでね</p>
+    <div class="grade-row" role="group" aria-label="学年選択">
+      <button type="button" class="grade-btn selected" data-grade="1">
+        <span class="g-name">中1</span>
+        <span class="g-desc">be動詞・can<br>三単現 など</span>
+      </button>
+      <button type="button" class="grade-btn" data-grade="2">
+        <span class="g-name">中2</span>
+        <span class="g-desc">過去・未来<br>比較 など</span>
+      </button>
+      <button type="button" class="grade-btn" data-grade="3">
+        <span class="g-name">中3</span>
+        <span class="g-desc">現在完了<br>関係代名詞 など</span>
+      </button>
+    </div>
+
+    <label class="unit-pick">問題
+      <select id="unit-select"></select>
+    </label>
+
+    <div class="best-row" id="best-row"></div>
+
+    <button type="button" class="start-btn" id="btn-start">▶ バトルスタート！</button>
+  </section>
+
+  <!-- ================= バトル画面 ================= -->
+  <section id="screen-battle" class="hidden">
+    <div class="hud">
+      <span class="hud-progress">クリア <span class="q-now" id="hud-resolved">0</span> / <span id="hud-total">10</span> 問</span>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      <span class="review-badge" id="review-badge">↻ 復習問題</span>
+      <button type="button" class="quit-btn" id="btn-quit">やめる</button>
+      <button type="button" class="quit-btn" id="btn-settings">⚙ レベル設定に戻る</button>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="cloud c1"></div>
+      <div class="cloud c2"></div>
+      <div class="monster-zone">
+        <div class="monster-name" id="monster-name">スライム</div>
+        <div class="monster-hp-track"><div class="monster-hp-fill" id="monster-hp-fill"></div></div>
+        <div id="monster-slot"></div>
+      </div>
+      <div class="hero-zone">
+        <div id="hero-slot"></div>
+        <div class="hero-info">
+          <div class="hero-name">ゆうしゃ（あなた）</div>
+          <div class="player-hp-track"><div class="player-hp-fill" id="player-hp-fill"></div></div>
+          <div class="hp-num">HP <span id="player-hp-num">100</span> / 100</div>
+        </div>
+        <div class="defeated-count">たおした数<br><b id="defeated-num">0</b> たい</div>
+      </div>
+    </div>
+
+    <div class="card listen-panel">
+      <p class="ja-text" id="ja-text"></p>
+      <p class="frame-text" id="frame-text" lang="en"></p>
+      <div class="choices cols-2" id="choices"></div>
+      <div class="feedback" id="feedback"></div>
+      <button type="button" class="next-btn hidden" id="btn-next">つぎへ ▶</button>
+    </div>
+  </section>
+
+  <!-- ================= 結果画面 ================= -->
+  <section id="screen-result" class="hidden">
+    <h2 class="result-title" id="result-title">🎉 クリア！</h2>
+    <p class="result-sub" id="result-sub"></p>
+    <div class="result-main">
+      <div class="rm-label">初めて解いたときの正解数</div>
+      <div class="rm-num"><span id="result-first">0</span><small> / <span id="result-total">10</span> 問</small></div>
+    </div>
+    <div class="new-record" id="new-record">🏆 ベスト記録こうしん！</div>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="s-num" id="stat-review-solved">0</div><div class="s-label">復習で正解できた<br>問題の数</div></div>
+      <div class="stat-box"><div class="s-num" id="stat-review-tries">0</div><div class="s-label">復習問題に<br>ちょうせんした回数</div></div>
+      <div class="stat-box"><div class="s-num" id="stat-monsters">0</div><div class="s-label">たおした<br>モンスターの数</div></div>
+      <div class="stat-box"><div class="s-num" id="stat-best">0</div><div class="s-label">「まんべんなく10問」の<br>ベスト記録</div></div>
+    </div>
+    <div class="result-btns" id="result-btns">
+      <button type="button" class="again-btn" id="btn-again">⚔ もう一度たたかう</button>
+      <button type="button" class="home-screen-btn" id="btn-tostart">スタート画面にもどる</button>
+      <button type="button" class="home-screen-btn" id="btn-settings-result">⚙ レベル設定に戻る</button>
+    </div>
+  </section>
+</div>
+
+<a class="elp-home" href="index.html" target="_top" rel="noopener">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 11.5 12 3l9 8.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10.5V21h13V10.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 21v-6h5v6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  ELPホームへ戻る
+</a>
+
+<script>
+"use strict";
+/* =========================================================
+   問題データ：英文はすべて自作。
+   q は「英文|日本語|正解|まちがい1|まちがい2|まちがい3|この文の決め手」
+   ========================================================= */
+var UNITS = [
+ { g:1, name:"be動詞", point:"be動詞は主語で決まるよ。I なら am、You と、2人（2つ）以上なら are、それ以外の1人（1つ）なら is。",
+   why:"日本語の「〜です」は、主語が変わっても同じ形。だから、英語で3つを使い分けるのをわすれやすいんだ。", q:[
+  "I ___ from Osaka.|私は大阪の出身です。|am|is|are|do|主語が I だから am。",
+  "My brother ___ a high school student.|私の兄は高校生です。|is|am|are|does|My brother は1人だから is。",
+  "Ken and I ___ good friends.|ケンと私は仲のよい友達です。|are|am|is|do|「ケンと私」で2人だから are。すぐ前の I だけを見ないでね。",
+  "___ this your umbrella?|これはあなたのかさですか。|Is|Are|Do|Does|this は1つのものだから is。たずねるときは文の先頭に出すよ。",
+  "These books ___ not mine.|これらの本は私のものではありません。|are|is|do|does|These books は2さつ以上だから are。"]},
+ { g:1, name:"一般動詞（do）", point:"「〜する」「〜が好き」などを表す動詞（一般動詞）の文は、たずねるとき Do、「〜しない」のとき don't を使うよ。be動詞は使わない。",
+   why:"Are you 〜? という文もよく使うので、動詞があるのに be動詞まで入れてしまいやすいんだ。", q:[
+  "___ you like science?|あなたは理科が好きですか。|Do|Are|Is|Does|like（〜が好き）という動詞があるから、Do でたずねるよ。",
+  "I ___ eat breakfast on Sundays.|私は日曜日に朝食を食べません。|don't|am not|doesn't|not|eat という動詞があるから、その前に don't を置くよ。",
+  "We ___ to the library after school.|私たちは放課後に図書館へ行きます。|go|are go|goes|going|動詞は go だけ。be動詞はいらないよ。",
+  "Do you play the guitar? — Yes, I ___.|あなたはギターをひきますか。— はい、ひきます。|do|am|does|are|Do でたずねられたら、do で答えるよ。",
+  "They ___ live near the station.|彼らは駅の近くに住んでいません。|don't|aren't|doesn't|isn't|live という動詞があって、主語が They だから don't。"]},
+ { g:1, name:"三単現の s", point:"主語が I と You 以外の1人（1つ）のとき、動詞に s や es がつくよ。Does や doesn't を使うときは、動詞は s のない形にもどる。",
+   why:"日本語の動詞は、主語が変わっても形が同じ。だから s をわすれやすいんだ。does があるのに s もつけてしまうことにも気をつけよう。", q:[
+  "My father ___ coffee every morning.|私の父は毎朝コーヒーを飲みます。|drinks|drink|drinking|is drink|My father は1人だから、drink に s がつくよ。",
+  "Does your sister ___ tennis?|あなたのお姉さんはテニスをしますか。|play|plays|playing|is play|Does があるから、play に s はつけないよ。",
+  "Ms. Green ___ English at our school.|グリーン先生は私たちの学校で英語を教えています。|teaches|teach|teachs|teaching|teach は ch で終わるから、es をつけて teaches。",
+  "Emi ___ like onions.|エミはタマネギが好きではありません。|doesn't|don't|isn't|not|Emi は1人で、like という動詞があるから doesn't。",
+  "My cat ___ big eyes.|私のネコは大きな目をしています。|has|have|haves|is|have は s をつけるのではなく、has という形に変わるよ。"]},
+ { g:1, name:"can", point:"can は動詞の前に置いて「〜できる」を表すよ。主語がだれでも can の形は同じで、あとの動詞はもとの形。",
+   why:"主語が1人のとき、三単現の s をつけたくなるよね。でも、can のあとでは s をつけないよ。", q:[
+  "Yuki ___ very fast.|ユキはとても速く走ることができます。|can run|can runs|cans run|can running|can のあとの動詞は、もとの形の run。",
+  "I ___ read this kanji.|私はこの漢字を読むことができません。|can't|am not|not can|isn't|「〜できない」は can't（cannot）。",
+  "___ you swim?|あなたは泳ぐことができますか。|Can|Are|Is|Does|「〜できますか」は Can を文の先頭に出すよ。",
+  "Can your brother ___ a bike?|あなたの弟は自転車に乗ることができますか。|ride|rides|riding|to ride|Can でたずねる文でも、動詞はもとの形の ride。",
+  "___ I use your eraser? — Sure.|あなたの消しゴムを使ってもいいですか。— いいですよ。|Can|Am|Does|Is|Can I 〜? で「〜してもいいですか」とお願いできるよ。"]},
+ { g:1, name:"現在進行形", point:"「今〜している」は be動詞 ＋ 〜ing。この2つがそろって1つの形だよ。",
+   why:"日本語では「〜している」とひとつづきに言うので、be動詞か ing のどちらかをわすれやすいんだ。", q:[
+  "Look! The baby ___.|見て！ 赤ちゃんがねむっています。|is sleeping|sleeping|is sleep|are sleeping|The baby は1人だから is、動詞は sleeping。",
+  "We ___ lunch now.|私たちは今、昼食を食べています。|are eating|eating|are eat|is eating|We は2人以上だから are、動詞は eating。",
+  "___ you studying now?|あなたは今、勉強していますか。|Are|Do|Is|Does|studying と ing の形があるから、be動詞の Are でたずねるよ。",
+  "My mother is ___ a letter now.|私の母は今、手紙を書いています。|writing|write|writeing|writes|write は最後の e をとって ing をつけるよ。",
+  "What ___ Tom doing?|トムは何をしていますか。|is|does|are|do|doing と ing の形があり、Tom は1人だから is。"]},
+ { g:1, name:"疑問詞", point:"たずねたいことに合わせて選ぼう。What 何／Who だれ／When いつ／Where どこ／How どうやって。文の先頭に置くよ。",
+   why:"日本語では「どこ」「いつ」が文の途中にくるので、まよいやすいんだ。答えの文を見ると、何をたずねているかがわかるよ。", q:[
+  "___ do you live? — I live in Kobe.|あなたはどこに住んでいますか。— 神戸に住んでいます。|Where|When|Who|What|答えが in Kobe と場所だから Where。",
+  "___ is that girl? — She is my cousin.|あの女の子はだれですか。— 私のいとこです。|Who|When|Where|Whose|答えが「私のいとこ」と人だから Who。",
+  "___ do you get up? — At six thirty.|あなたは何時に起きますか。— 6時30分です。|What time|Where|Who|How many|答えが時刻だから What time。",
+  "___ do you go to school? — By bus.|あなたはどうやって学校へ行きますか。— バスです。|How|When|What|Who|答えが By bus と行き方だから How。",
+  "___ cats do you have? — I have two cats.|あなたはネコを何びき飼っていますか。— 2ひき飼っています。|How many|How much|How|What time|答えが two と数だから How many。"]},
+ { g:1, name:"代名詞", point:"「〜は」は I / he / she / they、「〜の」は my / his / her / their、「〜を・〜に」は me / him / her / them。文の中のはたらきで形が変わるよ。",
+   why:"日本語は「彼は・彼の・彼を」と、後ろの1文字をかえるだけ。英語は言葉そのものの形が変わるので、まよいやすいんだ。", q:[
+  "This is Ken. I know ___ well.|こちらはケンです。私は彼をよく知っています。|him|he|his|he's|know の後ろで「彼を」だから him。",
+  "That is ___ bag.|あれは彼女のかばんです。|her|she|hers|she's|bag の前で「彼女の」だから her。",
+  "___ are my classmates.|彼らは私のクラスメートです。|They|Them|Their|He|文の主語で「彼らは」だから They。",
+  "Is this pen yours? — Yes, it's ___.|このペンはあなたのものですか。— はい、私のものです。|mine|my|me|I|後ろにものの名前がなくて「私のもの」だから mine。",
+  "Please help ___.|私たちを手伝ってください。|us|we|our|ours|help の後ろで「私たちを」だから us。"]},
+ { g:1, name:"a / an と複数形", point:"数えられるものは、1つなら前に a か an、2つ以上なら後ろに s か es をつけるよ。アイウエオににた音で始まる語の前は an。",
+   why:"日本語では、1さつでも3さつでも「本」のまま。だから a や s をわすれやすいんだ。", q:[
+  "I have three ___.|私は本を3さつ持っています。|books|book|a book|bookes|three（3さつ）だから、book に s をつけるよ。",
+  "My sister eats ___ apple every day.|私の姉は毎日リンゴを1つ食べます。|an|a|two|many|apple はアににた音で始まるから an。",
+  "We need two ___.|私たちは箱が2つ必要です。|boxes|boxs|box|a box|box は x で終わるから、es をつけて boxes。",
+  "I want ___ new bike.|私は新しい自転車が1台ほしいです。|a|an|two|many|1台だから a。すぐ後ろの new の音で決めるよ。",
+  "Do you have ___ brothers?|あなたには兄弟がいますか。|any|a|an|much|brothers と s がついているから、a や an は使えないよ。"]},
+
+ { g:2, name:"過去形（一般動詞）", point:"「〜した」は動詞を過去形にするよ。Did や didn't を使うときは、動詞はもとの形にもどる。",
+   why:"did だけで過去のことだとわかるのに、動詞まで過去形にしてしまいやすいんだ。go → went のように形が大きく変わる動詞にも気をつけよう。", q:[
+  "I ___ to the sea last Sunday.|私はこの前の日曜日に海へ行きました。|went|go|goed|gone|go の過去形は went。ed はつけないよ。",
+  "Did you ___ the movie yesterday?|あなたは昨日、その映画を見ましたか。|watch|watched|watching|watches|Did があるから、動詞はもとの形の watch。",
+  "He ___ do his homework last night.|彼は昨夜、宿題をしませんでした。|didn't|doesn't|wasn't|don't|last night と過去のことで、do という動詞があるから didn't。",
+  "My aunt ___ me a nice present last week.|おばは先週、私にすてきなプレゼントをくれました。|gave|gives|gived|given|give の過去形は gave。",
+  "Where ___ you buy this cap?|あなたはこのぼうしをどこで買いましたか。|did|were|was|does|buy という動詞があって、過去のことだから did。"]},
+ { g:2, name:"was / were と過去進行形", point:"am と is の過去は was、are の過去は were。was / were ＋ 〜ing で「（そのとき）〜していた」。",
+   why:"過去の文でも、be動詞は主語に合わせて選ぶよ。「昨日」などの言葉に気をとられて、主語をたしかめるのをわすれやすいんだ。", q:[
+  "I ___ very tired yesterday.|私は昨日、とてもつかれていました。|was|were|am|did|主語が I で過去のことだから was。",
+  "They ___ in the gym an hour ago.|彼らは1時間前、体育館にいました。|were|was|are|did|They は2人以上で、過去のことだから were。",
+  "I was ___ a bath at nine last night.|私は昨夜9時に、おふろに入っていました。|taking|took|take|taken|「〜していた」だから was ＋ taking。",
+  "___ it raining this morning?|けさ、雨がふっていましたか。|Was|Did|Were|Does|raining と ing の形があるから、be動詞の Was でたずねるよ。",
+  "We ___ playing soccer then.|私たちはそのとき、サッカーをしていました。|were|was|did|are|We は2人以上で、過去のことだから were。"]},
+ { g:2, name:"未来の言い方", point:"これからのことは be going to ＋ 動詞、または will ＋ 動詞。どちらも、あとの動詞はもとの形。",
+   why:"日本語では「明日、行きます」のように今と同じ形で言えるので、will や be going to をわすれやすいんだ。", q:[
+  "I ___ visit my grandparents tomorrow.|私は明日、祖父母をたずねるつもりです。|am going to|going to|am going|will going|be going to は、be動詞も to もわすれずに。",
+  "It ___ sunny tomorrow.|明日は晴れるでしょう。|will be|will|is be|will is|sunny の前には be動詞が必要。will のあとだから、もとの形の be。",
+  "She will ___ fifteen next month.|彼女は来月15さいになります。|be|is|being|was|will のあとは be動詞ももとの形の be になるよ。",
+  "___ you going to join the party?|あなたはそのパーティーに参加するつもりですか。|Are|Do|Will|Did|going to があるから、be動詞の Are でたずねるよ。",
+  "He ___ come to the party tomorrow.|彼は明日、パーティーに来ないでしょう。|won't|isn't|wasn't|didn't|「〜しないでしょう」は won't（will not を短くした形）。"]},
+ { g:2, name:"must / should / have to", point:"must「〜しなければならない」、should「〜したほうがよい」は、あとに動詞のもとの形。have to は「〜しなければならない」、don't have to は「〜しなくてよい」。",
+   why:"must や should のあとに、have to につられて to を入れてしまいやすいんだ。", q:[
+  "You ___ wear a helmet.|あなたはヘルメットをかぶらなければなりません。|must|are|must to|have|must のあとには to を入れず、すぐ動詞を置くよ。",
+  "She ___ to practice the piano every day.|彼女は毎日ピアノを練習しなければなりません。|has|must|should|have|すぐ後ろに to があるから have to の形。She は1人だから has。",
+  "You should ___ to bed early.|あなたは早くねたほうがいいですよ。|go|to go|goes|going|should のあとは動詞のもとの形の go。",
+  "You ___ have to hurry.|あなたは急がなくてもいいですよ。|don't|aren't|mustn't|not|「〜しなくてよい」は don't have to。",
+  "You ___ swim in this river. It's dangerous.|この川で泳いではいけません。危険です。|must not|don't have to|aren't|must|「〜してはいけない」は must not。don't have to だと「しなくてよい」になるよ。"]},
+ { g:2, name:"不定詞（to ＋ 動詞）", point:"to ＋ 動詞のもとの形で「〜すること」「〜するために」「〜するための」「〜して（うれしい など）」を表すよ。",
+   why:"主語が1人でも、過去の文でも、to のあとは動詞のもとの形。前の動詞につられて形を変えたくなるので気をつけよう。", q:[
+  "I want ___ a doctor.|私は医者になりたいです。|to be|be|being|to being|want to 〜 で「〜したい」。to のあとはもとの形の be。",
+  "She went to the library ___ books.|彼女は本を借りるために図書館へ行きました。|to borrow|borrow|borrowed|to borrowed|「〜するために」は to ＋ もとの形。went につられないでね。",
+  "We have a lot of homework ___.|私たちには、やるべき宿題がたくさんあります。|to do|do|did|to did|homework を後ろから to do（するための）で説明しているよ。",
+  "My dream is ___ around the world.|私の夢は世界中を旅することです。|to travel|travel|travels|traveled|「旅すること」だから to travel。",
+  "I'm happy ___ that news.|私はその知らせを聞いてうれしいです。|to hear|hear|heard|to heard|happy to 〜 で「〜してうれしい」。"]},
+ { g:2, name:"動名詞（〜ing）", point:"動詞の 〜ing で「〜すること」を表すよ。enjoy や finish のあと、for や at などのあとは 〜ing。",
+   why:"want のあとは to ＋ 動詞、enjoy のあとは 〜ing。前の動詞によって形が変わるので、まぜてしまいやすいんだ。セットでおぼえよう。", q:[
+  "We enjoyed ___ on the beach.|私たちは海辺を歩いて楽しみました。|walking|to walk|walk|walked|enjoy のあとは 〜ing。",
+  "He finished ___ his room.|彼は自分の部屋をそうじし終えました。|cleaning|to clean|clean|cleaned|finish のあとは 〜ing。",
+  "___ books is fun.|本を読むことは楽しいです。|Reading|Read|Reads|To reading|「読むこと」が主語だから Reading。",
+  "Thank you for ___ me.|私を手伝ってくれてありがとう。|helping|help|to help|helped|for のあとに動詞を置くときは 〜ing。",
+  "My father is good at ___.|私の父は料理をするのが得意です。|cooking|cooks|to cook|cooked|at のあとに動詞を置くときは 〜ing。"]},
+ { g:2, name:"比較", point:"「…より〜」は 〜er than、「いちばん〜」は the 〜est。長めの語は more / the most を前に置くよ。「同じくらい〜」は as 〜 as。",
+   why:"more と 〜er のどちらを使うかで、まよいやすいんだ。使うのはどちらか1つだけだよ。", q:[
+  "This bag is ___ than mine.|このかばんは私のものより大きいです。|bigger|big|biger|more big|big は最後の g を重ねて bigger。",
+  "Mt. Fuji is the ___ mountain in Japan.|富士山は日本でいちばん高い山です。|highest|higher|high|most high|the があって「いちばん」だから highest。",
+  "This book is ___ than that one.|この本はあの本よりおもしろいです。|more interesting|interestinger|most interesting|interesting|interesting は長い語だから、前に more を置くよ。",
+  "I'm as ___ as my brother.|私は兄と同じくらいの背の高さです。|tall|taller|tallest|more tall|as と as の間は、er や est のないもとの形。",
+  "I like summer the ___ of the four seasons.|私は四季の中で夏がいちばん好きです。|best|better|good|more|「いちばん好き」は like 〜 the best。"]},
+ { g:2, name:"受け身（受動態）", point:"「〜される」「〜されている」は be動詞 ＋ 過去分詞。「〜によって」は by で表すよ。",
+   why:"日本語の「〜される」は1つの言葉。英語は be動詞と過去分詞の2つが必要なので、be動詞をわすれやすいんだ。", q:[
+  "English ___ in many countries.|英語は多くの国で話されています。|is spoken|speaks|is speaking|spoken|英語は「話される」側だから is spoken。",
+  "This room ___ every day.|この部屋は毎日そうじされます。|is cleaned|cleans|is cleaning|is clean by|部屋は「そうじされる」側だから is cleaned。",
+  "These cars ___ made in Germany.|これらの車はドイツで作られています。|are|is|do|did|These cars は2台以上だから are。",
+  "This picture was ___ by my friend.|この絵は私の友達によってかかれました。|painted|paint|painting|paints|was のあとに過去分詞の painted を置くよ。",
+  "___ this song loved by young people?|この歌は若い人たちに愛されていますか。|Is|Does|Do|Are|受け身の文は be動詞でたずねるよ。this song は1つだから Is。"]},
+ { g:2, name:"There is / are", point:"「〜がある」「〜がいる」は There is / are 〜。1つなら is、2つ以上なら are。後ろの名詞に合わせるよ。",
+   why:"先頭の There だけを見て、いつも is にしてしまいやすいんだ。後ろに何がくるかをたしかめよう。", q:[
+  "There ___ a bank near here.|この近くに銀行があります。|is|are|has|have|a bank と1つだから is。",
+  "There ___ two dogs in the park.|公園に犬が2ひきいます。|are|is|have|has|two dogs と2ひきだから are。",
+  "___ there a post office around here?|このあたりに郵便局はありますか。|Is|Are|Does|Do|a post office と1つだから Is。there の前に出してたずねるよ。",
+  "There ___ any milk in the glass.|コップに牛乳がまったく入っていません。|isn't|aren't|doesn't|don't|milk は数えられないものだから、is の仲間の isn't。",
+  "There ___ many people at the festival yesterday.|昨日、お祭りにはたくさんの人がいました。|were|was|are|had|many people は2人以上で、過去のことだから were。"]},
+ { g:2, name:"接続詞", point:"when「〜するとき」、if「もし〜なら」、because「〜なので」、that「〜ということ」。2つの文をつなぐ言葉だよ。",
+   why:"日本語では「〜とき」「〜なら」が後ろにつくけれど、英語ではまとまりの先頭に置く。だから順番にまよいやすいんだ。", q:[
+  "___ I was ten, I lived in Nagoya.|10さいのとき、私は名古屋に住んでいました。|When|Because|If|That|「〜とき」だから When。",
+  "I stayed home ___ I had a cold.|かぜをひいていたので、私は家にいました。|because|if|that|but|後ろに理由がきているから because。",
+  "Let's play outside ___ it is sunny tomorrow.|もし明日晴れたら、外で遊びましょう。|if|that|because|but|「もし〜なら」だから if。",
+  "I think ___ this movie is great.|私はこの映画はすばらしいと思います。|that|if|because|when|「〜だと（思う）」は that。この that は、なくても文になるよ。",
+  "If it ___ tomorrow, we will stay home.|もし明日雨がふったら、私たちは家にいます。|rains|will rain|rain|raining|if のまとまりの中では、これからのことも今の形で言うよ。"]},
+
+ { g:3, name:"現在完了", point:"have / has ＋ 過去分詞。「ずっと〜している」「〜したことがある」「もう〜した」のように、過去から今につながることを表すよ。",
+   why:"日本語では「〜した」と、過去形と同じ言い方になることがあるので、まよいやすいんだ。for / since / ever / already / yet が目じるしになるよ。", q:[
+  "I ___ in this town for ten years.|私はこの町に10年間住んでいます。|have lived|live|am living|has lived|for ten years と今まで続いているから have lived。",
+  "She ___ already finished her homework.|彼女はもう宿題を終えました。|has|have|is|does|She は1人だから has ＋ finished。",
+  "Have you ever ___ to Kyoto?|あなたは今までに京都へ行ったことがありますか。|been|be|went|go|「行ったことがある」は have been to 〜。",
+  "I have known him ___ 2020.|私は2020年から彼を知っています。|since|for|by|in|2020年という「始まったとき」だから since。長さを言うなら for。",
+  "I haven't eaten lunch ___.|私はまだ昼食を食べていません。|yet|already|ever|since|「まだ〜していない」は文の終わりに yet。"]},
+ { g:3, name:"現在完了進行形", point:"have / has been ＋ 〜ing で「（今まで）ずっと〜し続けている」。前に始まって、今も続いている動作を表すよ。",
+   why:"「今〜している」の現在進行形ににているので、まよいやすいんだ。続いている長さや始まったときを言うなら、have been 〜ing だよ。", q:[
+  "I have ___ studying for two hours.|私は2時間ずっと勉強しています。|been|be|being|was|have のあとは、be の過去分詞の been。",
+  "It ___ raining since this morning.|けさからずっと雨がふっています。|has been|is|was|have been|since があって続いているから has been。It だから has。",
+  "How long have you been ___ here?|あなたはどのくらいここで待っているのですか。|waiting|wait|waited|to wait|have been のあとは 〜ing。",
+  "He ___ playing the game for three hours.|彼は3時間ずっとそのゲームをしています。|has been|is|has|have been|for three hours と続いているから has been。He だから has。",
+  "We have been practicing dance ___ last month.|私たちは先月からずっとダンスを練習しています。|since|for|at|by|「先月」という始まったときだから since。"]},
+ { g:3, name:"受け身（受動態）", point:"be動詞 ＋ 過去分詞で「〜される」。be動詞で今か過去かを表し、can や will のあとは be ＋ 過去分詞。of や with とセットの言い方もあるよ。",
+   why:"「建てられた」の「た」を見て did を使いたくなるよね。でも、受け身で使うのは be動詞。過去なら was / were だよ。", q:[
+  "This temple ___ built 500 years ago.|この寺は500年前に建てられました。|was|is|did|has|500 years ago と過去のことだから was。",
+  "Stars can ___ seen from here.|ここから星を見ることができます。|be|are|is|been|can のあとはもとの形だから be ＋ seen。",
+  "This desk is made ___ wood.|この机は木でできています。|of|by|at|to|見て材料がわかるときは be made of 〜。",
+  "The mountain is covered ___ snow.|その山は雪でおおわれています。|with|for|of|to|be covered with 〜 で「〜でおおわれている」。",
+  "When ___ this bridge built?|この橋はいつ建てられましたか。|was|did|is|were|this bridge は1つで、過去のことだから was。"]},
+ { g:3, name:"関係代名詞", point:"人やものを後ろから説明する言葉だよ。人なら who、ものや動物なら which。that はどちらにも使えるよ。",
+   why:"日本語は「カナダに住んでいる友達」と説明が前にくるけれど、英語は後ろにくる。だから、つなぐ言葉をわすれやすいんだ。", q:[
+  "I have a friend ___ lives in Canada.|私には、カナダに住んでいる友達がいます。|who|which|he|whose|a friend は人だから who。",
+  "This is the bus ___ goes to the airport.|これは空港へ行くバスです。|which|who|it|where|the bus はものだから which。",
+  "The cake ___ my mother made was delicious.|母が作ったケーキはとてもおいしかったです。|that|who|it|what|The cake はものだから that（which でもOK）。",
+  "I know a girl who ___ three languages.|私は、3つの言語を話す女の子を知っています。|speaks|speak|speaking|is speak|who は a girl（1人）のことだから、speak に s がつくよ。",
+  "The boys who ___ running over there are my classmates.|向こうで走っている男の子たちは、私のクラスメートです。|are|is|do|was|who は The boys（2人以上）のことだから are。"]},
+ { g:3, name:"名詞を説明する 〜ing と過去分詞", point:"「〜している」なら 〜ing、「〜された」なら過去分詞。2語以上のまとまりは、名詞の後ろに置いて説明するよ。",
+   why:"日本語は「ピアノをひいている女の子」と説明が前にくるので、順番にまよいやすいんだ。「している」のか「された」のかも考えよう。", q:[
+  "The girl ___ the piano is Mai.|ピアノをひいている女の子はマイです。|playing|plays|played|is playing|女の子が「ひいている」から playing。後ろに is があるので、もう1つ is は入れないよ。",
+  "This is a picture ___ by my brother.|これは兄によってとられた写真です。|taken|taking|took|takes|写真は「とられた」側だから、過去分詞の taken。",
+  "I have a watch ___ in Switzerland.|私はスイスで作られたうで時計を持っています。|made|making|makes|is made|時計は「作られた」側だから made。",
+  "Look at the dog ___ under the tree.|木の下でねむっている犬を見て。|sleeping|slept|sleeps|is sleeping|犬が「ねむっている」から sleeping。",
+  "The language ___ in Brazil is Portuguese.|ブラジルで話されている言語はポルトガル語です。|spoken|speaking|speaks|spoke|言語は「話される」側だから、過去分詞の spoken。"]},
+ { g:3, name:"間接疑問", point:"文の中に入った疑問文は、疑問詞 ＋ 主語 ＋ 動詞の順。do / does / did は使わず、ふつうの文の順にもどすよ。",
+   why:"where や what を見ると、いつもの疑問文の順番で続けたくなるんだ。", q:[
+  "I don't know where ___.|私は彼がどこに住んでいるか知りません。|he lives|does he live|he live|lives he|where のあとは「彼が 住んでいる」の順で he lives。",
+  "Do you know what ___?|あなたはこれが何か知っていますか。|this is|is this|this|does this|what のあとは「これが 〜である」の順で this is。",
+  "Please tell me when ___.|電車がいつ出発するか教えてください。|the train leaves|does the train leave|leaves the train|the train leave|when のあとは「電車が 出発する」の順。the train は1つだから leaves。",
+  "I want to know who ___.|私はあの男の人がだれか知りたいです。|that man is|is that man|that man|does that man|who のあとは「あの男の人が 〜である」の順。",
+  "I don't remember where ___ my key.|私は、かぎをどこに置いたか覚えていません。|I put|did I put|put I|do I put|where のあとは「私が 置いた」の順で I put。"]},
+ { g:3, name:"仮定法", point:"「もし〜なら、…なのに」と、今の本当のこととちがう話をするときは、動詞を過去の形にし、もう一方は would / could ＋ 動詞。be動詞は were をよく使うよ。",
+   why:"今の話なのに過去の形を使うので、まよいやすいんだ。「本当はちがうけれど」という合図だと考えよう。", q:[
+  "If I ___ a bird, I could fly to you.|もし私が鳥なら、あなたのところへ飛んでいけるのに。|were|am|be|will be|本当は鳥ではないから、be動詞は were。",
+  "If I had more time, I ___ read more books.|もしもっと時間があれば、もっと本を読むのに。|would|will|am|have|前が had と過去の形だから、will も would になるよ。",
+  "I wish I ___ play the piano well.|ピアノがじょうずにひけたらなあ。|could|can|will|am|I wish のあとは過去の形だから could。",
+  "If I ___ a lot of money, I would travel around the world.|もし大金を持っていれば、世界中を旅するのに。|had|have|has|will have|本当は持っていないから、have を過去の形の had に。",
+  "What ___ you do if you were the principal?|もしあなたが校長先生なら、何をしますか。|would|will|are|have|if のまとまりが were と過去の形だから would。"]},
+ { g:3, name:"不定詞を使った言い方", point:"It is … for 人 to 〜「人が〜するのは…だ」、want 人 to 〜「人に〜してほしい」、how to 〜「〜のしかた」。",
+   why:"「だれが」それをするのかを、英語のどこに入れるかでまよいやすいんだ。for 人 to 〜 や want 人 to 〜 を、かたまりでおぼえよう。", q:[
+  "It is important ___ us to sleep well.|私たちがよくねむることは大切です。|for|at|to|with|「私たちが」ねむるから for us を to の前に置くよ。",
+  "I don't know ___ to use this app.|私はこのアプリの使い方がわかりません。|how|what|who|that|how to use で「使い方」。",
+  "I want you ___ this song.|私はあなたにこの歌を聞いてほしいです。|to listen to|listen to|listening to|to listening|want 人 to 〜 の形。to のあとは動詞のもとの形。",
+  "My mother asked me ___ the dishes.|母は私に、お皿を洗うようにたのみました。|to wash|wash|washing|washed|ask 人 to 〜 で「人に〜するようにたのむ」。",
+  "This box is too heavy ___.|この箱は重すぎて運べません。|to carry|carry|carrying|carried|too … to 〜 で「…すぎて〜できない」。"]}
+];
+UNITS.forEach(function(u){
+  u.q = u.q.map(function(line){
+    var a = line.split("|");
+    return { unit:u, s:a[0], ja:a[1], c:a.slice(2, 6), note:a[6], en:a[0].replace("___", a[2]) };
+  });
+});
+
+/* =========================================================
+   モンスター & ゆうしゃ のSVG
+   ========================================================= */
+var MONSTERS = [
+ { name:"スライム", svg:'<svg class="monster-svg" viewBox="0 0 200 170" aria-hidden="true"><path d="M100 18 C150 18 178 78 178 118 C178 142 160 152 100 152 C40 152 22 142 22 118 C22 78 50 18 100 18Z" fill="#4FD8A5" stroke="#2B9E74" stroke-width="5"/><ellipse cx="72" cy="96" rx="11" ry="15" fill="#233"/><ellipse cx="128" cy="96" rx="11" ry="15" fill="#233"/><path d="M82 126 Q100 140 118 126" stroke="#233" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="52" cy="118" rx="10" ry="6" fill="#FFB3A7" opacity=".8"/><ellipse cx="148" cy="118" rx="10" ry="6" fill="#FFB3A7" opacity=".8"/></svg>' },
+ { name:"コウモリ", svg:'<svg class="monster-svg" viewBox="0 0 200 170" aria-hidden="true"><path d="M62 70 L14 46 L26 84 L8 92 L40 108 C44 88 52 76 62 70Z" fill="#8B7BD8" stroke="#5E4FA3" stroke-width="4"/><path d="M138 70 L186 46 L174 84 L192 92 L160 108 C156 88 148 76 138 70Z" fill="#8B7BD8" stroke="#5E4FA3" stroke-width="4"/><ellipse cx="100" cy="98" rx="42" ry="48" fill="#A794E8" stroke="#5E4FA3" stroke-width="5"/><path d="M78 56 L72 34 L92 48Z" fill="#A794E8" stroke="#5E4FA3" stroke-width="4"/><path d="M122 56 L128 34 L108 48Z" fill="#A794E8" stroke="#5E4FA3" stroke-width="4"/><ellipse cx="84" cy="94" rx="7" ry="10" fill="#233"/><ellipse cx="116" cy="94" rx="7" ry="10" fill="#233"/><path d="M90 122 L96 132 L102 122 L108 132 L112 122" stroke="#233" stroke-width="4" fill="none" stroke-linecap="round"/></svg>' },
+ { name:"おばけ", svg:'<svg class="monster-svg" viewBox="0 0 200 170" aria-hidden="true"><path d="M100 14 C140 14 158 48 158 92 L158 150 L138 134 L120 150 L100 134 L80 150 L62 134 L42 150 L42 92 C42 48 60 14 100 14Z" fill="#FFFFFF" stroke="#B9C6D8" stroke-width="5"/><ellipse cx="76" cy="84" rx="10" ry="14" fill="#233"/><ellipse cx="124" cy="84" rx="10" ry="14" fill="#233"/><ellipse cx="100" cy="112" rx="9" ry="12" fill="#233"/><ellipse cx="56" cy="106" rx="10" ry="6" fill="#FFB3A7" opacity=".9"/><ellipse cx="144" cy="106" rx="10" ry="6" fill="#FFB3A7" opacity=".9"/></svg>' },
+ { name:"きのこモンスター", svg:'<svg class="monster-svg" viewBox="0 0 200 170" aria-hidden="true"><path d="M100 8 C152 8 182 40 184 74 C184 84 176 88 164 88 L36 88 C24 88 16 84 16 74 C18 40 48 8 100 8Z" fill="#FF6B5E" stroke="#D84A3E" stroke-width="5"/><circle cx="66" cy="44" r="11" fill="#FFF3E0"/><circle cx="126" cy="34" r="8" fill="#FFF3E0"/><circle cx="146" cy="58" r="7" fill="#FFF3E0"/><path d="M68 88 L132 88 L126 146 C124 158 76 158 74 146Z" fill="#FFE8C9" stroke="#D9B380" stroke-width="5"/><ellipse cx="86" cy="112" rx="7" ry="10" fill="#233"/><ellipse cx="114" cy="112" rx="7" ry="10" fill="#233"/><path d="M90 134 Q100 128 110 134" stroke="#233" stroke-width="4" fill="none" stroke-linecap="round"/></svg>' },
+ { name:"ロボモンスター", svg:'<svg class="monster-svg" viewBox="0 0 200 170" aria-hidden="true"><line x1="100" y1="34" x2="100" y2="12" stroke="#7A8699" stroke-width="6" stroke-linecap="round"/><circle cx="100" cy="10" r="7" fill="#FFC53D" stroke="#D9A41B" stroke-width="3"/><rect x="48" y="34" width="104" height="96" rx="16" fill="#B9C6D8" stroke="#7A8699" stroke-width="5"/><rect x="64" y="58" width="72" height="30" rx="10" fill="#233"/><circle cx="86" cy="73" r="7" fill="#4FD8D2"/><circle cx="114" cy="73" r="7" fill="#FF6B5E"/><rect x="78" y="102" width="44" height="10" rx="5" fill="#7A8699"/><rect x="30" y="66" width="16" height="40" rx="8" fill="#8FA0B5"/><rect x="154" y="66" width="16" height="40" rx="8" fill="#8FA0B5"/><rect x="66" y="132" width="22" height="22" rx="6" fill="#8FA0B5"/><rect x="112" y="132" width="22" height="22" rx="6" fill="#8FA0B5"/></svg>' },
+ { name:"サボテンモンスター", svg:'<svg class="monster-svg" viewBox="0 0 200 170" aria-hidden="true"><path d="M38 60 C38 44 58 44 58 60 L58 92 C58 104 70 104 74 96 L74 156 L50 156 C40 156 38 148 38 138Z" fill="#37B24D" stroke="#24803A" stroke-width="5"/><path d="M162 60 C162 44 142 44 142 60 L142 92 C142 104 130 104 126 96 L126 156 L150 156 C160 156 162 148 162 138Z" fill="#37B24D" stroke="#24803A" stroke-width="5"/><rect x="72" y="26" width="56" height="130" rx="26" fill="#45C65C" stroke="#24803A" stroke-width="5"/><path d="M100 14 L106 28 L92 28Z" fill="#FF8FB1"/><circle cx="100" cy="20" r="7" fill="#FF8FB1"/><ellipse cx="88" cy="84" rx="6" ry="10" fill="#233"/><ellipse cx="112" cy="84" rx="6" ry="10" fill="#233"/><path d="M88 116 Q100 106 112 116" stroke="#233" stroke-width="4" fill="none" stroke-linecap="round"/><line x1="84" y1="52" x2="92" y2="60" stroke="#24803A" stroke-width="3"/><line x1="112" y1="52" x2="104" y2="60" stroke="#24803A" stroke-width="3"/></svg>' }
+];
+var BOSS_SVG = '<svg class="monster-svg boss" viewBox="0 0 220 190" aria-hidden="true"><path d="M52 66 C20 50 12 20 22 8 C40 22 58 26 66 44Z" fill="#FFC53D" stroke="#D9A41B" stroke-width="4"/><path d="M168 66 C200 50 208 20 198 8 C180 22 162 26 154 44Z" fill="#FFC53D" stroke="#D9A41B" stroke-width="4"/><path d="M110 22 C156 22 182 66 182 108 C182 152 156 168 110 168 C64 168 38 152 38 108 C38 66 64 22 110 22Z" fill="#E05252" stroke="#A83232" stroke-width="6"/><path d="M38 96 C14 88 4 70 8 56 C24 66 36 68 44 76Z" fill="#B83A3A"/><path d="M182 96 C206 88 216 70 212 56 C196 66 184 68 176 76Z" fill="#B83A3A"/><ellipse cx="82" cy="98" rx="11" ry="16" fill="#233"/><ellipse cx="138" cy="98" rx="11" ry="16" fill="#233"/><circle cx="85" cy="92" r="4" fill="#fff"/><circle cx="141" cy="92" r="4" fill="#fff"/><path d="M76 138 L88 124 L98 140 L110 122 L122 140 L132 124 L144 138" stroke="#233" stroke-width="5" fill="#fff" stroke-linejoin="round"/><path d="M84 30 L92 12 L104 26 L116 8 L126 26 L138 14 L140 34 C120 26 100 26 84 30Z" fill="#FFC53D" stroke="#D9A41B" stroke-width="4"/></svg>';
+var HERO_SVG = '<svg class="hero-svg" id="hero-svg" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="54" r="34" fill="#FFD9B3" stroke="#D9A05B" stroke-width="4"/><path d="M16 46 C16 20 34 10 50 10 C66 10 84 20 84 46 C70 34 60 40 50 34 C40 40 28 36 16 46Z" fill="#0FA3A3"/><rect x="14" y="38" width="72" height="10" rx="5" fill="#FF6B5E"/><circle cx="38" cy="58" r="4.5" fill="#233"/><circle cx="62" cy="58" r="4.5" fill="#233"/><path d="M40 72 Q50 80 60 72" stroke="#233" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="28" cy="68" rx="6" ry="4" fill="#FFB3A7"/><ellipse cx="72" cy="68" rx="6" ry="4" fill="#FFB3A7"/></svg>';
+
+/* =========================================================
+   効果音（Web Audio API で生成）
+   ========================================================= */
+var audioCtx = null;
+function ac(){
+  if(!audioCtx){
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(AC) audioCtx = new AC();
+  }
+  if(audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+function tone(freq, start, dur, type, vol, slideTo){
+  var ctx = ac(); if(!ctx) return;
+  var t0 = ctx.currentTime + start;
+  var o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type || "sine";
+  o.frequency.setValueAtTime(freq, t0);
+  if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol || 0.18, t0 + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(t0); o.stop(t0 + dur + 0.05);
+}
+function soundCorrect(){ tone(523,0,0.12,"square",0.10); tone(659,0.07,0.12,"square",0.10); tone(784,0.14,0.22,"square",0.12); tone(220,0,0.16,"sawtooth",0.10,90); }
+function soundWrong(){ tone(196,0,0.28,"sawtooth",0.14,120); tone(147,0.1,0.3,"sawtooth",0.12,90); }
+function soundDefeat(){ tone(392,0,0.12,"triangle",0.16); tone(523,0.1,0.12,"triangle",0.16); tone(659,0.2,0.12,"triangle",0.16); tone(1046,0.3,0.3,"triangle",0.18); }
+function soundClear(){ var n=[523,659,784,1046,784,1046]; for(var i=0;i<n.length;i++) tone(n[i],i*0.13,0.24,"triangle",0.16); }
+function soundOver(){ var n=[392,330,262,196]; for(var i=0;i<n.length;i++) tone(n[i],i*0.18,0.3,"triangle",0.15); }
+
+/* =========================================================
+   ゲーム状態
+   ========================================================= */
+var BEST_KEY = "bunpouBattleBest";
+var state = null;
+var selectedGrade = 1;
+
+function $(id){ return document.getElementById(id); }
+function shuffle(arr){
+  var a = arr.slice();
+  for(var i=a.length-1;i>0;i--){
+    var j = Math.floor(Math.random()*(i+1));
+    var t=a[i]; a[i]=a[j]; a[j]=t;
+  }
+  return a;
+}
+function loadBest(){
+  try{
+    var raw = localStorage.getItem(BEST_KEY);
+    if(raw){ var o = JSON.parse(raw); if(o && typeof o === "object") return o; }
+  }catch(e){}
+  return {};
+}
+function saveBest(grade, score){
+  var best = loadBest();
+  var prev = (typeof best[grade] === "number") ? best[grade] : -1;
+  if(score > prev){ best[grade] = score; try{ localStorage.setItem(BEST_KEY, JSON.stringify(best)); }catch(e){} return true; }
+  return false;
+}
+function renderBestRow(){
+  var best = loadBest();
+  var names = {1:"中1", 2:"中2", 3:"中3"};
+  var html = "";
+  for(var g=1; g<=3; g++){
+    if(typeof best[g] === "number"){
+      html += '<span class="best-chip">🏆 ' + names[g] + ' ベスト：初見 <b>' + best[g] + ' / 10</b></span>';
+    }
+  }
+  $("best-row").innerHTML = html;
+}
+
+function renderUnits(){
+  $("unit-select").innerHTML = '<option value="">まんべんなく10問</option>' + UNITS.map(function(u, i){
+    return u.g === selectedGrade ? '<option value="' + i + '">' + u.name + '（' + u.q.length + '問）</option>' : "";
+  }).join("");
+}
+
+/* まんべんなく：いろいろな単元から1問ずつ。足りない分は、もう1問ずつ足す */
+function pickMix(grade){
+  var units = shuffle(UNITS.filter(function(u){ return u.g === grade; })), picked = [], round = 0;
+  units.forEach(function(u){ u.order = shuffle(u.q); });
+  while(picked.length < 10){
+    for(var i=0; i<units.length && picked.length<10; i++) picked.push(units[i].order[round]);
+    round++;
+  }
+  return shuffle(picked);
+}
+
+function newGame(grade, unit){
+  var queue = (unit ? shuffle(unit.q) : pickMix(grade)).map(function(q){ return { item:q, isReview:false }; });
+  state = {
+    grade: grade,
+    unit: unit,
+    total: queue.length,
+    queue: queue,
+    qi: 0,
+    playerHP: 100,
+    monsterHP: 50,
+    monsterMaxHP: 50,
+    monsterCount: 0,
+    defeated: 0,
+    firstCorrect: 0,
+    firstAnswered: 0,
+    reviewSolved: 0,
+    reviewTries: 0,
+    resolved: 0,
+    missed: [],
+    busy: false,
+    finished: false
+  };
+  spawnMonster(true);
+}
+
+function isBossTurn(){ return (state.monsterCount % 5 === 0); }
+
+function spawnMonster(first){
+  state.monsterCount++;
+  var boss = isBossTurn();
+  state.monsterMaxHP = 50;
+  state.monsterHP = state.monsterMaxHP;
+  var slot = $("monster-slot");
+  if(boss){
+    slot.innerHTML = BOSS_SVG;
+    $("monster-name").innerHTML = '<span class="boss-tag">👑 ボス</span> ドラゴンキング';
+  }else{
+    var m = MONSTERS[(state.monsterCount - 1) % MONSTERS.length];
+    slot.innerHTML = m.svg;
+    $("monster-name").textContent = m.name;
+  }
+  $("stage").classList.toggle("boss-stage", boss);
+  updateMonsterHP();
+}
+function updateMonsterHP(){
+  var pct = Math.max(0, state.monsterHP / state.monsterMaxHP * 100);
+  $("monster-hp-fill").style.width = pct + "%";
+}
+function updatePlayerHP(){
+  $("player-hp-fill").style.width = Math.max(0, state.playerHP) + "%";
+  $("player-hp-fill").classList.toggle("low", state.playerHP <= 40);
+  $("player-hp-num").textContent = Math.max(0, state.playerHP);
+}
+function updateHUD(){
+  $("hud-resolved").textContent = state.resolved;
+  $("hud-total").textContent = state.total;
+  $("progress-fill").style.width = (state.resolved / state.total * 100) + "%";
+  $("defeated-num").textContent = state.defeated;
+  $("review-badge").classList.toggle("on", !!(state.queue[state.qi] && state.queue[state.qi].isReview));
+}
+
+function renderQuestion(){
+  var q = state.queue[state.qi];
+  if(!q){ finishGame(true); return; }
+  state.busy = false;
+  updateHUD();
+  var fb = $("feedback");
+  fb.className = "feedback"; fb.innerHTML = "";
+  $("btn-next").classList.add("hidden");
+  $("ja-text").textContent = q.item.ja;
+  $("frame-text").innerHTML = q.item.s.replace("___", '<span class="blank">（　　）</span>');
+
+  var box = $("choices");
+  box.innerHTML = "";
+  shuffle(q.item.c).forEach(function(c){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "choice-btn";
+    b.lang = "en";
+    b.textContent = c;
+    b.addEventListener("click", function(){ answer(c, b); });
+    box.appendChild(b);
+  });
+}
+
+function floatDamage(text){
+  var stage = $("stage");
+  var s = document.createElement("span");
+  s.className = "dmg-float";
+  s.textContent = text;
+  s.style.left = (38 + Math.random() * 24) + "%";
+  s.style.top = "96px";
+  stage.appendChild(s);
+  setTimeout(function(){ if(s.parentNode) s.parentNode.removeChild(s); }, 1050);
+}
+
+function answer(choice, btn){
+  if(state.busy || state.finished) return;
+  state.busy = true;
+  var q = state.queue[state.qi], item = q.item, right = item.c[0];
+  var correct = (choice === right);
+
+  var btns = $("choices").querySelectorAll(".choice-btn");
+  for(var i=0;i<btns.length;i++){
+    btns[i].disabled = true;
+    if(btns[i].textContent === right) btns[i].classList.add("correct");
+  }
+
+  var fb = $("feedback");
+  /* 答え合わせのあとは、空らんに正しい言葉を入れて見せる */
+  $("frame-text").querySelector(".blank").textContent = right;
+  var noteHtml = '<div class="fb-part"><b>🔎 この文では</b>' + item.note + '</div>';
+  var pointHtml = '<div class="fb-part"><b>💡 「' + item.unit.name + '」のポイント</b>' + item.unit.point + '</div>';
+
+  if(q.isReview) state.reviewTries++;
+
+  if(correct){
+    if(!q.isReview){
+      state.firstAnswered++;
+      state.firstCorrect++;
+    }else{
+      state.reviewSolved++;
+    }
+    state.resolved++;
+    soundCorrect();
+    /* モンスターへ攻撃 */
+    state.monsterHP -= 25;
+    updateMonsterHP();
+    floatDamage("-25");
+    var msvg = $("monster-slot").querySelector("svg");
+    if(msvg){ msvg.classList.remove("hit"); void msvg.getBoundingClientRect(); msvg.classList.add("hit"); }
+    fb.className = "feedback show ok";
+    fb.innerHTML = '<span class="fb-title">⭕ 正解！</span> モンスターに 25 のダメージ！' + noteHtml + pointHtml;
+  }else{
+    btn.classList.add("wrong");
+    if(!q.isReview){
+      state.firstAnswered++;
+      state.missed.push({ en:item.en, ja:item.ja });
+    }
+    state.playerHP -= 20;
+    updatePlayerHP();
+    soundWrong();
+    var hero = $("hero-svg");
+    if(hero){ hero.classList.remove("hurt"); void hero.getBoundingClientRect(); hero.classList.add("hurt"); }
+    var st = $("stage");
+    st.classList.remove("flash-hurt"); void st.getBoundingClientRect(); st.classList.add("flash-hurt");
+    /* 3問後に復習として再出題 */
+    var reviewItem = { item: item, isReview: true };
+    var insertAt = Math.min(state.qi + 4, state.queue.length);
+    state.queue.splice(insertAt, 0, reviewItem);
+    fb.className = "feedback show ng";
+    fb.innerHTML = '<span class="fb-title">❌ ざんねん…</span> 自分に 20 のダメージ。<br>正解は <span class="fb-word" lang="en">' + right + '</span> だよ。<br><span class="fb-word" lang="en">' + item.en + '</span>'
+      + noteHtml
+      + '<div class="fb-part"><b>🤔 なぜまちがえやすい？</b>' + item.unit.why + '</div>'
+      + pointHtml
+      + '<div class="fb-part">この問題は あとで「↻ 復習問題」で もう一度出てくるよ。</div>';
+  }
+  updateHUD();
+
+  var defeatedNow = false;
+  if(correct && state.monsterHP <= 0){
+    defeatedNow = true;
+    state.defeated++;
+    $("defeated-num").textContent = state.defeated;
+    var msvg2 = $("monster-slot").querySelector("svg");
+    if(msvg2) msvg2.classList.add("defeat");
+    setTimeout(soundDefeat, 250);
+  }
+
+  /* 「つぎへ」を押すまで進まない（読んでいる間は何も起こらない） */
+  state.defeatedNow = defeatedNow;
+  var next = $("btn-next");
+  next.textContent = (state.playerHP <= 0 || state.qi + 1 >= state.queue.length) ? "結果を見る ▶" : "つぎへ ▶";
+  next.classList.remove("hidden");
+  /* 正解なら、まねして言う練習（自由）。まちがえたら、正しい文を聞くボタン。位置合わせも部品がする */
+  ELPKit.mimic(fb, { ok: correct, en: item.en, say: item.en.replace(/ — /g, " "), go: next });
+}
+
+function goNext(){
+  if(!state || state.finished || !state.busy) return;
+  ELPKit.clear();
+  if(state.playerHP <= 0){ finishGame(false); return; }
+  if(state.defeatedNow) spawnMonster(false);
+  state.qi++;
+  if(state.qi >= state.queue.length){ finishGame(true); return; }
+  renderQuestion();
+  window.scrollTo(0,0);
+}
+
+function finishGame(cleared){
+  if(state.finished) return;
+  state.finished = true;
+  ELPKit.clear();
+  var isNew = !state.unit && saveBest(state.grade, state.firstCorrect); /* 記録は「まんべんなく10問」だけ */
+  var best = loadBest();
+  var bestVal = (typeof best[state.grade] === "number") ? best[state.grade] + " / 10" : "—";
+
+  $("result-title").textContent = cleared ? "🎉 バトルクリア！" : "💥 ゲームオーバー…";
+  var gradeName = "中" + state.grade + (state.unit ? "「" + state.unit.name + "」" : "");
+  $("result-sub").textContent = cleared
+    ? gradeName + "の" + state.total + "問をすべてクリアしたよ！おつかれさま！"
+    : gradeName + "にちょうせん中、HPが0になってしまった…。復習して もう一度ちょうせんしよう！";
+  $("result-first").textContent = state.firstCorrect;
+  $("result-total").textContent = state.total;
+  $("new-record").classList.toggle("on", isNew);
+  $("stat-review-solved").textContent = state.reviewSolved;
+  $("stat-review-tries").textContent = state.reviewTries;
+  $("stat-monsters").textContent = state.defeated;
+  $("stat-best").textContent = bestVal;
+
+  ELPKit.list($("screen-result"), "📝 まちがえた文を聞いて、まねして言ってみよう！", state.missed, $("result-btns"));
+  showScreen("result");
+  ELPKit.chest($("screen-result"), cleared, $("screen-result").querySelector(".result-main"));
+  if(cleared){ soundClear(); confetti(); } else { soundOver(); }
+  renderBestRow();
+}
+
+function confetti(){
+  if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var colors = ["#FF6B5E","#0FA3A3","#FFC53D","#37B24D","#FF8FB1"];
+  for(var i=0;i<36;i++){
+    var d = document.createElement("div");
+    d.className = "confetti";
+    d.style.left = Math.random()*100 + "vw";
+    d.style.background = colors[i % colors.length];
+    d.style.animationDuration = (1.6 + Math.random()*1.6) + "s";
+    d.style.animationDelay = (Math.random()*0.5) + "s";
+    document.body.appendChild(d);
+    (function(el){ setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 4200); })(d);
+  }
+}
+
+function showScreen(name){
+  $("screen-start").classList.toggle("hidden", name !== "start");
+  $("screen-battle").classList.toggle("hidden", name !== "battle");
+  $("screen-result").classList.toggle("hidden", name !== "result");
+  window.scrollTo(0,0);
+}
+
+function startBattle(){
+  ac();
+  var u = $("unit-select").value;
+  newGame(selectedGrade, u === "" ? null : UNITS[u]);
+  $("hero-slot").innerHTML = HERO_SVG;
+  updatePlayerHP();
+  updateHUD();
+  showScreen("battle");
+  renderQuestion();
+}
+
+/* ---------- イベント ---------- */
+var gradeBtns = document.querySelectorAll(".grade-btn");
+gradeBtns.forEach(function(b){
+  b.addEventListener("click", function(){
+    gradeBtns.forEach(function(x){ x.classList.remove("selected"); });
+    b.classList.add("selected");
+    selectedGrade = parseInt(b.getAttribute("data-grade"), 10);
+    renderUnits();
+    ac();
+    tone(660, 0, 0.08, "sine", 0.08);
+  });
+});
+$("btn-start").addEventListener("click", startBattle);
+$("btn-again").addEventListener("click", startBattle);
+$("btn-tostart").addEventListener("click", function(){ showScreen("start"); });
+function backToSettings(){
+  if(state) state.finished = true;
+  ELPKit.clear();
+  showScreen("start");
+}
+$("btn-quit").addEventListener("click", backToSettings);
+$("btn-settings").addEventListener("click", backToSettings);
+$("btn-settings-result").addEventListener("click", backToSettings);
+$("btn-next").addEventListener("click", goNext);
+renderBestRow();
+renderUnits();
+</script>
+</body>
+</html>

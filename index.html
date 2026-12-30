@@ -1099,7 +1099,7 @@
         <h2 class="passport-title">ELPパスポート</h2>
         <p class="passport-note">教材を開くとスタンプがたまります。記録はこの端末のブラウザにだけ保存されます。</p>
         <div class="passport-progress">
-          <span class="passport-count" id="passport-count">0／47</span>
+          <span class="passport-count" id="passport-count">0／48</span>
           <div class="passport-bar"><div class="passport-bar-fill" id="passport-bar-fill"></div></div>
         </div>
         <div class="passport-badges" id="passport-badges"></div>
@@ -1133,6 +1133,25 @@
         url:   教材ページ（別Space）のURL。リンク先が変わっても、ここだけ直せばOKです。
       */
       var MATERIALS = [
+        {
+          title: "文法4択バトル",
+          grade: ["1", "2", "3"],
+          gradeLabel: "1年・2年・3年",
+          type: "drill",
+          typeLabel: "文法ドリル",
+          skill: "other",
+          skillLabel: "その他",
+          isNew: true,
+          desc: "空らんに合う言葉を4つから選んでモンスターをたおす文法クイズ。まちがえた理由がわかり、正解した文はまねして言えます。",
+          meta: [
+            { icon: "list", text: "全130問" },
+            { icon: "book", text: "中1〜中3の文法 26単元" },
+            { icon: "user", text: "1人で" }
+          ],
+          how: "文法の4択クイズに答えてモンスターを倒す",
+          gain: "中1〜中3の文法のきまり",
+          url: "bunpou-batoru.html"
+        },
         {
           title: "英語重要表現マスター 100+",
           grade: ["1", "2", "3"],
@@ -2228,7 +2247,7 @@
         { n: 10, name: "チャレンジャー" },
         { n: 21, name: "ハーフマスター" },
         { n: 32, name: "マスター" },
-        { n: 47, name: "ELPレジェンド" }
+        { n: 48, name: "ELPレジェンド" }
       ];
       function slugOf(m) { return m.url.replace(/\.html$/, ""); }
       function passportLoad() {

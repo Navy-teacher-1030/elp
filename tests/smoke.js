@@ -122,6 +122,57 @@ const REGRESSIONS = [
     },
   },
   {
+    name: "文法4択バトル: 問題データが正しい／3問後に復習が出て、最後まで進むと初回正解数が合う",
+    file: "bunpou-batoru.html",
+    async run(page) {
+      await page.goto(url(this.file));
+      const bad = await page.evaluate(() => {
+        const out = [], seen = {};
+        UNITS.forEach((u) => {
+          if (u.q.length !== 5 || !u.point || !u.why) out.push(u.name + ": 問題数か解説が足りない");
+          u.q.forEach((q) => {
+            if (q.s.split("___").length !== 2) out.push("空らんが1つでない: " + q.s);
+            if (q.c.length !== 4 || new Set(q.c).size !== 4 || q.c.some((c) => !c)) out.push("選択肢が4つでない: " + q.s);
+            if (!q.ja || !q.note || !/^[A-Z][\x20-\x7e—]*[.?!]$/.test(q.en)) out.push("文がおかしい: " + q.en);
+            if (seen[q.en]) out.push("同じ文: " + q.en);
+            seen[q.en] = 1;
+          });
+        });
+        [1, 2, 3].forEach((g) => { for (let i = 0; i < 50; i++) { const m = pickMix(g); if (m.length !== 10 || new Set(m).size !== 10 || m.some((q) => q.unit.g !== g)) { out.push("10問の選び方がおかしい: 中" + g); break; } } });
+        return out;
+      });
+      if (bad.length) throw new Error(bad.join(" / "));
+      // 単元ごと（5問）: 1問目をまちがえ、3問後に復習が出ることを確かめて最後まで進む
+      await page.click('.grade-btn[data-grade="3"]');
+      await page.selectOption("#unit-select", { index: 1 });
+      await page.click("#btn-start");
+      const r = await page.evaluate(() => {
+        const first = state.queue[0].item, log = [];
+        for (let i = 0; i < 20 && !state.finished; i++) {
+          const q = state.queue[state.qi], a = q.item.c[0];
+          log.push(q.isReview && q.item === first ? "R" : ".");
+          [...document.querySelectorAll("#choices .choice-btn")].find((b) => (b.textContent === a) === (i > 0)).click();
+          document.getElementById("btn-next").click();
+        }
+        return log.join("") + " " + document.getElementById("result-first").textContent + "/" + document.getElementById("result-total").textContent;
+      });
+      if (r !== "....R. 4/5") throw new Error("進み方がおかしい: " + r);
+    },
+  },
+  {
+    name: "現在進行形スナップ: 解説を読んでいる間は制限時間が止まる",
+    file: "xian-zai-jin-xing-xing-sunatupu.html",
+    async run(page) {
+      await page.goto(url(this.file));
+      await page.click("#startBtn");
+      await page.waitForTimeout(600);
+      await page.evaluate(() => { selectChoice(current._correctPos); fireShutter(); });
+      const t = await page.evaluate(() => timeLeft);
+      await page.waitForTimeout(1500);
+      if ((await page.evaluate(() => timeLeft)) !== t) throw new Error("解説中に時間が減った");
+    },
+  },
+  {
     name: "共通部品（ELPKit）の全教材: 解説は「つぎへ」まで消えない／やめた後に音声が鳴らない／宝箱が開いて見返せる",
     file: "index.html",
     async run(page) {
@@ -267,7 +318,7 @@ const REGRESSIONS = [
 
   /* 2. 読み込みエラー */
   console.log("2) 全ページの読み込み");
-  for (const f of process.env.ONLY ? [] : pages) {
+  const loadPage = async (f) => {
     const page = await ctx.newPage();
     const errs = [], cdnDown = [];
     page.on("pageerror", (e) => errs.push(e.message));
@@ -278,7 +329,9 @@ const REGRESSIONS = [
     else if (cdnDown.length) warn(`${f}: CDN（${[...new Set(cdnDown)].join(", ")}）に接続できないため判定できず: ${errs.join(" / ")}`);
     else fail(`${f}: ${errs.join(" / ")}`);
     await page.close();
-  }
+  };
+  const rest = process.env.ONLY ? [] : pages.slice();
+  await Promise.all([0, 1, 2, 3].map(async () => { while (rest.length) await loadPage(rest.shift()); }));
 
   /* 3. ポータルのカードとファイルの対応 */
   console.log("3) ポータルのカード ⇔ 教材ファイル");
