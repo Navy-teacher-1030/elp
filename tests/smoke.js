@@ -106,13 +106,18 @@ const REGRESSIONS = [
       await page.reload();
       if (!(await page.isVisible("#tips-card"))) throw new Error("開けたコツを見返せない");
       await page.evaluate(() => localStorage.removeItem("kikiwakeBattleTips"));
-      for (const g of [1, 2, 3]) {
+      // クリアするたびにコツが1つずつ順に開き、全部開けたら宝箱は出ない
+      const total = await page.evaluate(() => TIPS.length), seen = new Set();
+      for (let i = 0; i <= total; i++) {
         await page.reload();
-        await page.click(`[data-grade="${g}"]`);
+        await page.click(`[data-grade="${(i % 3) + 1}"]`);
         await page.click("#btn-start");
         await play(true);
-        if ((await page.isVisible("#chest-box")) !== (g === 1)) throw new Error(`中${g}: クリア時の宝箱の表示がちがう`);
+        if ((await page.isVisible("#chest-box")) !== (i < total)) throw new Error(`クリア${i + 1}回目の宝箱の表示がちがう`);
+        if (i < total) seen.add(await page.textContent("#chest-tip-title"));
+        if (await page.isVisible("#chest-wait")) throw new Error("クリアしたのに「あと○回」が出ている");
       }
+      if (seen.size !== total || (await page.locator("#tips-list li").count()) !== total) throw new Error("コツが1つずつ全部は開かない");
     },
   },
   {
