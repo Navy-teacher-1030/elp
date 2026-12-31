@@ -74,6 +74,8 @@ module.exports = {
     "ying-yu-zhong-yao-biao-xian-masuta-100": { cdn: 1, noQuit: 1, start: () => { const t = document.getElementById("type-select"); t.value = "fill"; t.dispatchEvent(new Event("change")); },
       answer: (good) => { const c = [...document.querySelectorAll('[id^="card-"]')].find((x) => x.querySelector(".fill-choice-btn:not([disabled])") && !userAnswers[x.id.slice(5)]);
         const q = rawQuestions.find((x) => x.id === c.id.slice(5)); pick(c.querySelectorAll(".fill-choice-btn"), (b) => b.dataset.opt === q.correct, good); } },
+    "eigo-rizumu": { start: () => click("#btn-start"), quit: "#btn-quit", next: "#btn-next",
+      answer: (good) => { startRun("play"); if (good) run.tm.strong.forEach((i) => judge(run.tm.syl[i].time)); finishRun(); }, end: () => finishGame() },
     "bunpou-batoru": { start: () => click("#btn-start"), quit: "#btn-settings", next: "#btn-next",
       answer: (good) => { const a = state.queue[state.qi].item.c[0]; pick(document.querySelectorAll("#choices .choice-btn"), (b) => b.textContent === a, good); }, end: () => finishGame(true) },
     "dong-ci-kiyatuti": { noAnswer: 1, start: () => click("#modeList button"), end: () => { missWords = [answerWord]; score = 9999; finishGame(); } },

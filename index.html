@@ -1099,7 +1099,7 @@
         <h2 class="passport-title">ELPパスポート</h2>
         <p class="passport-note">教材を開くとスタンプがたまります。記録はこの端末のブラウザにだけ保存されます。</p>
         <div class="passport-progress">
-          <span class="passport-count" id="passport-count">0／48</span>
+          <span class="passport-count" id="passport-count">0／49</span>
           <div class="passport-bar"><div class="passport-bar-fill" id="passport-bar-fill"></div></div>
         </div>
         <div class="passport-badges" id="passport-badges"></div>
@@ -1643,6 +1643,25 @@
           how: "英文を聞いて、バラバラの単語を正しい順に並べる",
           gain: "文の語順と聞き取り",
           url: "deikutesiyonpazuru.html"
+        },
+        {
+          title: "英語リズムタップ",
+          grade: ["1", "2", "3"],
+          gradeLabel: "1年・2年・3年",
+          type: "other",
+          typeLabel: "ゲーム",
+          skill: "listening",
+          skillLabel: "リスニング",
+          isNew: true,
+          desc: "英文の強く言うところに合わせて太鼓をたたくリズムゲーム。英語らしい強弱のリズムを、耳と手と声で練習します。",
+          meta: [
+            { icon: "list", text: "全48文" },
+            { icon: "book", text: "英語の強弱とリズム" },
+            { icon: "user", text: "1人で" }
+          ],
+          how: "強く言うところに合わせて太鼓をたたく",
+          gain: "英語の強弱とリズム",
+          url: "eigo-rizumu.html"
         },
         {
           title: "聞き分けバトル",
@@ -2247,7 +2266,7 @@
         { n: 10, name: "チャレンジャー" },
         { n: 21, name: "ハーフマスター" },
         { n: 32, name: "マスター" },
-        { n: 48, name: "ELPレジェンド" }
+        { n: 49, name: "ELPレジェンド" }
       ];
       function slugOf(m) { return m.url.replace(/\.html$/, ""); }
       function passportLoad() {

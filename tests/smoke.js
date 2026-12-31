@@ -237,6 +237,40 @@ const REGRESSIONS = [
     },
   },
   {
+    name: "英語リズムタップ: 強弱のデータが正しい／実際の時間でたたいて判定できる／3問後に復習が出る",
+    file: "eigo-rizumu.html",
+    async run(page) {
+      await page.goto(url(this.file));
+      const bad = await page.evaluate(() => {
+        const out = [], seen = {};
+        [1, 2, 3].forEach((g) => {
+          if (SONGS[g].length !== 16) out.push("文の数: 中" + g);
+          SONGS[g].forEach((row) => {
+            const s = parse(row), t = timing(s, 1), marks = t.syl.map((x) => (x.strong ? "*" : ".")).join("");
+            if (seen[s.en] || !s.ja || !/^[A-Z][A-Za-z', ]*[.!?]$/.test(s.en)) out.push("文: " + s.en);
+            seen[s.en] = 1;
+            if (t.strong.length < 2 || /\.{4}/.test(marks) || s.words.some((w) => w.filter((x) => x.strong).length > 1)) out.push("強弱: " + s.en);
+            if (t.syl.some((x, i) => i && x.time <= t.syl[i - 1].time) || t.syl[0].time <= 3 || t.syl[t.syl.length - 1].time >= t.end) out.push("時間: " + s.en);
+          });
+        });
+        return out;
+      });
+      if (bad.length) throw new Error(bad.join(" / "));
+      const status = () => page.evaluate(() => S.pos + "," + S.done + "," + S.first + "," + S.queue.map((q) => (q.review ? "R" : ".")).join(""));
+      // 本物の時間で、スペースキーをたたく
+      await page.click('[data-set="speed"] [data-v="normal"]');
+      await page.click("#btn-start");
+      await page.click("#btn-go");
+      await page.evaluate(() => run.tm.strong.forEach((i) => setTimeout(() => document.dispatchEvent(new KeyboardEvent("keydown", { code: "Space", key: " ", bubbles: true })), (run.tm.syl[i].time - clock()) * 1000)));
+      await page.waitForSelector("#fb:not(.hidden)", { timeout: 12000 });
+      if ((await status()) !== "0,1,1,........") throw new Error("正しくたたいてもクリアにならない: " + (await status()));
+      // 全部の音節をたたいたらクリアにならず、間に3問はさんで復習が出る
+      await page.click("#btn-next");
+      await page.evaluate(() => { startRun("play"); run.tm.syl.forEach((s) => judge(s.time)); run.strays.push(0, 0); finishRun(); });
+      if ((await status()) !== "1,1,1,.....R...") throw new Error("復習の出方がおかしい: " + (await status()));
+    },
+  },
+  {
     name: "共通部品（ELPKit）の全教材: 解説は「つぎへ」まで消えない／やめた後に音声が鳴らない／宝箱が開いて見返せる",
     file: "index.html",
     async run(page) {
