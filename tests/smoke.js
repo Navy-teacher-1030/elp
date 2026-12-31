@@ -284,12 +284,13 @@ const REGRESSIONS = [
           });
         };
         const job = () => (state.heroProfile.jobInfo || {}).id;
+        const jobText = (id) => (JOBS.find((j) => j.id === id).q + "\n" + SPORT_QUESTIONS.baseball).trim().split("\n").map((l) => parseQuestion(l).id);
         const want = (ok, what) => { if (!ok) out.push(what); };
         if (!/name and the job/.test(state.messages[0].text)) out.push("最初のあいさつ");
         [1, 2, 3].forEach((g) => {
           let r = talk(["My hero is Ohtani Shohei.", "He is a baseball player.", "I like his songs and videos."], g);
           want(/What does he do\?$/.test(r[0]), "職業を聞かない: " + r[0]);
-          want(!/What does he do\?/.test(r[1]) && job() === "athlete" && /^job_|practiceTime|athWatch/.test(state.lastAskedTopicId), "選手の質問: " + r[1]);
+          want(!/What does he do\?/.test(r[1]) && job() === "athlete" && jobText("athlete").includes(state.lastAskedTopicId), "選手の質問: " + r[1]);
           want(state.heroProfile.category === "athlete", "途中の単語で種類が変わる");
           r = talk(["My hero is 大谷翔平 He is a baseball player"], g);
           want(state.heroProfile.name === "大谷翔平" && job() === "athlete" && !/What does he do/.test(r[0]), "職業を言ったら省略: " + r[0]);
@@ -321,6 +322,50 @@ const REGRESSIONS = [
         return out;
       });
       if (bad.length) throw new Error([...new Set(bad)].slice(0, 8).join(" ｜ "));
+    },
+  },
+  {
+    name: "My Hero チャット: 第1回〜第6回で、同じ質問が1つも重ならない（全職業×全学年×有名人・家族・グループ）",
+    file: "my-hero-tiyatuto.html",
+    async run(page) {
+      await page.addInitScript(() => { window.tailwind = window.tailwind || {}; });
+      await page.goto(url(this.file));
+      const bad = await page.evaluate(() => {
+        const out = new Set();
+        const word = (j) => (j.re.replace(/\(\?:[^()]*(\([^()]*\)[^()]*)*\)[^|]*/g, "").split("|").filter((w) => /^[a-z ]+$/.test(w))[0] || "sommelier");
+        // 書いてある質問そのものの点検
+        const banks = Object.keys(ROUND_QUESTIONS).map((r) => Object.values(ROUND_QUESTIONS[r]).join("")).concat(Object.values(JOB_EXTRA));
+        banks.join("\n").split("\n").filter((l) => l.trim()).forEach((l) => { if (l.split("|").length !== 6 || !/\?$/.test(l.split("|")[0])) out.add("データ: " + l); });
+        renderChat = () => {};
+        JOBS.forEach((j) => [1, 2, 3].forEach((g) => [["My hero is Kei.", "He is"], ["My hero is my mother.", "She is"], ["My hero is Kei.", "They are"]].forEach(([first, be]) => {
+          if (be === "They are" && !j.re) return;
+          const seen = {};
+          state.grade = g;
+          for (let round = 1; round <= 6; round++) {
+            state.practiceRound = round;
+            restartChatSession(false);
+            const lines = [first, be === "They are" ? be + " " + word(j) + "s." : be + " " + withArticle(word(j)) + "."].concat(Array(10).fill("Yes."));
+            lines.forEach((t, i) => {
+              detectAndLockGender(t);
+              if (state.lastAskedTopicId) state.askedTopics.push(state.lastAskedTopicId);
+              state.messages.push({ role: "user", text: t });
+              const m = generateContextAwareALTReply(t, i + 1);
+              state.messages.push(m);
+              if (!i) return;
+              const q = m.text.replace(/\[[\s\S]*/, "").trim().split("\n").pop(), all = m.text + m.hints.map((h) => " " + h.text + h.desc).join("");
+              if (seen[q] && !/^What sport do(es)? /.test(q)) out.add(`重なり（第${seen[q]}回と第${round}回、${j.id}）: ${q}`);
+              seen[q] = round;
+              if (/one more thing/.test(q)) out.add(`質問が足りない（第${round}回、中${g}、${j.id}、${be}）`);
+              if (i === 1 && !state.heroProfile.jobInfo) out.add("職業を読み取れない: " + j.id);
+              if (/undefined|JOB|\|/.test(all)) out.add("表示がおかしい: " + all.slice(0, 120));
+              if (be === "She is" && /\b(he|him|his)\b/i.test(all)) out.add("she に he がまざる: " + q);
+              if (be === "They are" && /\b(he|him|his|does they|is they|has they|relaxe|they ((always|never|sometimes|also|often) )?(?!always|sometimes|famous)[a-z]+s|they hasn't)\b/i.test(all.replace(/\b(are|do|did|have) they\b/gi, ""))) out.add("they がおかしい: " + all.slice(0, 160));
+            });
+          }
+        })));
+        return [...out];
+      });
+      if (bad.length) throw new Error(bad.length + "件 " + bad.slice(0, 12).join(" ｜ "));
     },
   },
   {

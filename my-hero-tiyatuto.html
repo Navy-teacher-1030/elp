@@ -122,10 +122,10 @@
       <div>
         <div class="flex items-center space-x-2 flex-wrap gap-y-1">
           <span id="gradeBadge" class="bg-sky-100 text-sky-700 text-xs px-2 py-0.5 rounded-full font-bold">中学1年</span>
-          <span class="bg-emerald-100 text-emerald-700 text-xs px-2 py-0.5 rounded-full font-bold">My Hero 約170の質問</span>
+          <span class="bg-emerald-100 text-emerald-700 text-xs px-2 py-0.5 rounded-full font-bold">My Hero 270以上の質問</span>
           <span id="modeBadge" class="bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] px-2 py-0.2 rounded-full font-bold flex items-center gap-1">
             <i class="fa-solid fa-shield-halved text-indigo-500"></i>
-            <span id="modeBadgeText">学校端末対応・約170の質問</span>
+            <span id="modeBadgeText">学校端末対応・270以上の質問</span>
           </span>
         </div>
         <h1 class="text-lg md:text-xl font-bold text-slate-800">あこがれの人を紹介しよう！ALT Michael先生と英語チャット</h1>
@@ -150,12 +150,12 @@
         <i class="fa-solid fa-shuffle text-amber-600 mr-1.5"></i>
         <label for="roundSelect" class="font-bold text-amber-900 mr-1 text-[11px]">練習回数:</label>
         <select id="roundSelect" onchange="changePracticeRound(this.value)" class="bg-transparent font-bold text-amber-900 outline-none text-xs cursor-pointer">
-          <option value="1">第1回 (ランダム質問)</option>
-          <option value="2">第2回 (質問変化)</option>
-          <option value="3">第3回 (質問変化)</option>
-          <option value="4">第4回 (質問変化)</option>
-          <option value="5">第5回 (質問変化)</option>
-          <option value="6">第6回 (マスター周回)</option>
+          <option value="1">第1回 (プロフィール)</option>
+          <option value="2">第2回 (ふだんの生活)</option>
+          <option value="3">第3回 (性格・できること)</option>
+          <option value="4">第4回 (あなたとのつながり)</option>
+          <option value="5">第5回 (あなた自身のこと)</option>
+          <option value="6">第6回 (未来・メッセージ)</option>
         </select>
       </div>
 
@@ -670,34 +670,34 @@
     // 6 Practice Session Themes
     const ROUND_THEMES = {
       1: {
-        name: "第1回: ランダム質問",
+        name: "第1回: プロフィール",
         welcomeEn: "Hello! I'm Michael. Let's practice introducing your hero!\nWho is your hero? Please tell me the name and the job.",
         welcomeJp: "こんにちは！マイケルです。あこがれの人を紹介する練習をしましょう！\nあなたのあこがれの人はだれですか？\n名前と職業を教えてください。（例：My hero is my father. He is a cook.）"
       },
       2: {
-        name: "第2回: 質問変化",
-        welcomeEn: "Welcome back! Let's introduce your hero again with different questions!\nWho is your hero? Please tell me the name and the job.",
-        welcomeJp: "おかえりなさい！もう一度あこがれの人を紹介してみましょう。質問も少し変わりますよ！\nあなたのあこがれの人はだれですか？\n名前と職業を教えてください。（例：My hero is my father. He is a cook.）"
+        name: "第2回: ふだんの生活",
+        welcomeEn: "Welcome back! Today, let's talk about your hero's daily life!\nWho is your hero? Please tell me the name and the job.",
+        welcomeJp: "おかえりなさい！今日は、あこがれの人の「ふだんの生活」について話しましょう！\nあなたのあこがれの人はだれですか？\n名前と職業を教えてください。（例：My hero is my father. He is a cook.）"
       },
       3: {
-        name: "第3回: 質問変化",
-        welcomeEn: "Great to see you again! Round 3!\nTell me about your hero from a fresh angle!\nWho is your hero? Please tell me the name and the job.",
-        welcomeJp: "また会えましたね！第3回です！\n違う角度からあこがれの人について教えてね！\nあなたのあこがれの人はだれですか？\n名前と職業を教えてください。（例：My hero is my father. He is a cook.）"
+        name: "第3回: 性格・できること",
+        welcomeEn: "Great to see you again! Round 3!\nToday, let's talk about your hero's good points!\nWho is your hero? Please tell me the name and the job.",
+        welcomeJp: "また会えましたね！第3回です！\n今日は、あこがれの人の「性格やできること」について話しましょう！\nあなたのあこがれの人はだれですか？\n名前と職業を教えてください。（例：My hero is my father. He is a cook.）"
       },
       4: {
-        name: "第4回: 質問変化",
-        welcomeEn: "Round 4! You are doing great!\nLet's keep challenging yourself with new questions!\nWho is your hero? Please tell me the name and the job.",
-        welcomeJp: "第4回！とても順調ですね！\n新しい質問にどんどん即興で答えてみましょう！\nあなたのあこがれの人はだれですか？\n名前と職業を教えてください。（例：My hero is my father. He is a cook.）"
+        name: "第4回: あなたとのつながり",
+        welcomeEn: "Round 4! You are doing great!\nToday, let's talk about you and your hero!\nWho is your hero? Please tell me the name and the job.",
+        welcomeJp: "第4回！とても順調ですね！\n今日は、「あなたとあこがれの人のつながり」について話しましょう！\nあなたのあこがれの人はだれですか？\n名前と職業を教えてください。（例：My hero is my father. He is a cook.）"
       },
       5: {
-        name: "第5回: 質問変化",
-        welcomeEn: "Welcome to Round 5!\nYou know your hero so well! Who is your hero today? Please tell me the name and the job.",
-        welcomeJp: "第5回へようこそ！\nすっかり自分のヒーローについて語れるようになりましたね！あなたのあこがれの人はだれですか？\n名前と職業を教えてください。（例：My hero is my father. He is a cook.）"
+        name: "第5回: あなた自身のこと",
+        welcomeEn: "Welcome to Round 5!\nAfter your hero, tell me about you, too!\nWho is your hero? Please tell me the name and the job.",
+        welcomeJp: "第5回へようこそ！\nあこがれの人のあとに、「あなた自身のこと」も教えてください！\nあなたのあこがれの人はだれですか？\n名前と職業を教えてください。（例：My hero is my father. He is a cook.）"
       },
       6: {
-        name: "第6回: マスター周回",
-        welcomeEn: "Awesome! The final Round 6! Show me your best English introduction!\nWho is your hero? Please tell me the name and the job.",
-        welcomeJp: "素晴らしい！いよいよ第6回です！最高の英語の紹介を聞かせてくださいね！\nあなたのあこがれの人はだれですか？\n名前と職業を教えてください。（例：My hero is my father. He is a cook.）"
+        name: "第6回: 未来・メッセージ",
+        welcomeEn: "Awesome! The final Round 6! Let's talk about the future and your message!\nWho is your hero? Please tell me the name and the job.",
+        welcomeJp: "素晴らしい！いよいよ第6回です！「未来のこと」や「伝えたいこと」を話しましょう！\nあなたのあこがれの人はだれですか？\n名前と職業を教えてください。（例：My hero is my father. He is a cook.）"
       }
     };
 
@@ -745,7 +745,6 @@
       micToastShown: false,
       detectedGender: null,
       askedTopics: [],
-      pastRoundsTopics: [],
       lastAskedTopicId: null,
       heroPlural: false,
       nameDone: false,
@@ -753,6 +752,7 @@
       jobAskCount: 0,
       jobSkipped: false,
       jobQuestionCount: 0,
+      themeCount: 0,
       heroProfile: {
         jobInfo: null,
         placeTold: false,
@@ -856,7 +856,7 @@
     function updateModeBadge() {
       const badgeText = document.getElementById('modeBadgeText');
       if (!badgeText) return;
-      badgeText.innerText = "学校端末対応・約170の質問";
+      badgeText.innerText = "学校端末対応・270以上の質問";
     }
 
     function toggleJapaneseHints() {
@@ -1556,7 +1556,7 @@ Do you like science?|あなたは理科が好きですか？|Yes, I do.|はい�
       { id: "astronaut", jp: "宇宙飛行士", re: "astronaut", ja: "宇宙飛行士", q: `
 Where does he work, in Japan or in America?|彼はどこで働いていますか。日本ですか、アメリカですか？|He works in America.|アメリカで働いています。|He works in Japan.|日本で働いています。
 What does he do in space?|彼は宇宙で何をしますか？|He studies space.|宇宙を研究します。|He does many experiments.|たくさんの実験をします。
-Can he speak English well?|彼は英語を上手に話せますか？|Yes, he can.|はい、話せます。|I think so.|そう思います。
+Does he train hard?|彼はきびしい訓練をしますか？|Yes, he does.|はい、します。|He trains every day.|毎日訓練します。
 Is he brave?|彼は勇敢ですか？|Yes, he is very brave.|はい、とても勇敢です。|Yes. He is cool.|はい。かっこいいです。
 Do you want to go to space?|あなたは宇宙に行きたいですか？|Yes, I do.|はい、行きたいです。|No, I don't.|いいえ、行きたくないです。` },
       { id: "driver", jp: "乗り物の仕事をする人", re: "pilot|(?:bus|taxi|train|truck|racing) driver|driver|flight attendant|cabin attendant|captain of a ship", ja: "パイロット|運転士|運転手|客室乗務員", q: `
@@ -1624,6 +1624,241 @@ Why did he want to be JOB?|彼はなぜ、その仕事をしたいと思った�
 Do you know why he became JOB?|彼がなぜその仕事についたか、知っていますか？|Yes. He wanted to help people.|はい。人を助けたかったからです。|No, I don't know.|いいえ、知りません。`
     };
 
+    /* =====================================================================
+       回ごとのテーマと質問。回どうしで同じ質問は入れない（日をあけて途中の回から始めても重ならない）。
+       書き方は JOBS と同じ。先頭の ! は有名人向け、+ は家族・友達向け。
+       g1 は全学年、g2 は中2・中3、g3 は中3で使う。
+       ===================================================================== */
+    const ROUND_QUESTIONS = {
+      1: { g1: `
+@origin Where is he from?|彼はどこの出身ですか？|He is from Japan.|日本の出身です。|He is from America.|アメリカの出身です。
+How old is he?|彼は何歳ですか？|He is twenty-five years old.|25歳です。|I'm not sure.|よくわかりません。
+@reason Why do you like him?|なぜ彼が好きなんですか？|Because he is cool.|かっこいいからです。|Because he never gives up.|決してあきらめないからです。
+@birthday When is his birthday?|彼の誕生日はいつですか？|It's on May 2nd.|5月2日です。|I don't know.|わかりません。
+!How do you know him?|彼をどうやって知りましたか？|I know him from TV.|テレビで知りました。|I know him from the internet.|インターネットで知りました。
++Does he live with you?|彼はあなたと一緒に住んでいますか？|Yes, he does.|はい、住んでいます。|No, he lives in Osaka.|いいえ、大阪に住んでいます。
+@food What is his favorite food?|彼のいちばん好きな食べ物は何ですか？|He likes curry.|カレーが好きです。|His favorite food is sushi.|いちばん好きな食べ物はすしです。
+Is he tall?|彼は背が高いですか？|Yes, he is.|はい、高いです。|No, he isn't.|いいえ、高くありません。
+What color does he like?|彼は何色が好きですか？|He likes blue.|青が好きです。|I think he likes red.|赤が好きだと思います。
+!Is he popular in your class?|彼はあなたのクラスで人気がありますか？|Yes, he is.|はい、あります。|No, but I like him.|いいえ、でも私は好きです。
++What do you call him?|彼を何と呼んでいますか？|I call him Ken.|ケンと呼んでいます。|I call him "Dad."|「お父さん」と呼んでいます。
+!Is he famous in other countries?|彼はほかの国でも有名ですか？|Yes, he is.|はい、有名です。|No, he isn't.|いいえ、有名ではありません。
+What language does he speak?|彼は何語を話しますか？|He speaks Japanese.|日本語を話します。|He speaks English.|英語を話します。`,
+        g2: `
+!@g2PastFan When did you become his fan?|いつ彼のファンになりましたか？|I became his fan two years ago.|2年前にファンになりました。|I became his fan last year.|去年ファンになりました。
+Where did he live when he was a child?|子どものころ、彼はどこに住んでいましたか？|He lived in Tokyo.|東京に住んでいました。|I don't know.|わかりません。
+@g2PastEvent What did he do last year?|去年、彼は何をしましたか？|He worked very hard.|とてもがんばって働きました。|He went to America.|アメリカに行きました。`,
+        g3: `
+!@g3PerfectFan How long have you been his fan?|どのくらい長く彼のファンですか？|I have been his fan for three years.|3年間ファンです。|I have been his fan since last year.|去年からファンです。
+!@g3Passive Is he loved by people all over the world?|彼は世界中の人々に愛されていますか？|Yes, he is.|はい、愛されています。|He is loved by many people in Japan.|日本の多くの人に愛されています。
++How long have you known him?|どのくらい前から彼を知っていますか？|I have known him for ten years.|10年間知っています。|I have known him since I was a baby.|赤ちゃんのころから知っています。
+Do you know where he lives now?|彼が今どこに住んでいるか知っていますか？|Yes. He lives in Tokyo.|はい。東京に住んでいます。|No, I don't know.|いいえ、知りません。` },
+      2: { g1: `
+What does he do on weekends?|彼は週末に何をしますか？|He relaxes at home.|家でゆっくりします。|He plays with his friends.|友達と遊びます。
+What time does he go to bed?|彼は何時に寝ますか？|He goes to bed at ten.|10時に寝ます。|Maybe he goes to bed late.|たぶんおそく寝ます。
+What does he eat for breakfast?|彼は朝食に何を食べますか？|He eats rice.|ごはんを食べます。|He eats bread and eggs.|パンと卵を食べます。
+What sports does he like?|彼はどんなスポーツが好きですか？|He likes soccer.|サッカーが好きです。|He likes watching tennis.|テニスを見るのが好きです。
+Does he have any pets?|彼はペットを飼っていますか？|Yes, he has a dog.|はい、犬を飼っています。|No, he doesn't.|いいえ、飼っていません。
+What music does he listen to?|彼はどんな音楽を聞きますか？|He listens to rock music.|ロックを聞きます。|He listens to J-pop.|J-POPを聞きます。
+Does he drink coffee or tea?|彼はコーヒーを飲みますか、お茶を飲みますか？|He drinks coffee.|コーヒーを飲みます。|He drinks green tea.|緑茶を飲みます。
+Does he have any brothers or sisters?|彼には兄弟や姉妹がいますか？|Yes, he has a sister.|はい、姉か妹が1人います。|No, he doesn't.|いいえ、いません。
+What does he do in his free time?|彼はひまなときに何をしますか？|He watches movies.|映画を見ます。|He reads books.|本を読みます。
+Does he like video games?|彼はゲームが好きですか？|Yes, he plays games at night.|はい、夜にゲームをします。|No, he doesn't.|いいえ、好きではありません。
+Where does he go on holidays?|彼は休みの日にどこへ行きますか？|He goes to the sea.|海へ行きます。|He goes shopping.|買い物に行きます。
+Does he like sweets?|彼はあまいものが好きですか？|Yes, he loves cakes.|はい、ケーキが大好きです。|No, he doesn't.|いいえ、好きではありません。
+!Does he use social media?|彼はSNSを使っていますか？|Yes, he does.|はい、使っています。|No, he doesn't.|いいえ、使っていません。
++Do you eat dinner with him?|彼といっしょに夕食を食べますか？|Yes, I do.|はい、食べます。|Yes, on Sundays.|はい、日曜日に食べます。
++Does he help you with your homework?|彼は宿題を手伝ってくれますか？|Yes, he does.|はい、手伝ってくれます。|No, he doesn't.|いいえ、手伝ってくれません。`,
+        g2: `
+What did he do last weekend?|彼は先週末、何をしましたか？|He stayed at home.|家にいました。|He went shopping.|買い物に行きました。
+Does he have to work hard every day?|彼は毎日がんばらなければなりませんか？|Yes, he does.|はい、がんばらなければなりません。|No, he can rest on Sundays.|いいえ、日曜日は休めます。
+What is he going to do next weekend?|彼は次の週末、何をする予定ですか？|He is going to visit Osaka.|大阪をおとずれる予定です。|I don't know.|わかりません。`,
+        g3: `
+Has he been busy these days?|彼は最近ずっといそがしいですか？|Yes, he has.|はい、ずっといそがしいです。|No, he hasn't.|いいえ、いそがしくありません。
+Do you know what he does at home?|彼が家で何をしているか知っていますか？|Yes. He watches TV.|はい。テレビを見ています。|No, I don't know.|いいえ、知りません。
+Do you know a restaurant which he likes?|彼が好きなレストランを知っていますか？|Yes, I do. It is near my house.|はい。家の近くにあります。|No, I don't.|いいえ、知りません。` },
+      3: { g1: `
+What is he like?|彼はどんな人ですか？|He is kind and funny.|やさしくておもしろいです。|He is quiet and cool.|静かでかっこいいです。
+What is he good at?|彼は何が得意ですか？|He is good at sports.|スポーツが得意です。|He is good at cooking.|料理が得意です。
+Can he speak English?|彼は英語を話せますか？|Yes, he can.|はい、話せます。|He can speak it a little.|少し話せます。
+Can he make curry?|彼はカレーを作れますか？|Yes, I think so.|はい、作れると思います。|No, he can't.|いいえ、作れません。
+Can he swim?|彼は泳げますか？|Yes, he can swim fast.|はい、速く泳げます。|I don't know.|わかりません。
+Does he smile a lot?|彼はよく笑いますか？|Yes, he does. I like his smile.|はい。笑顔が好きです。|No, he doesn't.|いいえ、あまり笑いません。
+Does he wear cool clothes?|彼はかっこいい服を着ていますか？|Yes, he does.|はい、着ています。|He often wears T-shirts.|よくTシャツを着ています。
+Is he a hard worker?|彼は努力家ですか？|Yes, he is.|はい、そうです。|Yes. He practices every day.|はい。毎日練習しています。
+What is his weak point?|彼の苦手なことは何ですか？|He can't get up early.|早起きができません。|He doesn't like math.|数学が好きではありません。
+Is he sometimes angry?|彼はときどきおこりますか？|No, he is always kind.|いいえ、いつもやさしいです。|Yes, sometimes.|はい、ときどきおこります。
+Does he have long hair?|彼はかみが長いですか？|Yes, he does.|はい、長いです。|No, he has short hair.|いいえ、短いです。
+!Do many people respect him?|多くの人が彼を尊敬していますか？|Yes, they do.|はい、尊敬しています。|I think so.|そう思います。
++Do you look like him?|あなたは彼に似ていますか？|Yes, I do.|はい、似ています。|No, I don't.|いいえ、似ていません。`,
+        g2: `
+Is he taller than you?|彼はあなたより背が高いですか？|Yes, he is taller than me.|はい、私より高いです。|No, I am taller.|いいえ、私のほうが高いです。
+@g2Compare What is his most amazing point?|彼のいちばんすごいところは何ですか？|His most amazing point is his smile.|いちばんすごいところは笑顔です。|His most amazing point is his speed.|いちばんすごいところは速さです。
+Can he run faster than you?|彼はあなたより速く走れますか？|Yes, he can.|はい、走れます。|No, I can run faster.|いいえ、私のほうが速いです。`,
+        g3: `
+@g3Relative Do you know a person who is like him?|彼に似ている人を知っていますか？|Yes. My friend is like him.|はい。友達が似ています。|No, I don't.|いいえ、知りません。
+What is the thing which makes him special?|彼を特別にしているものは何ですか？|It is his kind heart.|やさしい心です。|It is his hard work.|努力です。
+Has he ever made a big mistake?|彼は大きな失敗をしたことがありますか？|Yes, but he tried again.|はい、でももう一度挑戦しました。|No, he hasn't.|いいえ、ありません。` },
+      4: { g1: `
+Do you talk about him with your friends?|友達と彼の話をしますか？|Yes, I do.|はい、します。|Yes. We talk about him at school.|はい。学校で話します。
+When do you think about him?|どんなときに彼のことを考えますか？|I think about him every night.|毎晩考えます。|I think about him before a test.|テストの前に考えます。
+Do you have a picture of him?|彼の写真や絵を持っていますか？|Yes, I do. It is in my room.|はい。部屋にあります。|No, I don't.|いいえ、持っていません。
+What do you learn from him?|彼から何を学んでいますか？|I learn about hard work.|努力について学んでいます。|I learn kindness from him.|やさしさを学んでいます。
+Does he make you happy?|彼はあなたを幸せな気持ちにしてくれますか？|Yes, he does.|はい、してくれます。|Yes. He always makes me happy.|はい。いつも幸せな気持ちにしてくれます。
+What is your favorite word from him?|彼の言葉で、いちばん好きなものは何ですか？|"Never give up."|「あきらめるな」です。|I like his word "Smile."|「笑って」という言葉が好きです。
+How often do you see him?|どのくらいよく彼を見たり、会ったりしますか？|I see him every day.|毎日です。|I sometimes see him.|ときどきです。
+Do you like his voice?|彼の声が好きですか？|Yes, I do. It is nice.|はい。いい声です。|Yes. I love his voice.|はい。大好きです。
+Is he important to you?|彼はあなたにとって大切な人ですか？|Yes, he is.|はい、大切です。|Yes. He is very important to me.|はい。とても大切です。
+How do you feel about him?|彼のことをどう思いますか？|I think he is great.|すばらしいと思います。|I like him very much.|とても好きです。
+!Do you have his goods or books?|彼のグッズや本を持っていますか？|Yes, I do. I have two.|はい。2つ持っています。|No, but I want one.|いいえ、でもほしいです。
+!Does your family know him, too?|ご家族も彼を知っていますか？|Yes, they do.|はい、知っています。|My sister knows him.|姉が知っています。
++What do you do with him?|彼といっしょに何をしますか？|I play games with him.|いっしょにゲームをします。|I go shopping with him.|いっしょに買い物に行きます。
++Do you often laugh with him?|よく彼といっしょに笑いますか？|Yes, I do.|はい、笑います。|Yes, every day.|はい、毎日です。`,
+        g2: `
+When did you first see him?|最初に彼を見たのはいつですか？|I first saw him five years ago.|5年前に初めて見ました。|I saw him on TV last year.|去年テレビで見ました。
+Did he help you when you were sad?|悲しいとき、彼は助けになりましたか？|Yes, he did.|はい、なりました。|Yes. His words helped me.|はい。彼の言葉が助けになりました。
+What did you learn from him last year?|去年、彼から何を学びましたか？|I learned to be kind.|やさしくすることを学びました。|I learned to work hard.|努力することを学びました。`,
+        g3: `
+Have you ever written a letter to him?|彼に手紙を書いたことがありますか？|Yes, I have.|はい、あります。|No, I haven't.|いいえ、ありません。
+!@g3PerfectSeen Have you ever seen him in person?|実際に彼に会ったことがありますか？|Yes, I have seen him once.|はい、一度会ったことがあります。|No, I have never seen him.|いいえ、一度もありません。
++Have you ever traveled with him?|彼と旅行したことがありますか？|Yes, I have.|はい、あります。|No, I have never traveled with him.|いいえ、一度もありません。
+Is there anything that he taught you?|彼が教えてくれたことはありますか？|Yes. He taught me to try hard.|はい。がんばることを教えてくれました。|No, there isn't.|いいえ、ありません。` },
+      5: { g1: `
+What is your favorite subject?|あなたのいちばん好きな教科は何ですか？|I like English.|英語が好きです。|My favorite subject is P.E.|体育がいちばん好きです。
+What sport or club do you enjoy at school?|学校では何のスポーツや部活を楽しんでいますか？|I enjoy tennis.|テニスを楽しんでいます。|I am in the art club.|美術部に入っています。
+What do you do after school?|あなたは放課後に何をしますか？|I practice soccer.|サッカーを練習します。|I do my homework.|宿題をします。
+Which do you like better, summer or winter?|夏と冬、どちらのほうが好きですか？|I like summer better.|夏のほうが好きです。|I like winter better.|冬のほうが好きです。
+What do you do on Sundays?|あなたは日曜日に何をしますか？|I play with my friends.|友達と遊びます。|I sleep a lot.|たくさん寝ます。
+What are you good at?|あなたは何が得意ですか？|I am good at drawing.|絵をかくのが得意です。|I am good at running.|走るのが得意です。
+What food do you like?|あなたはどんな食べ物が好きですか？|I like pizza.|ピザが好きです。|I like my mother's curry.|母のカレーが好きです。
+What do you want to be?|あなたは何になりたいですか？|I want to be a teacher.|先生になりたいです。|I don't know yet.|まだわかりません。
+Who is your best friend?|あなたの親友はだれですか？|My best friend is Ken.|親友はケンです。|I have many good friends.|よい友達がたくさんいます。
+What time do you get up?|あなたは何時に起きますか？|I get up at six.|6時に起きます。|I get up at seven.|7時に起きます。
+What makes you happy?|あなたは何があると幸せですか？|Music makes me happy.|音楽があると幸せです。|My family makes me happy.|家族がいると幸せです。
+@studentPlaySport Can you play any sports well?|あなたが上手にできるスポーツはありますか？|Yes. I can play tennis well.|はい。テニスが上手です。|No, but I like watching sports.|いいえ、でも見るのは好きです。`,
+        g2: `
+What did you do last weekend?|あなたは先週末、何をしましたか？|I watched a movie.|映画を見ました。|I practiced soccer.|サッカーを練習しました。
+What are you going to do this weekend?|あなたは今週末、何をする予定ですか？|I am going to study.|勉強する予定です。|I am going to visit my friend.|友達をたずねる予定です。
+What is the most exciting thing for you?|あなたにとって、いちばんわくわくすることは何ですか？|Playing games is the most exciting.|ゲームをすることです。|Watching soccer is the most exciting.|サッカーを見ることです。`,
+        g3: `
+Have you ever been to another country?|外国に行ったことがありますか？|Yes, I have been to Korea.|はい、韓国に行ったことがあります。|No, I haven't.|いいえ、ありません。
+How long have you lived in your town?|あなたは今の町にどのくらい住んでいますか？|I have lived here for ten years.|10年間住んでいます。|I have lived here since I was born.|生まれたときから住んでいます。
+Is there a person who often helps you?|よく助けてくれる人はいますか？|Yes. My friend often helps me.|はい。友達がよく助けてくれます。|Yes. My mother always helps me.|はい。母がいつも助けてくれます。` },
+      6: { g1: `
+What do you want to say to him?|彼に何と言いたいですか？|I want to say "Thank you."|「ありがとう」と言いたいです。|I want to say "I love your work."|「あなたの仕事が大好きです」と言いたいです。
+What do you want to ask him?|彼に何を聞きたいですか？|I want to ask about his dream.|夢について聞きたいです。|I want to ask about his job.|仕事について聞きたいです。
+What present do you want to give him?|彼にどんなプレゼントをあげたいですか？|I want to give him flowers.|花をあげたいです。|I want to give him a letter.|手紙をあげたいです。
+Where do you want to go with him?|彼とどこに行きたいですか？|I want to go to Kyoto with him.|京都に行きたいです。|I want to go to the sea.|海に行きたいです。
+What do you want to eat with him?|彼と何を食べたいですか？|I want to eat ramen.|ラーメンを食べたいです。|I want to eat sushi with him.|すしを食べたいです。
+Do you want to take a picture with him?|彼といっしょに写真をとりたいですか？|Yes, I do.|はい、とりたいです。|Yes, very much!|はい、とても！
+@respect Do you respect him very much?|彼のことをとても尊敬していますか？|Yes, I do.|はい、尊敬しています。|Yes. I respect his hard work.|はい。努力を尊敬しています。
+What is his good point?|彼のよいところは何ですか？|He is kind to everyone.|みんなにやさしいところです。|He never gives up.|決してあきらめないところです。
+Can you introduce him to your friends in English?|友達に英語で彼を紹介できますか？|Yes, I can.|はい、できます。|Yes, I want to try.|はい、やってみたいです。
+Is he your number one hero?|彼はあなたのいちばんのヒーローですか？|Yes, he is.|はい、そうです。|Yes. He is my number one.|はい。いちばんです。
+Do you have another hero?|ほかにもあこがれの人はいますか？|Yes. My father is my hero, too.|はい。父もあこがれの人です。|No, I don't.|いいえ、いません。
+@becomeLike Do you want to become like him?|あなたも彼のようになりたいですか？|Yes, I do.|はい、なりたいです。|Yes. I want to be kind like him.|はい。彼のようにやさしくなりたいです。`,
+        g2: `
+What will he do next year?|彼は来年、何をするでしょうか？|He will work hard.|がんばって働くでしょう。|He will do something new.|新しいことをするでしょう。
+!@g2Future Do you think he will come to your town someday?|彼はいつかあなたの町に来ると思いますか？|Yes, I think so.|はい、そう思います。|No, but I hope so.|いいえ、でも来てほしいです。
+@g2Infinitive What do you want to do with him someday?|いつか彼と何をしたいですか？|I want to talk with him.|話をしたいです。|I want to play soccer with him.|サッカーをしたいです。`,
+        g3: `
+@g3Hope What do you hope he will do in the future?|将来、彼に何をしてほしいですか？|I hope he will be happy.|幸せでいてほしいです。|I hope he will visit Japan.|日本に来てほしいです。
+If you were him, what would you do?|もしあなたが彼だったら、何をしますか？|I would travel around the world.|世界中を旅します。|I would help many people.|多くの人を助けます。
+Do you know what his dream is?|彼の夢が何か知っていますか？|Yes. He wants to be the best.|はい。いちばんになることです。|No, I don't know.|いいえ、知りません。` }
+    };
+    // 第2回以降の職業の質問に足すもの（学生・キャラクター・家の仕事は、それぞれに合うもの）
+    const JOB_EXTRA = {
+      work: `
+What does he use for his job?|彼は仕事で何を使いますか？|He uses a computer.|コンピューターを使います。|He uses many tools.|たくさんの道具を使います。
+What does he wear for his job?|彼は仕事で何を着ますか？|He wears a uniform.|制服やユニフォームを着ます。|He wears cool clothes.|かっこいい服を着ます。
+What is fun about his job?|彼の仕事の楽しいところは何ですか？|He can meet many people.|多くの人に会えます。|He can make people happy.|人を笑顔にできます。
+What is difficult about his job?|彼の仕事の難しいところは何ですか？|He has to practice a lot.|たくさん練習しなければなりません。|He is always busy.|いつもいそがしいです。
+Does he work with a team?|彼はチームで仕事をしますか？|Yes, he does.|はい、します。|No, he works alone.|いいえ、1人でします。
+Does he work on weekends, too?|彼は週末も仕事をしますか？|Yes, he does.|はい、します。|No, he doesn't.|いいえ、しません。
+Do you want to do the same job?|あなたも同じ仕事をしたいですか？|Yes, I do.|はい、したいです。|No, I have another dream.|いいえ、別の夢があります。
+What do you need for the job?|その仕事には何が必要ですか？|You need hard work.|努力が必要です。|You need good English.|英語の力が必要です。
+Is the job popular with students?|その仕事は学生に人気がありますか？|Yes, it is.|はい、あります。|No, it isn't.|いいえ、ありません。`,
+      student: `
+How does he go to school?|彼はどうやって学校に行きますか？|He walks to school.|歩いて行きます。|He goes by bike.|自転車で行きます。
+Is he good at English?|彼は英語が得意ですか？|Yes, he is.|はい、得意です。|No, but he likes it.|いいえ、でも好きです。
+Does he study hard?|彼は一生けんめい勉強しますか？|Yes, he does.|はい、します。|No, he doesn't.|いいえ、しません。
+What does he do at lunch time?|彼は昼休みに何をしますか？|He plays with his friends.|友達と遊びます。|He reads books.|本を読みます。
+What does he want to be?|彼は何になりたいですか？|He wants to be a nurse.|看護師になりたいです。|I don't know.|わかりません。
+Does he like school?|彼は学校が好きですか？|Yes, he does.|はい、好きです。|No, he doesn't.|いいえ、好きではありません。
+Is he a leader in his class?|彼はクラスのリーダーですか？|Yes, he is.|はい、そうです。|No, but he is kind.|いいえ、でもやさしいです。`,
+      character: `
+Does he have good friends in the story?|お話の中で、彼にはよい仲間がいますか？|Yes, he has many friends.|はい、たくさんいます。|No, he doesn't.|いいえ、いません。
+Does he have a strong rival?|彼には強いライバルがいますか？|Yes, he does.|はい、います。|No, he doesn't.|いいえ、いません。
+What color are his clothes?|彼の服は何色ですか？|They are red.|赤です。|They are blue and white.|青と白です。
+What does he often say?|彼はよく何と言いますか？|He says, "I can do it!"|「できる！」と言います。|He says, "Let's go!"|「行こう！」と言います。
+Do you read the comic or watch the anime?|漫画を読みますか、アニメを見ますか？|I read the comic.|漫画を読みます。|I watch the anime.|アニメを見ます。
+Is there a movie about him?|彼の映画はありますか？|Yes, there is.|はい、あります。|No, there isn't.|いいえ、ありません。
+What does he want in the story?|お話の中で、彼は何をほしがっていますか？|He wants a treasure.|宝物をほしがっています。|He wants to be strong.|強くなりたいと思っています。`,
+      home: `
+What is his best dish?|彼のいちばん得意な料理は何ですか？|It is curry.|カレーです。|His best dish is gyoza.|ぎょうざです。
+Does he have a hobby?|彼には趣味がありますか？|Yes. He likes reading.|はい。読書が好きです。|No, he doesn't.|いいえ、ありません。
+What does he do in the morning?|彼は朝に何をしますか？|He makes breakfast.|朝食を作ります。|He walks the dog.|犬の散歩をします。
+When does he take a rest?|彼はいつ休みますか？|He rests after lunch.|昼食のあとに休みます。|He rests at night.|夜に休みます。
+Is he busy at home?|彼は家でいそがしいですか？|Yes, he is.|はい、いそがしいです。|No, he isn't.|いいえ、いそがしくありません。`
+    };
+
+    function parseQuestion(raw) {
+      const mark = /^[!+]/.test(raw) ? raw[0] : "", line = raw.replace(/^[!+]/, ""), shared = /^@(\w+) /.exec(line);
+      const f = line.replace(/^@\w+ /, "").split("|");
+      return { mark: mark, id: shared ? shared[1] : "q_" + f[0], en: f[0], jp: f[1], hints: [[f[2], f[3]], [f[4], f[5]]] };
+    }
+    function canAsk(q) {
+      const h = state.heroProfile;
+      if (q.mark === "!" && h.isFamily || q.mark === "+" && !h.isFamily) return false;
+      if (q.id === "birthday" && state.heroPlural || q.id === "origin" && h.origin) return false;
+      if (state.heroPlural && /^(How old is he|Is he taller|Is he tall|What time does he go to bed|What does he eat for breakfast|Does he have (any brothers|long hair)|Where did he live)/.test(q.en)) return false;   // グループには合わない質問
+      return !state.askedTopics.includes(q.id);
+    }
+
+    // 職業の質問。第1回は基本の4問、第2回以降は残りを2問ずつに分けるので、回をまたいで重ならない
+    function jobQuestions() {
+      const h = state.heroProfile, j = h.jobInfo, round = state.practiceRound;
+      if (!j) return [];
+      const job = JOBS.find(x => x.id === j.id);
+      const extra = JOB_EXTRA[{ student: "student", character: "character", home: "home" }[j.id] || "work"];
+      const out = [];
+      if (j.id === "athlete" && !j.sport) out.push(Object.assign(parseQuestion("What sport does he play?|彼は何のスポーツをしていますか？|He plays soccer.|サッカーをしています。|He plays tennis.|テニスをしています。"), { first: true }));
+      job.q.trim().split("\n").concat(extra.trim().split("\n")).forEach((l, i) => {
+        if ((i < 4 ? 1 : 2 + Math.floor((i - 4) / 2)) !== round) return;
+        if (i === 0 && (j.works || h.placeTold)) return;              // 働く場所は、もう聞いた
+        out.push(Object.assign(parseQuestion(l), { place: i === 0 }));
+      });
+      if (round === 2 && SPORT_QUESTIONS[j.sport]) out.push(parseQuestion(SPORT_QUESTIONS[j.sport]));
+      if (!job.noBecome && j.noun && !j.works && !state.heroPlural) {
+        // 学年の文法を使う質問は、第2回・第3回（中2）、第4回・第5回（中3）に1問ずつ
+        const line = round === 2 || round === 3 ? state.grade >= 2 && GRADE_JOB_QUESTIONS[2].split("\n")[round - 2]
+          : round === 4 || round === 5 ? state.grade >= 3 && GRADE_JOB_QUESTIONS[3].split("\n")[round - 4] : "";
+        if (line) out.push(parseQuestion(line.replace(/JOB/g, withArticle(j.noun))));
+      }
+      return out.filter(canAsk);
+    }
+
+    // その回のテーマの質問。学年の文法の質問を、全学年の質問の間に1つおきに入れる
+    function themeQuestions() {
+      const r = ROUND_QUESTIONS[state.practiceRound], read = k => r[k].trim().split("\n").map(parseQuestion).filter(canAsk);
+      const base = read("g1"), up = state.grade === 3 ? read("g3").concat(read("g2")) : state.grade === 2 ? read("g2") : [];
+      return { base: base, up: up };
+    }
+
+    function pickRandom(list, n) { return list[Math.floor(Math.random() * Math.min(n, list.length))]; }
+    function pickNextQuestion() {
+      const h = state.heroProfile, jobs = jobQuestions(), n = state.jobQuestionCount;
+      if (h.jobInfo && jobs.length) {
+        state.jobQuestionCount++;
+        const first = jobs.find(q => q.first), place = jobs.find(q => q.place);
+        return first || n >= 1 && place || pickRandom(jobs, jobs.length);   // 場所の質問は、最初の2問のどちらかで出す
+      }
+      const t = themeQuestions();
+      if (t.up.length && (state.themeCount++ % 2 === 0 || !t.base.length)) return pickRandom(t.up, 2);
+      if (t.base.length) return pickRandom(t.base, 3);                      // 順番に少し変化をつける
+      return parseQuestion("Can you tell me one more thing about him?|彼について、もう1つ教えてくれますか？|He is my hero.|彼は私のあこがれの人です。|I like him very much.|彼がとても好きです。");
+    }
+
     // he で書いた英文・訳を she / they に直す
     function turnPronoun(en, jp) {
       const to = state.heroPlural ? "they" : getOrDetectHeroGender() === "female" ? "she" : "he";
@@ -1636,13 +1871,13 @@ Do you know why he became JOB?|彼がなぜその仕事についたか、知っ�
         en = en.replace(/\bhe\b/g, "she").replace(/\bHe\b/g, "She").replace(/\b(him|his)\b/g, "her").replace(/\bHis\b/g, "Her");
         jp = jp.replace(/彼(?!女|ら)/g, "彼女");
       } else if (to === "they") {
-        const base = v => /(ch|sh|ss)es$/.test(v) ? v.slice(0, -2) : /oes$/.test(v) ? v.slice(0, -2) : /[^aeiou]ies$/.test(v) ? v.slice(0, -3) + "y" : v.slice(0, -1);
+        const base = v => /(ch|sh|ss|x)es$/.test(v) ? v.slice(0, -2) : /oes$/.test(v) ? v.slice(0, -2) : /[^aeiou]ies$/.test(v) ? v.slice(0, -3) + "y" : v.slice(0, -1);
         en = en.replace(/\b(D|d)oes he\b/g, (m, d) => d + "o they").replace(/\b(I|i)s he an? ([a-z ]+?)([.?!])/g, (m, i, n, e) => (i === "I" ? "Are" : "are") + " they " + n + "s" + e)
           .replace(/\bIs he\b/g, "Are they").replace(/\bis he\b/g, "are they").replace(/\bHas he\b/g, "Have they").replace(/\bhas he\b/g, "have they")
-          .replace(/\bhe doesn't\b/g, "they don't").replace(/\bhe isn't\b/g, "they aren't")
+          .replace(/\bhe doesn't\b/g, "they don't").replace(/\bhe isn't\b/g, "they aren't").replace(/\bhe hasn't\b/g, "they haven't").replace(/\bhe was a child\b/g, "they were children")
           .replace(/\b(H|h)e is an? (great |good |strong )?([a-z]+)\./g, (m, h, a, n) => (h === "H" ? "They" : "they") + " are " + (a || "") + n + "s.")
           .replace(/\b(H|h)e is\b/g, (m, h) => (h === "H" ? "They" : "they") + " are").replace(/\b(H|h)e has\b/g, (m, h) => (h === "H" ? "They" : "they") + " have")
-          .replace(/\b(H|h)e ((?:always|never|sometimes|also) )?([a-z]+s)\b/g, (m, h, a, v) => (h === "H" ? "They " : "they ") + (a || "") + (/^(was|always|sometimes)$/.test(v) ? v : base(v)))
+          .replace(/\b(H|h)e ((?:always|never|sometimes|also|often) )?([a-z]+s)\b/g, (m, h, a, v) => (h === "H" ? "They " : "they ") + (a || "") + (/^(was|always|sometimes)$/.test(v) ? v : base(v)))
           .replace(/\bthey (always|sometimes) does\b/g, "they $1 do").replace(/persons\b/g, "people").replace(/\bHe\b/g, "They").replace(/\bhe\b/g, "they").replace(/\bhim\b/g, "them").replace(/\bhis\b/g, "their").replace(/\bHis\b/g, "Their");
         jp = jp.replace(/彼(?!女|ら)/g, "彼ら");
       }
@@ -1770,42 +2005,15 @@ Do you know why he became JOB?|彼がなぜその仕事についたか、知っ�
       return s + (j.works || "is " + withArticle(j.noun)) + ".";
     }
 
-    function jobQuestions() {
-      const h = state.heroProfile, j = h.jobInfo;
-      if (!j) return [];
-      const lines = JOBS.find(x => x.id === j.id).q.trim().split("\n");
-      if (j.id === "athlete" && !j.sport) lines.splice(1, 0, "What sport does he play?|彼は何のスポーツをしていますか？|He plays soccer.|サッカーをしています。|He plays tennis.|テニスをしています。");
-      if (SPORT_QUESTIONS[j.sport]) lines.splice(2, 0, SPORT_QUESTIONS[j.sport]);
-      if (j.works) lines.shift();                                   // 働く場所は、もう聞いた
-      let out = lines.map((l, i) => ({ line: l, id: "job_" + l.replace(/^!/, "").split("|")[0], place: i === 0 && !j.works }));
-      if (!JOBS.find(x => x.id === j.id).noBecome && j.noun && !j.works && !state.heroPlural) {
-        for (let g = 2; g <= state.grade; g++) GRADE_JOB_QUESTIONS[g].split("\n").forEach((l, i) => out.push({ line: l.replace(/JOB/g, withArticle(j.noun)), id: "job_g" + g + "_" + i }));
-      }
-      return out.filter(q => !(q.line[0] === "!" && h.isFamily) && !(q.place && h.placeTold)).map(q => {
-        const line = q.line.replace(/^!/, ""), shared = /^@(\w+) /.exec(line);
-        const f = line.replace(/^@\w+ /, "").split("|");
-        return { id: shared ? shared[1] : q.id, place: q.place, en: f[0], jp: f[1], hints: [[f[2], f[3]], [f[4], f[5]]] };
-      }).filter(q => !state.askedTopics.includes(q.id));
-    }
-
     function heroMessage(introEn, introJp, q) {
       state.lastAskedTopicId = q.id;
       const t = turnPronoun(q.en, q.jp);
       return {
         role: "model", text: `${introEn}\n${t.en}\n[${introJp}\n${t.jp}]`, jp: `${introJp}\n${t.jp}`,
-        hintType: q.type || "職業についての質問",
+        hintType: q.type || "この質問の答え方",
         hints: q.hints.map(x => { const c = q.raw || q.id === "name" ? { en: x[0], jp: x[1] } : turnPronoun(x[0], x[1]); return { text: c.en, desc: c.jp }; })
       };
     }
-    // 職業の質問を1つ選ぶ。場所の質問は、必ず最初の2問のどちらかで出す
-    function pickJobQuestion() {
-      const list = jobQuestions();
-      if (!list.length) return null;
-      const place = list.find(q => q.place), first = state.heroProfile.jobInfo.id === "athlete" && list.find(q => /^What sport/.test(q.en));
-      const n = state.jobQuestionCount++;
-      return first || n >= 1 && place || list[Math.floor(Math.random() * list.length)];
-    }
-
     const FIRST_HINTS = [["My hero is ____. He is a singer.", "私のあこがれの人は〇〇です。彼は歌手です。"], ["My hero is ____. She is a tennis player.", "私のあこがれの人は〇〇です。彼女はテニス選手です。"], ["My hero is my father. He is a cook.", "私のあこがれの人は父です。彼は料理人です。"]];
 
     function askJob(introEn, introJp) {
@@ -1822,7 +2030,7 @@ Do you know why he became JOB?|彼がなぜその仕事についたか、知っ�
         en: unknown ? `What does ${who} do?` : "What does he do?",
         jp: (unknown ? (heroNameJp() || "その人") : "彼") + "の職業は何ですか？（何をしている人ですか？）",
         raw: unknown,
-        hints: unknown ? [["He is a singer.", "彼は歌手です。"], ["She is a soccer player.", "彼女はサッカー選手です。"], ["He is a doctor.", "彼は医者です。"]]
+        hints: unknown ? [["He is a singer.", "彼は歌手です。"], ["She is a soccer player.", "彼女はサッカー選手です。"], ["They are singers.", "彼らは歌手です。（グループのとき）"]]
           : [["He is a singer.", "彼は歌手です。"], ["He is a soccer player.", "彼はサッカー選手です。"], ["He is a doctor.", "彼は医者です。"]]
       });
     }
@@ -1874,7 +2082,7 @@ Do you know why he became JOB?|彼がなぜその仕事についたか、知っ�
           const known = job.noun && h.name.toLowerCase().indexOf(job.noun.toLowerCase()) >= 0;   // my soccer coach など、名前で職業がわかる
           const told = known ? "" : !state.detectedGender && !state.heroPlural && !job.works ? withArticle(job.noun).replace(/^a/, "A") + "!" : heroJobSentence().replace(/\.$/, "!").replace(/^(He|She|They)/, s => s.toLowerCase());
           const jobJp = job.works ? "そこで働いているんですね！" : `${job.jp ? job.jp : job.noun}なんですね！`;
-          const q = pickJobQuestion();
+          const q = pickNextQuestion();
           return heroMessage((justNamed ? introEn + (told ? (/^A/.test(told) ? " " : " So, ") + told : "") : "Oh, " + told.replace(/^A/, "a")), (justNamed ? introJp : "へえ、") + (told ? jobJp : ""), q);
         }
         if (waiting) {
@@ -1889,31 +2097,17 @@ Do you know why he became JOB?|彼がなぜその仕事についたか、知っ�
         }
       } else if (h.jobInfo.id === "athlete" && !h.jobInfo.sport) {
         const s = new RegExp("\\b(" + SPORT_WORDS + ")\\b").exec(lower);
-        if (s && state.lastAskedTopicId === "job_What sport does he play?") setHeroJob(makeJob(JOBS.find(j => j.id === "athlete"), s[1] + " player", lower));
+        if (s && state.lastAskedTopicId === "q_What sport does he play?") setHeroJob(makeJob(JOBS.find(j => j.id === "athlete"), s[1] + " player", lower));
       } else if (/^no\b.*\b(he|she|they)('s|'re| is| are) an? /.test(lower)) {
         const fixed = detectJob(userText, false);                   // 「No, he is an actor.」と直してくれたとき
         if (fixed && fixed.id !== "other" && fixed.id !== h.jobInfo.id) { setHeroJob(fixed); state.jobQuestionCount = 0; }
       }
 
-      const reply = generateTopicReply(userText, turn);
-      if ((state.heroPlural || !state.detectedGender) && !reply.hints) {
-        const parts = turnPronoun(reply.text, reply.jp);
-        const jpIn = /\[[\s\S]*\]/.exec(parts.en);
-        reply.text = jpIn ? parts.en.replace(jpIn[0], "[" + parts.jp + "]") : parts.en;
-        reply.jp = parts.jp;
-      }
-      return reply;
+      return generateTopicReply(userText);
     }
 
-    function generateTopicReply(userText, turn) {
+    function generateTopicReply(userText) {
       const lower = userText.toLowerCase().trim();
-      const gender = getOrDetectHeroGender();
-      const isFemale = gender === 'female';
-      const pronounSub = isFemale ? "she" : "he";
-      const pronounCap = isFemale ? "She" : "He";
-      const pronounObj = isFemale ? "her" : "him";
-      const pronounPoss = isFemale ? "her" : "his";
-
       const isNegative = /^(no|no[\s,\.!\?]|i don't|he doesn't|she doesn't|he can't|she can't|not really|nope)\b/i.test(lower) || 
                          lower === "no" || lower === "no." || lower === "no, i don't." || lower === "no, i don't";
       const isUncertain = /\b(i don't know|i do not know|not sure|no idea|don't know)\b/i.test(lower);
@@ -1961,506 +2155,14 @@ Do you know why he became JOB?|彼がなぜその仕事についたか、知っ�
         };
       }
 
-      // 1. Interactive Student-initiated Questions (Q18, Q81, etc.)
-      if (lower.includes("do you know him") || lower.includes("do you know her")) {
-        state.lastAskedTopicId = 'origin';
-        return {
-          role: 'model',
-          text: `Yes, I do! I know ${pronounObj} very well. ${pronounCap} is fantastic.\nWhere is ${pronounSub} from?\n[はい、知っています！とても素晴らしいですね。${isFemale ? '彼女' : '彼'}はどこの出身ですか？]`,
-          jp: `はい、知っています！とても素晴らしいですね。${isFemale ? '彼女' : '彼'}はどこの出身ですか？`
-        };
-      }
-      if (lower.includes("who is your hero")) {
-        state.lastAskedTopicId = 'reason';
-        return {
-          role: 'model',
-          text: `My hero is my father! He is very kind and a hard worker.\nWhy do you like ${pronounObj}?\n[私のあこがれの人は父です！とても優しくて努力家なんですよ。なぜ${isFemale ? '彼女' : '彼'}が好きなんですか？]`,
-          jp: `私のあこがれの人は父です！とても優しくて努力家なんですよ。なぜ${isFemale ? '彼女' : '彼'}が好きなんですか？`
-        };
-      }
-      if (lower.includes("which song do you like") || (lower.includes("which") && lower.includes("or"))) {
-        state.lastAskedTopicId = 'musicListen';
-        return {
-          role: 'model',
-          text: `I like this one. Listen to it!\nWhen do you listen to ${pronounPoss} songs?\n[私はこちらが好きです。聴いてみて！普段いつ${isFemale ? '彼女' : '彼'}の曲を聴きますか？]`,
-          jp: `私はこちらが好きです。聴いてみて！普段いつ${isFemale ? '彼女' : '彼'}の曲を聴きますか？`
-        };
-      }
-
-      // ③ 職業の質問を先に4つ。そのあとは、ほかの話題と交ぜて出す
-      if (state.heroProfile.jobInfo && (state.jobQuestionCount < 4 || Math.random() < 0.4)) {
-        const jobQ = pickJobQuestion();
-        if (jobQ) {
-          const re = getReactionPrefix();
-          return heroMessage(re.en, re.jp, jobQ);
-        }
-      }
-
-      const cat = state.heroProfile.category || "general";
-      const candidateTopics = [];
-
-      // Category 1: スポーツ選手 (Athletes - Q1, Q6, Q21, Q24, Q32, Q62, Q76, Q92)
-      if (state.heroProfile.jobInfo && cat !== "friend_family" && cat !== "anime") {
-        // 職業がわかっているときは、上の職業別の質問を使う
-      } else if (cat === "athlete") {
-        if (!state.askedTopics.includes('athPlayNBA') && state.heroProfile.sport === 'basketball') {
-          candidateTopics.push({
-            id: 'athPlayNBA',
-            reaction: getReactionPrefix("Athletes give us so much energy!", "スポーツ選手はたくさんの元気をくれますね！"),
-            questionEn: `Does ${pronounSub} play in the NBA or in the U.S.?`,
-            questionJp: `${isFemale ? '彼女' : '彼'}はNBAやアメリカでプレーしていますか？`
-          });
-        }
-        if (!state.askedTopics.includes('athDribbleDefender') && state.heroProfile.sport === 'basketball') {
-          candidateTopics.push({
-            id: 'athDribbleDefender',
-            reaction: getReactionPrefix(),
-            questionEn: `Does ${pronounSub} dribble fast? Is ${pronounSub} a good defender?`,
-            questionJp: `${isFemale ? '彼女' : '彼'}は素早くドリブルしますか？良いディフェンダーですか？`
-          });
-        }
-        if (!state.askedTopics.includes('athWatchGames')) {
-          candidateTopics.push({
-            id: 'athWatchGames',
-            reaction: getReactionPrefix("Watching sports is so exciting!", "スポーツの観戦はとてもワクワクしますね！"),
-            questionEn: `Do you often watch ${pronounPoss} games on TV?`,
-            questionJp: `テレビでよく${isFemale ? '彼女' : '彼'}の試合を見ますか？`
-          });
-        }
-        if (!state.askedTopics.includes('practiceTime') && !state.heroProfile.practiceTime) {
-          candidateTopics.push({
-            id: 'practiceTime',
-            reaction: getReactionPrefix("Practicing hard is so important!", "一生懸命練習するのはとても大切ですね！"),
-            questionEn: `When does ${pronounSub} practice?`,
-            questionJp: `${isFemale ? '彼女' : '彼'}はいつ練習しますか？`
-          });
-        }
-        if (!state.askedTopics.includes('athJumpHigh')) {
-          candidateTopics.push({
-            id: 'athJumpHigh',
-            reaction: getReactionPrefix(),
-            questionEn: `Can ${pronounSub} jump high and run fast?`,
-            questionJp: `${isFemale ? '彼女' : '彼'}は高くジャンプしたり速く走れますか？`
-          });
-        }
-      }
-
-      // Category 2: 歌手・アーティスト (Singers / Artists - Q2, Q5, Q23, Q39, Q48, Q63, Q71, Q85, Q96)
-      else if (cat === "singer_idol") {
-        if (!state.askedTopics.includes('singWriteWordsMusic')) {
-          candidateTopics.push({
-            id: 'singWriteWordsMusic',
-            reaction: getReactionPrefix("Music connects people all over the world!", "音楽は世界中の人々を繋ぎますね！"),
-            questionEn: `Does ${pronounSub} write the words and the music?`,
-            questionJp: `${isFemale ? '彼女' : '彼'}は作詞や作曲をしますか？`
-          });
-        }
-        if (!state.askedTopics.includes('singCheerUp')) {
-          candidateTopics.push({
-            id: 'singCheerUp',
-            reaction: getReactionPrefix(),
-            questionEn: `Do ${pronounPoss} songs always cheer you up?`,
-            questionJp: `${isFemale ? '彼女' : '彼'}の歌はいつもあなたを元気づけてくれますか？`
-          });
-        }
-        if (!state.askedTopics.includes('singWhenListen')) {
-          candidateTopics.push({
-            id: 'singWhenListen',
-            reaction: getReactionPrefix("Listening to music is so relaxing.", "音楽を聴くのはとてもリラックスできますね。"),
-            questionEn: `When do you listen to ${pronounPoss} songs?`,
-            questionJp: `普段いつ${isFemale ? '彼女' : '彼'}の歌を聴きますか？`
-          });
-        }
-        if (!state.askedTopics.includes('singConcertDome')) {
-          candidateTopics.push({
-            id: 'singConcertDome',
-            reaction: getReactionPrefix("Live music is the best!", "生の音楽は最高ですね！"),
-            questionEn: `Do you want to go to ${pronounPoss} concert?`,
-            questionJp: `${isFemale ? '彼女' : '彼'}のコンサートに行きたいですか？`
-          });
-        }
-        if (!state.askedTopics.includes('singWhichSong')) {
-          candidateTopics.push({
-            id: 'singWhichSong',
-            reaction: getReactionPrefix(),
-            questionEn: `Which do you like, this song or that song?`,
-            questionJp: `こちらの歌とあちらの歌、どちらが好きですか？`
-          });
-        }
-      }
-
-      // Category 3: アニメ・漫画 (Anime / Manga - Q10 Haikyu!!, Q27, Q41, Q42 Kojiro, Q43)
-      else if (cat === "anime") {
-        if (!state.askedTopics.includes('aniComicAbout')) {
-          candidateTopics.push({
-            id: 'aniComicAbout',
-            reaction: getReactionPrefix("Anime and comics are so exciting!", "アニメや漫画はとてもワクワクしますね！"),
-            questionEn: `What is the comic about?`,
-            questionJp: `その漫画はどんなお話ですか？`
-          });
-        }
-        if (!state.askedTopics.includes('aniStrongBrave')) {
-          candidateTopics.push({
-            id: 'aniStrongBrave',
-            reaction: getReactionPrefix(),
-            questionEn: `Is ${pronounSub} strong and brave?`,
-            questionJp: `${isFemale ? '彼女' : '彼'}は強くて勇敢ですか？`
-          });
-        }
-        if (!state.askedTopics.includes('aniDrawCharacter')) {
-          candidateTopics.push({
-            id: 'aniDrawCharacter',
-            reaction: getReactionPrefix(),
-            questionEn: `Can you draw the character?`,
-            questionJp: `あなたはそのキャラクターの絵を描けますか？`
-          });
-        }
-        if (!state.askedTopics.includes('aniJumpOrSword')) {
-          candidateTopics.push({
-            id: 'aniJumpOrSword',
-            reaction: getReactionPrefix(),
-            questionEn: `Can ${pronounSub} jump very high or use a cool sword?`,
-            questionJp: `${isFemale ? '彼女' : '彼'}は高くジャンプしたり、かっこいい剣を使えますか？`
-          });
-        }
-      }
-
-      // Category 4: 友人・家族 (Friends / Family - Q3, Q5, Q8, Q20, Q28, Q35, Q44, Q65)
-      else if (cat === "friend_family") {
-        if (!state.askedTopics.includes('ffLiveWith')) {
-          candidateTopics.push({
-            id: 'ffLiveWith',
-            reaction: getReactionPrefix("Family and friends are so precious.", "家族や友達はとても大切ですね。"),
-            questionEn: `Does ${pronounSub} live with you?`,
-            questionJp: `${isFemale ? '彼女' : '彼'}はあなたと一緒に住んでいますか？`
-          });
-        }
-        if (!state.askedTopics.includes('ffHelpHomework')) {
-          candidateTopics.push({
-            id: 'ffHelpHomework',
-            reaction: getReactionPrefix(),
-            questionEn: `Does ${pronounSub} always help you with your homework?`,
-            questionJp: `${isFemale ? '彼女' : '彼'}はいつも宿題を手伝ってくれますか？`
-          });
-        }
-        if (!state.askedTopics.includes('ffCookGyoza')) {
-          candidateTopics.push({
-            id: 'ffCookGyoza',
-            reaction: getReactionPrefix("Yummy food brings big smiles!", "おいしい料理は笑顔にしてくれますね！"),
-            questionEn: `Can ${pronounSub} cook delicious food well?`,
-            questionJp: `${isFemale ? '彼女' : '彼'}はお料理が得意ですか？`
-          });
-        }
-        if (!state.askedTopics.includes('ffWeekendTennis')) {
-          candidateTopics.push({
-            id: 'ffWeekendTennis',
-            reaction: getReactionPrefix(),
-            questionEn: `What does ${pronounSub} do on weekends?`,
-            questionJp: `${isFemale ? '彼女' : '彼'}は週末に何をしますか？`
-          });
-        }
-      }
-
-      // Category 5: YouTuber / 偉人・先生 (YouTubers & Celebrities - Q13, Q19, Q40, Q53, Q77, Q80)
-      else if (cat === "youtuber" || cat === "celebrity") {
-        if (!state.askedTopics.includes('ytVideoAction')) {
-          candidateTopics.push({
-            id: 'ytVideoAction',
-            reaction: getReactionPrefix("Videos and inspiring people teach us a lot!", "動画や素敵な人々からは多くを学べますね！"),
-            questionEn: `What can we see in the video or work?`,
-            questionJp: `その動画や活動ではどんな姿が見られますか？`
-          });
-        }
-        if (!state.askedTopics.includes('celHelpPeople')) {
-          candidateTopics.push({
-            id: 'celHelpPeople',
-            reaction: getReactionPrefix(),
-            questionEn: `Does ${pronounSub} help people in need?`,
-            questionJp: `${isFemale ? '彼女' : '彼'}は困っている人々を助けていますか？`
-          });
-        }
-        if (!state.askedTopics.includes('celSpeakEnglish')) {
-          candidateTopics.push({
-            id: 'celSpeakEnglish',
-            reaction: getReactionPrefix(),
-            questionEn: `Can ${pronounSub} speak English well?`,
-            questionJp: `${isFemale ? '彼女' : '彼'}は英語を上手に話せますか？`
-          });
-        }
-      }
-
-      if (!state.askedTopics.includes('origin') && !state.heroProfile.origin) {
-        candidateTopics.push({
-          id: 'origin',
-          reaction: getReactionPrefix(),
-          questionEn: `Where is ${pronounSub} from?`,
-          questionJp: `${isFemale ? '彼女' : '彼'}はどこの出身ですか？`
-        });
-      }
-
-      if (!state.askedTopics.includes('reason') && !state.heroProfile.reason) {
-        candidateTopics.push({
-          id: 'reason',
-          reaction: getReactionPrefix("Thank you for sharing that with me!", "教えてくれてありがとうございます！"),
-          questionEn: `Why do you like ${pronounObj}?`,
-          questionJp: `なぜ${isFemale ? '彼女' : '彼'}が好きなんですか？`
-        });
-      }
-
-      if (!state.askedTopics.includes('birthday') && !state.heroProfile.birthday && !state.heroPlural) {
-        candidateTopics.push({
-          id: 'birthday',
-          reaction: getReactionPrefix(),
-          questionEn: `When is ${pronounPoss} birthday?`,
-          questionJp: `${isFemale ? '彼女' : '彼'}の誕生日はいつですか？`
-        });
-      }
-
-      if (!state.askedTopics.includes('food') && !state.heroProfile.food) {
-        candidateTopics.push({
-          id: 'food',
-          reaction: getReactionPrefix("Food is always a fun topic!", "食べ物の話はいつでも楽しいですね！"),
-          questionEn: `What is ${pronounPoss} favorite dish?`,
-          questionJp: `${isFemale ? '彼女' : '彼'}の一番好きな料理は何ですか？`
-        });
-      }
-
-      // Grade 2 topics （中2: 過去形・未来表現・比較・不定詞・have to）
-      if (state.grade >= 2) {
-        if (!state.askedTopics.includes('g2PastEvent')) {
-          candidateTopics.push({
-            id: 'g2PastEvent',
-            reaction: getReactionPrefix(),
-            questionEn: `What did ${pronounSub} do last year?`,
-            questionJp: `去年、${isFemale ? '彼女' : '彼'}は何をしましたか？`
-          });
-        }
-        if (!state.askedTopics.includes('g2PastFan') && cat !== 'friend_family') {
-          candidateTopics.push({
-            id: 'g2PastFan',
-            reaction: getReactionPrefix(),
-            questionEn: `When did you become ${pronounPoss} fan?`,
-            questionJp: `いつから${isFemale ? '彼女' : '彼'}のファンになりましたか？`
-          });
-        }
-        if (!state.askedTopics.includes('g2Future') && cat !== 'friend_family') {
-          candidateTopics.push({
-            id: 'g2Future',
-            reaction: getReactionPrefix("I hope so, too!", "私もそうなるといいなと思います！"),
-            questionEn: `Do you think ${pronounSub} will come to Japan someday?`,
-            questionJp: `${isFemale ? '彼女' : '彼'}はいつか日本に来ると思いますか？`
-          });
-        }
-        if (!state.askedTopics.includes('g2Compare')) {
-          candidateTopics.push({
-            id: 'g2Compare',
-            reaction: getReactionPrefix(),
-            questionEn: `What is ${pronounPoss} most amazing point?`,
-            questionJp: `${isFemale ? '彼女' : '彼'}の一番すごいところは何ですか？`
-          });
-        }
-        if (!state.askedTopics.includes('g2Infinitive')) {
-          candidateTopics.push({
-            id: 'g2Infinitive',
-            reaction: getReactionPrefix(),
-            questionEn: `What do you want to do with ${pronounObj} someday?`,
-            questionJp: `いつか${isFemale ? '彼女' : '彼'}と一緒に何をしたいですか？`
-          });
-        }
-        if (!state.askedTopics.includes('g2Must')) {
-          candidateTopics.push({
-            id: 'g2Must',
-            reaction: getReactionPrefix(),
-            questionEn: `Does ${pronounSub} have to practice or work hard every day?`,
-            questionJp: `${isFemale ? '彼女' : '彼'}は毎日練習や努力をしなければなりませんか？`
-          });
-        }
-      }
-
-      // Grade 3 topics （中3: 現在完了・受動態・関係代名詞・間接疑問文）
-      if (state.grade >= 3) {
-        if (!state.askedTopics.includes('g3PerfectFan') && cat !== 'friend_family') {
-          candidateTopics.push({
-            id: 'g3PerfectFan',
-            reaction: getReactionPrefix(),
-            questionEn: `How long have you been ${pronounPoss} fan?`,
-            questionJp: `どのくらい長く${isFemale ? '彼女' : '彼'}のファンですか？`
-          });
-        }
-        if (cat !== 'anime' && !state.askedTopics.includes('g3PerfectSeen') && cat !== 'friend_family') {
-          candidateTopics.push({
-            id: 'g3PerfectSeen',
-            reaction: getReactionPrefix(),
-            questionEn: `Have you ever seen ${pronounObj} in person?`,
-            questionJp: `実際に${isFemale ? '彼女' : '彼'}に会ったことがありますか？`
-          });
-        }
-        if (!state.askedTopics.includes('g3PerfectVisit') && cat !== 'friend_family') {
-          candidateTopics.push({
-            id: 'g3PerfectVisit',
-            reaction: getReactionPrefix(),
-            questionEn: `Has ${pronounSub} ever visited your town?`,
-            questionJp: `${isFemale ? '彼女' : '彼'}はあなたの町に来たことがありますか？`
-          });
-        }
-        if (!state.askedTopics.includes('g3Passive') && cat !== 'friend_family') {
-          candidateTopics.push({
-            id: 'g3Passive',
-            reaction: getReactionPrefix(),
-            questionEn: `Is ${pronounSub} loved by people all over the world?`,
-            questionJp: `${isFemale ? '彼女' : '彼'}は世界中の人々に愛されていますか？`
-          });
-        }
-        if (!state.askedTopics.includes('g3Relative')) {
-          candidateTopics.push({
-            id: 'g3Relative',
-            reaction: getReactionPrefix(),
-            questionEn: `Do you know a person who is like ${pronounObj}?`,
-            questionJp: `${isFemale ? '彼女' : '彼'}に似ている人を知っていますか？`
-          });
-        }
-        if (!state.askedTopics.includes('g3Indirect') && cat !== 'friend_family') {
-          candidateTopics.push({
-            id: 'g3Indirect',
-            reaction: getReactionPrefix(),
-            questionEn: `Do you know when ${pronounPoss} next event is?`,
-            questionJp: `${isFemale ? '彼女' : '彼'}の次のイベントがいつか知っていますか？`
-          });
-        }
-        if (!state.askedTopics.includes('g3Hope')) {
-          candidateTopics.push({
-            id: 'g3Hope',
-            reaction: getReactionPrefix(),
-            questionEn: `What do you hope ${pronounSub} will do in the future?`,
-            questionJp: `将来、${isFemale ? '彼女' : '彼'}に何をしてほしいですか？`
-          });
-        }
-      }
-
-      // Later turns (Turns 7〜12): Connect to student themselves (Q7, Q12, Q91, Q95, Q97)
-      const validPlaySports = ['basketball', 'soccer', 'baseball', 'tennis', 'rugby', 'volleyball', 'table tennis', 'badminton', 'netball'];
-      const currentSport = state.heroProfile.sport;
-
-      if (currentSport && validPlaySports.includes(currentSport) && !state.askedTopics.includes('studentPlaySport')) {
-        candidateTopics.push({
-          id: 'studentPlaySport',
-          reaction: getReactionPrefix(`I really like ${currentSport}, too!`, `私も${currentSport}が大好きです！`),
-          questionEn: `Do you play ${currentSport}, too?`,
-          questionJp: `あなたも${currentSport}をしますか？`
-        });
-      }
-
-      if (!state.askedTopics.includes('studentClubOrArt')) {
-        candidateTopics.push({
-          id: 'studentClubOrArt',
-          reaction: getReactionPrefix("I want to know more about you, too!", "あなたのことももっと教えてください！"),
-          questionEn: `What sport or club do you enjoy at school?`,
-          questionJp: `学校では何のスポーツや部活を楽しんでいますか？`
-        });
-      }
-
-      if (!state.askedTopics.includes('studentAfterSchool')) {
-        candidateTopics.push({
-          id: 'studentAfterSchool',
-          reaction: getReactionPrefix(),
-          questionEn: `What do you do after school?`,
-          questionJp: `放課後は何をしますか？`
-        });
-      }
-
-      if (!state.askedTopics.includes('studentWhichAB')) {
-        candidateTopics.push({
-          id: 'studentWhichAB',
-          reaction: getReactionPrefix(),
-          questionEn: `Which do you like better, summer or winter?`,
-          questionJp: `夏と冬、どちらの方が好きですか？`
-        });
-      }
-
-      if (!state.askedTopics.includes('becomeLike')) {
-        candidateTopics.push({
-          id: 'becomeLike',
-          reaction: getReactionPrefix(),
-          questionEn: `Do you want to become like ${pronounObj}?`,
-          questionJp: `あなたも${isFemale ? '彼女' : '彼'}のようになりたいですか？`
-        });
-      }
-
-      if (!state.askedTopics.includes('respect')) {
-        candidateTopics.push({
-          id: 'respect',
-          reaction: getReactionPrefix("I hope your dream comes true!", "夢が叶うといいですね！"),
-          questionEn: `Do you respect ${pronounObj} very much?`,
-          questionJp: `${isFemale ? '彼女' : '彼'}のことをとても尊敬していますか？`
-        });
-      }
-
-      // Smart dynamic shuffling across repeat sessions
-      for (let i = candidateTopics.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [candidateTopics[i], candidateTopics[j]] = [candidateTopics[j], candidateTopics[i]];
-      }
-
-      const earlyTopics = ['origin', 'athPlayNBA', 'singWriteWordsMusic', 'aniComicAbout', 'ffLiveWith', 'birthday', 'food'];
-      const midTopics = ['athDribbleDefender', 'athWatchGames', 'singCheerUp', 'singWhenListen', 'aniStrongBrave', 'aniDrawCharacter', 'ffHelpHomework', 'ffCookGyoza', 'celHelpPeople'];
-      const lateTopics = ['reason', 'becomeLike', 'studentPlaySport', 'studentClubOrArt', 'studentAfterSchool', 'studentWhichAB', 'respect'];
-
-      if (state.grade >= 2) {
-        midTopics.push('g2PastEvent', 'g2Compare', 'g2Must');
-        lateTopics.push('g2PastFan', 'g2Future', 'g2Infinitive');
-      }
-      if (state.grade >= 3) {
-        earlyTopics.push('g3PerfectFan');
-        midTopics.push('g3Passive', 'g3PerfectVisit');
-        lateTopics.push('g3PerfectSeen', 'g3Relative', 'g3Indirect', 'g3Hope');
-      }
-
-      candidateTopics.sort((a, b) => {
-        let scoreA = Math.random() * 40;
-        let scoreB = Math.random() * 40;
-
-        if (turn <= 4) {
-          if (earlyTopics.includes(a.id)) scoreA += 100;
-          if (earlyTopics.includes(b.id)) scoreB += 100;
-        } else if (turn <= 8) {
-          if (midTopics.includes(a.id)) scoreA += 80;
-          if (midTopics.includes(b.id)) scoreB += 80;
-          if (earlyTopics.includes(a.id)) scoreA += 40;
-          if (earlyTopics.includes(b.id)) scoreB += 40;
-        } else {
-          if (lateTopics.includes(a.id)) scoreA += 100;
-          if (lateTopics.includes(b.id)) scoreB += 100;
-          if (midTopics.includes(a.id)) scoreA += 50;
-          if (midTopics.includes(b.id)) scoreB += 50;
-        }
-
-        return scoreB - scoreA;
-      });
-
-      const nextTopic = candidateTopics[0];
-      if (nextTopic) {
-        state.lastAskedTopicId = nextTopic.id;
-        return {
-          role: 'model',
-          text: `${nextTopic.reaction.en}\n${nextTopic.questionEn}\n[${nextTopic.reaction.jp}\n${nextTopic.questionJp}]`,
-          jp: `${nextTopic.reaction.jp}\n${nextTopic.questionJp}`
-        };
-      }
-
-      // Safe Fallback (Grade 1 guaranteed)
-      const fallbackList = [
-        { en: "Do you talk about " + pronounObj + " with your friends?", jp: "友達とその人の話をよくしますか？", id: "fbTalk" },
-        { en: "Does your family know " + pronounObj + ", too?", jp: "ご家族もその人を知っていますか？", id: "fbFamily" },
-        { en: "Do you have " + pronounPoss + " goods or books?", jp: "その人のグッズや本を持っていますか？", id: "fbGoods" }
-      ];
-      const unused = fallbackList.find(q => !state.askedTopics.includes(q.id)) || fallbackList[0];
-      state.lastAskedTopicId = unused.id;
-
-      return {
-        role: 'model',
-        text: `That's nice! Thank you for sharing.\n${unused.en}\n[いいですね！教えてくれてありがとう。\n${unused.jp}]`,
-        jp: `いいですね！教えてくれてありがとう。\n${unused.jp}`
-      };
+      // 生徒からの質問に答えてから、その回の次の質問に進む
+      let re;
+      if (/\bdo you know (him|her|them)\b/.test(lower)) re = turnPronoun("Yes, I do! He is fantastic.", "はい、知っています！彼はとても素晴らしいですね。");
+      else if (/\bwho is your hero\b|\bhow about you\b/.test(lower)) re = { en: "My hero is my father! He is very kind.", jp: "私のあこがれの人は父です！とてもやさしいんですよ。" };
+      else if (/\bwhich\b.*\bor\b/.test(lower) && /\?/.test(userText)) re = { en: "I like the first one!", jp: "私は1つ目のほうが好きです！" };
+      else re = getReactionPrefix();
+      // ③ 職業の質問 → その回のテーマの質問
+      return heroMessage(re.en, re.jp, pickNextQuestion());
     }
 
     function openLatestAnswerHint() {
@@ -2934,7 +2636,7 @@ Do you know why he became JOB?|彼がなぜその仕事についたか、知っ�
               <span class="text-xs bg-sky-200 text-sky-950 px-2 py-0.5 rounded-full font-bold">テーマ: ${escapeHTML(hero)}</span>
             </div>
             <h3 class="text-lg font-bold mt-1.5">Great job! 豊かなやり取りができました！</h3>
-            <p class="text-xs text-emerald-100 mt-0.5">約170の質問の中から毎回変わるマイケル先生の質問に対して、英語で臨機応変に伝えようとする即興力が素晴らしかったです。</p>
+            <p class="text-xs text-emerald-100 mt-0.5">270以上の質問の中から毎回変わるマイケル先生の質問に対して、英語で臨機応変に伝えようとする即興力が素晴らしかったです。</p>
           </div>
           <div class="text-3xl font-extrabold text-amber-300">
             <i class="fa-solid fa-star"></i>
@@ -3065,22 +2767,6 @@ Do you know why he became JOB?|彼がなぜその仕事についたか、知っ�
         if (select) select.value = state.practiceRound;
       }
 
-      // Save previously asked topics into pastRoundsTopics so future rounds pick fresh questions
-      if (!Array.isArray(state.pastRoundsTopics)) {
-        state.pastRoundsTopics = [];
-      }
-      if (state.askedTopics && state.askedTopics.length > 0) {
-        state.askedTopics.forEach(t => {
-          if (!state.pastRoundsTopics.includes(t)) {
-            state.pastRoundsTopics.push(t);
-          }
-        });
-        // Keep window of the last 15 topics to avoid pool starvation on high round counts
-        if (state.pastRoundsTopics.length > 20) {
-          state.pastRoundsTopics = state.pastRoundsTopics.slice(-15);
-        }
-      }
-
       state.messages = [];
       state.turnCount = 0;
       state.detectedGender = null;
@@ -3092,6 +2778,7 @@ Do you know why he became JOB?|彼がなぜその仕事についたか、知っ�
       state.jobAskCount = 0;
       state.jobSkipped = false;
       state.jobQuestionCount = 0;
+      state.themeCount = 0;
       state.heroProfile = {
         jobInfo: null,
         placeTold: false,
