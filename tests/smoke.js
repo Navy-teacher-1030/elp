@@ -237,6 +237,66 @@ const REGRESSIONS = [
     },
   },
   {
+    name: "My Hero チャット: 職業を言わなければ What does he do? から聞く／職業に合った質問が続く／途中の単語で話題が変わらない",
+    file: "my-hero-tiyatuto.html",
+    async run(page) {
+      await page.addInitScript(() => { window.tailwind = window.tailwind || {}; });   // CDNが読めない環境でも調べる
+      await page.goto(url(this.file));
+      const bad = await page.evaluate(() => {
+        const out = [];
+        const talk = (lines, grade) => {
+          state.grade = grade || 1;
+          restartChatSession(false);
+          return lines.map((t) => {
+            detectAndLockGender(t);
+            if (state.lastAskedTopicId) state.askedTopics.push(state.lastAskedTopicId);
+            state.messages.push({ role: "user", text: t });
+            const m = generateContextAwareALTReply(t, ++state.turnCount);
+            state.messages.push(m);
+            return m.text.replace(/\[[\s\S]*/, "").trim();
+          });
+        };
+        const job = () => (state.heroProfile.jobInfo || {}).id;
+        const want = (ok, what) => { if (!ok) out.push(what); };
+        if (!/name and the job/.test(state.messages[0].text)) out.push("最初のあいさつ");
+        [1, 2, 3].forEach((g) => {
+          let r = talk(["My hero is Ohtani Shohei.", "He is a baseball player.", "I like his songs and videos."], g);
+          want(/What does he do\?$/.test(r[0]), "職業を聞かない: " + r[0]);
+          want(!/What does he do\?/.test(r[1]) && job() === "athlete" && /^job_|practiceTime|athWatch/.test(state.lastAskedTopicId), "選手の質問: " + r[1]);
+          want(state.heroProfile.category === "athlete", "途中の単語で種類が変わる");
+          r = talk(["My hero is 大谷翔平 He is a baseball player"], g);
+          want(state.heroProfile.name === "大谷翔平" && job() === "athlete" && !/What does he do/.test(r[0]), "職業を言ったら省略: " + r[0]);
+          r = talk(["My hero is Ado.", "She is a singer."], g);
+          want(/What does Ado do\?$/.test(r[0]) && job() === "singer" && !/\bhe\b/i.test(r[1]), "歌手: " + r.join(" "));
+        });
+        talk(["My hero is my mother.", "She works at a hospital."]); want(job() === "other", "働く場所で答える");
+        talk(["My hero is Kei.", "He is a singar."]); want(job() === "singer", "つづりミス");
+        talk(["My hero is Kei.", "He is a kind person."]); want(!job(), "kind person は職業ではない");
+        talk(["My hero is my father. He plays tennis on Sundays."]); want(!job(), "家族の趣味は職業ではない");
+        const r = talk(["Hello!", "My hero is Ken.", "I don't know.", "I don't know.", "Yes."]);
+        want(/Who is your hero/.test(r[0]) && /What does Ken do/.test(r[1]) && /singer/.test(r[2]) && !/job\?|do\?$/.test(r[3]), "わからないとき: " + r.join(" "));
+        // 全部の職業・学年で、質問とヒントがそろい、同じ質問がくり返されない
+        const word = (j) => (j.re.replace(/\(\?:[^()]*(\([^()]*\)[^()]*)*\)[^|]*/g, "").split("|").filter((w) => /^[a-z ]+$/.test(w))[0] || "sommelier");
+        JOBS.forEach((j) => {
+          j.q.trim().split("\n").forEach((l) => { if (l.split("|").length !== 6 || !/\?$/.test(l.split("|")[0])) out.push("データ: " + l); });
+          ["He is", "She is", "They are"].forEach((s, i) => {
+            if (i === 2 && !j.re) return;
+            const answers = ["My hero is Kei.", i === 2 ? s + " " + word(j) + "s." : s + " " + withArticle(word(j)) + "."].concat(Array(9).fill("Yes."));
+            const r = talk(answers, i + 1), qs = r.map((t) => t.split("\n").pop());
+            want(job() === j.id, "職業を読み取れない: " + word(j) + " → " + job());
+            want(new Set(qs).size === qs.length, "同じ質問: " + qs.join(" / "));
+            const all = state.messages.filter((m) => m.role === "model").slice(2).map((m) => m.text + (m.hints || []).map((h) => " " + h.text).join("")).join(" ");
+            want(!/undefined|JOB|\|/.test(all), "表示がおかしい: " + all.slice(0, 200));
+            if (i === 1) want(!/\b(he|him|his)\b/i.test(all), "she に he がまざる: " + (/.{30}\b(he|him|his)\b.{20}/i.exec(all) || [""])[0]);
+            if (i === 2) want(!/\b(he|him|his|does they|is they|they is|they has|they (always |sometimes )?does)\b/i.test(all), "they がおかしい: " + (/.{30}\b(he|him|his|does they|is they|they is|they has)\b.{20}/i.exec(all) || [""])[0]);
+          });
+        });
+        return out;
+      });
+      if (bad.length) throw new Error([...new Set(bad)].slice(0, 8).join(" ｜ "));
+    },
+  },
+  {
     name: "英語リズムタップ: 強弱のデータが正しい／実際の時間でたたいて判定できる／3問後に復習が出る",
     file: "eigo-rizumu.html",
     async run(page) {
