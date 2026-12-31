@@ -334,9 +334,25 @@ const REGRESSIONS = [
         const out = new Set();
         const word = (j) => (j.re.replace(/\(\?:[^()]*(\([^()]*\)[^()]*)*\)[^|]*/g, "").split("|").filter((w) => /^[a-z ]+$/.test(w))[0] || "sommelier");
         // 書いてある質問そのものの点検
-        const banks = Object.keys(ROUND_QUESTIONS).map((r) => Object.values(ROUND_QUESTIONS[r]).join("")).concat(Object.values(JOB_EXTRA));
+        const banks = Object.keys(ROUND_QUESTIONS).map((r) => Object.values(ROUND_QUESTIONS[r]).join("")).concat(Object.values(JOB_EXTRA), Object.values(JOB_MORE), Object.values(THEME_MORE));
         banks.join("\n").split("\n").filter((l) => l.trim()).forEach((l) => { if (l.split("|").length !== 6 || !/\?$/.test(l.split("|")[0])) out.add("データ: " + l); });
         renderChat = () => {};
+        // 500問以上あり、どの質問も、どこかの回・職業・相手で必ず選べる
+        const every = new Set(), can = new Set();
+        banks.concat(JOBS.map((j) => j.q), Object.values(SPORT_QUESTIONS), Object.values(GRADE_JOB_QUESTIONS)).join("\n").split("\n").filter((l) => l.trim()).forEach((l) => every.add(parseQuestion(l).en));
+        JOBS.forEach((j) => ["", ...Object.keys(SPORT_QUESTIONS)].forEach((sport) => [false, true].forEach((family) => {
+          if (sport && j.id !== "athlete") return;
+          for (let r = 1; r <= 6; r++) {
+            state.grade = 3; state.practiceRound = r;
+            restartChatSession(false);
+            state.heroProfile.isFamily = family;
+            setHeroJob({ id: j.id, noun: "tester", sport: sport, works: "", jp: "" });
+            const t = themeQuestions();
+            jobQuestions().concat(t.base, t.up).forEach((q) => can.add(q.en.replace("a tester", "JOB")));
+          }
+        })));
+        if (every.size < 500) out.add("質問が" + every.size + "問しかない");
+        every.forEach((q) => { if (!can.has(q)) out.add("出番がない: " + q); });
         JOBS.forEach((j) => [1, 2, 3].forEach((g) => [["My hero is Kei.", "He is"], ["My hero is my mother.", "She is"], ["My hero is Kei.", "They are"]].forEach(([first, be]) => {
           if (be === "They are" && !j.re) return;
           const seen = {};

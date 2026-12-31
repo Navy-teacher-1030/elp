@@ -122,10 +122,10 @@
       <div>
         <div class="flex items-center space-x-2 flex-wrap gap-y-1">
           <span id="gradeBadge" class="bg-sky-100 text-sky-700 text-xs px-2 py-0.5 rounded-full font-bold">中学1年</span>
-          <span class="bg-emerald-100 text-emerald-700 text-xs px-2 py-0.5 rounded-full font-bold">My Hero 270以上の質問</span>
+          <span class="bg-emerald-100 text-emerald-700 text-xs px-2 py-0.5 rounded-full font-bold">My Hero 500以上の質問</span>
           <span id="modeBadge" class="bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] px-2 py-0.2 rounded-full font-bold flex items-center gap-1">
             <i class="fa-solid fa-shield-halved text-indigo-500"></i>
-            <span id="modeBadgeText">学校端末対応・270以上の質問</span>
+            <span id="modeBadgeText">学校端末対応・500以上の質問</span>
           </span>
         </div>
         <h1 class="text-lg md:text-xl font-bold text-slate-800">あこがれの人を紹介しよう！ALT Michael先生と英語チャット</h1>
@@ -856,7 +856,7 @@
     function updateModeBadge() {
       const badgeText = document.getElementById('modeBadgeText');
       if (!badgeText) return;
-      badgeText.innerText = "学校端末対応・270以上の質問";
+      badgeText.innerText = "学校端末対応・500以上の質問";
     }
 
     function toggleJapaneseHints() {
@@ -1802,6 +1802,285 @@ When does he take a rest?|彼はいつ休みますか？|He rests after lunch.|�
 Is he busy at home?|彼は家でいそがしいですか？|Yes, he is.|はい、いそがしいです。|No, he isn't.|いいえ、いそがしくありません。`
     };
 
+    // 職業ごとの追加の質問（第2回〜第6回に分けて出す）
+    const JOB_MORE = {
+      musician: `
+When does he have a concert?|彼はいつコンサートをしますか？|He has a concert in December.|12月にします。|I don't know.|わかりません。
+Is his music popular?|彼の音楽は人気がありますか？|Yes, it is.|はい、あります。|Yes. Many people like it.|はい。多くの人が好きです。
+!Do you have his CD?|彼のCDを持っていますか？|Yes, I have two CDs.|はい、2枚持っています。|No, I listen on my phone.|いいえ、スマホで聞きます。
+Does he play alone or in a group?|彼は1人で演奏しますか、グループで演奏しますか？|He plays alone.|1人で演奏します。|He plays in a group.|グループで演奏します。
+How many instruments can he play?|彼は楽器をいくつ演奏できますか？|He can play three.|3つ演奏できます。|He can play one.|1つ演奏できます。
+How is his music?|彼の音楽はどうですか？|It is beautiful.|美しいです。|It is exciting.|わくわくします。`,
+      athlete: `
+What does he eat before a game?|彼は試合の前に何を食べますか？|He eats rice.|ごはんを食べます。|He eats bananas.|バナナを食べます。
+Is he right-handed or left-handed?|彼は右ききですか、左ききですか？|He is right-handed.|右ききです。|He is left-handed.|左ききです。
+Does he play many games in a year?|彼は1年にたくさん試合をしますか？|Yes, he does.|はい、します。|No, he doesn't.|いいえ、しません。
+Does he have a good coach?|彼にはよいコーチがいますか？|Yes, he does.|はい、います。|I don't know.|わかりません。
+What is his uniform number?|彼の背番号は何番ですか？|It is number seven.|7番です。|I don't know.|わかりません。
+Who is his rival?|彼のライバルはだれですか？|His rival is his teammate.|チームメートです。|I don't know.|わかりません。`,
+      sportsman: `
+How many hours does he practice?|彼は何時間練習しますか？|He practices for four hours.|4時間練習します。|I don't know.|わかりません。
+Does he have any medals?|彼はメダルを持っていますか？|Yes, he has a gold medal.|はい、金メダルを持っています。|No, he doesn't.|いいえ、持っていません。
+Where is his next competition?|彼の次の大会はどこでありますか？|It is in Tokyo.|東京であります。|I don't know.|わかりません。
+What does he eat for his body?|彼は体のために何を食べますか？|He eats a lot of meat.|肉をたくさん食べます。|He eats vegetables.|野菜を食べます。
+What does he wear in a competition?|彼は大会で何を着ますか？|He wears a blue uniform.|青いユニフォームを着ます。|He wears cool shoes.|かっこいいくつをはきます。
+Is his body very soft?|彼の体はとてもやわらかいですか？|Yes, it is.|はい、やわらかいです。|No, it isn't.|いいえ、やわらかくないです。`,
+      voice: `
+Is his voice low or high?|彼の声は低いですか、高いですか？|It is low.|低いです。|It is high.|高いです。
+What anime is he in?|彼はどのアニメに出ていますか？|He is in a sports anime.|スポーツのアニメに出ています。|He is in many anime.|たくさんのアニメに出ています。
+What does his character say?|彼の演じるキャラクターは何と言いますか？|"Let's go!"|「行こう！」です。|"I'm strong!"|「ぼくは強い！」です。
+Can he change his voice?|彼は声を変えられますか？|Yes, he can.|はい、変えられます。|Yes. It is amazing.|はい。すごいです。
+Does he have a radio show?|彼はラジオ番組を持っていますか？|Yes, he does.|はい、持っています。|No, he doesn't.|いいえ、持っていません。
+Can you copy his voice?|あなたは彼の声のまねができますか？|Yes, a little.|はい、少しできます。|No, I can't.|いいえ、できません。`,
+      singer: `
+Is his singing voice high or low?|彼の歌声は高いですか、低いですか？|It is high.|高いです。|It is low and cool.|低くてかっこいいです。
+What is his famous song?|彼の有名な歌は何ですか？|It is a love song.|ラブソングです。|It is a dance song.|ダンスの曲です。
+Can he play the guitar, too?|彼はギターもひけますか？|Yes, he can.|はい、ひけます。|No, he can't.|いいえ、ひけません。
+!Do you know all the words of his songs?|彼の歌の歌詞を全部知っていますか？|Yes, I do.|はい、知っています。|No, only one song.|いいえ、1曲だけです。
+!Do you sing his songs at karaoke?|カラオケで彼の歌を歌いますか？|Yes, I do.|はい、歌います。|No, I don't.|いいえ、歌いません。
+What does he wear on stage?|彼はステージで何を着ますか？|He wears cool clothes.|かっこいい服を着ます。|He wears a hat.|ぼうしをかぶります。`,
+      dancer: `
+Does he dance alone or in a group?|彼は1人で踊りますか、グループで踊りますか？|He dances alone.|1人で踊ります。|He dances in a group.|グループで踊ります。
+What music does he dance to?|彼はどんな音楽で踊りますか？|He dances to K-pop.|K-POPで踊ります。|He dances to rock music.|ロックで踊ります。
+Is he good at jumping?|彼はジャンプが得意ですか？|Yes, he is.|はい、得意です。|No, he isn't.|いいえ、得意ではありません。
+What shoes does he wear?|彼はどんなくつをはきますか？|He wears white shoes.|白いくつをはきます。|He wears dance shoes.|ダンス用のくつをはきます。
+Does he teach dance, too?|彼はダンスを教えることもしますか？|Yes, he does.|はい、します。|No, he doesn't.|いいえ、しません。
+Is his dance difficult?|彼のダンスは難しいですか？|Yes, it is very difficult.|はい、とても難しいです。|No, it isn't.|いいえ、難しくないです。`,
+      actor: `
+Is he in any new movies?|彼は新しい映画に出ていますか？|Yes, he is.|はい、出ています。|No, he isn't.|いいえ、出ていません。
+Does he play good people or bad people?|彼はよい人の役をしますか、悪い人の役をしますか？|He plays good people.|よい人の役をします。|He plays bad people.|悪い人の役をします。
+Can he cry in a sad scene?|彼は悲しい場面で泣けますか？|Yes, he can.|はい、泣けます。|I think so.|そう思います。
+Does he speak English in movies?|彼は映画で英語を話しますか？|Yes, he does.|はい、話します。|No, he doesn't.|いいえ、話しません。
+Who does he often work with?|彼はだれとよく共演しますか？|He works with a famous actor.|有名な俳優と共演します。|I don't know.|わかりません。
+!Do you see his movies at the theater?|映画館で彼の映画を見ますか？|Yes, I do.|はい、見ます。|No, I watch them at home.|いいえ、家で見ます。`,
+      youtuber: `
+How many fans does he have?|彼にはファンが何人いますか？|He has many fans.|たくさんいます。|He has one million fans.|100万人います。
+How long are his videos?|彼の動画の長さはどのくらいですか？|They are ten minutes long.|10分です。|They are short.|短いです。
+Does he make a new video every day?|彼は毎日新しい動画を作りますか？|Yes, he does.|はい、作ります。|No, he makes one every week.|いいえ、毎週1本作ります。
+Does he make videos with his friends?|彼は友達と動画を作りますか？|Yes, he does.|はい、作ります。|No, he makes them alone.|いいえ、1人で作ります。
+What is your favorite video?|あなたのいちばん好きな動画は何ですか？|I like his cooking video.|料理の動画が好きです。|I like his game video.|ゲームの動画が好きです。
+Can you learn something from his videos?|彼の動画から何か学べますか？|Yes, I can.|はい、学べます。|No, but they are fun.|いいえ、でも楽しいです。`,
+      comedian: `
+What is his famous joke?|彼の有名なギャグは何ですか？|I can show you.|やって見せられます。|It is very short.|とても短いです。
+What does he wear on TV?|彼はテレビで何を着ていますか？|He wears a red jacket.|赤い上着を着ています。|He wears funny clothes.|おもしろい服を着ています。
+Does he make a funny face?|彼はおもしろい顔をしますか？|Yes, he does.|はい、します。|No, he doesn't.|いいえ、しません。
+Does he have his own TV show?|彼は自分のテレビ番組を持っていますか？|Yes, he does.|はい、持っています。|No, he doesn't.|いいえ、持っていません。
+Do your friends copy his jokes?|友達は彼のギャグをまねしますか？|Yes, they do.|はい、します。|No, they don't.|いいえ、しません。
+Is he quiet at home?|彼は家では静かですか？|Yes, I think so.|はい、そう思います。|No, he is funny at home, too.|いいえ、家でもおもしろいです。`,
+      artist: `
+Does he use paper or a computer?|彼は紙を使いますか、コンピューターを使いますか？|He uses paper.|紙を使います。|He uses a computer.|コンピューターを使います。
+What colors does he often use?|彼はどんな色をよく使いますか？|He uses blue and green.|青と緑を使います。|He uses bright colors.|明るい色を使います。
+Does he like people or animals for his works?|彼は作品に人をえらびますか、動物をえらびますか？|He likes people.|人をえらびます。|He likes animals.|動物をえらびます。
+Are his works expensive?|彼の作品は高いですか？|Yes, they are.|はい、高いです。|No, they aren't.|いいえ、高くありません。
+Is one work hard to make?|1つの作品を作るのは大変ですか？|Yes, it is.|はい、大変です。|No, he is very fast.|いいえ、彼はとても速いです。
+Do you want his autograph?|彼のサインがほしいですか？|Yes, I do.|はい、ほしいです。|No, I don't.|いいえ、ほしくありません。`,
+      writer: `
+Does he write with a pen or a computer?|彼はペンで書きますか、コンピューターで書きますか？|He uses a pen.|ペンを使います。|He uses a computer.|コンピューターを使います。
+How many books does he write in a year?|彼は1年に何冊の本を書きますか？|He writes two books.|2冊書きます。|I don't know.|わかりません。
+Are his words easy for students?|彼の言葉は学生にとってかんたんですか？|Yes, they are.|はい、かんたんです。|No, they are difficult.|いいえ、難しいです。
+Does he like sad stories or happy stories?|彼は悲しい話が好きですか、楽しい話が好きですか？|He likes happy stories.|楽しい話が好きです。|He likes sad stories.|悲しい話が好きです。
+Does he read many books, too?|彼は本をたくさん読むこともしますか？|Yes, he reads every day.|はい、毎日読みます。|I think so.|そう思います。
+Can we find his work in your school library?|学校の図書室に、彼の作品はありますか？|Yes, we can.|はい、あります。|No, we can't.|いいえ、ありません。`,
+      nursery: `
+How old are the children?|子どもたちは何歳ですか？|They are three years old.|3歳です。|They are five years old.|5歳です。
+What songs does he sing with the children?|彼は子どもたちとどんな歌を歌いますか？|He sings animal songs.|動物の歌を歌います。|He sings English songs.|英語の歌を歌います。
+Does he wear an apron?|彼はエプロンをつけていますか？|Yes, he does.|はい、つけています。|No, he doesn't.|いいえ、つけていません。
+Do the children sleep in the afternoon?|子どもたちは午後に寝ますか？|Yes, they do.|はい、寝ます。|No, they don't.|いいえ、寝ません。
+Does he draw pictures with the children?|彼は子どもたちと絵をかきますか？|Yes, he does.|はい、かきます。|No, he doesn't.|いいえ、かきません。
+What do the children call him?|子どもたちは彼を何と呼びますか？|They call him "Ken-sensei."|「けん先生」と呼びます。|They use his first name.|下の名前で呼びます。`,
+      teacher: `
+How many students does he teach?|彼は何人の生徒を教えていますか？|He teaches thirty students.|30人教えています。|He teaches many students.|たくさん教えています。
+Does he give you a lot of homework?|彼はたくさん宿題を出しますか？|Yes, he does.|はい、出します。|No, he doesn't.|いいえ、出しません。
+Is his class quiet or lively?|彼の授業は静かですか、にぎやかですか？|It is quiet.|静かです。|It is lively.|にぎやかです。
+What does he often say in class?|彼は授業でよく何と言いますか？|He says, "Good job!"|「よくできました！」と言います。|He says, "Try again!"|「もう一度！」と言います。
+Is he good at telling stories?|彼は話をするのが得意ですか？|Yes, he is.|はい、得意です。|No, he isn't.|いいえ、得意ではありません。
+Do you ask him many questions?|あなたは彼にたくさん質問しますか？|Yes, I do.|はい、します。|No, I don't.|いいえ、しません。`,
+      vet: `
+What animal is his favorite?|彼のいちばん好きな動物は何ですか？|He likes elephants.|ゾウが好きです。|He likes dogs.|犬が好きです。
+Does he wash the animals?|彼は動物を洗いますか？|Yes, he does.|はい、洗います。|No, he doesn't.|いいえ、洗いません。
+Is he good with big dogs?|彼は大きな犬のあつかいが得意ですか？|Yes, he is.|はい、得意です。|I think so.|そう思います。
+What food does he give the animals?|彼は動物にどんなえさをあげますか？|He gives them fruit.|果物をあげます。|He gives them meat.|肉をあげます。
+How many animals does he see every day?|彼は毎日、何びきの動物を見ますか？|He sees ten animals.|10ぴき見ます。|He sees many animals.|たくさん見ます。
+Do the animals like him?|動物は彼が好きですか？|Yes, they do.|はい、好きです。|Yes. They run to him.|はい。彼にかけよります。`,
+      nurse: `
+What color is his uniform?|彼の制服は何色ですか？|It is white.|白です。|It is blue.|青です。
+How many people does he help in a day?|彼は1日に何人の人を助けますか？|He helps twenty people.|20人助けます。|He helps many people.|たくさん助けます。
+Does he walk a lot at work?|彼は仕事でたくさん歩きますか？|Yes, he does.|はい、歩きます。|No, he doesn't.|いいえ、歩きません。
+Does he often talk with old people?|彼はよくお年寄りと話しますか？|Yes, he does.|はい、話します。|No, he doesn't.|いいえ、話しません。
+What does he say to sick people?|彼は病気の人に何と言いますか？|He says, "Are you OK?"|「だいじょうぶですか」と言います。|He says kind words.|やさしい言葉を言います。
+Is he good at listening to people?|彼は人の話を聞くのが得意ですか？|Yes, he is.|はい、得意です。|Yes. He always listens to me.|はい。いつも私の話を聞きます。`,
+      doctor: `
+Does he wear a white coat?|彼は白衣を着ていますか？|Yes, he does.|はい、着ています。|No, he doesn't.|いいえ、着ていません。
+Is he good with small children?|彼は小さな子どもの相手が得意ですか？|Yes, he is.|はい、得意です。|I think so.|そう思います。
+Can he do a difficult operation?|彼は難しい手術ができますか？|Yes, he can.|はい、できます。|I don't know.|わかりません。
+What does he say to children?|彼は子どもたちに何と言いますか？|He says, "Don't worry."|「心配しないで」と言います。|He says, "You are strong."|「強いね」と言います。
+Does he study every day?|彼は毎日勉強しますか？|Yes, he does.|はい、します。|I think so.|そう思います。
+What does he do on a busy day?|彼はいそがしい日に何をしますか？|He sees many people.|多くの人をみます。|He works at night, too.|夜も働きます。`,
+      rescue: `
+Does he drive a big car?|彼は大きな車を運転しますか？|Yes, he does.|はい、運転します。|No, he doesn't.|いいえ、運転しません。
+Does he wear a hat or a helmet?|彼はぼうしをかぶりますか、ヘルメットをかぶりますか？|He wears a helmet.|ヘルメットをかぶります。|He wears a hat.|ぼうしをかぶります。
+Is his uniform cool?|彼の制服はかっこいいですか？|Yes, it is.|はい、かっこいいです。|Yes. I like the color.|はい。色が好きです。
+Is he always ready for work?|彼はいつでも仕事に行けますか？|Yes, he is.|はい、行けます。|Yes. He is always ready.|はい。いつも準備ができています。
+Does he work with dogs?|彼は犬と働きますか？|Yes, he does.|はい、働きます。|No, he doesn't.|いいえ、働きません。
+What number do we call for help?|助けてほしいとき、何番に電話しますか？|We call 110.|110番です。|We call 119.|119番です。`,
+      cook: `
+What is his most famous dish?|彼のいちばん有名な料理は何ですか？|It is his omelet.|オムレツです。|It is his pasta.|パスタです。
+Does he cook at home, too?|彼は家でも料理をしますか？|Yes, he does.|はい、します。|No, he doesn't.|いいえ、しません。
+Where does he buy the food?|彼はどこで食材を買いますか？|He buys it at the market.|市場で買います。|He buys it at a store.|お店で買います。
+Is he good at cutting fish?|彼は魚をさばくのが得意ですか？|Yes, he is.|はい、得意です。|No, he isn't.|いいえ、得意ではありません。
+Does he wear a white hat?|彼は白いぼうしをかぶっていますか？|Yes, he does.|はい、かぶっています。|No, he doesn't.|いいえ、かぶっていません。
+What can he make with eggs?|彼は卵で何を作れますか？|He can make a cake.|ケーキを作れます。|He can make an omelet.|オムレツを作れます。`,
+      farmer: `
+Does he work on rainy days?|彼は雨の日も働きますか？|Yes, he does.|はい、働きます。|No, he doesn't.|いいえ、働きません。
+What season is busy for him?|彼はどの季節がいそがしいですか？|Summer is busy.|夏がいそがしいです。|Fall is busy.|秋がいそがしいです。
+Does he have a truck or a boat?|彼はトラックや船を持っていますか？|He has a truck.|トラックを持っています。|He has a boat.|船を持っています。
+Does he like nature?|彼は自然が好きですか？|Yes, he does.|はい、好きです。|He loves nature.|自然が大好きです。
+Where does he sell his things?|彼はどこで品物を売りますか？|He sells them at a market.|市場で売ります。|He sells them at a shop.|お店で売ります。
+Do you eat his rice, fish, or vegetables?|あなたは彼のお米や魚や野菜を食べますか？|Yes, I do. They are good.|はい。おいしいです。|No, I don't.|いいえ、食べません。`,
+      programmer: `
+Does he use English at work?|彼は仕事で英語を使いますか？|Yes, he does.|はい、使います。|No, he doesn't.|いいえ、使いません。
+How many people are on his team?|彼のチームには何人いますか？|There are ten people.|10人います。|I don't know.|わかりません。
+Does he make a plan first?|彼は最初に計画を立てますか？|Yes, he does.|はい、立てます。|I think so.|そう思います。
+Is he good at math?|彼は数学が得意ですか？|Yes, he is.|はい、得意です。|No, he isn't.|いいえ、得意ではありません。
+Do you use his products?|あなたは彼の作ったものを使いますか？|Yes, I do.|はい、使います。|No, I don't.|いいえ、使いません。
+Can he fix broken things?|彼はこわれた物を直せますか？|Yes, he can.|はい、直せます。|No, he can't.|いいえ、直せません。`,
+      scientist: `
+Does he work in a lab or outside?|彼は研究室で働きますか、外で働きますか？|He works in a lab.|研究室で働きます。|He works outside.|外で働きます。
+Does he write books, too?|彼は本も書きますか？|Yes, he does.|はい、書きます。|No, he doesn't.|いいえ、書きません。
+Does he do experiments every day?|彼は毎日実験をしますか？|Yes, he does.|はい、します。|I think so.|そう思います。
+Is his study difficult for you?|彼の研究はあなたには難しいですか？|Yes, it is.|はい、難しいです。|Yes, but it is interesting.|はい、でもおもしろいです。
+Does he have many ideas?|彼にはアイデアがたくさんありますか？|Yes, he does.|はい、あります。|Yes. His ideas are great.|はい。すばらしいアイデアです。
+What is his big discovery?|彼の大きな発見は何ですか？|It is a new medicine.|新しい薬です。|It is a new star.|新しい星です。`,
+      astronaut: `
+What does he eat in space?|彼は宇宙で何を食べますか？|He eats space food.|宇宙食を食べます。|He eats curry.|カレーを食べます。
+Can he walk in space?|彼は宇宙を歩けますか？|Yes, he can.|はい、歩けます。|No, he can't.|いいえ、歩けません。
+How does he sleep in space?|彼は宇宙でどうやって寝ますか？|He sleeps in a bag.|寝ぶくろで寝ます。|I don't know.|わかりません。
+Is his space suit heavy?|彼の宇宙服は重いですか？|Yes, it is very heavy.|はい、とても重いです。|I think so.|そう思います。
+What can he see from space?|彼は宇宙から何が見えますか？|He can see the earth.|地球が見えます。|He can see many stars.|たくさんの星が見えます。
+Does he call his family from space?|彼は宇宙から家族に電話しますか？|Yes, he does.|はい、します。|I think so.|そう思います。`,
+      driver: `
+Is he very careful?|彼はとても注意深いですか？|Yes, he is.|はい、注意深いです。|Yes. He is never late.|はい。おくれることがありません。
+How many people does he carry?|彼は何人の人を運びますか？|He carries fifty people.|50人運びます。|He carries many people.|たくさん運びます。
+Does he wear white gloves?|彼は白い手ぶくろをしていますか？|Yes, he does.|はい、しています。|No, he doesn't.|いいえ、していません。
+Does he know many places?|彼はたくさんの場所を知っていますか？|Yes, he does.|はい、知っています。|Yes. He knows many cities.|はい。多くの街を知っています。
+Does he work at night, too?|彼は夜も働きますか？|Yes, he sometimes does.|はい、ときどき働きます。|No, he doesn't.|いいえ、働きません。
+Do you want to ride with him?|彼の乗り物に乗りたいですか？|Yes, I do.|はい、乗りたいです。|Yes. It is my dream.|はい。私の夢です。`,
+      designer: `
+Does he have his own shop?|彼は自分のお店を持っていますか？|Yes, he does.|はい、持っています。|No, he doesn't.|いいえ、持っていません。
+Do you want to wear the same clothes?|あなたも同じ服を着たいですか？|Yes, I do.|はい、着たいです。|No, I don't.|いいえ、着たくありません。
+What color looks good on him?|彼には何色が似合いますか？|Black looks good on him.|黒が似合います。|Red looks good on him.|赤が似合います。
+Is his hair cool?|彼のかみ型はかっこいいですか？|Yes, it is.|はい、かっこいいです。|Yes. I like his hair.|はい。彼のかみ型が好きです。
+Does he like new things?|彼は新しいものが好きですか？|Yes, he does.|はい、好きです。|No, he likes old things.|いいえ、古いものが好きです。
+Who does he work for?|彼はだれのために働いていますか？|He works for young people.|若い人のためです。|He works for famous people.|有名な人のためです。`,
+      office: `
+Does he wear a suit?|彼はスーツを着ていますか？|Yes, he does.|はい、着ています。|No, he doesn't.|いいえ、着ていません。
+Does he talk with many people at work?|彼は仕事で多くの人と話しますか？|Yes, he does.|はい、話します。|No, he doesn't.|いいえ、話しません。
+Where does he eat lunch?|彼はどこで昼食を食べますか？|He eats at his desk.|自分の机で食べます。|He eats at a restaurant.|レストランで食べます。
+Does he have a long meeting every day?|彼は毎日長い会議がありますか？|Yes, he does.|はい、あります。|No, he doesn't.|いいえ、ありません。
+Is his office big?|彼の職場は大きいですか？|Yes, it is.|はい、大きいです。|No, it is small.|いいえ、小さいです。
+Is he tired after work?|彼は仕事のあと、つかれていますか？|Yes, he is.|はい、つかれています。|No, he is always fine.|いいえ、いつも元気です。`,
+      home: `
+Who washes the dishes at home?|家ではだれがお皿を洗いますか？|I do.|私です。|My brother does.|兄です。
+Does he get up first in your family?|家族の中で、彼がいちばん先に起きますか？|Yes, he does.|はい、起きます。|No, he doesn't.|いいえ、ちがいます。
+What do you say to him every day?|あなたは毎日彼に何と言いますか？|I say, "Thank you."|「ありがとう」と言います。|I say, "Good morning."|「おはよう」と言います。
+Is his lunch box good?|彼のお弁当はおいしいですか？|Yes, it is. I love it.|はい。大好きです。|Yes. It is colorful.|はい。いろどりがきれいです。
+What does he buy at the supermarket?|彼はスーパーで何を買いますか？|He buys milk and eggs.|牛乳と卵を買います。|He buys fish.|魚を買います。
+Does he like flowers?|彼は花が好きですか？|Yes, he does.|はい、好きです。|No, he doesn't.|いいえ、好きではありません。`,
+      student: `
+Is he in your class?|彼はあなたのクラスにいますか？|Yes, he is.|はい、います。|No, he isn't.|いいえ、いません。
+Does he wear a school uniform?|彼は学校の制服を着ていますか？|Yes, he does.|はい、着ています。|No, he doesn't.|いいえ、着ていません。
+Who is his favorite teacher?|彼のいちばん好きな先生はだれですか？|He likes his math teacher.|数学の先生が好きです。|I don't know.|わかりません。
+Does he have a test this week?|彼は今週テストがありますか？|Yes, he does.|はい、あります。|No, he doesn't.|いいえ、ありません。
+What does he have for lunch?|彼は昼食に何を食べますか？|He has a school lunch.|給食を食べます。|He has a lunch box.|お弁当を食べます。
+Is his bag heavy?|彼のかばんは重いですか？|Yes, it is very heavy.|はい、とても重いです。|No, it isn't.|いいえ、重くないです。`,
+      leader: `
+Is he in history books?|彼は歴史の本に出ていますか？|Yes, he is.|はい、出ています。|No, he isn't.|いいえ、出ていません。
+Is he good at speaking to people?|彼は人に話すのが得意ですか？|Yes, he is.|はい、得意です。|His speech is great.|スピーチがすばらしいです。
+Does he visit many places?|彼はたくさんの場所をおとずれますか？|Yes, he does.|はい、おとずれます。|No, he doesn't.|いいえ、おとずれません。
+Does he listen to everyone?|彼はみんなの話を聞きますか？|Yes, he does.|はい、聞きます。|I think so.|そう思います。
+What is his message to us?|彼から私たちへのメッセージは何ですか？|"Be kind."|「やさしくありなさい」です。|"Never stop."|「止まるな」です。
+What does he want for the world?|彼は世界に何を望んでいますか？|He wants peace.|平和を望んでいます。|He wants happy children.|子どもたちの幸せを望んでいます。`,
+      character: `
+What is his special power?|彼の特別な力は何ですか？|He can fly.|空を飛べます。|He is very strong.|とても強いです。
+Does he have a partner?|彼には相棒がいますか？|Yes, he does.|はい、います。|No, he doesn't.|いいえ、いません。
+What does he eat in the story?|お話の中で、彼は何を食べますか？|He eats a lot of meat.|肉をたくさん食べます。|He eats rice balls.|おにぎりを食べます。
+Is he afraid of anything?|彼にはこわいものがありますか？|Yes. He is afraid of ghosts.|はい。おばけがこわいです。|No, he isn't.|いいえ、ありません。
+How does he win?|彼はどうやって勝ちますか？|He wins with his friends.|仲間といっしょに勝ちます。|He never gives up.|決してあきらめません。
+Who is your favorite in the story?|お話の中で、いちばん好きなのはだれですか？|I like him the best.|彼がいちばん好きです。|I like his friend, too.|彼の仲間も好きです。`
+    };
+    // テーマの質問の追加（全学年）
+    const THEME_MORE = {
+      1: `
+Does he have a nickname?|彼にはニックネームがありますか？|Yes. It is "Ken-chan."|はい。「けんちゃん」です。|No, he doesn't.|いいえ、ありません。
+What city does he live in?|彼は何という街に住んでいますか？|He lives in Osaka.|大阪に住んでいます。|I don't know.|わかりません。
+Is he young?|彼は若いですか？|Yes, he is.|はい、若いです。|No, he isn't.|いいえ、若くありません。
+What animal does he like?|彼はどんな動物が好きですか？|He likes cats.|ネコが好きです。|He likes dogs.|犬が好きです。
+Does he have a big family?|彼は大家族ですか？|Yes, he does.|はい、大家族です。|No, he doesn't.|いいえ、ちがいます。
+What is his first name?|彼の下の名前は何ですか？|It is Ken.|けんです。|I don't know.|わかりません。
+What is his favorite number?|彼のいちばん好きな数字は何ですか？|It is seven.|7です。|I don't know.|わかりません。
+Does he wear glasses?|彼はめがねをかけていますか？|Yes, he does.|はい、かけています。|No, he doesn't.|いいえ、かけていません。
+Is his hometown big or small?|彼のふるさとは大きいですか、小さいですか？|It is a big city.|大きな街です。|It is a small town.|小さな町です。
+What season does he like?|彼はどの季節が好きですか？|He likes spring.|春が好きです。|He likes winter.|冬が好きです。`,
+      2: `
+What time does he eat dinner?|彼は何時に夕食を食べますか？|He eats dinner at seven.|7時に食べます。|I don't know.|わかりません。
+Does he watch TV at night?|彼は夜にテレビを見ますか？|Yes, he does.|はい、見ます。|No, he doesn't.|いいえ、見ません。
+Does he sleep a lot?|彼はたくさん寝ますか？|Yes, he does.|はい、寝ます。|No, he is always busy.|いいえ、いつもいそがしいです。
+Does he walk or run every day?|彼は毎日歩いたり走ったりしますか？|He walks every day.|毎日歩きます。|He runs every morning.|毎朝走ります。
+Does he clean his room?|彼は自分の部屋をそうじしますか？|Yes, he does.|はい、します。|No, he doesn't.|いいえ、しません。
+How does he relax?|彼はどうやってリラックスしますか？|He takes a long bath.|長くおふろに入ります。|He listens to music.|音楽を聞きます。
+Does he eat vegetables?|彼は野菜を食べますか？|Yes, he does.|はい、食べます。|No, he doesn't like them.|いいえ、好きではありません。
+What does he buy at a convenience store?|彼はコンビニで何を買いますか？|He buys ice cream.|アイスを買います。|He buys coffee.|コーヒーを買います。
+Does he read comics?|彼は漫画を読みますか？|Yes, he does.|はい、読みます。|No, he doesn't.|いいえ、読みません。
+Is his house big?|彼の家は大きいですか？|Yes, it is.|はい、大きいです。|No, it isn't.|いいえ、大きくありません。`,
+      3: `
+Can he ride a bike?|彼は自転車に乗れますか？|Yes, he can.|はい、乗れます。|No, he can't.|いいえ、乗れません。
+Is he quiet or cheerful?|彼は静かですか、明るいですか？|He is quiet.|静かです。|He is cheerful.|明るいです。
+Is he good at remembering names?|彼は名前を覚えるのが得意ですか？|Yes, he is.|はい、得意です。|No, he isn't.|いいえ、得意ではありません。
+Can he draw animals?|彼は動物の絵をかけますか？|Yes, he can.|はい、かけます。|No, he can't.|いいえ、かけません。
+Is he always on time?|彼はいつも時間を守りますか？|Yes, he is.|はい、守ります。|No, he is sometimes late.|いいえ、ときどきおくれます。
+Does he like meeting new people?|彼は新しい人に会うのが好きですか？|Yes, he does.|はい、好きです。|No, he is shy.|いいえ、はずかしがり屋です。
+Can he ski or skate?|彼はスキーやスケートができますか？|He can ski.|スキーができます。|He can't do them.|できません。
+Is he afraid of insects?|彼は虫がこわいですか？|Yes, he is.|はい、こわいです。|No, he isn't.|いいえ、こわくありません。
+Does he help other people?|彼はほかの人を助けますか？|Yes, he does.|はい、助けます。|Yes, he always helps people.|はい、いつも助けます。
+Can he sing a song in English?|彼は英語の歌を歌えますか？|Yes, he can.|はい、歌えます。|No, he can't.|いいえ、歌えません。`,
+      4: `
+What do you like about him?|彼のどんなところが好きですか？|I like his smile.|笑顔が好きです。|I like his kind heart.|やさしい心が好きです。
+Where do you talk about him?|どこで彼の話をしますか？|I talk about him at home.|家でします。|I talk about him at school.|学校でします。
+Do you dream about him?|彼の夢を見ますか？|Yes, I sometimes do.|はい、ときどき見ます。|No, I don't.|いいえ、見ません。
+What do you do for him?|彼のために何をしていますか？|I cheer for him.|応援しています。|I help him.|手伝いをしています。
+!Does he know your name?|彼はあなたの名前を知っていますか？|Yes, he does!|はい、知っています！|No, he doesn't.|いいえ、知りません。
+Is he like a friend to you?|彼はあなたにとって友達のような人ですか？|Yes, he is.|はい、そうです。|No, he is like a teacher.|いいえ、先生のような人です。
+Do you use the same things as him?|彼と同じものを使っていますか？|Yes. I have the same pen.|はい。同じペンを持っています。|No, I don't.|いいえ、使っていません。
+Is his life interesting to you?|彼の生き方はあなたにとっておもしろいですか？|Yes, it is.|はい、おもしろいです。|Yes. It is exciting.|はい。わくわくします。
+Can you draw a picture of him?|あなたは彼の絵をかけますか？|Yes, I can.|はい、かけます。|No, I can't.|いいえ、かけません。
+What do your friends say about him?|友達は彼について何と言いますか？|They say, "He is cool."|「かっこいい」と言います。|They like him, too.|友達も彼が好きです。
+Do you copy him?|あなたは彼のまねをしますか？|Yes, I do.|はい、します。|I copy his hair.|かみ型をまねします。`,
+      5: `
+Do you have any brothers or sisters?|あなたには兄弟や姉妹がいますか？|Yes, I have a brother.|はい、兄か弟が1人います。|No, I don't.|いいえ、いません。
+Do you have a pet?|あなたはペットを飼っていますか？|Yes, I have a cat.|はい、ネコを飼っています。|No, but I want a dog.|いいえ、でも犬がほしいです。
+What music do you like?|あなたはどんな音楽が好きですか？|I like J-pop.|J-POPが好きです。|I like anime songs.|アニメの歌が好きです。
+What do you eat for breakfast?|あなたは朝食に何を食べますか？|I eat bread.|パンを食べます。|I eat rice and miso soup.|ごはんとみそ汁を食べます。
+How do you come to school?|あなたはどうやって学校に来ますか？|I walk to school.|歩いて来ます。|I come by bike.|自転車で来ます。
+What is your favorite color?|あなたのいちばん好きな色は何ですか？|I like green.|緑が好きです。|My favorite color is blue.|青がいちばん好きです。
+Do you like comics?|あなたは漫画が好きですか？|Yes, I do.|はい、好きです。|No, I like games.|いいえ、ゲームが好きです。
+What time do you go to bed?|あなたは何時に寝ますか？|I go to bed at ten.|10時に寝ます。|I go to bed at eleven.|11時に寝ます。
+What do you do with your family?|あなたは家族と何をしますか？|I watch TV with my family.|テレビを見ます。|We eat dinner together.|いっしょに夕食を食べます。
+What do you do before a test?|テストの前に何をしますか？|I study hard.|一生けんめい勉強します。|I go to bed early.|早く寝ます。
+Are you busy today?|あなたは今日いそがしいですか？|Yes, I am.|はい、いそがしいです。|No, I'm not.|いいえ、いそがしくありません。`,
+      6: `
+What do you want to learn from him?|彼から何を学びたいですか？|I want to learn kindness.|やさしさを学びたいです。|I want to learn English from him.|英語を学びたいです。
+What song do you want to sing with him?|彼とどんな歌を歌いたいですか？|I want to sing an English song.|英語の歌を歌いたいです。|I want to sing a happy song.|楽しい歌を歌いたいです。
+What do you want to make for him?|彼のために何を作りたいですか？|I want to make a cake.|ケーキを作りたいです。|I want to make a card.|カードを作りたいです。
+Do you want to invite him to your school?|彼を学校に招待したいですか？|Yes, I do.|はい、したいです。|No, I am shy.|いいえ、はずかしいです。
+What do you want to show him in your town?|あなたの町で、彼に何を見せたいですか？|I want to show him the sea.|海を見せたいです。|I want to show him the castle.|お城を見せたいです。
+Can you be a hero, too?|あなたもだれかのヒーローになれますか？|Yes, I can.|はい、なれます。|I want to try.|挑戦したいです。
+What can you do for other people?|ほかの人のために、あなたは何ができますか？|I can help my friends.|友達を助けられます。|I can clean my town.|町をきれいにできます。
+Do you want to study English hard?|英語を一生けんめい勉強したいですか？|Yes, I do.|はい、したいです。|Yes. I want to talk with many people.|はい。多くの人と話したいです。
+What do you want to tell your friends about him?|友達に彼のどんなことを伝えたいですか？|I want to tell them about his work.|仕事について伝えたいです。|I want to say, "He is great."|「彼はすごい」と言いたいです。
+What sport do you want to play with him?|彼と何のスポーツをしたいですか？|I want to play soccer.|サッカーをしたいです。|I want to play tennis.|テニスをしたいです。
+Do you want to work with him?|彼といっしょに働きたいですか？|Yes, I do.|はい、働きたいです。|No, but I want to meet him.|いいえ、でも会いたいです。`
+    };
+
     function parseQuestion(raw) {
       const mark = /^[!+]/.test(raw) ? raw[0] : "", line = raw.replace(/^[!+]/, ""), shared = /^@(\w+) /.exec(line);
       const f = line.replace(/^@\w+ /, "").split("|");
@@ -1815,7 +2094,7 @@ Is he busy at home?|彼は家でいそがしいですか？|Yes, he is.|はい�
       return !state.askedTopics.includes(q.id);
     }
 
-    // 職業の質問。第1回は基本の4問、第2回以降は残りを2問ずつに分けるので、回をまたいで重ならない
+    // 職業の質問。第1回は基本の4問、第2回以降は残りを分けて出すので、回をまたいで重ならない
     function jobQuestions() {
       const h = state.heroProfile, j = h.jobInfo, round = state.practiceRound;
       if (!j) return [];
@@ -1823,8 +2102,9 @@ Is he busy at home?|彼は家でいそがしいですか？|Yes, he is.|はい�
       const extra = JOB_EXTRA[{ student: "student", character: "character", home: "home" }[j.id] || "work"];
       const out = [];
       if (j.id === "athlete" && !j.sport) out.push(Object.assign(parseQuestion("What sport does he play?|彼は何のスポーツをしていますか？|He plays soccer.|サッカーをしています。|He plays tennis.|テニスをしています。"), { first: true }));
-      job.q.trim().split("\n").concat(extra.trim().split("\n")).forEach((l, i) => {
-        if ((i < 4 ? 1 : 2 + Math.floor((i - 4) / 2)) !== round) return;
+      const more = JOB_MORE[j.id] ? JOB_MORE[j.id].trim().split("\n") : [];
+      job.q.trim().split("\n").concat(more, extra.trim().split("\n")).forEach((l, i) => {
+        if ((i < 4 ? 1 : 2 + (i - 4) % 5) !== round) return;      // 5問目からは、第2回〜第6回に順番に配る
         if (i === 0 && (j.works || h.placeTold)) return;              // 働く場所は、もう聞いた
         out.push(Object.assign(parseQuestion(l), { place: i === 0 }));
       });
@@ -1841,21 +2121,27 @@ Is he busy at home?|彼は家でいそがしいですか？|Yes, he is.|はい�
     // その回のテーマの質問。学年の文法の質問を、全学年の質問の間に1つおきに入れる
     function themeQuestions() {
       const r = ROUND_QUESTIONS[state.practiceRound], read = k => r[k].trim().split("\n").map(parseQuestion).filter(canAsk);
-      const base = read("g1"), up = state.grade === 3 ? read("g3").concat(read("g2")) : state.grade === 2 ? read("g2") : [];
+      const base = read("g1").concat(THEME_MORE[state.practiceRound].trim().split("\n").map(parseQuestion).filter(canAsk)), up = state.grade === 3 ? read("g3").concat(read("g2")) : state.grade === 2 ? read("g2") : [];
       return { base: base, up: up };
     }
 
-    function pickRandom(list, n) { return list[Math.floor(Math.random() * Math.min(n, list.length))]; }
+    // ランダムに1つ。前にその回をやったときに出た質問は、あとまわしにする
+    const usedQuestions = {};
+    function pickRandom(list) {
+      const least = Math.min(...list.map(q => usedQuestions[q.en] || 0)), fresh = list.filter(q => (usedQuestions[q.en] || 0) === least);
+      return fresh[Math.floor(Math.random() * fresh.length)];
+    }
+    function noteUsed(q) { usedQuestions[q.en] = (usedQuestions[q.en] || 0) + 1; }
     function pickNextQuestion() {
       const h = state.heroProfile, jobs = jobQuestions(), n = state.jobQuestionCount;
-      if (h.jobInfo && jobs.length) {
+      if (h.jobInfo && jobs.length && n < (state.practiceRound === 1 ? 5 : 3)) {
         state.jobQuestionCount++;
         const first = jobs.find(q => q.first), place = jobs.find(q => q.place);
-        return first || n >= 1 && place || pickRandom(jobs, jobs.length);   // 場所の質問は、最初の2問のどちらかで出す
+        return first || n >= 1 && place || pickRandom(jobs);   // 場所の質問は、最初の2問のどちらかで出す
       }
       const t = themeQuestions();
-      if (t.up.length && (state.themeCount++ % 2 === 0 || !t.base.length)) return pickRandom(t.up, 2);
-      if (t.base.length) return pickRandom(t.base, 3);                      // 順番に少し変化をつける
+      if (t.up.length && (state.themeCount++ % 2 === 0 || !t.base.length)) return pickRandom(t.up);
+      if (t.base.length) return pickRandom(t.base);                         // 全部の質問に出番があるように、その回の中から選ぶ
       return parseQuestion("Can you tell me one more thing about him?|彼について、もう1つ教えてくれますか？|He is my hero.|彼は私のあこがれの人です。|I like him very much.|彼がとても好きです。");
     }
 
@@ -2007,6 +2293,7 @@ Is he busy at home?|彼は家でいそがしいですか？|Yes, he is.|はい�
 
     function heroMessage(introEn, introJp, q) {
       state.lastAskedTopicId = q.id;
+      noteUsed(q);
       const t = turnPronoun(q.en, q.jp);
       return {
         role: "model", text: `${introEn}\n${t.en}\n[${introJp}\n${t.jp}]`, jp: `${introJp}\n${t.jp}`,
@@ -2636,7 +2923,7 @@ Is he busy at home?|彼は家でいそがしいですか？|Yes, he is.|はい�
               <span class="text-xs bg-sky-200 text-sky-950 px-2 py-0.5 rounded-full font-bold">テーマ: ${escapeHTML(hero)}</span>
             </div>
             <h3 class="text-lg font-bold mt-1.5">Great job! 豊かなやり取りができました！</h3>
-            <p class="text-xs text-emerald-100 mt-0.5">270以上の質問の中から毎回変わるマイケル先生の質問に対して、英語で臨機応変に伝えようとする即興力が素晴らしかったです。</p>
+            <p class="text-xs text-emerald-100 mt-0.5">500以上の質問の中から毎回変わるマイケル先生の質問に対して、英語で臨機応変に伝えようとする即興力が素晴らしかったです。</p>
           </div>
           <div class="text-3xl font-extrabold text-amber-300">
             <i class="fa-solid fa-star"></i>
