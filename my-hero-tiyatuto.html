@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Hero AI Chat & Feedback | 中1〜中3対応 500Q&Aマトリックス対話アプリ</title>
+  <title>My Hero AI Chat & Feedback | 中1〜中3対応 英語Q&A対話アプリ</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -122,10 +122,10 @@
       <div>
         <div class="flex items-center space-x-2 flex-wrap gap-y-1">
           <span id="gradeBadge" class="bg-sky-100 text-sky-700 text-xs px-2 py-0.5 rounded-full font-bold">中学1年</span>
-          <span class="bg-emerald-100 text-emerald-700 text-xs px-2 py-0.5 rounded-full font-bold">My Hero 500Q&Aマトリックス</span>
+          <span class="bg-emerald-100 text-emerald-700 text-xs px-2 py-0.5 rounded-full font-bold">My Hero 約170の質問</span>
           <span id="modeBadge" class="bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] px-2 py-0.2 rounded-full font-bold flex items-center gap-1">
             <i class="fa-solid fa-shield-halved text-indigo-500"></i>
-            <span id="modeBadgeText">学校端末・フィルタ対応モード (500対話エンジン)</span>
+            <span id="modeBadgeText">学校端末対応・約170の質問</span>
           </span>
         </div>
         <h1 class="text-lg md:text-xl font-bold text-slate-800">あこがれの人を紹介しよう！ALT Michael先生と英語チャット</h1>
@@ -165,10 +165,10 @@
         <span id="audioText">自動音声: ON (英語のみ・ゆっくり男性声)</span>
       </button>
 
-      <!-- 100/500 Q&A Guide Button -->
+      <!-- Q&A Guide Button -->
       <button onclick="openWhGuideModal()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-3 py-1.5 rounded-lg border border-indigo-200 font-bold transition flex items-center gap-1">
         <i class="fa-solid fa-book-open text-indigo-500"></i>
-        <span>500例文 Q&Aガイド</span>
+        <span>Q&Aガイド</span>
       </button>
 
       <!-- Japanese Hint Toggle -->
@@ -565,7 +565,7 @@
     </div>
   </div>
 
-  <!-- 500 Q&A Matrix Guide Modal -->
+  <!-- Q&A Guide Modal -->
   <div id="whGuideModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-2xl w-full p-5 shadow-2xl border border-indigo-100 max-h-[88vh] flex flex-col">
       <div class="flex items-center justify-between border-b border-indigo-100 pb-3 mb-3">
@@ -574,8 +574,8 @@
             <i class="fa-solid fa-spell-check"></i>
           </div>
           <div>
-            <h3 class="font-bold text-slate-800 text-sm md:text-base">500例文 Q&Aマトリックスガイド（中1〜中3対応）</h3>
-            <p class="text-[11px] text-indigo-600">中1 中1文法の100コア対話ペアに、中2・中3の文法Q&Aを追加！学年セレクトで出題範囲が変わります</p>
+            <h3 class="font-bold text-slate-800 text-sm md:text-base">Q&Aガイド（中1〜中3対応）</h3>
+            <p class="text-[11px] text-indigo-600">質問と答え方の例です。学年を選ぶと、出る質問の範囲が変わります</p>
           </div>
         </div>
         <button onclick="closeWhGuideModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">
@@ -587,7 +587,7 @@
         <div class="p-2.5 bg-blue-50 rounded-xl border border-blue-200">
           <div class="flex items-center justify-between font-bold text-blue-900 mb-1">
             <span>■ 1. 人物の特定・基本の好み（be動詞・一般動詞）</span>
-            <span class="text-[10px] bg-blue-200 text-blue-800 px-1.5 py-0.2 rounded">Q1〜Q20</span>
+            <span class="text-[10px] bg-blue-200 text-blue-800 px-1.5 py-0.2 rounded">中1</span>
           </div>
           <p class="text-slate-600 font-en">Q: Who is your hero? / Do you know him? / Are you a fan of this band? / Do you often watch his games? / Do you read this comic?</p>
           <p class="text-blue-800 font-semibold mt-0.5">A: My hero is Kawamura Yuki. / Yes, I do. He is in Class 1-3. / Yes, I love Haikyu!!.</p>
@@ -596,7 +596,7 @@
         <div class="p-2.5 bg-emerald-50 rounded-xl border border-emerald-200">
           <div class="flex items-center justify-between font-bold text-emerald-900 mb-1">
             <span>■ 2. 出身・能力・得意なこと（can・助動詞）</span>
-            <span class="text-[10px] bg-emerald-200 text-emerald-800 px-1.5 py-0.2 rounded">Q21〜Q40</span>
+            <span class="text-[10px] bg-emerald-200 text-emerald-800 px-1.5 py-0.2 rounded">中1</span>
           </div>
           <p class="text-slate-600 font-en">Q: Can he play basketball well? / Where is he from? / Can she speak English? / Can he jump high? / Can he write the words and music?</p>
           <p class="text-emerald-800 font-semibold mt-0.5">A: Yes, he can. He is a good player. / He is from Yamaguchi. / Yes, he jumps very high.</p>
@@ -605,7 +605,7 @@
         <div class="p-2.5 bg-amber-50 rounded-xl border border-amber-200">
           <div class="flex items-center justify-between font-bold text-amber-900 mb-1">
             <span>■ 3. 詳細情報・理由（疑問詞・because）</span>
-            <span class="text-[10px] bg-amber-200 text-amber-800 px-1.5 py-0.2 rounded">Q41〜Q60</span>
+            <span class="text-[10px] bg-amber-200 text-amber-800 px-1.5 py-0.2 rounded">中1</span>
           </div>
           <p class="text-slate-600 font-en">Q: Why do you like him? / When is his birthday? / When do you listen to "Que Sera Sera"? / Why do you respect him?</p>
           <p class="text-amber-800 font-semibold mt-0.5">A: Because he is strong and brave. / It's on May 2nd. / Because he is a hard worker.</p>
@@ -614,7 +614,7 @@
         <div class="p-2.5 bg-purple-50 rounded-xl border border-purple-200">
           <div class="flex items-center justify-between font-bold text-purple-900 mb-1">
             <span>■ 4. 日常生活・習慣（三単現の文）</span>
-            <span class="text-[10px] bg-purple-200 text-purple-800 px-1.5 py-0.2 rounded">Q61〜Q80</span>
+            <span class="text-[10px] bg-purple-200 text-purple-800 px-1.5 py-0.2 rounded">中1</span>
           </div>
           <p class="text-slate-600 font-en">Q: Does he play in the NBA? / What does he do on weekends? / Does he practice every day? / What can we see in the video?</p>
           <p class="text-purple-800 font-semibold mt-0.5">A: Yes, he plays in the NBA. / He swims and surfs with friends. / You can see his great dribbles.</p>
@@ -623,7 +623,7 @@
         <div class="p-2.5 bg-teal-50 rounded-xl border border-teal-200">
           <div class="flex items-center justify-between font-bold text-teal-900 mb-1">
             <span>■ 5. 目的格・所有格・二者択一・魅力（代名詞 him/her/whose/which）</span>
-            <span class="text-[10px] bg-teal-200 text-teal-800 px-1.5 py-0.2 rounded">Q81〜Q100</span>
+            <span class="text-[10px] bg-teal-200 text-teal-800 px-1.5 py-0.2 rounded">中1</span>
           </div>
           <p class="text-slate-600 font-en">Q: Which do you like, this song or that song? / Do you want to see her someday? / Do their songs cheer you up? / Does he dribble very fast?</p>
           <p class="text-teal-800 font-semibold mt-0.5">A: I like this one. Listen to it. / Yes, they always cheer me up. / Yes, he is also a good defender.</p>
@@ -856,7 +856,7 @@
     function updateModeBadge() {
       const badgeText = document.getElementById('modeBadgeText');
       if (!badgeText) return;
-      badgeText.innerText = "学校端末・500Q&A対話エンジン稼働中";
+      badgeText.innerText = "学校端末対応・約170の質問";
     }
 
     function toggleJapaneseHints() {
@@ -2934,7 +2934,7 @@ Do you know why he became JOB?|彼がなぜその仕事についたか、知っ�
               <span class="text-xs bg-sky-200 text-sky-950 px-2 py-0.5 rounded-full font-bold">テーマ: ${escapeHTML(hero)}</span>
             </div>
             <h3 class="text-lg font-bold mt-1.5">Great job! 豊かなやり取りができました！</h3>
-            <p class="text-xs text-emerald-100 mt-0.5">500パターンの質問の中から毎回ランダムに変わるマイケル先生からの質問に対して、英語で臨機応変に伝えようとする即興力が素晴らしかったです。</p>
+            <p class="text-xs text-emerald-100 mt-0.5">約170の質問の中から毎回変わるマイケル先生の質問に対して、英語で臨機応変に伝えようとする即興力が素晴らしかったです。</p>
           </div>
           <div class="text-3xl font-extrabold text-amber-300">
             <i class="fa-solid fa-star"></i>
