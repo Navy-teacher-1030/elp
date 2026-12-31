@@ -237,6 +237,33 @@ const REGRESSIONS = [
     },
   },
   {
+    name: "5秒チラ見: 長い文が重なっても、答えの一覧がはみ出さない（画面3種類×200場面）",
+    file: "gobyo-chirami.html",
+    async run(page) {
+      // 中の関数を取り出して、場面だけをたくさん作る
+      const src = fs.readFileSync(path.join(ROOT, this.file), "utf8"), mark = "  function newPic() {";
+      if (!src.includes(mark)) throw new Error("newPic が見つからない（テストを直してください）");
+      for (const [width, height] of [[1366, 768], [1280, 720], [1024, 640]]) {
+        await page.setViewportSize({ width, height });
+        await page.setContent(src.replace(mark, "  window.T_ = { get S() { return S; }, compose, answers, nextFact, SCENES };\n" + mark));
+        await page.click("#start");
+        const cut = await page.evaluate(() => {
+          const { S, compose, answers, nextFact, SCENES } = window.T_, l = document.getElementById("list");
+          let max = 0;
+          for (let i = 0; i < 200; i++) {
+            S.mode = "rel"; S.scene = i % SCENES.length;
+            Object.assign(S, compose(SCENES[S.scene], 6, "rel"));
+            answers();
+            while (S.shown < S.facts.length) nextFact(false);
+            max = Math.max(max, l.scrollHeight - l.clientHeight);
+          }
+          return max;
+        });
+        if (cut > 1) throw new Error(`${width}×${height}: 答えの一覧が${cut}pxはみ出す`);
+      }
+    },
+  },
+  {
     name: "My Hero チャット: 職業を言わなければ What does he do? から聞く／職業に合った質問が続く／途中の単語で話題が変わらない",
     file: "my-hero-tiyatuto.html",
     async run(page) {

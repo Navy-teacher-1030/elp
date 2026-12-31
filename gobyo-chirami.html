@@ -63,8 +63,8 @@ legend{padding:0;margin-bottom:6px;font-size:clamp(17px,1.2vw,22px)}
 #stage.ans{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)}
 #stage.ans.long{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
 #stage.ans #frame{align-self:start;padding-top:50%}
-#stage.long #list .en{font-size:clamp(18px,1.42vw,28px)}
-#stage.long #list p{font-size:clamp(20px,1.9vw,36px)}
+#stage.long #list .en{font-size:calc(clamp(18px,1.42vw,28px)*var(--fit,1))}
+#stage.long #list p{font-size:calc(clamp(20px,1.9vw,36px)*var(--fit,1))}
 #list .nw{white-space:nowrap}
 #frame{position:relative;overflow:hidden;border-radius:18px;background:#6f1526;min-height:0}
 #pic{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -82,8 +82,8 @@ legend{padding:0;margin-bottom:6px;font-size:clamp(17px,1.2vw,22px)}
 #left{position:absolute;left:0;bottom:0;height:clamp(10px,1.6vh,18px);width:100%;background:#ffc91f;transform-origin:0 50%}
 #list{min-height:0;overflow:auto;padding:0 4px 4px 0}
 #list button{display:block;width:100%;margin-top:clamp(5px,.9vh,12px);text-align:left;background:#fff;color:var(--ink);border-radius:14px;padding:clamp(5px,.9vh,12px) 14px;line-height:1.2;box-shadow:inset 0 0 0 2px #e3c9a0}
-#list button .en{display:block;font-size:clamp(19px,1.72vw,34px)}
-#list button .jp{display:block;font-size:clamp(14px,1vw,20px);font-weight:500;line-height:1.35}
+#list button .en{display:block;font-size:calc(clamp(19px,1.72vw,34px)*var(--fit,1))}
+#list button .jp{display:block;font-size:calc(clamp(14px,1vw,20px)*var(--fit,1));font-weight:500;line-height:1.35}
 #list button.now{background:#ffe9a6;box-shadow:inset 0 0 0 3px #d79a00}
 #list p{margin:0;font-size:clamp(20px,1.9vw,36px);line-height:1.25}
 @media(max-width:860px){#stage{min-height:52vh}#stage.ans{grid-template-columns:1fr;grid-template-rows:auto auto}#stage.view{grid-template-rows:auto;align-content:start}#stage.view #frame{min-height:52vh}#stage.ans.long{grid-template-columns:1fr}#stage.long #list .en{font-size:19px}#list{overflow:visible;padding-bottom:12px}}
@@ -406,13 +406,16 @@ legend{padding:0;margin-bottom:6px;font-size:clamp(17px,1.2vw,22px)}
   function answers() {
     clearAll(); S.phase = 'ans'; S.shown = 0;
     $('pic').innerHTML = S.svg; $('over').innerHTML = ''; layout('ans'); curtain(true);
-    $('list').innerHTML = '<p class="en">' + MODES[S.mode].q + '</p>';
+    $('list').style.removeProperty('--fit'); $('list').innerHTML = '<p class="en">' + MODES[S.mode].q + '</p>';
     nextFact(false);
   }
   function addFact(i) {
     const f = S.facts[i], b = document.createElement('button');
     b.dataset.i = i; b.innerHTML = '<span class="en">' + esc(f.en).replace(/T-shirt\./, '<span class="nw">$&</span>') + '</span><span class="jp">' + f.ja + '</span>';
     $('list').appendChild(b); S.shown = i + 1;
+    // 長い文が重なって一覧がはみ出すときだけ、文字を少しずつ小さくして収める
+    const l = $('list');
+    for (let k = .98; l.scrollHeight > l.clientHeight + 1 && k > .8; k -= .02) l.style.setProperty('--fit', k);
   }
   function focusFact(i) { document.querySelectorAll('#list button').forEach(b => b.classList.toggle('now', +b.dataset.i === i)); ring(i < 0 ? null : S.facts[i]); }
   function nextFact(beep) {
